@@ -1,0 +1,41 @@
+[project]
+name = "RomanCities"
+dynamic = ["version"]
+description = "A template for Python projects"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+"pandas",
+"geopandas",
+"matplotlib",
+"shapely",
+"scikit-learn",
+"scipy",
+"statsmodels",
+"openpyxl",
+]
+
+########################## Tool Configuration ##########################
+[tool.ruff]
+line-length = 100
+ 
+[tool.ruff.lint]
+select = [
+    "N",    # pep8-naming
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "I",    # isort
+    "C",    # flake8-comprehensions
+    "B",    # flake8-bugbear
+    "UP",   # pyupgrade
+    "PD",   # pandas vet
+    "NPY",  # NumPy-specific rules
+]
+ignore = [
+    "C901",  # Too complex 
+    "PD901", # Avoid using df for DataFrames
+]
+exclude = ["__init__.py"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
