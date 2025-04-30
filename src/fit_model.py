@@ -17,6 +17,7 @@ from xgboost import XGBRegressor  # Import XGBoost Regressor
 from .plot_coordinates import plot_roman_cities
 
 
+
 def fit_polynomial_model(
     df,
     ptolemy_lat_col,
@@ -279,6 +280,39 @@ def add_corrected_coordinates_and_plot(
     return df, {"MAE_Lat": mae_lat, "R2_Lat": r2_lat, "MAE_Lon": mae_lon, "R2_Lon": r2_lon}
 
 
+def wrap_text(text, max_width, font_size, font_name="Helvetica"):
+    """
+    Wraps text to fit within a specified width.
+
+    Args:
+        text (str): The text to wrap.
+        max_width (int): The maximum width in points.
+        font_size (int): The font size in points.
+        font_name (str): The font name.
+
+    Returns:
+        list: A list of wrapped lines.
+    """
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
+    words = text.split()
+    lines = []
+    current_line = []
+
+    for word in words:
+        test_line = " ".join(current_line + [word])
+        line_width = stringWidth(test_line, font_name, font_size)
+        if line_width <= max_width:
+            current_line.append(word)
+        else:
+            lines.append(" ".join(current_line))
+            current_line = [word]
+
+    if current_line:
+        lines.append(" ".join(current_line))
+
+    return lines
+
 def generate_pdf_report(
     output_dir,
     report_filename="model_results_report.pdf",
@@ -331,12 +365,16 @@ def generate_pdf_report(
         "with a powerful tool to estimate the locations of unknown cities, further enriching our understanding of Roman history."
     )
 
+    wrapped_text = wrap_text(overview_text, max_width=500, font_size=12)
+
     c.setFont("Helvetica", 12)
     text_object = c.beginText(50, height - 100)
     text_object.setFont("Helvetica", 12)
-    text_object.setLeading(14)
-    for line in overview_text.split("\n"):
-        text_object.textLine(line)
+    y_position = height - 100
+    line_height = 14
+    for line in wrapped_text:
+        c.drawString(50, y_position, line)
+        y_position -= line_height
     c.drawText(text_object)
 
     # Add a page break
