@@ -16,7 +16,8 @@ install:
 
 repro:
 	@echo "Running ..."
-	python3 -m src.plot_coordinates 
+	# python3 -m src.plot_coordinates 
+	python3 -m src.fit_model
 
 
 format:

@@ -1,22 +1,23 @@
 import geopandas as gpd
 import matplotlib.pyplot as plt
 import pandas as pd
-from shapely.geometry import Point
+from shapely.geometry import Point, box
 
 
-def plot_roman_cities(filename, output_path):
+def plot_roman_cities(
+    filename,
+    output_path,
+    modern_lat_col,
+    modern_lon_col,
+    ptolemy_lat_col,
+    ptolemy_lon_col,
+    city_col,
+):
     # Load Excel file
     df = pd.read_excel(filename)
 
     # Automatically display the column names for reference
     print("Columns in file:", df.columns.tolist())
-
-    # Update these based on actual column names
-    modern_lat_col = "Modern_Lat"
-    modern_lon_col = "Modern_Lon"
-    ptolemy_lat_col = "Ptolemy_Lat"
-    ptolemy_lon_col = "Ptolemy_Lon"
-    city_col = "City"
 
     # Create GeoDataFrames
     gdf_modern = gpd.GeoDataFrame(
@@ -30,8 +31,17 @@ def plot_roman_cities(filename, output_path):
     gdf_ptolemy.set_crs(epsg=4326, inplace=True)
 
     # Load a more detailed map of Spain and Portugal
-    spain_portugal = gpd.read_file("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson")
+    spain_portugal = gpd.read_file(
+        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson"
+    )
     spain_portugal = spain_portugal[spain_portugal["ADMIN"].isin(["Spain", "Portugal"])]
+
+    # Filter to include only the Iberian Peninsula (exclude Atlantic islands)
+    # Define bounding box for Iberian Peninsula
+    iberian_bounds = box(-10, 36, 4, 44)
+
+    # Clip the GeoDataFrame to the Iberian Peninsula
+    spain_portugal = spain_portugal.clip(iberian_bounds)
 
     # Plot
     fig, ax = plt.subplots(figsize=(12, 12))
@@ -56,4 +66,12 @@ def plot_roman_cities(filename, output_path):
 
 if __name__ == "__main__":
     file_path = "data/roman_cities.xlsx"  # Replace with your file path
-    plot_roman_cities(file_path, output_path="out/roman_cities_plot.png")
+    plot_roman_cities(
+        file_path,
+        output_path="out/roman_cities_plot.png",
+        modern_lat_col="Modern_Lat",
+        modern_lon_col="Modern_Lon",
+        ptolemy_lat_col="Ptolemy_Lat",
+        ptolemy_lon_col="Ptolemy_Lon",
+        city_col="City",
+    )
