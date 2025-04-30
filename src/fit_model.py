@@ -1,4 +1,5 @@
 import os
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -6,6 +7,7 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import PolynomialFeatures
+from xgboost import XGBRegressor  # Import XGBoost Regressor
 
 from .plot_coordinates import plot_roman_cities
 
@@ -88,6 +90,62 @@ def fit_random_forest_model(
     return lat_model, lon_model
 
 
+def fit_xgboost_model(
+    filename,
+    ptolemy_lat_col,
+    ptolemy_lon_col,
+    modern_lat_col,
+    modern_lon_col,
+    n_estimators=100,
+    learning_rate=0.1,
+    max_depth=3,
+    random_state=42,
+):
+    """
+    Fits an XGBoost model to transform Ptolemaic coordinates into modern coordinates.
+
+    Args:
+        filename (str): Path to the Excel file containing the data.
+        ptolemy_lat_col (str): Column name for Ptolemaic latitude.
+        ptolemy_lon_col (str): Column name for Ptolemaic longitude.
+        modern_lat_col (str): Column name for modern latitude.
+        modern_lon_col (str): Column name for modern longitude.
+        n_estimators (int): Number of boosting rounds. Default is 100.
+        learning_rate (float): Learning rate for the model. Default is 0.1.
+        max_depth (int): Maximum depth of the trees. Default is 3.
+        random_state (int): Random seed for reproducibility. Default is 42.
+
+    Returns:
+        tuple: Two XGBoost models, one for latitude and one for longitude, and the DataFrame.
+    """
+    # Load the data
+    df = pd.read_excel(filename)
+
+    # Extract Ptolemaic and modern coordinates
+    X = df[[ptolemy_lat_col, ptolemy_lon_col]].values
+    y_lat = df[modern_lat_col].values
+    y_lon = df[modern_lon_col].values
+
+    # Create and fit XGBoost models
+    lat_model = XGBRegressor(
+        n_estimators=n_estimators,
+        learning_rate=learning_rate,
+        max_depth=max_depth,
+        random_state=random_state,
+    )
+    lon_model = XGBRegressor(
+        n_estimators=n_estimators,
+        learning_rate=learning_rate,
+        max_depth=max_depth,
+        random_state=random_state,
+    )
+
+    lat_model.fit(X, y_lat)
+    lon_model.fit(X, y_lon)
+
+    return lat_model, lon_model, df
+
+
 def add_corrected_coordinates_and_plot(
     filename,
     ptolemy_lat_col,
@@ -96,7 +154,7 @@ def add_corrected_coordinates_and_plot(
     modern_lon_col,
     model_tuple,
     corrected_lat_col="Corrected_Lat",
-    corrected_lon_col="Corrected_Lon",    
+    corrected_lon_col="Corrected_Lon",
     output_path=None,
 ):
     """
@@ -177,7 +235,6 @@ def add_corrected_coordinates_and_plot(
     return df
 
 
-
 if __name__ == "__main__":
     file_path = "data/roman_cities.xlsx"  # Replace with your file path
     os.makedirs("out", exist_ok=True)
@@ -206,7 +263,17 @@ if __name__ == "__main__":
         n_estimators=100,
         random_state=42,
     )
-
+    model_tuple_xgb = fit_xgboost_model(
+        filename=file_path,
+        ptolemy_lat_col="Ptolemy_Lat",
+        ptolemy_lon_col="Ptolemy_Lon",
+        modern_lat_col="Modern_Lat",
+        modern_lon_col="Modern_Lon",
+        n_estimators=100,
+        learning_rate=0.1,
+        max_depth=3,
+        random_state=42,
+    )
 
     # Add corrected coordinates and plot regression per model
     df_1degree = add_corrected_coordinates_and_plot(
@@ -245,12 +312,23 @@ if __name__ == "__main__":
         output_path="out/roman_cities_regression_rf.png",
     )
 
+    df_xgb = add_corrected_coordinates_and_plot(
+        filename=file_path,
+        ptolemy_lat_col="Ptolemy_Lat",
+        ptolemy_lon_col="Ptolemy_Lon",
+        modern_lat_col="Modern_Lat",
+        modern_lon_col="Modern_Lon",
+        model_tuple=model_tuple_xgb,
+        corrected_lat_col="Corrected_Lat_XGB",
+        corrected_lon_col="Corrected_Lon_XGB",
+        output_path="out/roman_cities_regression_xgb.png",
+    )
+
     # Save the DataFrames with corrected coordinates in a single one as excel file
     combined_df_path = "out/roman_cities_corrected_coordinates.xlsx"
-    df_all = pd.concat([df_1degree, df_2degree, df_rf], axis=1)
+    df_all = pd.concat([df_1degree, df_2degree, df_rf, df_xgb], axis=1)
     df_all.to_excel(combined_df_path, index=False)
     print("Corrected coordinates saved to out/roman_cities_corrected_coordinates.xlsx")
-
 
     # Plot the original and corrected coordinates
     plot_roman_cities(
@@ -289,10 +367,15 @@ if __name__ == "__main__":
         ptolemy_lon_col="Corrected_Lon_RF",
         city_col="City",
     )
-
+    plot_roman_cities(
+        combined_df_path,
+        output_path="out/roman_cities_plot_xgb.png",
+        modern_lat_col="Modern_Lat",
+        modern_lon_col="Modern_Lon",
+        ptolemy_lat_col="Corrected_Lat_XGB",
+        ptolemy_lon_col="Corrected_Lon_XGB",
+        city_col="City",
+    )
 
     print("Plots saved to out/roman_cities_plot_*.png")
     print("Regression plots saved to out/roman_cities_regression_*.png")
-
-
-
