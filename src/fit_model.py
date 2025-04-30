@@ -4,6 +4,9 @@ import joblib  # Import joblib for saving models
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+from reportlab.platypus import Image
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error  # Import MAE calculation
@@ -15,7 +18,7 @@ from .plot_coordinates import plot_roman_cities
 
 
 def fit_polynomial_model(
-    filename,
+    df,
     ptolemy_lat_col,
     ptolemy_lon_col,
     modern_lat_col,
@@ -39,7 +42,7 @@ def fit_polynomial_model(
         tuple: Two scikit-learn pipelines, one for latitude and one for longitude.
     """
     # Load the data
-    df = pd.read_excel(filename)
+    # df = pd.read_excel(filename)
 
     # Extract Ptolemaic and modern coordinates
     X = df[[ptolemy_lat_col, ptolemy_lon_col]].values
@@ -63,7 +66,7 @@ def fit_polynomial_model(
 
 
 def fit_random_forest_model(
-    filename,
+    df,
     ptolemy_lat_col,
     ptolemy_lon_col,
     modern_lat_col,
@@ -89,7 +92,7 @@ def fit_random_forest_model(
         tuple: Two Random Forest models, one for latitude and one for longitude.
     """
     # Load the data
-    df = pd.read_excel(filename)
+    # df = pd.read_excel(filename)
 
     # Extract Ptolemaic and modern coordinates
     X = df[[ptolemy_lat_col, ptolemy_lon_col]].values
@@ -112,7 +115,7 @@ def fit_random_forest_model(
 
 
 def fit_xgboost_model(
-    filename,
+    df,
     ptolemy_lat_col,
     ptolemy_lon_col,
     modern_lat_col,
@@ -142,7 +145,7 @@ def fit_xgboost_model(
         tuple: Two XGBoost models, one for latitude and one for longitude.
     """
     # Load the data
-    df = pd.read_excel(filename)
+    # df = pd.read_excel(filename)
 
     # Extract Ptolemaic and modern coordinates
     X = df[[ptolemy_lat_col, ptolemy_lon_col]].values
@@ -175,7 +178,7 @@ def fit_xgboost_model(
 
 
 def add_corrected_coordinates_and_plot(
-    filename,
+    df,
     ptolemy_lat_col,
     ptolemy_lon_col,
     modern_lat_col,
@@ -205,7 +208,7 @@ def add_corrected_coordinates_and_plot(
         DataFrame: Updated DataFrame with corrected coordinates.
     """
     # Load the data
-    df = pd.read_excel(filename)
+    # df = pd.read_excel(filename)
     lat_model, lon_model = model_tuple
 
     # Extract Ptolemaic coordinates
@@ -277,13 +280,113 @@ def add_corrected_coordinates_and_plot(
     return df
 
 
+def generate_pdf_report(
+    output_dir,
+    report_filename="model_results_report.pdf",
+    regression_plots=None,
+    map_plots=None,
+    mae_r2_scores=None,
+):
+    """
+    Generates a PDF report summarizing the results of the models.
+
+    Args:
+        output_dir (str): Directory where the report will be saved.
+        report_filename (str): Name of the PDF report file. Default is "model_results_report.pdf".
+        regression_plots (dict): Dictionary containing paths to regression plots for each model.
+                                 Example: {"1st Degree Polynomial": "out/roman_cities_regression_1degree.png", ...}
+        map_plots (dict): Dictionary containing paths to map plots for each model.
+                          Example: {"1st Degree Polynomial": "out/roman_cities_map_1degree.png", ...}
+        mae_r2_scores (dict): Dictionary containing MAE and R² scores for each model.
+                              Example: {"1st Degree Polynomial": {"MAE_Lat": 0.12, "R2_Lat": 0.95, ...}, ...}
+
+    Returns:
+        str: Path to the generated PDF report.
+    """
+    # Ensure the output directory exists
+    os.makedirs(output_dir, exist_ok=True)
+
+    # Path to save the PDF report
+    report_path = os.path.join(output_dir, report_filename)
+
+    # Create a canvas for the PDF
+    c = canvas.Canvas(report_path, pagesize=letter)
+    width, height = letter
+
+    # Title
+    c.setFont("Helvetica-Bold", 16)
+    c.drawString(50, height - 50, "Model Results Report")
+
+    # Add a summary for each model
+    y_position = height - 100
+    for model_name in regression_plots.keys():
+        # Add model name
+        c.setFont("Helvetica-Bold", 14)
+        c.drawString(50, y_position, f"Model: {model_name}")
+        y_position -= 20
+
+        # Add MAE and R² scores
+        if mae_r2_scores and model_name in mae_r2_scores:
+            scores = mae_r2_scores[model_name]
+            c.setFont("Helvetica", 12)
+            c.drawString(
+                70,
+                y_position,
+                f"Latitude - MAE: {scores['MAE_Lat']:.2f}, R²: {scores['R2_Lat']:.2f}",
+            )
+            y_position -= 15
+            c.drawString(
+                70,
+                y_position,
+                f"Longitude - MAE: {scores['MAE_Lon']:.2f}, R²: {scores['R2_Lon']:.2f}",
+            )
+            y_position -= 20
+
+        # Add regression plot
+        if regression_plots and model_name in regression_plots:
+            plot_path = regression_plots[model_name]
+            if os.path.exists(plot_path):
+                try:
+                    img = Image(plot_path, width=400, height=300)
+                    img.drawOn(c, 50, y_position - 300)
+                    y_position -= 320
+                except Exception as e:
+                    c.setFont("Helvetica", 10)
+                    c.drawString(70, y_position, f"Error loading regression plot: {e}")
+                    y_position -= 20
+
+        # Add map plot
+        if map_plots and model_name in map_plots:
+            map_path = map_plots[model_name]
+            if os.path.exists(map_path):
+                try:
+                    img = Image(map_path, width=400, height=300)
+                    img.drawOn(c, 50, y_position - 300)
+                    y_position -= 320
+                except Exception as e:
+                    c.setFont("Helvetica", 10)
+                    c.drawString(70, y_position, f"Error loading map plot: {e}")
+                    y_position -= 20
+
+        # Add a page break if space is insufficient
+        if y_position < 100:
+            c.showPage()
+            y_position = height - 50
+
+    # Save the PDF
+    c.save()
+
+    return report_path
+
+
 if __name__ == "__main__":
     file_path = "data/roman_cities.xlsx"  # Replace with your file path
+    df = pd.read_excel(file_path)
     os.makedirs("out", exist_ok=True)
 
     # Fit models
     model_tuple_1degree = fit_polynomial_model(
-        filename=file_path,
+        df,
         ptolemy_lat_col="Ptolemy_Lat",
         ptolemy_lon_col="Ptolemy_Lon",
         modern_lat_col="Modern_Lat",
@@ -292,7 +395,7 @@ if __name__ == "__main__":
         output_path="out/1degree",
     )
     model_tuple_2degree = fit_polynomial_model(
-        filename=file_path,
+        df,
         ptolemy_lat_col="Ptolemy_Lat",
         ptolemy_lon_col="Ptolemy_Lon",
         modern_lat_col="Modern_Lat",
@@ -301,7 +404,7 @@ if __name__ == "__main__":
         output_path="out/2degree",
     )
     model_tuple_rf = fit_random_forest_model(
-        filename=file_path,
+        df,
         ptolemy_lat_col="Ptolemy_Lat",
         ptolemy_lon_col="Ptolemy_Lon",
         modern_lat_col="Modern_Lat",
@@ -311,7 +414,7 @@ if __name__ == "__main__":
         output_path="out/rf",
     )
     model_tuple_xgb = fit_xgboost_model(
-        filename=file_path,
+        df,
         ptolemy_lat_col="Ptolemy_Lat",
         ptolemy_lon_col="Ptolemy_Lon",
         modern_lat_col="Modern_Lat",
@@ -324,8 +427,12 @@ if __name__ == "__main__":
     )
 
     # Add corrected coordinates and plot regression per model
-    df_1degree = add_corrected_coordinates_and_plot(
-        filename=file_path,
+    regression_plots = {}
+    mae_r2_scores = {}
+    map_plots = {}
+
+    df = add_corrected_coordinates_and_plot(
+        df,
         ptolemy_lat_col="Ptolemy_Lat",
         ptolemy_lon_col="Ptolemy_Lon",
         modern_lat_col="Modern_Lat",
@@ -336,9 +443,21 @@ if __name__ == "__main__":
         model_name="1st Degree Polynomial",
         output_path="out/roman_cities_regression_1degree.png",
     )
+    regression_plots["1st Degree Polynomial"] = "out/roman_cities_regression_1degree.png"
+    map_plots["1st Degree Polynomial"] = "out/roman_cities_map_1degree.png"
+    plot_roman_cities(
+        df,
+        output_path=map_plots["1st Degree Polynomial"],
+        modern_lat_col="Modern_Lat",
+        modern_lon_col="Modern_Lon",
+        ptolemy_lat_col="Corrected_Lat_1degree",
+        ptolemy_lon_col="Corrected_Lon_1degree",
+        city_col="City",
+        model_name="1st Degree Polynomial",
+    )
 
-    df_2degree = add_corrected_coordinates_and_plot(
-        filename=file_path,
+    df = add_corrected_coordinates_and_plot(
+        df,
         ptolemy_lat_col="Ptolemy_Lat",
         ptolemy_lon_col="Ptolemy_Lon",
         modern_lat_col="Modern_Lat",
@@ -349,9 +468,21 @@ if __name__ == "__main__":
         model_name="2nd Degree Polynomial",
         output_path="out/roman_cities_regression_2degree.png",
     )
+    regression_plots["2nd Degree Polynomial"] = "out/roman_cities_regression_2degree.png"
+    map_plots["2nd Degree Polynomial"] = "out/roman_cities_map_2degree.png"
+    plot_roman_cities(
+        df,
+        output_path=map_plots["2nd Degree Polynomial"],
+        modern_lat_col="Modern_Lat",
+        modern_lon_col="Modern_Lon",
+        ptolemy_lat_col="Corrected_Lat_2degree",
+        ptolemy_lon_col="Corrected_Lon_2degree",
+        city_col="City",
+        model_name="2nd Degree Polynomial",
+    )
 
-    df_rf = add_corrected_coordinates_and_plot(
-        filename=file_path,
+    df = add_corrected_coordinates_and_plot(
+        df,
         ptolemy_lat_col="Ptolemy_Lat",
         ptolemy_lon_col="Ptolemy_Lon",
         modern_lat_col="Modern_Lat",
@@ -362,9 +493,21 @@ if __name__ == "__main__":
         model_name="Random Forest",
         output_path="out/roman_cities_regression_rf.png",
     )
+    regression_plots["Random Forest"] = "out/roman_cities_regression_rf.png"
+    map_plots["Random Forest"] = "out/roman_cities_map_rf.png"
+    plot_roman_cities(
+        df,
+        output_path=map_plots["Random Forest"],
+        modern_lat_col="Modern_Lat",
+        modern_lon_col="Modern_Lon",
+        ptolemy_lat_col="Corrected_Lat_RF",
+        ptolemy_lon_col="Corrected_Lon_RF",
+        city_col="City",
+        model_name="Random Forest",
+    )
 
-    df_xgb = add_corrected_coordinates_and_plot(
-        filename=file_path,
+    df = add_corrected_coordinates_and_plot(
+        df,
         ptolemy_lat_col="Ptolemy_Lat",
         ptolemy_lon_col="Ptolemy_Lon",
         modern_lat_col="Modern_Lat",
@@ -375,57 +518,11 @@ if __name__ == "__main__":
         model_name="XGBoost",
         output_path="out/roman_cities_regression_xgb.png",
     )
-
-    # Save the DataFrames with corrected coordinates in a single one as excel file
-    combined_df_path = "out/roman_cities_corrected_coordinates.xlsx"
-    df_all = pd.concat([df_1degree, df_2degree, df_rf, df_xgb], axis=1)
-    df_all.to_excel(combined_df_path, index=False)
-    print("Corrected coordinates saved to out/roman_cities_corrected_coordinates.xlsx")
-
-    # Plot the original and corrected coordinates
+    regression_plots["XGBoost"] = "out/roman_cities_regression_xgb.png"
+    map_plots["XGBoost"] = "out/roman_cities_map_xgb.png"
     plot_roman_cities(
-        combined_df_path,
-        output_path="out/roman_cities_plot.png",
-        modern_lat_col="Modern_Lat",
-        modern_lon_col="Modern_Lon",
-        ptolemy_lat_col="Ptolemy_Lat",
-        ptolemy_lon_col="Ptolemy_Lon",
-        city_col="City",
-        model_name="Original",
-    )
-    plot_roman_cities(
-        combined_df_path,
-        output_path="out/roman_cities_plot_1degree.png",
-        modern_lat_col="Modern_Lat",
-        modern_lon_col="Modern_Lon",
-        ptolemy_lat_col="Corrected_Lat_1degree",
-        ptolemy_lon_col="Corrected_Lon_1degree",
-        city_col="City",
-        model_name="1st Degree Polynomial",
-    )
-    plot_roman_cities(
-        combined_df_path,
-        output_path="out/roman_cities_plot_2degree.png",
-        modern_lat_col="Modern_Lat",
-        modern_lon_col="Modern_Lon",
-        ptolemy_lat_col="Corrected_Lat_2degree",
-        ptolemy_lon_col="Corrected_Lon_2degree",
-        city_col="City",
-        model_name="2nd Degree Polynomial",
-    )
-    plot_roman_cities(
-        combined_df_path,
-        output_path="out/roman_cities_plot_rf.png",
-        modern_lat_col="Modern_Lat",
-        modern_lon_col="Modern_Lon",
-        ptolemy_lat_col="Corrected_Lat_RF",
-        ptolemy_lon_col="Corrected_Lon_RF",
-        city_col="City",
-        model_name="Random Forest",
-    )
-    plot_roman_cities(
-        combined_df_path,
-        output_path="out/roman_cities_plot_xgb.png",
+        df,
+        output_path=map_plots["XGBoost"],
         modern_lat_col="Modern_Lat",
         modern_lon_col="Modern_Lon",
         ptolemy_lat_col="Corrected_Lat_XGB",
@@ -434,5 +531,15 @@ if __name__ == "__main__":
         model_name="XGBoost",
     )
 
-    print("Plots saved to out/roman_cities_plot_*.png")
-    print("Regression plots saved to out/roman_cities_regression_*.png")
+    # save df with corrected coordinates
+    df.to_excel("out/roman_cities_corrected_coordinates.xlsx", index=False)
+    
+    # Generate PDF report
+    report_path = generate_pdf_report(
+        output_dir="out",
+        report_filename="model_results_report.pdf",
+        regression_plots=regression_plots,
+        map_plots=map_plots,
+        mae_r2_scores=mae_r2_scores,
+    )
+    print(f"PDF report generated at {report_path}")

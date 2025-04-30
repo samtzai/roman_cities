@@ -15,6 +15,7 @@ dependencies = [
 "openpyxl",
 "torch",
 "xgboost",
+"reportlab"
 ]
 
 ########################## Tool Configuration ##########################
