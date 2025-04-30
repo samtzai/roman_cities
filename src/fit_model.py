@@ -205,10 +205,9 @@ def add_corrected_coordinates_and_plot(
         output_path (str): Path to save the regression plot. If None, the plot is shown.
 
     Returns:
-        DataFrame: Updated DataFrame with corrected coordinates.
+        tuple: Updated DataFrame, MAE and R² scores for latitude and longitude.
     """
     # Load the data
-    # df = pd.read_excel(filename)
     lat_model, lon_model = model_tuple
 
     # Extract Ptolemaic coordinates
@@ -277,7 +276,7 @@ def add_corrected_coordinates_and_plot(
     else:
         plt.show()
 
-    return df
+    return df, {"MAE_Lat": mae_lat, "R2_Lat": r2_lat, "MAE_Lon": mae_lon, "R2_Lon": r2_lon}
 
 
 def generate_pdf_report(
@@ -431,7 +430,7 @@ if __name__ == "__main__":
     mae_r2_scores = {}
     map_plots = {}
 
-    df = add_corrected_coordinates_and_plot(
+    df, scores = add_corrected_coordinates_and_plot(
         df,
         ptolemy_lat_col="Ptolemy_Lat",
         ptolemy_lon_col="Ptolemy_Lon",
@@ -445,6 +444,7 @@ if __name__ == "__main__":
     )
     regression_plots["1st Degree Polynomial"] = "out/roman_cities_regression_1degree.png"
     map_plots["1st Degree Polynomial"] = "out/roman_cities_map_1degree.png"
+    mae_r2_scores["1st Degree Polynomial"] = scores
     plot_roman_cities(
         df,
         output_path=map_plots["1st Degree Polynomial"],
@@ -456,7 +456,7 @@ if __name__ == "__main__":
         model_name="1st Degree Polynomial",
     )
 
-    df = add_corrected_coordinates_and_plot(
+    df, scores = add_corrected_coordinates_and_plot(
         df,
         ptolemy_lat_col="Ptolemy_Lat",
         ptolemy_lon_col="Ptolemy_Lon",
@@ -470,6 +470,7 @@ if __name__ == "__main__":
     )
     regression_plots["2nd Degree Polynomial"] = "out/roman_cities_regression_2degree.png"
     map_plots["2nd Degree Polynomial"] = "out/roman_cities_map_2degree.png"
+    mae_r2_scores["2nd Degree Polynomial"] = scores
     plot_roman_cities(
         df,
         output_path=map_plots["2nd Degree Polynomial"],
@@ -481,7 +482,7 @@ if __name__ == "__main__":
         model_name="2nd Degree Polynomial",
     )
 
-    df = add_corrected_coordinates_and_plot(
+    df, scores = add_corrected_coordinates_and_plot(
         df,
         ptolemy_lat_col="Ptolemy_Lat",
         ptolemy_lon_col="Ptolemy_Lon",
@@ -495,6 +496,7 @@ if __name__ == "__main__":
     )
     regression_plots["Random Forest"] = "out/roman_cities_regression_rf.png"
     map_plots["Random Forest"] = "out/roman_cities_map_rf.png"
+    mae_r2_scores["Random Forest"] = scores
     plot_roman_cities(
         df,
         output_path=map_plots["Random Forest"],
@@ -506,7 +508,7 @@ if __name__ == "__main__":
         model_name="Random Forest",
     )
 
-    df = add_corrected_coordinates_and_plot(
+    df, scores = add_corrected_coordinates_and_plot(
         df,
         ptolemy_lat_col="Ptolemy_Lat",
         ptolemy_lon_col="Ptolemy_Lon",
@@ -520,6 +522,7 @@ if __name__ == "__main__":
     )
     regression_plots["XGBoost"] = "out/roman_cities_regression_xgb.png"
     map_plots["XGBoost"] = "out/roman_cities_map_xgb.png"
+    mae_r2_scores["XGBoost"] = scores
     plot_roman_cities(
         df,
         output_path=map_plots["XGBoost"],
@@ -533,7 +536,7 @@ if __name__ == "__main__":
 
     # save df with corrected coordinates
     df.to_excel("out/roman_cities_corrected_coordinates.xlsx", index=False)
-    
+
     # Generate PDF report
     report_path = generate_pdf_report(
         output_dir="out",
