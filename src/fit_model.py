@@ -372,6 +372,54 @@ def generate_pdf_report(
             c.showPage()
             y_position = height - 50
 
+    # Generate separate barplots for latitude and longitude
+    if mae_r2_scores:
+        models = list(mae_r2_scores.keys())
+        mae_lat = [mae_r2_scores[model]["MAE_Lat"] for model in models]
+        mae_lon = [mae_r2_scores[model]["MAE_Lon"] for model in models]
+        r2_lat = [mae_r2_scores[model]["R2_Lat"] for model in models]
+        r2_lon = [mae_r2_scores[model]["R2_Lon"] for model in models]
+
+        # Latitude barplots
+        fig, ax = plt.subplots(figsize=(8, 6))
+        ax.bar(models, mae_lat, label="MAE", alpha=0.7, color="blue")
+        ax.bar(models, r2_lat, label="R²", alpha=0.7, color="green")
+        ax.set_title("Latitude Metrics")
+        ax.set_ylabel("Scores")
+        ax.legend()
+        ax.tick_params(axis="x", rotation=45)
+        plt.tight_layout()
+
+        # Save latitude barplot
+        lat_barplot_path = os.path.join(output_dir, "latitude_metrics.png")
+        plt.savefig(lat_barplot_path, dpi=300, bbox_inches="tight")
+        plt.close()
+
+        # Longitude barplots
+        fig, ax = plt.subplots(figsize=(8, 6))
+        ax.bar(models, mae_lon, label="MAE", alpha=0.7, color="blue")
+        ax.bar(models, r2_lon, label="R²", alpha=0.7, color="green")
+        ax.set_title("Longitude Metrics")
+        ax.set_ylabel("Scores")
+        ax.legend()
+        ax.tick_params(axis="x", rotation=45)
+        plt.tight_layout()
+
+        # Save longitude barplot
+        lon_barplot_path = os.path.join(output_dir, "longitude_metrics.png")
+        plt.savefig(lon_barplot_path, dpi=300, bbox_inches="tight")
+        plt.close()
+
+        # Add latitude barplot to the PDF
+        if os.path.exists(lat_barplot_path):
+            c.showPage()
+            c.drawImage(lat_barplot_path, 50, height - 400, width=500, height=300)
+
+        # Add longitude barplot to the PDF
+        if os.path.exists(lon_barplot_path):
+            c.showPage()
+            c.drawImage(lon_barplot_path, 50, height - 400, width=500, height=300)
+
     # Save the PDF
     c.save()
 
