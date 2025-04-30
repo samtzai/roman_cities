@@ -414,6 +414,7 @@ def generate_pdf_report(
         axes[0, 0].set_title("Latitude R²")
         axes[0, 0].set_ylabel("R² Scores")
         axes[0, 0].tick_params(axis="x", rotation=45)
+        axes[0, 0].set_ylim(min(r2_lat) - 0.05, 1.0)  # Adjust y-axis range
 
         # Latitude MAE subplot
         axes[0, 1].bar(models, mae_lat, color="blue", alpha=0.7)
@@ -426,6 +427,7 @@ def generate_pdf_report(
         axes[1, 0].set_title("Longitude R²")
         axes[1, 0].set_ylabel("R² Scores")
         axes[1, 0].tick_params(axis="x", rotation=45)
+        axes[1, 0].set_ylim(min(r2_lon) - 0.05, 1.0)  # Adjust y-axis range
 
         # Longitude MAE subplot
         axes[1, 1].bar(models, mae_lon, color="blue", alpha=0.7)
