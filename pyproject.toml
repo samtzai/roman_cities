@@ -13,7 +13,8 @@ dependencies = [
 "scipy",
 "statsmodels",
 "openpyxl",
-"torch"
+"torch",
+"xgboost",
 ]
 
 ########################## Tool Configuration ##########################
