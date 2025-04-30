@@ -143,7 +143,7 @@ def fit_xgboost_model(
     lat_model.fit(X, y_lat)
     lon_model.fit(X, y_lon)
 
-    return lat_model, lon_model, df
+    return lat_model, lon_model
 
 
 def add_corrected_coordinates_and_plot(
