@@ -155,6 +155,7 @@ def add_corrected_coordinates_and_plot(
     model_tuple,
     corrected_lat_col="Corrected_Lat",
     corrected_lon_col="Corrected_Lon",
+    model_name="Model",
     output_path=None,
 ):
     """
@@ -166,9 +167,16 @@ def add_corrected_coordinates_and_plot(
         ptolemy_lon_col (str): Column name for Ptolemaic longitude.
         modern_lat_col (str): Column name for modern latitude.
         modern_lon_col (str): Column name for modern longitude.
-        degree (int): Degree of the polynomial to fit. Default is 2.
+        model_tuple (tuple): Tuple containing the latitude and longitude models.
+        corrected_lat_col (str): Column name for corrected latitude. Default is "Corrected_Lat".
+        corrected_lon_col (str): Column name for corrected longitude. Default is "Corrected_Lon".
+        model_name (str): Name of the model used for the transformation. Default is "Model".
+        output_path (str): Path to save the regression plot. If None, the plot is shown.
+
+    Returns:
+        DataFrame: Updated DataFrame with corrected coordinates.
     """
-    # Fit the model and get the DataFrame
+    # Load the data
     df = pd.read_excel(filename)
     lat_model, lon_model = model_tuple
 
@@ -183,22 +191,6 @@ def add_corrected_coordinates_and_plot(
     r2_lat = lat_model.score(X, df[modern_lat_col])
     r2_lon = lon_model.score(X, df[modern_lon_col])
 
-    # Extract polynomial coefficients
-    try:
-        lat_coeffs = lat_model.named_steps["linearregression"].coef_
-        lon_coeffs = lon_model.named_steps["linearregression"].coef_
-    except AttributeError:
-        # For Random Forest, we don't have coefficients like in linear regression
-        lat_coeffs = np.zeros(X.shape[1])
-        lon_coeffs = np.zeros(X.shape[1])
-        for i in range(len(lat_coeffs)):
-            lat_coeffs[i] = lat_model.feature_importances_[i]
-            lon_coeffs[i] = lon_model.feature_importances_[i]
-
-    # Format polynomial formulas
-    lat_formula = " + ".join([f"{coef:.2f}*x{i}" for i, coef in enumerate(lat_coeffs)])
-    lon_formula = " + ".join([f"{coef:.2f}*x{i}" for i, coef in enumerate(lon_coeffs)])
-
     # Plot regression plots
     fig, axes = plt.subplots(1, 2, figsize=(12, 6))
 
@@ -210,7 +202,7 @@ def add_corrected_coordinates_and_plot(
         color="red",
         linestyle="--",
     )
-    axes[0].set_title(f"Latitude Regression (R²={r2_lat:.2f})\n{lat_formula}")
+    axes[0].set_title(f"{model_name} Latitude Regression (R²={r2_lat:.2f})")
     axes[0].set_xlabel("Actual Modern Latitude")
     axes[0].set_ylabel("Predicted Modern Latitude")
 
@@ -222,7 +214,7 @@ def add_corrected_coordinates_and_plot(
         color="red",
         linestyle="--",
     )
-    axes[1].set_title(f"Longitude Regression (R²={r2_lon:.2f})\n{lon_formula}")
+    axes[1].set_title(f"{model_name} Longitude Regression (R²={r2_lon:.2f})")
     axes[1].set_xlabel("Actual Modern Longitude")
     axes[1].set_ylabel("Predicted Modern Longitude")
 
@@ -238,6 +230,8 @@ def add_corrected_coordinates_and_plot(
 if __name__ == "__main__":
     file_path = "data/roman_cities.xlsx"  # Replace with your file path
     os.makedirs("out", exist_ok=True)
+
+    # Fit models
     model_tuple_1degree = fit_polynomial_model(
         filename=file_path,
         ptolemy_lat_col="Ptolemy_Lat",
@@ -285,6 +279,7 @@ if __name__ == "__main__":
         model_tuple=model_tuple_1degree,
         corrected_lat_col="Corrected_Lat_1degree",
         corrected_lon_col="Corrected_Lon_1degree",
+        model_name="1st Degree Polynomial",
         output_path="out/roman_cities_regression_1degree.png",
     )
 
@@ -297,6 +292,7 @@ if __name__ == "__main__":
         model_tuple=model_tuple_2degree,
         corrected_lat_col="Corrected_Lat_2degree",
         corrected_lon_col="Corrected_Lon_2degree",
+        model_name="2nd Degree Polynomial",
         output_path="out/roman_cities_regression_2degree.png",
     )
 
@@ -309,6 +305,7 @@ if __name__ == "__main__":
         model_tuple=model_tuple_rf,
         corrected_lat_col="Corrected_Lat_RF",
         corrected_lon_col="Corrected_Lon_RF",
+        model_name="Random Forest",
         output_path="out/roman_cities_regression_rf.png",
     )
 
@@ -321,6 +318,7 @@ if __name__ == "__main__":
         model_tuple=model_tuple_xgb,
         corrected_lat_col="Corrected_Lat_XGB",
         corrected_lon_col="Corrected_Lon_XGB",
+        model_name="XGBoost",
         output_path="out/roman_cities_regression_xgb.png",
     )
 
@@ -339,6 +337,7 @@ if __name__ == "__main__":
         ptolemy_lat_col="Ptolemy_Lat",
         ptolemy_lon_col="Ptolemy_Lon",
         city_col="City",
+        model_name="Original",
     )
     plot_roman_cities(
         combined_df_path,
@@ -348,6 +347,7 @@ if __name__ == "__main__":
         ptolemy_lat_col="Corrected_Lat_1degree",
         ptolemy_lon_col="Corrected_Lon_1degree",
         city_col="City",
+        model_name="1st Degree Polynomial",
     )
     plot_roman_cities(
         combined_df_path,
@@ -357,6 +357,7 @@ if __name__ == "__main__":
         ptolemy_lat_col="Corrected_Lat_2degree",
         ptolemy_lon_col="Corrected_Lon_2degree",
         city_col="City",
+        model_name="2nd Degree Polynomial",
     )
     plot_roman_cities(
         combined_df_path,
@@ -366,6 +367,7 @@ if __name__ == "__main__":
         ptolemy_lat_col="Corrected_Lat_RF",
         ptolemy_lon_col="Corrected_Lon_RF",
         city_col="City",
+        model_name="Random Forest",
     )
     plot_roman_cities(
         combined_df_path,
@@ -375,6 +377,7 @@ if __name__ == "__main__":
         ptolemy_lat_col="Corrected_Lat_XGB",
         ptolemy_lon_col="Corrected_Lon_XGB",
         city_col="City",
+        model_name="XGBoost",
     )
 
     print("Plots saved to out/roman_cities_plot_*.png")
