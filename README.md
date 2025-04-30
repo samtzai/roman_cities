@@ -4,7 +4,7 @@
 
 Roman cities and roads, once correctly identified, can be appropriately conserved, ensuring the preservation of invaluable historical and cultural heritage. The correct identification of Roman transport routes will also vindicate the accuracy of recent studies on the network of Roman transport infrastructure, shedding light on its connectivity, functionality, and impact on ancient societies.
 
-With this aim in mind, this project presents a set of methods to estimate the modern locations of ancient Roman cities. These methods rely on regression models that map ancient Ptolemaic coordinates of cities to their modern counterparts, using already known Roman cities as reference points. This approach not only aids in the conservation of Roman cities and roads but also provides researchers with a powerful tool to estimate the locations of unknown cities, further enriching our understanding of Roman history.
+With this aim in mind, we present a set of methods to estimate the modern locations of ancient Roman cities. These methods rely on regression models that map ancient Ptolemaic coordinates of cities to their modern counterparts, using already known Roman cities as reference points. This approach not only aids in the conservation of Roman cities and roads but also provides researchers with a powerful tool to estimate the locations of unknown cities, further enriching our understanding of Roman history.
 
 ## Features
 
