@@ -1,10 +1,12 @@
 import os
 
+import joblib  # Import joblib for saving models
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error  # Import MAE calculation
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import PolynomialFeatures
 from xgboost import XGBRegressor  # Import XGBoost Regressor
@@ -13,7 +15,13 @@ from .plot_coordinates import plot_roman_cities
 
 
 def fit_polynomial_model(
-    filename, ptolemy_lat_col, ptolemy_lon_col, modern_lat_col, modern_lon_col, degree=2
+    filename,
+    ptolemy_lat_col,
+    ptolemy_lon_col,
+    modern_lat_col,
+    modern_lon_col,
+    degree=2,
+    output_path=None,
 ):
     """
     Fits a polynomial regression model to transform Ptolemaic coordinates into modern coordinates.
@@ -25,6 +33,7 @@ def fit_polynomial_model(
         modern_lat_col (str): Column name for modern latitude.
         modern_lon_col (str): Column name for modern longitude.
         degree (int): Degree of the polynomial to fit. Default is 2.
+        output_path (str): Path to save the fitted models. If None, models are not saved.
 
     Returns:
         tuple: Two scikit-learn pipelines, one for latitude and one for longitude.
@@ -45,6 +54,11 @@ def fit_polynomial_model(
     lat_model.fit(X, y_lat)
     lon_model.fit(X, y_lon)
 
+    # Save the models if output_path is provided
+    if output_path:
+        joblib.dump(lat_model, f"{output_path}_lat_model.pkl")
+        joblib.dump(lon_model, f"{output_path}_lon_model.pkl")
+
     return lat_model, lon_model
 
 
@@ -56,6 +70,7 @@ def fit_random_forest_model(
     modern_lon_col,
     n_estimators=100,
     random_state=42,
+    output_path=None,
 ):
     """
     Fits a Random Forest model to transform Ptolemaic coordinates into modern coordinates.
@@ -68,9 +83,10 @@ def fit_random_forest_model(
         modern_lon_col (str): Column name for modern longitude.
         n_estimators (int): Number of trees in the random forest. Default is 100.
         random_state (int): Random seed for reproducibility. Default is 42.
+        output_path (str): Path to save the fitted models. If None, models are not saved.
 
     Returns:
-        tuple: Two Random Forest models, one for latitude and one for longitude, and the DataFrame.
+        tuple: Two Random Forest models, one for latitude and one for longitude.
     """
     # Load the data
     df = pd.read_excel(filename)
@@ -87,6 +103,11 @@ def fit_random_forest_model(
     lat_model.fit(X, y_lat)
     lon_model.fit(X, y_lon)
 
+    # Save the models if output_path is provided
+    if output_path:
+        joblib.dump(lat_model, f"{output_path}_lat_model.pkl")
+        joblib.dump(lon_model, f"{output_path}_lon_model.pkl")
+
     return lat_model, lon_model
 
 
@@ -100,6 +121,7 @@ def fit_xgboost_model(
     learning_rate=0.1,
     max_depth=3,
     random_state=42,
+    output_path=None,
 ):
     """
     Fits an XGBoost model to transform Ptolemaic coordinates into modern coordinates.
@@ -114,9 +136,10 @@ def fit_xgboost_model(
         learning_rate (float): Learning rate for the model. Default is 0.1.
         max_depth (int): Maximum depth of the trees. Default is 3.
         random_state (int): Random seed for reproducibility. Default is 42.
+        output_path (str): Path to save the fitted models. If None, models are not saved.
 
     Returns:
-        tuple: Two XGBoost models, one for latitude and one for longitude, and the DataFrame.
+        tuple: Two XGBoost models, one for latitude and one for longitude.
     """
     # Load the data
     df = pd.read_excel(filename)
@@ -143,6 +166,11 @@ def fit_xgboost_model(
     lat_model.fit(X, y_lat)
     lon_model.fit(X, y_lon)
 
+    # Save the models if output_path is provided
+    if output_path:
+        joblib.dump(lat_model, f"{output_path}_lat_model.pkl")
+        joblib.dump(lon_model, f"{output_path}_lon_model.pkl")
+
     return lat_model, lon_model
 
 
@@ -159,7 +187,7 @@ def add_corrected_coordinates_and_plot(
     output_path=None,
 ):
     """
-    Adds corrected coordinates to the DataFrame and plots regression plots.
+    Adds corrected coordinates to the DataFrame and plots regression and residual plots.
 
     Args:
         filename (str): Path to the Excel file containing the data.
@@ -187,36 +215,58 @@ def add_corrected_coordinates_and_plot(
     df[corrected_lat_col] = lat_model.predict(X)
     df[corrected_lon_col] = lon_model.predict(X)
 
+    # Calculate residuals
+    df["Residual_Lat"] = df[modern_lat_col] - df[corrected_lat_col]
+    df["Residual_Lon"] = df[modern_lon_col] - df[corrected_lon_col]
+
     # Calculate R² scores
     r2_lat = lat_model.score(X, df[modern_lat_col])
     r2_lon = lon_model.score(X, df[modern_lon_col])
 
-    # Plot regression plots
-    fig, axes = plt.subplots(1, 2, figsize=(12, 6))
+    # Calculate MAE
+    mae_lat = mean_absolute_error(df[modern_lat_col], df[corrected_lat_col])
+    mae_lon = mean_absolute_error(df[modern_lon_col], df[corrected_lon_col])
+
+    # Plot regression and residual plots
+    fig, axes = plt.subplots(2, 2, figsize=(12, 12))
 
     # Latitude regression plot
-    axes[0].scatter(df[modern_lat_col], df[corrected_lat_col], alpha=0.7, color="blue")
-    axes[0].plot(
+    axes[0, 0].scatter(df[modern_lat_col], df[corrected_lat_col], alpha=0.7, color="blue")
+    axes[0, 0].plot(
         [df[modern_lat_col].min(), df[modern_lat_col].max()],
         [df[modern_lat_col].min(), df[modern_lat_col].max()],
         color="red",
         linestyle="--",
     )
-    axes[0].set_title(f"{model_name} Latitude Regression (R²={r2_lat:.2f})")
-    axes[0].set_xlabel("Actual Modern Latitude")
-    axes[0].set_ylabel("Predicted Modern Latitude")
+    axes[0, 0].set_title(f"{model_name} Latitude Regression (R²={r2_lat:.2f}, MAE={mae_lat:.2f})")
+    axes[0, 0].set_xlabel("Actual Modern Latitude")
+    axes[0, 0].set_ylabel("Predicted Modern Latitude")
 
     # Longitude regression plot
-    axes[1].scatter(df[modern_lon_col], df[corrected_lon_col], alpha=0.7, color="green")
-    axes[1].plot(
+    axes[0, 1].scatter(df[modern_lon_col], df[corrected_lon_col], alpha=0.7, color="green")
+    axes[0, 1].plot(
         [df[modern_lon_col].min(), df[modern_lon_col].max()],
         [df[modern_lon_col].min(), df[modern_lon_col].max()],
         color="red",
         linestyle="--",
     )
-    axes[1].set_title(f"{model_name} Longitude Regression (R²={r2_lon:.2f})")
-    axes[1].set_xlabel("Actual Modern Longitude")
-    axes[1].set_ylabel("Predicted Modern Longitude")
+    axes[0, 1].set_title(f"{model_name} Longitude Regression (R²={r2_lon:.2f}, MAE={mae_lon:.2f})")
+    axes[0, 1].set_xlabel("Actual Modern Longitude")
+    axes[0, 1].set_ylabel("Predicted Modern Longitude")
+
+    # Latitude residual plot
+    axes[1, 0].scatter(df[modern_lat_col], df["Residual_Lat"], alpha=0.7, color="purple")
+    axes[1, 0].axhline(0, color="red", linestyle="--")
+    axes[1, 0].set_title(f"{model_name} Latitude Residuals")
+    axes[1, 0].set_xlabel("Actual Modern Latitude")
+    axes[1, 0].set_ylabel("Residuals (Modern - Predicted)")
+
+    # Longitude residual plot
+    axes[1, 1].scatter(df[modern_lon_col], df["Residual_Lon"], alpha=0.7, color="orange")
+    axes[1, 1].axhline(0, color="red", linestyle="--")
+    axes[1, 1].set_title(f"{model_name} Longitude Residuals")
+    axes[1, 1].set_xlabel("Actual Modern Longitude")
+    axes[1, 1].set_ylabel("Residuals (Modern - Predicted)")
 
     plt.tight_layout()
     if output_path:
@@ -239,6 +289,7 @@ if __name__ == "__main__":
         modern_lat_col="Modern_Lat",
         modern_lon_col="Modern_Lon",
         degree=1,
+        output_path="out/1degree",
     )
     model_tuple_2degree = fit_polynomial_model(
         filename=file_path,
@@ -247,6 +298,7 @@ if __name__ == "__main__":
         modern_lat_col="Modern_Lat",
         modern_lon_col="Modern_Lon",
         degree=2,
+        output_path="out/2degree",
     )
     model_tuple_rf = fit_random_forest_model(
         filename=file_path,
@@ -256,6 +308,7 @@ if __name__ == "__main__":
         modern_lon_col="Modern_Lon",
         n_estimators=100,
         random_state=42,
+        output_path="out/rf",
     )
     model_tuple_xgb = fit_xgboost_model(
         filename=file_path,
@@ -267,6 +320,7 @@ if __name__ == "__main__":
         learning_rate=0.1,
         max_depth=3,
         random_state=42,
+        output_path="out/xgb",
     )
 
     # Add corrected coordinates and plot regression per model
