@@ -69,14 +69,16 @@ def plot_roman_cities(
 
 
 def plot_iberia_grid(
+    df,
     model_lat,
     model_lon,
     output_path,
     model_name="Model",
 ):
-    # Define the bounding box for the Iberian Peninsula
-    min_lon, max_lon = -10, 4
-    min_lat, max_lat = 36, 44
+    # Define the bounding box for the Iberian Peninsula in ptolemaic coordinates
+    # These values are approximate and should be adjusted based on the actual data from df (min and max lat/lon)
+    min_lon, max_lon = df["Ptolemy_Lon"].min(), df["Ptolemy_Lon"].max()
+    min_lat, max_lat = df["Ptolemy_Lat"].min(), df["Ptolemy_Lat"].max()
 
     # Create a grid of latitude and longitude
     lon_grid, lat_grid = np.meshgrid(
@@ -88,9 +90,16 @@ def plot_iberia_grid(
     lon_flat = lon_grid.flatten()
     lat_flat = lat_grid.flatten()
 
+    X = np.array([lat_flat, lon_flat]).transpose()
     # Apply the models to the grid
-    model_lat_values = model_lat(lat_flat, lon_flat)
-    model_lon_values = model_lon(lat_flat, lon_flat)
+    if model_lat is None:
+        model_lat_values = lat_flat
+    else:
+        model_lat_values = model_lat.predict(X)
+    if model_lon is None:
+        model_lon_values = lon_flat
+    else:
+        model_lon_values = model_lon.predict(X)
 
     # Create a GeoDataFrame for the model output
     grid_points = pd.DataFrame(
@@ -111,7 +120,7 @@ def plot_iberia_grid(
     spain_portugal = spain_portugal[spain_portugal["ADMIN"].isin(["Spain", "Portugal"])]
 
     # Filter to include only the Iberian Peninsula (exclude Atlantic islands)
-    iberian_bounds = box(min_lon, min_lat, max_lon, max_lat)
+    iberian_bounds = box(-10, 36, 4, 44)
     spain_portugal = spain_portugal.clip(iberian_bounds)
 
     # Plot
