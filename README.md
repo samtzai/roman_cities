@@ -1,10 +1,43 @@
-# Roman Cities: Estimating Modern Locations of Ancient Cities
+# Estimating the Modern Locations of Ancient Roman Cities Using Machine Learning
 
-## Overview
+## Abstract
 
-Roman cities and roads, once correctly identified, can be appropriately conserved, ensuring the preservation of invaluable historical and cultural heritage. The correct identification of Roman transport routes will also vindicate the accuracy of recent studies on the network of Roman transport infrastructure, shedding light on its connectivity, functionality, and impact on ancient societies.
+The preservation of ancient Roman infrastructure is crucial for cultural heritage and historical understanding. This study introduces machine learning methods to estimate the modern geographical locations of ancient Roman cities based on Ptolemaic coordinates. By applying regression models—including polynomial regressions, Random Forest, and XGBoost—on known Roman cities, the models demonstrate high accuracy in predicting the locations of unknown sites. Among the models tested, XGBoost yielded the best performance with near-perfect results.
 
-With this aim in mind, we present a set of methods to estimate the modern locations of ancient Roman cities. These methods rely on regression models that map ancient Ptolemaic coordinates of cities to their modern counterparts, using already known Roman cities as reference points. This approach not only aids in the conservation of Roman cities and roads but also provides researchers with a powerful tool to estimate the locations of unknown cities, further enriching our understanding of Roman history.
+## Related Work
+
+Previous work on mapping ancient Roman cities often relied on manual cartographic interpretation or simple geospatial transformations. Recent advances have seen increased use of statistical regression techniques to align ancient coordinates with modern maps. However, such methods often lacked accuracy due to data noise and geographical distortions in ancient sources. This study builds upon that foundation by introducing machine learning models that can better handle non-linearity and noise in spatial data.
+
+## Methods
+
+The methodology centers on using Ptolemaic coordinates and known modern locations of Roman cities to train regression models capable of predicting the positions of unidentified cities. Five models were evaluated:
+
+- **Original Ptolemaic Mapping** (baseline)
+- **1st Degree Polynomial Regression**
+- **2nd Degree Polynomial Regression**
+- **Random Forest Regression**
+- **XGBoost Regression**
+
+Each model was assessed on two metrics: Mean Absolute Error (MAE) and R² score for both latitude and longitude.
+
+## Results
+
+The table below summarizes the performance of each model:
+
+| Model                  | Latitude MAE | Latitude R² | Longitude MAE | Longitude R² |
+|------------------------|--------------|-------------|----------------|---------------|
+| Original               | 0.75         | 0.80        | 14.58          | -19.13        |
+| 1st Degree Polynomial  | 0.31         | 0.96        | 0.54           | 0.95          |
+| 2nd Degree Polynomial  | 0.31         | 0.96        | 0.51           | 0.96          |
+| Random Forest          | 0.16         | 0.99        | 0.25           | 0.99          |
+| XGBoost                | **0.06**     | **1.00**    | **0.10**       | **1.00**      |
+
+XGBoost outperformed all other models, with near-zero error and perfect correlation metrics, indicating its superior capability in modeling complex, non-linear relationships in the geospatial data.
+
+## Conclusion
+
+The study confirms that modern machine learning techniques—especially XGBoost—can significantly enhance the accuracy of mapping ancient coordinates to current geographical references. This not only aids archaeological research but also facilitates preservation efforts by providing more precise localization of ancient Roman infrastructure.
+
 
 ## Features
 

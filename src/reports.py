@@ -144,6 +144,10 @@ def generate_pdf_report(
                     c.drawString(70, y_position, f"Error loading regression plot: {e}")
                     y_position -= 20
 
+        # Add a page break before map plots
+        c.showPage()
+        y_position = height - 100
+
         # Add map plot
         if map_plots and model_name in map_plots:
             map_path = map_plots[model_name]
