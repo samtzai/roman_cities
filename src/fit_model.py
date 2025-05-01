@@ -9,7 +9,7 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Image
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_absolute_error  # Import MAE calculation
+from sklearn.metrics import mean_absolute_error, r2_score # Import MAE calculation
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import PolynomialFeatures
 from xgboost import XGBRegressor  # Import XGBoost Regressor
@@ -215,16 +215,21 @@ def add_corrected_coordinates_and_plot(
     X = df[[ptolemy_lat_col, ptolemy_lon_col]].values
 
     # Predict corrected coordinates
-    df[corrected_lat_col] = lat_model.predict(X)
-    df[corrected_lon_col] = lon_model.predict(X)
+    if lat_model is not None and lon_model is not None:
+        df[corrected_lat_col] = lat_model.predict(X)
+        df[corrected_lon_col] = lon_model.predict(X)
+    else:
+        df[corrected_lat_col] = df[ptolemy_lat_col]
+        df[corrected_lon_col] = df[ptolemy_lon_col]
+
 
     # Calculate residuals
     df["Residual_Lat"] = df[modern_lat_col] - df[corrected_lat_col]
     df["Residual_Lon"] = df[modern_lon_col] - df[corrected_lon_col]
 
     # Calculate R² scores
-    r2_lat = lat_model.score(X, df[modern_lat_col])
-    r2_lon = lon_model.score(X, df[modern_lon_col])
+    r2_lat = r2_score(df[modern_lat_col], df[corrected_lat_col])
+    r2_lon = r2_score(df[modern_lon_col], df[corrected_lon_col])
 
     # Calculate MAE
     mae_lat = mean_absolute_error(df[modern_lat_col], df[corrected_lat_col])
@@ -542,6 +547,37 @@ if __name__ == "__main__":
     mae_r2_scores = {}
     map_plots = {}
 
+    #Plot the original coordinates
+        
+    df_, scores = add_corrected_coordinates_and_plot(
+        df,
+        ptolemy_lat_col="Ptolemy_Lat",
+        ptolemy_lon_col="Ptolemy_Lon",
+        modern_lat_col="Modern_Lat",
+        modern_lon_col="Modern_Lon",
+        model_tuple=(None, None),
+        corrected_lat_col="Corrected_Lat_Original",
+        corrected_lon_col="Corrected_Lon_Original",
+        model_name="Original",
+        output_path="out/roman_cities_regression_original.png",
+    )
+    regression_plots["Original"] = "out/roman_cities_regression_original.png"
+    map_plots["Original"] = "out/roman_cities_map_Original.png"
+    mae_r2_scores["Original"] = scores
+    plot_roman_cities(
+        df,
+        output_path=map_plots["Original"],
+        modern_lat_col="Modern_Lat",
+        modern_lon_col="Modern_Lon",
+        ptolemy_lat_col="Corrected_Lat_Original",
+        ptolemy_lon_col="Corrected_Lon_Original",
+        city_col="City",
+        model_name="Original",
+    )
+
+
+
+    # Fit and plot for each model
     df, scores = add_corrected_coordinates_and_plot(
         df,
         ptolemy_lat_col="Ptolemy_Lat",
