@@ -1,9 +1,117 @@
 import joblib  # Import joblib for saving models
+import matplotlib.pyplot as plt
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, r2_score  # Import MAE calculation
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import PolynomialFeatures
 from xgboost import XGBRegressor  # Import XGBoost Regressor
+
+
+def add_corrected_coordinates_and_plot(
+    df,
+    ptolemy_lat_col,
+    ptolemy_lon_col,
+    modern_lat_col,
+    modern_lon_col,
+    model_tuple,
+    corrected_lat_col="Corrected_Lat",
+    corrected_lon_col="Corrected_Lon",
+    model_name="Model",
+    output_path=None,
+):
+    """
+    Adds corrected coordinates to the DataFrame and plots regression and residual plots.
+
+    Args:
+        filename (str): Path to the Excel file containing the data.
+        ptolemy_lat_col (str): Column name for Ptolemaic latitude.
+        ptolemy_lon_col (str): Column name for Ptolemaic longitude.
+        modern_lat_col (str): Column name for modern latitude.
+        modern_lon_col (str): Column name for modern longitude.
+        model_tuple (tuple): Tuple containing the latitude and longitude models.
+        corrected_lat_col (str): Column name for corrected latitude. Default is "Corrected_Lat".
+        corrected_lon_col (str): Column name for corrected longitude. Default is "Corrected_Lon".
+        model_name (str): Name of the model used for the transformation. Default is "Model".
+        output_path (str): Path to save the regression plot. If None, the plot is shown.
+
+    Returns:
+        tuple: Updated DataFrame, MAE and R² scores for latitude and longitude.
+    """
+    # Load the data
+    lat_model, lon_model = model_tuple
+
+    # Extract Ptolemaic coordinates
+    X = df[[ptolemy_lat_col, ptolemy_lon_col]].values
+
+    # Predict corrected coordinates
+    if lat_model is not None and lon_model is not None:
+        df[corrected_lat_col] = lat_model.predict(X)
+        df[corrected_lon_col] = lon_model.predict(X)
+    else:
+        df[corrected_lat_col] = df[ptolemy_lat_col]
+        df[corrected_lon_col] = df[ptolemy_lon_col]
+
+    # Calculate residuals
+    df["Residual_Lat"] = df[modern_lat_col] - df[corrected_lat_col]
+    df["Residual_Lon"] = df[modern_lon_col] - df[corrected_lon_col]
+
+    # Calculate R² scores
+    r2_lat = r2_score(df[modern_lat_col], df[corrected_lat_col])
+    r2_lon = r2_score(df[modern_lon_col], df[corrected_lon_col])
+
+    # Calculate MAE
+    mae_lat = mean_absolute_error(df[modern_lat_col], df[corrected_lat_col])
+    mae_lon = mean_absolute_error(df[modern_lon_col], df[corrected_lon_col])
+
+    # Plot regression and residual plots
+    fig, axes = plt.subplots(2, 2, figsize=(12, 12))
+
+    # Latitude regression plot
+    axes[0, 0].scatter(df[modern_lat_col], df[corrected_lat_col], alpha=0.7, color="blue")
+    axes[0, 0].plot(
+        [df[modern_lat_col].min(), df[modern_lat_col].max()],
+        [df[modern_lat_col].min(), df[modern_lat_col].max()],
+        color="red",
+        linestyle="--",
+    )
+    axes[0, 0].set_title(f"{model_name} Latitude Regression (R²={r2_lat:.2f}, MAE={mae_lat:.2f})")
+    axes[0, 0].set_xlabel("Actual Modern Latitude")
+    axes[0, 0].set_ylabel("Predicted Modern Latitude")
+
+    # Longitude regression plot
+    axes[0, 1].scatter(df[modern_lon_col], df[corrected_lon_col], alpha=0.7, color="green")
+    axes[0, 1].plot(
+        [df[modern_lon_col].min(), df[modern_lon_col].max()],
+        [df[modern_lon_col].min(), df[modern_lon_col].max()],
+        color="red",
+        linestyle="--",
+    )
+    axes[0, 1].set_title(f"{model_name} Longitude Regression (R²={r2_lon:.2f}, MAE={mae_lon:.2f})")
+    axes[0, 1].set_xlabel("Actual Modern Longitude")
+    axes[0, 1].set_ylabel("Predicted Modern Longitude")
+
+    # Latitude residual plot
+    axes[1, 0].scatter(df[modern_lat_col], df["Residual_Lat"], alpha=0.7, color="purple")
+    axes[1, 0].axhline(0, color="red", linestyle="--")
+    axes[1, 0].set_title(f"{model_name} Latitude Residuals")
+    axes[1, 0].set_xlabel("Actual Modern Latitude")
+    axes[1, 0].set_ylabel("Residuals (Modern - Predicted)")
+
+    # Longitude residual plot
+    axes[1, 1].scatter(df[modern_lon_col], df["Residual_Lon"], alpha=0.7, color="orange")
+    axes[1, 1].axhline(0, color="red", linestyle="--")
+    axes[1, 1].set_title(f"{model_name} Longitude Residuals")
+    axes[1, 1].set_xlabel("Actual Modern Longitude")
+    axes[1, 1].set_ylabel("Residuals (Modern - Predicted)")
+
+    plt.tight_layout()
+    if output_path:
+        plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    else:
+        plt.show()
+
+    return df, {"MAE_Lat": mae_lat, "R2_Lat": r2_lat, "MAE_Lon": mae_lon, "R2_Lon": r2_lon}
 
 
 def fit_polynomial_model(
