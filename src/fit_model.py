@@ -5,7 +5,7 @@ import pandas as pd
 from sklearn.metrics import mean_absolute_error, r2_score  # Import MAE calculation
 
 from .models import fit_polynomial_model, fit_random_forest_model, fit_xgboost_model
-from .plot_maps import plot_roman_cities
+from .plot_maps import plot_iberia_grid, plot_roman_cities
 from .reports import generate_pdf_report
 
 
@@ -300,15 +300,34 @@ if __name__ == "__main__":
         model_name="XGBoost",
     )
 
+    # Generate Iberian grid maps for each model
+    grid_plots = {}
+    for model_name, model_tuple in [
+        ("1st Degree Polynomial", model_tuple_1degree),
+        ("2nd Degree Polynomial", model_tuple_2degree),
+        ("Random Forest", model_tuple_rf),
+        ("XGBoost", model_tuple_xgb),
+    ]:
+        grid_output_path = f"out/iberia_grid_{model_name.replace(' ', '_').lower()}.png"
+        plot_iberia_grid(
+            df,
+            model_lat=model_tuple[0],
+            model_lon=model_tuple[1],
+            output_path=grid_output_path,
+            model_name=model_name,
+        )
+        grid_plots[model_name] = grid_output_path
+
     # save df with corrected coordinates
     df.to_excel("out/roman_cities_corrected_coordinates.xlsx", index=False)
 
-    # Generate PDF report
+    # Generate PDF report with grid plots included
     report_path = generate_pdf_report(
         output_dir="out",
         report_filename="model_results_report.pdf",
         regression_plots=regression_plots,
         map_plots=map_plots,
+        grid_plots=grid_plots,  # Pass the grid plots here
         mae_r2_scores=mae_r2_scores,
     )
     print(f"PDF report generated at {report_path}")
