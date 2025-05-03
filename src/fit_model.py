@@ -87,6 +87,15 @@ if __name__ == "__main__":
             degree=2,
             output_path="out/2degree",
         ),
+        "3nd Degree Polynomial": fit_polynomial_model(
+            df,
+            ptolemy_lat_col="Ptolemy_Lat",
+            ptolemy_lon_col="Ptolemy_Lon",
+            modern_lat_col="Modern_Lat",
+            modern_lon_col="Modern_Lon",
+            degree=3,
+            output_path="out/3degree",
+        ),
         "Random Forest": fit_random_forest_model(
             df,
             ptolemy_lat_col="Ptolemy_Lat",
