@@ -4,6 +4,26 @@ import numpy as np
 import pandas as pd
 from shapely.geometry import LineString, box
 
+def convert_coordinates(df, lat_col, lon_col,projected_col_lat, projected_col_lon, epsg=4326):
+    """
+    Convert latitude and longitude columns to a GeoDataFrame.
+    and create a new columnt with the projected coordinates.
+    Args:
+        df (pd.DataFrame): DataFrame containing latitude and longitude columns.
+        lat_col (str): Name of the latitude column.
+        lon_col (str): Name of the longitude column.
+        epsg (int): EPSG code for the coordinate reference system. Default is 4326 (WGS84).
+    """
+    # Create a GeoDataFrame from the DataFrame
+    gdf = gpd.GeoDataFrame(
+        df, geometry=gpd.points_from_xy(df[lon_col], df[lat_col]), crs=f"EPSG:{epsg}"
+    )
+    # Project the coordinates to a new CRS (e.g., EPSG:3035 for Europe)
+    gdf = gdf.to_crs(epsg=epsg)
+    # Create a new column with the projected coordinates in two columns with same name
+    gdf[projected_col_lat] = gdf.geometry.y
+    gdf[projected_col_lon] = gdf.geometry.x
+    return gdf
 
 def plot_roman_cities(
     df,
@@ -14,6 +34,7 @@ def plot_roman_cities(
     ptolemy_lon_col,
     city_col,
     model_name="Model",
+    use_projected_coordinates=False,
 ):
     # Load Excel file
     # df = pd.read_excel(filename)
@@ -25,11 +46,15 @@ def plot_roman_cities(
     gdf_modern = gpd.GeoDataFrame(
         df, geometry=gpd.points_from_xy(df[modern_lon_col], df[modern_lat_col])
     )
+    # if not use_projected_coordinates:
+    #     gdf_modern.set_crs(epsg=4326, inplace=True)
     gdf_modern.set_crs(epsg=4326, inplace=True)
 
     gdf_ptolemy = gpd.GeoDataFrame(
         df, geometry=gpd.points_from_xy(df[ptolemy_lon_col], df[ptolemy_lat_col])
     )
+    # if not use_projected_coordinates:
+    #     gdf_ptolemy.set_crs(epsg=4326, inplace=True)
     gdf_ptolemy.set_crs(epsg=4326, inplace=True)
 
     # Load a more detailed map of Spain and Portugal
@@ -74,6 +99,7 @@ def plot_iberia_grid(
     model_lon,
     output_path,
     model_name="Model",
+    use_projected_coordinates=False,
 ):
     # Define the bounding box for the Iberian Peninsula in ptolemaic coordinates
     min_lon, max_lon = df["Ptolemy_Lon"].min(), df["Ptolemy_Lon"].max()
@@ -110,8 +136,9 @@ def plot_iberia_grid(
     gdf_grid = gpd.GeoDataFrame(
         grid_points, geometry=gpd.points_from_xy(grid_points["Model_Lon"], grid_points["Model_Lat"])
     )
+    # if not use_projected_coordinates:
+    #     gdf_grid.set_crs(epsg=4326, inplace=True)
     gdf_grid.set_crs(epsg=4326, inplace=True)
-
     # Create grid lines
     grid_lines = []
     for i in range(100):  # Iterate over rows
