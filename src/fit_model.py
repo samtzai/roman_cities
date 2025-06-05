@@ -162,6 +162,42 @@ if __name__ == "__main__":
     # Save corrected coordinates
     df.to_excel("out/roman_cities_corrected_coordinates.xlsx", index=False)
 
+
+    # Test the function with these ptolemaic coordinates with all the models and print them
+    # 1. Long 10,25 lat 43,42
+    # 2. 11,33 y 40,83
+    # 3. 10,33 y 41,33
+    # 4. 10,83 y 39,92
+
+
+    test_coordinates = [
+        # (43.42, 10.25),
+        # (40.83, 11.33),
+        # (41.33, 10.33),
+        # (39.92, 10.83),
+        (37.41, 12.00),
+        (42.50, 10.50),
+    ]
+
+
+    for model_name, model_tuple in models.items():
+        for lat, lon in test_coordinates:
+            if model_tuple[0] is not None:
+                corrected_lat = model_tuple[0].predict([[lat, lon]])[0]
+            else:
+                corrected_lat = lat
+            if model_tuple[1] is not None:
+                corrected_lon = model_tuple[1].predict([[lat, lon]])[0]
+            else:
+                corrected_lon = lon
+            print(
+                f"Model: {model_name}, Input Coordinates: ({lat}, {lon}), Corrected Coordinates: ({corrected_lat}, {corrected_lon})"
+            )
+    # Save the dataframe with corrected coordinates into a new Excel file
+
+
+
+
     # Generate PDF report
     report_path = generate_pdf_report(
         output_dir="out",
