@@ -4,7 +4,7 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, r2_score  # Import MAE calculation
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import PolynomialFeatures
+from sklearn.preprocessing import PolynomialFeatures, SplineTransformer
 from xgboost import XGBRegressor  # Import XGBoost Regressor
 
 
@@ -263,6 +263,58 @@ def fit_xgboost_model(
         random_state=random_state,
     )
 
+    lat_model.fit(X, y_lat)
+    lon_model.fit(X, y_lon)
+
+    # Save the models if output_path is provided
+    if output_path:
+        joblib.dump(lat_model, f"{output_path}_lat_model.pkl")
+        joblib.dump(lon_model, f"{output_path}_lon_model.pkl")
+
+    return lat_model, lon_model
+
+
+def fit_spline_model(
+    df,
+    ptolemy_lat_col,
+    ptolemy_lon_col,
+    modern_lat_col,
+    modern_lon_col,
+    n_knots=5,
+    degree=3,
+    output_path=None,
+):
+    """
+    Fits a spline regression model to transform Ptolemaic coordinates into modern coordinates.
+
+    Args:
+        df (pd.DataFrame): DataFrame containing the data.
+        ptolemy_lat_col (str): Column name for Ptolemaic latitude.
+        ptolemy_lon_col (str): Column name for Ptolemaic longitude.
+        modern_lat_col (str): Column name for modern latitude.
+        modern_lon_col (str): Column name for modern longitude.
+        n_knots (int): Number of knots for the spline transformer. Default is 5.
+        degree (int): Degree of the spline. Default is 3 (cubic).
+        output_path (str): Path to save the fitted models. If None, models are not saved.
+
+    Returns:
+        tuple: Two scikit-learn pipelines, one for latitude and one for longitude.
+    """
+    X = df[[ptolemy_lat_col, ptolemy_lon_col]].values
+    y_lat = df[modern_lat_col].values
+    y_lon = df[modern_lon_col].values
+
+    # Create spline regression pipelines
+    lat_model = make_pipeline(
+        SplineTransformer(n_knots=n_knots, degree=degree, include_bias=False),
+        LinearRegression(),
+    )
+    lon_model = make_pipeline(
+        SplineTransformer(n_knots=n_knots, degree=degree, include_bias=False),
+        LinearRegression(),
+    )
+
+    # Fit the models
     lat_model.fit(X, y_lat)
     lon_model.fit(X, y_lon)
 

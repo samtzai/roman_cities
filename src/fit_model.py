@@ -6,6 +6,7 @@ from .models import (
     add_corrected_coordinates_and_plot,
     fit_polynomial_model,
     fit_random_forest_model,
+    fit_spline_model,
     fit_xgboost_model,
 )
 from .plot_maps import plot_iberia_grid, plot_roman_cities
@@ -118,6 +119,16 @@ if __name__ == "__main__":
             random_state=42,
             output_path="out/xgb",
         ),
+        "Spline": fit_spline_model(
+            df,
+            ptolemy_lat_col="Ptolemy_Lat",
+            ptolemy_lon_col="Ptolemy_Lon",
+            modern_lat_col="Modern_Lat",
+            modern_lon_col="Modern_Lon",
+            n_knots=5,
+            degree=3,
+            output_path="out/spline",
+        ),
     }
 
     # Add corrected coordinates and plot regression per model
@@ -162,13 +173,11 @@ if __name__ == "__main__":
     # Save corrected coordinates
     df.to_excel("out/roman_cities_corrected_coordinates.xlsx", index=False)
 
-
     # Test the function with these ptolemaic coordinates with all the models and print them
     # 1. Long 10,25 lat 43,42
     # 2. 11,33 y 40,83
     # 3. 10,33 y 41,33
     # 4. 10,83 y 39,92
-
 
     test_coordinates = [
         # (43.42, 10.25),
@@ -178,7 +187,6 @@ if __name__ == "__main__":
         (37.41, 12.00),
         (42.50, 10.50),
     ]
-
 
     for model_name, model_tuple in models.items():
         for lat, lon in test_coordinates:
@@ -194,9 +202,6 @@ if __name__ == "__main__":
                 f"Model: {model_name}, Input Coordinates: ({lat}, {lon}), Corrected Coordinates: ({corrected_lat}, {corrected_lon})"
             )
     # Save the dataframe with corrected coordinates into a new Excel file
-
-
-
 
     # Generate PDF report
     report_path = generate_pdf_report(
