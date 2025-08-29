@@ -155,7 +155,7 @@ def plot_iberia_grid(
 
 
 if __name__ == "__main__":
-    file_path = "data/roman_cities.xlsx"  # Replace with your file path
+    file_path = "data/roman_cities_93_curated.xlsx"  # Replace with your file path
     df = pd.read_excel(file_path)
     plot_roman_cities(
         df,
