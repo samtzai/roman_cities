@@ -2,6 +2,7 @@ import geopandas as gpd
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.interpolate import griddata
 from shapely.geometry import LineString, box
 
 
@@ -184,7 +185,8 @@ def plot_error_heatmaps(
     model_name="Model",
 ):
     """
-    Plot two heatmaps showing latitude and longitude errors over the Iberian Peninsula.
+    Plot two heatmaps showing latitude and longitude errors over the Iberian Peninsula
+    with interpolation mesh/grid.
     
     Parameters:
     - df: DataFrame containing the city data
@@ -211,66 +213,101 @@ def plot_error_heatmaps(
     iberian_bounds = box(-10, 36, 4, 44)
     spain_portugal = spain_portugal.clip(iberian_bounds)
     
-    # Create scatter plots for errors with color mapping
-    # Latitude Error Heatmap
-    fig, ax = plt.subplots(figsize=(12, 12))
-    spain_portugal.plot(ax=ax, color="lightgray", edgecolor="black")
+    # Create interpolation grid
+    # Define grid bounds based on data extent
+    lon_min, lon_max = df[modern_lon_col].min() - 1, df[modern_lon_col].max() + 1
+    lat_min, lat_max = df[modern_lat_col].min() - 1, df[modern_lat_col].max() + 1
     
+    # Create a regular grid for interpolation
+    grid_resolution = 100  # Number of grid points along each axis
+    lon_grid = np.linspace(lon_min, lon_max, grid_resolution)
+    lat_grid = np.linspace(lat_min, lat_max, grid_resolution)
+    lon_mesh, lat_mesh = np.meshgrid(lon_grid, lat_grid)
+    
+    # Prepare data for interpolation
+    points = np.column_stack((df[modern_lon_col].values, df[modern_lat_col].values))
+    
+    # Interpolate latitude errors
+    lat_errors_interpolated = griddata(
+        points, lat_errors.values, (lon_mesh, lat_mesh), method='cubic', fill_value=0
+    )
+    
+    # Interpolate longitude errors
+    lon_errors_interpolated = griddata(
+        points, lon_errors.values, (lon_mesh, lat_mesh), method='cubic', fill_value=0
+    )
+    
+    # Latitude Error Heatmap with interpolation
+    fig, ax = plt.subplots(figsize=(12, 12))
+    spain_portugal.plot(ax=ax, color="lightgray", edgecolor="black", alpha=0.8)
+    
+    # Plot interpolated surface
+    contour_lat = ax.contourf(lon_mesh, lat_mesh, lat_errors_interpolated, 
+                             levels=20, cmap='RdBu_r', alpha=0.7, extend='both')
+    
+    # Add original data points
     scatter_lat = ax.scatter(
         df[modern_lon_col], 
         df[modern_lat_col], 
         c=lat_errors, 
         cmap='RdBu_r', 
-        s=100, 
-        alpha=0.7,
+        s=80, 
+        alpha=0.9,
         edgecolors='black',
-        linewidth=0.5
+        linewidth=1,
+        zorder=5
     )
     
     # Add colorbar for latitude errors
-    cbar_lat = plt.colorbar(scatter_lat, ax=ax, shrink=0.8)
+    cbar_lat = plt.colorbar(contour_lat, ax=ax, shrink=0.8)
     cbar_lat.set_label('Latitude Error (Ptolemaic - Modern)', rotation=270, labelpad=20)
     
-    # Label each city
-    for i, (x, y, name) in enumerate(zip(df[modern_lon_col], df[modern_lat_col], df[city_col])):
-        ax.text(x + 0.05, y + 0.05, name, fontsize=8, color="black", 
-                bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.7))
-    
-    plt.title(f"Latitude Error Heatmap - Roman Cities in Iberian Peninsula\nModel: {model_name}")
+    plt.title(f"Latitude Error Heatmap with Interpolation - Roman Cities in Iberian Peninsula\nModel: {model_name}")
     plt.xlabel("Longitude")
     plt.ylabel("Latitude")
     plt.grid(True, alpha=0.3)
+    
+    # Set plot limits to focus on data area
+    ax.set_xlim(lon_min, lon_max)
+    ax.set_ylim(lat_min, lat_max)
+    
     plt.savefig(output_path_lat, dpi=300, bbox_inches="tight")
     plt.show()
     
-    # Longitude Error Heatmap
+    # Longitude Error Heatmap with interpolation
     fig, ax = plt.subplots(figsize=(12, 12))
-    spain_portugal.plot(ax=ax, color="lightgray", edgecolor="black")
+    spain_portugal.plot(ax=ax, color="lightgray", edgecolor="black", alpha=0.8)
     
+    # Plot interpolated surface
+    contour_lon = ax.contourf(lon_mesh, lat_mesh, lon_errors_interpolated, 
+                             levels=20, cmap='RdBu_r', alpha=0.7, extend='both')
+    
+    # Add original data points
     scatter_lon = ax.scatter(
         df[modern_lon_col], 
         df[modern_lat_col], 
         c=lon_errors, 
         cmap='RdBu_r', 
-        s=100, 
-        alpha=0.7,
+        s=80, 
+        alpha=0.9,
         edgecolors='black',
-        linewidth=0.5
+        linewidth=1,
+        zorder=5
     )
     
     # Add colorbar for longitude errors
-    cbar_lon = plt.colorbar(scatter_lon, ax=ax, shrink=0.8)
+    cbar_lon = plt.colorbar(contour_lon, ax=ax, shrink=0.8)
     cbar_lon.set_label('Longitude Error (Ptolemaic - Modern)', rotation=270, labelpad=20)
     
-    # Label each city
-    for i, (x, y, name) in enumerate(zip(df[modern_lon_col], df[modern_lat_col], df[city_col])):
-        ax.text(x + 0.05, y + 0.05, name, fontsize=8, color="black", 
-                bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.7))
-    
-    plt.title(f"Longitude Error Heatmap - Roman Cities in Iberian Peninsula\nModel: {model_name}")
+    plt.title(f"Longitude Error Heatmap with Interpolation - Roman Cities in Iberian Peninsula\nModel: {model_name}")
     plt.xlabel("Longitude")
     plt.ylabel("Latitude")
     plt.grid(True, alpha=0.3)
+    
+    # Set plot limits to focus on data area
+    ax.set_xlim(lon_min, lon_max)
+    ax.set_ylim(lat_min, lat_max)
+    
     plt.savefig(output_path_lon, dpi=300, bbox_inches="tight")
     plt.show()
 
