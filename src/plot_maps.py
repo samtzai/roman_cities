@@ -67,17 +67,31 @@ def plot_roman_cities(
     plt.grid(True)
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
     plt.show()
+    plt.close()  # Close the figure to free memory
     
     # Generate error heatmaps
     # Create output paths for heatmaps based on the main output path
     base_path = output_path.rsplit('.', 1)[0]  # Remove file extension
     lat_heatmap_path = f"{base_path}_lat_error_heatmap.png"
     lon_heatmap_path = f"{base_path}_lon_error_heatmap.png"
+    error_vectors_path = f"{base_path}_error_vectors.png"
     
     plot_error_heatmaps(
         df=df,
         output_path_lat=lat_heatmap_path,
         output_path_lon=lon_heatmap_path,
+        modern_lat_col=modern_lat_col,
+        modern_lon_col=modern_lon_col,
+        ptolemy_lat_col=ptolemy_lat_col,
+        ptolemy_lon_col=ptolemy_lon_col,
+        city_col=city_col,
+        model_name=model_name
+    )
+    
+    # Generate error vector plot
+    plot_error_vectors(
+        df=df,
+        output_path=error_vectors_path,
         modern_lat_col=modern_lat_col,
         modern_lon_col=modern_lon_col,
         ptolemy_lat_col=ptolemy_lat_col,
@@ -171,6 +185,7 @@ def plot_iberia_grid(
     plt.grid(True)
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
     plt.show()
+    plt.close()  # Close the figure to free memory
 
 
 def plot_error_heatmaps(
@@ -273,6 +288,7 @@ def plot_error_heatmaps(
     
     plt.savefig(output_path_lat, dpi=300, bbox_inches="tight")
     plt.show()
+    plt.close()  # Close the figure to free memory
     
     # Longitude Error Heatmap with interpolation
     fig, ax = plt.subplots(figsize=(12, 12))
@@ -310,6 +326,150 @@ def plot_error_heatmaps(
     
     plt.savefig(output_path_lon, dpi=300, bbox_inches="tight")
     plt.show()
+    plt.close()  # Close the figure to free memory
+
+
+def plot_error_vectors(
+    df,
+    output_path,
+    modern_lat_col,
+    modern_lon_col,
+    ptolemy_lat_col,
+    ptolemy_lon_col,
+    city_col,
+    model_name="Model",
+    scale_factor=1.0,
+    arrow_scale=None,
+):
+    """
+    Plot error vectors showing the direction and magnitude of coordinate errors
+    over the Iberian Peninsula, similar to MATLAB's quiver function.
+    
+    Parameters:
+    - df: DataFrame containing the city data
+    - output_path: Path to save the error vector plot
+    - modern_lat_col: Column name for modern latitude
+    - modern_lon_col: Column name for modern longitude
+    - ptolemy_lat_col: Column name for Ptolemaic latitude
+    - ptolemy_lon_col: Column name for Ptolemaic longitude
+    - city_col: Column name for city names
+    - model_name: Name of the model for the title
+    - scale_factor: Factor to scale arrow lengths (default 1.0)
+    - arrow_scale: If None, will be automatically calculated
+    """
+    # Calculate error vectors
+    lat_errors = df[ptolemy_lat_col] - df[modern_lat_col]
+    lon_errors = df[ptolemy_lon_col] - df[modern_lon_col]
+    
+    # Calculate error magnitudes for coloring
+    error_magnitudes = np.sqrt(lat_errors**2 + lon_errors**2)
+    
+    # Load a more detailed map of Spain and Portugal
+    spain_portugal = gpd.read_file(
+        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson"
+    )
+    spain_portugal = spain_portugal[spain_portugal["ADMIN"].isin(["Spain", "Portugal"])]
+
+    # Filter to include only the Iberian Peninsula (exclude Atlantic islands)
+    iberian_bounds = box(-10, 36, 4, 44)
+    spain_portugal = spain_portugal.clip(iberian_bounds)
+    
+    # Create the plot
+    fig, ax = plt.subplots(figsize=(14, 12))
+    spain_portugal.plot(ax=ax, color="lightgray", edgecolor="black", alpha=0.8)
+    
+    # Automatically calculate arrow scale if not provided
+    if arrow_scale is None:
+        # Calculate a reasonable scale based on the data extent and error magnitudes
+        lon_range = df[modern_lon_col].max() - df[modern_lon_col].min()
+        lat_range = df[modern_lat_col].max() - df[modern_lat_col].min()
+        plot_extent = max(lon_range, lat_range)
+        max_error = error_magnitudes.max()
+        arrow_scale = plot_extent / (max_error * 10)  # Scale so largest arrow is ~1/10 of plot extent
+    
+    # Apply scale factor
+    arrow_scale *= scale_factor
+    
+    # Plot error vectors using quiver
+    quiver = ax.quiver(
+        df[modern_lon_col],          # x positions (modern coordinates)
+        df[modern_lat_col],          # y positions (modern coordinates)
+        lon_errors * arrow_scale,    # x components of error vectors
+        lat_errors * arrow_scale,    # y components of error vectors
+        error_magnitudes,            # color values (magnitude)
+        cmap='plasma',               # colormap
+        scale=1,                     # since we pre-scaled, use scale=1
+        scale_units='xy',
+        angles='xy',
+        alpha=0.8,
+        width=0.003,
+        headwidth=3,
+        headlength=4,
+        zorder=5
+    )
+    
+    # Add points at the modern coordinates for reference
+    ax.scatter(
+        df[modern_lon_col], 
+        df[modern_lat_col], 
+        c='white', 
+        s=30, 
+        alpha=0.9,
+        edgecolors='black',
+        linewidth=1,
+        zorder=6,
+        label='Modern Coordinates'
+    )
+    
+    # Add colorbar for error magnitudes
+    cbar = plt.colorbar(quiver, ax=ax, shrink=0.8)
+    cbar.set_label('Error Magnitude (degrees)', rotation=270, labelpad=20)
+    
+    # Add city labels (optional, might be crowded)
+    for x, y, name in zip(df[modern_lon_col], df[modern_lat_col], df[city_col]):
+        ax.text(x + 0.05, y + 0.05, name, fontsize=7, color="black", 
+                bbox=dict(boxstyle="round,pad=0.2", facecolor="white", alpha=0.7))
+    
+    # Add a reference arrow to show scale
+    max_error_idx = error_magnitudes.idxmax()
+    ref_lon = df[modern_lon_col].min() + 0.1 * (df[modern_lon_col].max() - df[modern_lon_col].min())
+    ref_lat = df[modern_lat_col].min() + 0.1 * (df[modern_lat_col].max() - df[modern_lat_col].min())
+    ref_error = error_magnitudes.max()
+    
+    ax.quiver(
+        ref_lon, ref_lat,
+        ref_error * arrow_scale, 0,
+        color='red', scale=1, scale_units='xy', angles='xy',
+        width=0.005, headwidth=3, headlength=4, zorder=7
+    )
+    ax.text(ref_lon, ref_lat - 0.3, f'Max Error: {ref_error:.3f}°', 
+            fontsize=10, color='red', weight='bold',
+            bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
+    
+    plt.title(f"Coordinate Error Vectors - Roman Cities in Iberian Peninsula\nModel: {model_name}\n"
+              f"Arrows show direction and magnitude of Ptolemaic vs Modern coordinate differences")
+    plt.xlabel("Longitude")
+    plt.ylabel("Latitude")
+    plt.legend(loc='upper right')
+    plt.grid(True, alpha=0.3)
+    
+    # Set plot limits to focus on data area with some padding
+    lon_padding = 0.5
+    lat_padding = 0.5
+    ax.set_xlim(df[modern_lon_col].min() - lon_padding, df[modern_lon_col].max() + lon_padding)
+    ax.set_ylim(df[modern_lat_col].min() - lat_padding, df[modern_lat_col].max() + lat_padding)
+    
+    plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    plt.show()
+    plt.close()  # Close the figure to free memory
+    
+    # Print some statistics
+    print(f"\nError Vector Statistics for {model_name}:")
+    print(f"Maximum error magnitude: {error_magnitudes.max():.4f} degrees")
+    print(f"Mean error magnitude: {error_magnitudes.mean():.4f} degrees")
+    print(f"Standard deviation: {error_magnitudes.std():.4f} degrees")
+    print(f"Maximum latitude error: {lat_errors.abs().max():.4f} degrees")
+    print(f"Maximum longitude error: {lon_errors.abs().max():.4f} degrees")
 
 
 if __name__ == "__main__":
