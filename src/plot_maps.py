@@ -52,7 +52,7 @@ def plot_roman_cities(
     gdf_modern.plot(ax=ax, color="blue", markersize=80, alpha=0.9, 
                    edgecolors='black', linewidth=1, label="Modern Coordinates")
     gdf_ptolemy.plot(ax=ax, color="red", markersize=80, marker="x", alpha=0.9,
-                    markeredgewidth=2, markeredgecolor='black', label="Ptolemaic Coordinates")
+                    edgecolors='black', linewidth=2, label="Ptolemaic Coordinates")
 
     # Label each city with enhanced styling
     for x, y, name in zip(gdf_modern.geometry.x, gdf_modern.geometry.y, df[city_col]):
