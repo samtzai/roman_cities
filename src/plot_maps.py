@@ -66,6 +66,24 @@ def plot_roman_cities(
     plt.grid(True)
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
     plt.show()
+    
+    # Generate error heatmaps
+    # Create output paths for heatmaps based on the main output path
+    base_path = output_path.rsplit('.', 1)[0]  # Remove file extension
+    lat_heatmap_path = f"{base_path}_lat_error_heatmap.png"
+    lon_heatmap_path = f"{base_path}_lon_error_heatmap.png"
+    
+    plot_error_heatmaps(
+        df=df,
+        output_path_lat=lat_heatmap_path,
+        output_path_lon=lon_heatmap_path,
+        modern_lat_col=modern_lat_col,
+        modern_lon_col=modern_lon_col,
+        ptolemy_lat_col=ptolemy_lat_col,
+        ptolemy_lon_col=ptolemy_lon_col,
+        city_col=city_col,
+        model_name=model_name
+    )
 
 
 def plot_iberia_grid(
@@ -151,6 +169,109 @@ def plot_iberia_grid(
     plt.ylabel("Latitude")
     plt.grid(True)
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    plt.show()
+
+
+def plot_error_heatmaps(
+    df,
+    output_path_lat,
+    output_path_lon,
+    modern_lat_col,
+    modern_lon_col,
+    ptolemy_lat_col,
+    ptolemy_lon_col,
+    city_col,
+    model_name="Model",
+):
+    """
+    Plot two heatmaps showing latitude and longitude errors over the Iberian Peninsula.
+    
+    Parameters:
+    - df: DataFrame containing the city data
+    - output_path_lat: Path to save the latitude error heatmap
+    - output_path_lon: Path to save the longitude error heatmap
+    - modern_lat_col: Column name for modern latitude
+    - modern_lon_col: Column name for modern longitude
+    - ptolemy_lat_col: Column name for Ptolemaic latitude
+    - ptolemy_lon_col: Column name for Ptolemaic longitude
+    - city_col: Column name for city names
+    - model_name: Name of the model for the title
+    """
+    # Calculate errors
+    lat_errors = df[ptolemy_lat_col] - df[modern_lat_col]
+    lon_errors = df[ptolemy_lon_col] - df[modern_lon_col]
+    
+    # Load a more detailed map of Spain and Portugal
+    spain_portugal = gpd.read_file(
+        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson"
+    )
+    spain_portugal = spain_portugal[spain_portugal["ADMIN"].isin(["Spain", "Portugal"])]
+
+    # Filter to include only the Iberian Peninsula (exclude Atlantic islands)
+    iberian_bounds = box(-10, 36, 4, 44)
+    spain_portugal = spain_portugal.clip(iberian_bounds)
+    
+    # Create scatter plots for errors with color mapping
+    # Latitude Error Heatmap
+    fig, ax = plt.subplots(figsize=(12, 12))
+    spain_portugal.plot(ax=ax, color="lightgray", edgecolor="black")
+    
+    scatter_lat = ax.scatter(
+        df[modern_lon_col], 
+        df[modern_lat_col], 
+        c=lat_errors, 
+        cmap='RdBu_r', 
+        s=100, 
+        alpha=0.7,
+        edgecolors='black',
+        linewidth=0.5
+    )
+    
+    # Add colorbar for latitude errors
+    cbar_lat = plt.colorbar(scatter_lat, ax=ax, shrink=0.8)
+    cbar_lat.set_label('Latitude Error (Ptolemaic - Modern)', rotation=270, labelpad=20)
+    
+    # Label each city
+    for i, (x, y, name) in enumerate(zip(df[modern_lon_col], df[modern_lat_col], df[city_col])):
+        ax.text(x + 0.05, y + 0.05, name, fontsize=8, color="black", 
+                bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.7))
+    
+    plt.title(f"Latitude Error Heatmap - Roman Cities in Iberian Peninsula\nModel: {model_name}")
+    plt.xlabel("Longitude")
+    plt.ylabel("Latitude")
+    plt.grid(True, alpha=0.3)
+    plt.savefig(output_path_lat, dpi=300, bbox_inches="tight")
+    plt.show()
+    
+    # Longitude Error Heatmap
+    fig, ax = plt.subplots(figsize=(12, 12))
+    spain_portugal.plot(ax=ax, color="lightgray", edgecolor="black")
+    
+    scatter_lon = ax.scatter(
+        df[modern_lon_col], 
+        df[modern_lat_col], 
+        c=lon_errors, 
+        cmap='RdBu_r', 
+        s=100, 
+        alpha=0.7,
+        edgecolors='black',
+        linewidth=0.5
+    )
+    
+    # Add colorbar for longitude errors
+    cbar_lon = plt.colorbar(scatter_lon, ax=ax, shrink=0.8)
+    cbar_lon.set_label('Longitude Error (Ptolemaic - Modern)', rotation=270, labelpad=20)
+    
+    # Label each city
+    for i, (x, y, name) in enumerate(zip(df[modern_lon_col], df[modern_lat_col], df[city_col])):
+        ax.text(x + 0.05, y + 0.05, name, fontsize=8, color="black", 
+                bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.7))
+    
+    plt.title(f"Longitude Error Heatmap - Roman Cities in Iberian Peninsula\nModel: {model_name}")
+    plt.xlabel("Longitude")
+    plt.ylabel("Latitude")
+    plt.grid(True, alpha=0.3)
+    plt.savefig(output_path_lon, dpi=300, bbox_inches="tight")
     plt.show()
 
 
