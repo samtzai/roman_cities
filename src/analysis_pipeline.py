@@ -27,7 +27,7 @@ class AnalysisPipeline:
         """
         self.config = config or AnalysisConfig()
         self.data_loader = DataLoader(self.config.data)
-        self.model_factory = ModelFactory(self.config.data)
+        self.model_factory = ModelFactory(self.config.data, self.config.confident_learning)
     
     def run_analysis(self, input_file: str, output_dir: str) -> str:
         """
@@ -62,6 +62,7 @@ class AnalysisPipeline:
         error_heatmaps_plots = {}
         error_vectors_plots = {}
         mae_r2_scores = {}
+        confident_learning_info = {}
         
         # Process original coordinates first
         print("Processing original coordinates...")
@@ -75,8 +76,19 @@ class AnalysisPipeline:
         mae_r2_scores["Original"] = scores
         
         # Process each fitted model
-        for model_name, model_tuple in models.items():
+        for model_name, model_result in models.items():
             print(f"Processing {model_name}...")
+            
+            # Extract model tuple and confident learning info if present
+            if self.config.confident_learning.enabled and len(model_result) == 3:
+                lat_model, lon_model, cl_info = model_result
+                model_tuple = (lat_model, lon_model)
+                confident_learning_info[model_name] = cl_info
+                print(f"  Confident learning removed {cl_info['total_removed_count']} outliers "
+                      f"({cl_info['total_removal_percentage']:.1f}%)")
+            else:
+                model_tuple = model_result
+            
             df, scores, regression_plot, map_plot, error_heatmaps, error_vectors = self._process_model(
                 df, model_name, model_tuple, output_dir
             )
@@ -86,9 +98,18 @@ class AnalysisPipeline:
             error_vectors_plots[model_name] = error_vectors
             mae_r2_scores[model_name] = scores
         
+        # Update models dict to contain only the model tuples for grid plots
+        models_for_grid = {}
+        for model_name, model_result in models.items():
+            if self.config.confident_learning.enabled and len(model_result) == 3:
+                lat_model, lon_model, _ = model_result
+                models_for_grid[model_name] = (lat_model, lon_model)
+            else:
+                models_for_grid[model_name] = model_result
+        
         # Generate grid plots
         print("Generating grid plots...")
-        grid_plots = self._generate_grid_plots(df, models, output_dir)
+        grid_plots = self._generate_grid_plots(df, models_for_grid, output_dir)
         
         # Save corrected coordinates
         corrected_coords_path = f"{output_dir}/roman_cities_corrected_coordinates.xlsx"
@@ -97,7 +118,7 @@ class AnalysisPipeline:
         
         # Test models on sample coordinates
         print("Testing models on sample coordinates...")
-        self.model_factory.test_models_on_coordinates(models, self.config.test_coordinates)
+        self.model_factory.test_models_on_coordinates(models_for_grid, self.config.test_coordinates)
         
         # Generate PDF report
         print("Generating PDF report...")
@@ -111,6 +132,7 @@ class AnalysisPipeline:
             error_heatmaps=error_heatmaps_plots,
             error_vectors=error_vectors_plots,
             mae_r2_scores=mae_r2_scores,
+            confident_learning_info=confident_learning_info if self.config.confident_learning.enabled else None,
         )
         
         print(f"Analysis complete! PDF report generated at {report_path}")

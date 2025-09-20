@@ -5,7 +5,7 @@ from typing import Any, Dict, Tuple
 
 import numpy as np
 
-from .config import DataConfig, ModelConfig
+from .config import ConfidentLearningConfig, DataConfig, ModelConfig
 from .models import (fit_neural_network_model, fit_polynomial_model,
                      fit_random_forest_model, fit_spline_model,
                      fit_xgboost_model)
@@ -14,14 +14,16 @@ from .models import (fit_neural_network_model, fit_polynomial_model,
 class ModelFactory:
     """Factory class for creating and managing regression models."""
     
-    def __init__(self, data_config: DataConfig = None):
+    def __init__(self, data_config: DataConfig = None, confident_learning_config: ConfidentLearningConfig = None):
         """
         Initialize ModelFactory.
         
         Args:
             data_config: Configuration for data column names
+            confident_learning_config: Configuration for confident learning
         """
         self.data_config = data_config or DataConfig()
+        self.confident_learning_config = confident_learning_config or ConfidentLearningConfig()
     
     def create_model(
         self, 
@@ -39,9 +41,22 @@ class ModelFactory:
             
         Returns:
             tuple: (lat_model, lon_model) fitted model tuple
+                   If confident learning is enabled, returns (lat_model, lon_model, filtering_info)
         """
         model_name = model_config.name
         params = model_config.params
+        
+        # Prepare confident learning parameters
+        cl_params = {
+            'use_confident_learning': self.confident_learning_config.enabled,
+            'outlier_method': self.confident_learning_config.outlier_method,
+            'city_col': self.data_config.city_col,
+            'iqr_factor': self.confident_learning_config.iqr_factor,
+            'zscore_threshold': self.confident_learning_config.zscore_threshold,
+            'percentile_threshold': self.confident_learning_config.percentile_threshold,
+            'cv_folds': self.confident_learning_config.cv_folds,
+            'random_state': self.confident_learning_config.random_state
+        }
         
         if "Polynomial" in model_name:
             return fit_polynomial_model(
@@ -51,10 +66,13 @@ class ModelFactory:
                 modern_lat_col=self.data_config.modern_lat_col,
                 modern_lon_col=self.data_config.modern_lon_col,
                 degree=params["degree"],
-                output_path=output_path
+                output_path=output_path,
+                **cl_params
             )
         
         elif model_name == "Random Forest":
+            # Remove random_state from cl_params to avoid duplicate keyword argument
+            rf_cl_params = {k: v for k, v in cl_params.items() if k != 'random_state'}
             return fit_random_forest_model(
                 df=df,
                 ptolemy_lat_col=self.data_config.ptolemy_lat_col,
@@ -63,10 +81,13 @@ class ModelFactory:
                 modern_lon_col=self.data_config.modern_lon_col,
                 n_estimators=params["n_estimators"],
                 random_state=params["random_state"],
-                output_path=output_path
+                output_path=output_path,
+                **rf_cl_params
             )
         
         elif model_name == "XGBoost":
+            # Remove random_state from cl_params to avoid duplicate keyword argument
+            xgb_cl_params = {k: v for k, v in cl_params.items() if k != 'random_state'}
             return fit_xgboost_model(
                 df=df,
                 ptolemy_lat_col=self.data_config.ptolemy_lat_col,
@@ -77,7 +98,8 @@ class ModelFactory:
                 learning_rate=params["learning_rate"],
                 max_depth=params["max_depth"],
                 random_state=params["random_state"],
-                output_path=output_path
+                output_path=output_path,
+                **xgb_cl_params
             )
         
         elif model_name == "Spline":
@@ -89,10 +111,13 @@ class ModelFactory:
                 modern_lon_col=self.data_config.modern_lon_col,
                 n_knots=params["n_knots"],
                 degree=params["degree"],
-                output_path=output_path
+                output_path=output_path,
+                **cl_params
             )
         
         elif model_name == "Neural Network":
+            # Remove random_state from cl_params to avoid duplicate keyword argument
+            nn_cl_params = {k: v for k, v in cl_params.items() if k != 'random_state'}
             return fit_neural_network_model(
                 df=df,
                 ptolemy_lat_col=self.data_config.ptolemy_lat_col,
@@ -106,7 +131,8 @@ class ModelFactory:
                 batch_size=params["batch_size"],
                 early_stopping_patience=params["early_stopping_patience"],
                 random_state=params["random_state"],
-                output_path=output_path
+                output_path=output_path,
+                **nn_cl_params
             )
         
         else:
@@ -127,7 +153,9 @@ class ModelFactory:
             output_dir: Directory to save fitted models
             
         Returns:
-            Dict[str, Tuple]: Dictionary mapping model names to (lat_model, lon_model) tuples
+            Dict[str, Tuple]: Dictionary mapping model names to model tuples
+                             If confident learning is enabled, tuples contain 
+                             (lat_model, lon_model, filtering_info)
         """
         import os
         models = {}
@@ -140,7 +168,15 @@ class ModelFactory:
             
             # Save model files in subdirectory
             output_path = f"{model_output_dir}/{config.output_suffix}"
-            models[model_name] = self.create_model(config, df, output_path)
+            result = self.create_model(config, df, output_path)
+            
+            # Handle confident learning results
+            if self.confident_learning_config.enabled and len(result) == 3:
+                # Store the full result including filtering info
+                models[model_name] = result
+            else:
+                # Standard case without confident learning
+                models[model_name] = result
         
         return models
     
