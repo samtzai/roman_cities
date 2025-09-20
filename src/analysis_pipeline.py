@@ -131,10 +131,14 @@ class AnalysisPipeline:
         Returns:
             tuple: (updated_df, scores, regression_plot_path, map_plot_path, error_heatmaps)
         """
-        # Generate file paths
+        # Create model-specific subdirectory
         model_suffix = model_name.replace(' ', '_').lower()
-        regression_plot_path = f"{output_dir}/roman_cities_{model_suffix}_regression.png"
-        map_plot_path = f"{output_dir}/roman_cities_{model_suffix}_map.png"
+        model_output_dir = f"{output_dir}/{model_suffix}"
+        os.makedirs(model_output_dir, exist_ok=True)
+        
+        # Generate file paths in model subdirectory
+        regression_plot_path = f"{model_output_dir}/roman_cities_{model_suffix}_regression.png"
+        map_plot_path = f"{model_output_dir}/roman_cities_{model_suffix}_map.png"
         
         # Get corrected coordinate column names
         if model_name == "Original":
@@ -199,7 +203,12 @@ class AnalysisPipeline:
         grid_plots = {}
         
         for model_name, model_tuple in models.items():
-            grid_output_path = f"{output_dir}/iberia_grid_{model_name.replace(' ', '_').lower()}.png"
+            # Create model-specific subdirectory
+            model_suffix = model_name.replace(' ', '_').lower()
+            model_output_dir = f"{output_dir}/{model_suffix}"
+            os.makedirs(model_output_dir, exist_ok=True)
+            
+            grid_output_path = f"{model_output_dir}/iberia_grid_{model_suffix}.png"
             plot_iberia_grid(
                 df=df,
                 model_lat=model_tuple[0],
