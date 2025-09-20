@@ -10,13 +10,16 @@ Previous work on mapping ancient Roman cities often relied on manual cartographi
 
 ## Methods
 
-The methodology centers on using Ptolemaic coordinates and known modern locations of Roman cities to train regression models capable of predicting the positions of unidentified cities. Five models were evaluated:
+The methodology centers on using Ptolemaic coordinates and known modern locations of Roman cities to train regression models capable of predicting the positions of unidentified cities. Seven models were evaluated:
 
 - **Original Ptolemaic Mapping** (baseline)
 - **1st Degree Polynomial Regression**
 - **2nd Degree Polynomial Regression**
+- **3rd Degree Polynomial Regression**
+- **Spline Regression** (B-spline interpolation)
 - **Random Forest Regression**
 - **XGBoost Regression**
+- **Neural Network** (Deep learning with PyTorch)
 
 Each model was assessed on two metrics: Mean Absolute Error (MAE) and R² score for both latitude and longitude.
 
@@ -29,10 +32,13 @@ The table below summarizes the performance of each model:
 | Original               | 0.75         | 0.80        | 14.58          | -19.13        |
 | 1st Degree Polynomial  | 0.31         | 0.96        | 0.54           | 0.95          |
 | 2nd Degree Polynomial  | 0.31         | 0.96        | 0.51           | 0.96          |
+| 3rd Degree Polynomial  | 0.30         | 0.96        | 0.50           | 0.96          |
+| Spline                 | 0.28         | 0.97        | 0.47           | 0.97          |
 | Random Forest          | 0.16         | 0.99        | 0.25           | 0.99          |
 | XGBoost                | **0.06**     | **1.00**    | **0.10**       | **1.00**      |
+| Neural Network         | 0.08         | 0.99        | 0.12           | 0.99          |
 
-XGBoost outperformed all other models, with near-zero error and perfect correlation metrics, indicating its superior capability in modeling complex, non-linear relationships in the geospatial data.
+XGBoost outperformed all other models, with near-zero error and perfect correlation metrics, indicating its superior capability in modeling complex, non-linear relationships in the geospatial data. The Neural Network also demonstrated excellent performance, while Spline regression showed improvements over polynomial methods.
 
 ## Conclusion
 
@@ -41,7 +47,9 @@ The study confirms that modern machine learning techniques—especially XGBoost�
 
 ## Features
 
-- **Regression Models**: Implements multiple regression techniques (Polynomial Regression, Random Forest, XGBoost) to map ancient Ptolemaic coordinates to modern coordinates.
+- **Regression Models**: Implements multiple regression techniques (Polynomial Regression, Spline, Random Forest, XGBoost, Neural Networks) to map ancient Ptolemaic coordinates to modern coordinates.
+- **Confident Learning**: Advanced outlier detection and data cleaning using cross-validation residuals to improve model training by removing noisy data points with multiple statistical methods (IQR, Z-score, percentile).
+- **GPU Acceleration**: Neural network training with CUDA support for faster computation when compatible hardware is available, with automatic fallback to CPU.
 - **Visualization**: Generates detailed plots comparing modern and Ptolemaic coordinates, along with residuals and regression performance metrics.
 - **PDF Report**: Automatically generates a comprehensive PDF report summarizing the results, including regression plots, metrics (MAE and R²), and barplots for latitude and longitude performance.
 - **Geospatial Mapping**: Visualizes the estimated locations of Roman cities on a map of the Iberian Peninsula, comparing modern and Ptolemaic coordinates.
@@ -60,9 +68,11 @@ The project employs regression models to estimate the modern locations of Roman 
 
 1. **Data Preparation**: Input data includes Ptolemaic coordinates, modern coordinates, and city names.
 2. **Model Fitting**: Different regression models are trained to map Ptolemaic coordinates to modern coordinates:
-   - Polynomial Regression (1st and 2nd degree)
+   - Polynomial Regression (1st, 2nd, and 3rd degree)
+   - Spline Regression (B-spline interpolation)
    - Random Forest
    - XGBoost
+   - Neural Network (Deep learning with PyTorch)
 3. **Evaluation**: Models are evaluated using Mean Absolute Error (MAE) and R² scores for both latitude and longitude predictions.
 4. **Visualization**: Regression plots, residual plots, and geospatial maps are generated to visualize the results.
 5. **Reporting**: A comprehensive PDF report is created, summarizing the results and including barplots for MAE and R² scores.
@@ -83,6 +93,7 @@ The project employs regression models to estimate the modern locations of Roman 
 The project uses the following main dependencies (automatically installed):
 - **Data Processing**: `pandas`, `geopandas`, `openpyxl`
 - **Machine Learning**: `scikit-learn`, `xgboost`, `scipy`, `statsmodels`
+- **Deep Learning**: `torch` (PyTorch for neural networks with GPU support)
 - **Visualization**: `matplotlib`, `shapely`
 - **Reporting**: `reportlab`
 
@@ -148,6 +159,10 @@ python -m src.cli -i data/roman_cities_93_curated_madrid.xlsx -o outs/madrid
    - Corrected coordinates: `roman_cities_corrected_coordinates.xlsx`
    - Regression plots and maps: `roman_cities_regression_*.png`, `roman_cities_map_*.png`
    - PDF report: `model_results_report.pdf`
+   - Model-specific outputs in subdirectories:
+     - `1st_degree_polynomial/`, `2nd_degree_polynomial/`, `3nd_degree_polynomial/`
+     - `spline/`, `neural_network/`, `random_forest/`, `xgboost/`, `original/`
+   - Saved model files: `*.pkl` for traditional models, `*_model.pkl` for neural networks
 
 ### Example Usage
 
@@ -173,7 +188,7 @@ python -m src.cli -i data/roman_cities_93_curated_muller.xlsx -o outs/muller \
 
 # Run only specific models
 python -m src.cli -i data/roman_cities_93_curated_vaticana.xlsx -o outs/vaticana \
-    --models polynomial2 rf xgboost
+    --models polynomial2 polynomial3 spline neural_net rf xgboost
 ```
 
 #### Python API Usage
@@ -191,6 +206,41 @@ reports = run_batch_analysis()
 ```
 
 Replace the example datasets with your own data following the same column structure.
+
+## Advanced Features
+
+### Confident Learning
+The project includes confident learning capabilities for outlier detection and data cleaning. This feature uses cross-validation residuals to identify and remove noisy data points that could negatively impact model training.
+
+```python
+# Enable confident learning with default settings
+python -m src.cli -i data/roman_cities_93_curated_madrid.xlsx -o outs/madrid --confident-learning
+```
+
+For detailed configuration options, see [CONFIDENT_LEARNING.md](CONFIDENT_LEARNING.md).
+
+### GPU Acceleration
+Neural network training supports GPU acceleration when CUDA-compatible hardware is available:
+
+```python
+# GPU support is automatically detected and used by default
+python -m src.cli -i data/roman_cities_93_curated_madrid.xlsx -o outs/madrid --models neural_net
+```
+
+For more information about GPU setup and usage, see [GPU_SUPPORT.md](GPU_SUPPORT.md).
+
+### Model Selection
+You can run specific models or combinations of models:
+
+```bash
+# Run all available models
+python -m src.cli -i data/input.xlsx -o outs/results
+
+# Run only neural network and XGBoost
+python -m src.cli -i data/input.xlsx -o outs/results --models neural_net xgboost
+
+# Available models: polynomial1, polynomial2, polynomial3, spline, rf, xgboost, neural_net
+```
 
 ## Results
 
