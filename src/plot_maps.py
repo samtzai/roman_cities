@@ -6,60 +6,6 @@ from scipy.interpolate import griddata
 from shapely.geometry import LineString, Point, box
 
 
-def haversine_distance(lat1, lon1, lat2, lon2):
-    """
-    Calculate the great circle distance between two points 
-    on the earth (specified in decimal degrees)
-    Returns distance in kilometers
-    """
-    # Convert decimal degrees to radians
-    lat1, lon1, lat2, lon2 = map(np.radians, [lat1, lon1, lat2, lon2])
-    
-    # Haversine formula
-    dlat = lat2 - lat1
-    dlon = lon2 - lon1
-    a = np.sin(dlat/2)**2 + np.cos(lat1) * np.cos(lat2) * np.sin(dlon/2)**2
-    c = 2 * np.arcsin(np.sqrt(a))
-    
-    # Radius of earth in kilometers
-    r = 6371
-    
-    return c * r
-
-
-def calculate_real_coordinate_errors(modern_lat, modern_lon, ptolemy_lat, ptolemy_lon):
-    """
-    Calculate the real geographic distance errors between modern and Ptolemaic coordinates
-    Returns error magnitudes in kilometers and error components in km
-    """
-    # Calculate the real distance errors in kilometers
-    error_distances_km = []
-    
-    for i in range(len(modern_lat)):
-        distance = haversine_distance(
-            modern_lat.iloc[i], modern_lon.iloc[i],
-            ptolemy_lat.iloc[i], ptolemy_lon.iloc[i]
-        )
-        error_distances_km.append(distance)
-    
-    error_distances_km = np.array(error_distances_km)
-    
-    # Calculate approximate error components in km for visualization
-    # This is an approximation for small distances
-    lat_errors_deg = ptolemy_lat - modern_lat
-    lon_errors_deg = ptolemy_lon - modern_lon
-    
-    # Convert degree differences to approximate km
-    # 1 degree of latitude ≈ 111 km
-    lat_errors_km = lat_errors_deg * 111.0
-    
-    # 1 degree of longitude varies with latitude: cos(lat) * 111 km
-    avg_lat_rad = np.radians((modern_lat + ptolemy_lat) / 2)
-    lon_errors_km = lon_errors_deg * 111.0 * np.cos(avg_lat_rad)
-    
-    return error_distances_km, lat_errors_km, lon_errors_km
-
-
 def plot_roman_cities(
     df,
     output_path,
@@ -422,21 +368,36 @@ def plot_error_vectors(
     - grid_density: Number of grid points along each axis for interpolation (default 15)
     - use_real_distances: Whether to use real geographic distances in km (default True)
     """
+    # Create GeoDataFrames for both modern and Ptolemaic coordinates
+    gdf_modern = gpd.GeoDataFrame(
+        df, geometry=gpd.points_from_xy(df[modern_lon_col], df[modern_lat_col])
+    )
+    gdf_modern.set_crs(epsg=4326, inplace=True)
+    
+    gdf_ptolemy = gpd.GeoDataFrame(
+        df, geometry=gpd.points_from_xy(df[ptolemy_lon_col], df[ptolemy_lat_col])
+    )
+    gdf_ptolemy.set_crs(epsg=4326, inplace=True)
+    
     if use_real_distances:
-        # Calculate real geographic distance errors in kilometers
-        error_magnitudes_km, lat_errors_km, lon_errors_km = calculate_real_coordinate_errors(
-            df[modern_lat_col], df[modern_lon_col],
-            df[ptolemy_lat_col], df[ptolemy_lon_col]
-        )
+        # Use projected coordinates for accurate distance calculation
+        # Project to a suitable CRS for the Iberian Peninsula (ETRS89 / UTM zone 30N)
+        gdf_modern_proj = gdf_modern.to_crs(epsg=25830)
+        gdf_ptolemy_proj = gdf_ptolemy.to_crs(epsg=25830)
         
-        # Convert km back to approximate degrees for arrow display
-        # This ensures arrows point in the right direction but with magnitudes representing real distances
-        lat_errors = lat_errors_km / 111.0  # Convert km back to degrees for display
-        avg_lat_rad = np.radians(df[modern_lat_col])
-        lon_errors = lon_errors_km / (111.0 * np.cos(avg_lat_rad))  # Convert km back to degrees for display
+        # Calculate real distance errors in meters, then convert to km
+        error_distances_m = gdf_modern_proj.geometry.distance(gdf_ptolemy_proj.geometry)
+        error_magnitudes = error_distances_m / 1000.0  # Convert to kilometers
         
-        # Use real distance errors for coloring and statistics
-        error_magnitudes = error_magnitudes_km
+        # Calculate error vector components in the projected coordinate system
+        dx_m = gdf_ptolemy_proj.geometry.x - gdf_modern_proj.geometry.x
+        dy_m = gdf_ptolemy_proj.geometry.y - gdf_modern_proj.geometry.y
+        
+        # Convert back to degrees for arrow display (approximate)
+        # These are the error vectors in degrees for visualization
+        lat_errors = df[ptolemy_lat_col] - df[modern_lat_col]
+        lon_errors = df[ptolemy_lon_col] - df[modern_lon_col]
+        
         distance_unit = "km"
         distance_label = "Error Magnitude (kilometers)"
     else:
@@ -490,9 +451,9 @@ def plot_error_vectors(
         points = np.column_stack((df[modern_lon_col].values, df[modern_lat_col].values))
         
         if use_real_distances:
-            # For interpolation, we use the km-based errors but convert back to degrees for display
-            interpolation_lat_errors = lat_errors_km / 111.0  # Convert to degrees for spatial interpolation
-            interpolation_lon_errors = lon_errors_km / (111.0 * np.cos(np.radians(df[modern_lat_col].mean())))
+            # For interpolation, use the degree-based errors for spatial interpolation
+            interpolation_lat_errors = lat_errors
+            interpolation_lon_errors = lon_errors
         else:
             interpolation_lat_errors = lat_errors
             interpolation_lon_errors = lon_errors
@@ -628,8 +589,11 @@ def plot_error_vectors(
         print(f"Maximum error magnitude: {error_magnitudes.max():.2f} km")
         print(f"Mean error magnitude: {error_magnitudes.mean():.2f} km")
         print(f"Standard deviation: {error_magnitudes.std():.2f} km")
-        print(f"Maximum latitude error: {np.abs(lat_errors_km).max():.2f} km")
-        print(f"Maximum longitude error: {np.abs(lon_errors_km).max():.2f} km")
+        # For lat/lon errors in km, convert from the degree differences
+        lat_errors_km_approx = lat_errors * 111.0
+        lon_errors_km_approx = lon_errors * 111.0 * np.cos(np.radians(df[modern_lat_col]))
+        print(f"Maximum latitude error: {np.abs(lat_errors_km_approx).max():.2f} km")
+        print(f"Maximum longitude error: {np.abs(lon_errors_km_approx).max():.2f} km")
     else:
         print(f"Maximum error magnitude: {error_magnitudes.max():.4f} degrees")
         print(f"Mean error magnitude: {error_magnitudes.mean():.4f} degrees")
