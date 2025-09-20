@@ -111,10 +111,17 @@ class ModelFactory:
         Returns:
             Dict[str, Tuple]: Dictionary mapping model names to (lat_model, lon_model) tuples
         """
+        import os
         models = {}
         
         for model_name, config in model_configs.items():
-            output_path = f"{output_dir}/{config.output_suffix}"
+            # Create model-specific subdirectory
+            model_suffix = model_name.replace(' ', '_').lower()
+            model_output_dir = f"{output_dir}/{model_suffix}"
+            os.makedirs(model_output_dir, exist_ok=True)
+            
+            # Save model files in subdirectory
+            output_path = f"{model_output_dir}/{config.output_suffix}"
             models[model_name] = self.create_model(config, df, output_path)
         
         return models
