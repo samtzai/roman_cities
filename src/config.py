@@ -113,14 +113,14 @@ class AnalysisConfig:
                 "Neural Network": ModelConfig(
                     name="Neural Network",
                     params={
-                        "hidden_sizes": [128, 64, 32, 16, 8],
-                        "dropout_rate": 0.1,
+                        "hidden_sizes": [32, 16, 4],
+                        "dropout_rate": 0.00,
                         "learning_rate": 0.01,
-                        "epochs": 4000,
+                        "epochs": 8000,
                         "batch_size": 16,
-                        "early_stopping_patience": 1000,
-                        "random_state": 42
-                    },
+                        "early_stopping_patience": 1000000000,
+                        "random_state": 42,
+                        "weight_decay": 0.005                    },
                     output_suffix="neural_net"
                 )
             }

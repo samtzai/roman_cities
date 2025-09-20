@@ -131,6 +131,7 @@ class ModelFactory:
                 batch_size=params["batch_size"],
                 early_stopping_patience=params["early_stopping_patience"],
                 random_state=params["random_state"],
+                weight_decay=params["weight_decay"],
                 output_path=output_path,
                 **nn_cl_params
             )
