@@ -67,7 +67,7 @@ class AnalysisPipeline:
         # Process original coordinates first
         print("Processing original coordinates...")
         df, scores, regression_plot, map_plot, error_heatmaps, error_vectors = self._process_model(
-            df, "Original", (None, None), output_dir
+            df, "Original", None, output_dir
         )
         regression_plots["Original"] = regression_plot
         map_plots["Original"] = map_plot
@@ -79,18 +79,26 @@ class AnalysisPipeline:
         for model_name, model_result in models.items():
             print(f"Processing {model_name}...")
             
-            # Extract model tuple and confident learning info if present
-            if self.config.confident_learning.enabled and len(model_result) == 3:
+            # Extract model wrapper and confident learning info if present
+            if self.config.confident_learning.enabled and isinstance(model_result, tuple) and len(model_result) == 2:
+                # Neural network with confident learning: (wrapper, cl_info)
+                model_wrapper, cl_info = model_result
+                confident_learning_info[model_name] = cl_info
+                print(f"  Confident learning removed {cl_info['total_removed_count']} outliers "
+                      f"({cl_info['total_removal_percentage']:.1f}%)")
+            elif self.config.confident_learning.enabled and isinstance(model_result, tuple) and len(model_result) == 3:
+                # Traditional models with confident learning: (lat_model, lon_model, cl_info)
                 lat_model, lon_model, cl_info = model_result
-                model_tuple = (lat_model, lon_model)
+                model_wrapper = (lat_model, lon_model)
                 confident_learning_info[model_name] = cl_info
                 print(f"  Confident learning removed {cl_info['total_removed_count']} outliers "
                       f"({cl_info['total_removal_percentage']:.1f}%)")
             else:
-                model_tuple = model_result
+                # No confident learning: either single wrapper or tuple of models
+                model_wrapper = model_result
             
             df, scores, regression_plot, map_plot, error_heatmaps, error_vectors = self._process_model(
-                df, model_name, model_tuple, output_dir
+                df, model_name, model_wrapper, output_dir
             )
             regression_plots[model_name] = regression_plot
             map_plots[model_name] = map_plot
@@ -98,13 +106,19 @@ class AnalysisPipeline:
             error_vectors_plots[model_name] = error_vectors
             mae_r2_scores[model_name] = scores
         
-        # Update models dict to contain only the model tuples for grid plots
+        # Update models dict to contain only the model wrappers for grid plots
         models_for_grid = {}
         for model_name, model_result in models.items():
-            if self.config.confident_learning.enabled and len(model_result) == 3:
+            if self.config.confident_learning.enabled and isinstance(model_result, tuple) and len(model_result) == 2:
+                # Neural network with confident learning: (wrapper, cl_info)
+                model_wrapper, _ = model_result
+                models_for_grid[model_name] = model_wrapper
+            elif self.config.confident_learning.enabled and isinstance(model_result, tuple) and len(model_result) == 3:
+                # Traditional models with confident learning: (lat_model, lon_model, cl_info)
                 lat_model, lon_model, _ = model_result
                 models_for_grid[model_name] = (lat_model, lon_model)
             else:
+                # No confident learning: either single wrapper or tuple of models
                 models_for_grid[model_name] = model_result
         
         # Generate grid plots
@@ -142,7 +156,7 @@ class AnalysisPipeline:
         self, 
         df: pd.DataFrame, 
         model_name: str, 
-        model_tuple: tuple, 
+        model_wrapper, 
         output_dir: str
     ) -> tuple:
         """
@@ -151,7 +165,7 @@ class AnalysisPipeline:
         Args:
             df: DataFrame with data
             model_name: Name of the model
-            model_tuple: (lat_model, lon_model) tuple
+            model_wrapper: Single model wrapper or tuple of models, or None for original
             output_dir: Output directory
             
         Returns:
@@ -181,7 +195,7 @@ class AnalysisPipeline:
             ptolemy_lon_col=self.config.data.ptolemy_lon_col,
             modern_lat_col=self.config.data.modern_lat_col,
             modern_lon_col=self.config.data.modern_lon_col,
-            model_tuple=model_tuple,
+            model_wrapper=model_wrapper,
             corrected_lat_col=corrected_lat_col,
             corrected_lon_col=corrected_lon_col,
             model_name=model_name,
@@ -238,8 +252,7 @@ class AnalysisPipeline:
             grid_output_path = f"{model_output_dir}/iberia_grid_{model_suffix}.png"
             plot_iberia_grid(
                 df=df,
-                model_lat=model_tuple[0],
-                model_lon=model_tuple[1],
+                model_wrapper=model_tuple,
                 output_path=grid_output_path,
                 model_name=model_name,
             )

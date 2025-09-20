@@ -183,32 +183,42 @@ class ModelFactory:
     
     def predict_coordinates(
         self, 
-        model_tuple: Tuple[Any, Any], 
+        model_wrapper, 
         coordinates: np.ndarray
     ) -> Tuple[np.ndarray, np.ndarray]:
         """
-        Predict corrected coordinates using a model tuple.
+        Predict corrected coordinates using a model wrapper.
         
         Args:
-            model_tuple: (lat_model, lon_model) tuple
+            model_wrapper: Single neural network wrapper or tuple of models for other types
             coordinates: Input coordinates as [[lat, lon], ...]
             
         Returns:
             tuple: (corrected_lat, corrected_lon) arrays
         """
-        lat_model, lon_model = model_tuple
-        
-        if lat_model is not None:
-            corrected_lat = lat_model.predict(coordinates)
+        # Check if it's a neural network wrapper (has predict method that returns both coordinates)
+        if hasattr(model_wrapper, 'predict') and hasattr(model_wrapper, 'model'):
+            # This is a neural network wrapper
+            corrected_lat, corrected_lon = model_wrapper.predict(coordinates)
+            return corrected_lat, corrected_lon
+        elif isinstance(model_wrapper, tuple) and len(model_wrapper) == 2:
+            # This is a tuple of separate models (for non-neural network models)
+            lat_model, lon_model = model_wrapper
+            
+            if lat_model is not None:
+                corrected_lat = lat_model.predict(coordinates)
+            else:
+                corrected_lat = coordinates[:, 0]  # Use original latitude
+            
+            if lon_model is not None:
+                corrected_lon = lon_model.predict(coordinates)
+            else:
+                corrected_lon = coordinates[:, 1]  # Use original longitude
+            
+            return corrected_lat, corrected_lon
         else:
-            corrected_lat = coordinates[:, 0]  # Use original latitude
-        
-        if lon_model is not None:
-            corrected_lon = lon_model.predict(coordinates)
-        else:
-            corrected_lon = coordinates[:, 1]  # Use original longitude
-        
-        return corrected_lat, corrected_lon
+            # Fallback: use original coordinates
+            return coordinates[:, 0], coordinates[:, 1]
     
     def test_models_on_coordinates(
         self, 

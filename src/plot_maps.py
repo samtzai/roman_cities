@@ -108,8 +108,7 @@ def plot_roman_cities(
 
 def plot_iberia_grid(
     df,
-    model_lat,
-    model_lon,
+    model_wrapper,
     output_path,
     model_name="Model",
 ):
@@ -128,15 +127,30 @@ def plot_iberia_grid(
     lat_flat = lat_grid.flatten()
 
     X = np.array([lat_flat, lon_flat]).transpose()
-    # Apply the models to the grid
-    if model_lat is None:
+    
+    # Apply the model to the grid
+    if hasattr(model_wrapper, 'predict') and hasattr(model_wrapper, 'model'):
+        # This is a neural network wrapper
+        if model_wrapper is not None:
+            model_lat_values, model_lon_values = model_wrapper.predict(X)
+        else:
+            model_lat_values = lat_flat
+            model_lon_values = lon_flat
+    elif isinstance(model_wrapper, tuple) and len(model_wrapper) == 2:
+        # This is a tuple of separate models (for non-neural network models)
+        model_lat, model_lon = model_wrapper
+        if model_lat is None:
+            model_lat_values = lat_flat
+        else:
+            model_lat_values = model_lat.predict(X)
+        if model_lon is None:
+            model_lon_values = lon_flat
+        else:
+            model_lon_values = model_lon.predict(X)
+    else:
+        # Fallback: use original coordinates
         model_lat_values = lat_flat
-    else:
-        model_lat_values = model_lat.predict(X)
-    if model_lon is None:
         model_lon_values = lon_flat
-    else:
-        model_lon_values = model_lon.predict(X)
 
     # Create a GeoDataFrame for the model output
     grid_points = pd.DataFrame(
