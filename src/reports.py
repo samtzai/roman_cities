@@ -79,6 +79,7 @@ def generate_pdf_report(
     error_heatmaps=None,
     error_vectors=None,
     mae_r2_scores=None,
+    confident_learning_info=None,
 ):
     """
     Generates a comprehensive PDF report summarizing the results of the coordinate transformation models.
@@ -92,6 +93,7 @@ def generate_pdf_report(
         error_heatmaps (dict): Dictionary containing paths to error heatmap plots for each model.
         error_vectors (dict): Dictionary containing paths to error vector plots for each model.
         mae_r2_scores (dict): Dictionary containing MAE and R² scores for each model.
+        confident_learning_info (dict): Dictionary containing confident learning filtering information for each model.
 
     Returns:
         str: Path to the generated PDF report.
@@ -249,6 +251,40 @@ def generate_pdf_report(
                 • Longitude - MAE: {scores['MAE_Lon']:.3f}, R²: {scores['R2_Lon']:.3f}
                 """
                 story.append(Paragraph(performance_text, styles['Normal']))
+                story.append(Spacer(1, 10))
+            
+            # Add confident learning information if available
+            if confident_learning_info and model_name in confident_learning_info:
+                cl_info = confident_learning_info[model_name]
+                cl_text = f"""
+                <b>Confident Learning Data Filtering:</b><br/>
+                • Original training set size: {cl_info['total_original_size']} cities<br/>
+                • Filtered training set size: {cl_info['total_filtered_size']} cities<br/>
+                • Outliers removed: {cl_info['total_removed_count']} cities ({cl_info['total_removal_percentage']:.1f}%)<br/>
+                • Outlier detection method: {cl_info.get('latitude_filtering', {}).get('outlier_method', 'N/A').upper()}
+                """
+                
+                # Add removed cities if available
+                lat_filtering = cl_info.get('latitude_filtering', {})
+                lon_filtering = cl_info.get('longitude_filtering', {})
+                
+                if 'removed_cities' in lat_filtering and lat_filtering['removed_cities']:
+                    removed_cities = lat_filtering['removed_cities']
+                    if len(removed_cities) <= 10:
+                        cities_text = ", ".join(removed_cities)
+                    else:
+                        cities_text = ", ".join(removed_cities[:10]) + f" ... and {len(removed_cities) - 10} more"
+                    cl_text += f"<br/>• Cities removed (latitude filtering): {cities_text}"
+                
+                if 'removed_cities' in lon_filtering and lon_filtering['removed_cities']:
+                    removed_cities = lon_filtering['removed_cities']
+                    if len(removed_cities) <= 10:
+                        cities_text = ", ".join(removed_cities)
+                    else:
+                        cities_text = ", ".join(removed_cities[:10]) + f" ... and {len(removed_cities) - 10} more"
+                    cl_text += f"<br/>• Cities removed (longitude filtering): {cities_text}"
+                
+                story.append(Paragraph(cl_text, styles['Normal']))
                 story.append(Spacer(1, 10))
             
             # Add regression plot

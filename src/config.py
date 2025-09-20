@@ -15,6 +15,18 @@ class ModelConfig:
 
 
 @dataclass
+class ConfidentLearningConfig:
+    """Configuration for confident learning outlier detection."""
+    enabled: bool = False
+    outlier_method: str = "iqr"  # 'iqr', 'zscore', 'percentile'
+    iqr_factor: float = 1.5
+    zscore_threshold: float = 2.0
+    percentile_threshold: float = 95.0
+    cv_folds: int = 5
+    random_state: int = 42
+
+
+@dataclass
 class DataConfig:
     """Configuration for data loading and processing."""
     ptolemy_lat_col: str = "Ptolemy_Lat"
@@ -41,6 +53,9 @@ class AnalysisConfig:
     
     # Plot configuration
     plot: PlotConfig = field(default_factory=PlotConfig)
+    
+    # Confident learning configuration
+    confident_learning: ConfidentLearningConfig = field(default_factory=ConfidentLearningConfig)
     
     # Model configurations
     models: Dict[str, ModelConfig] = None
@@ -100,10 +115,10 @@ class AnalysisConfig:
                     params={
                         "hidden_sizes": [128, 64, 32, 16, 8],
                         "dropout_rate": 0.1,
-                        "learning_rate": 0.0001,
+                        "learning_rate": 0.00001,
                         "epochs": 4000,
                         "batch_size": 16,
-                        "early_stopping_patience": 300,
+                        "early_stopping_patience": 1000,
                         "random_state": 42
                     },
                     output_suffix="neural_net"

@@ -42,6 +42,59 @@ def run_batch_analysis(datasets: dict = None) -> dict:
     return pipeline.run_batch_analysis(datasets)
 
 
+def run_dual_analysis(datasets: dict = None) -> dict:
+    """
+    Run analysis twice on multiple datasets - once with confident learning and once without.
+    
+    Args:
+        datasets (dict): Dictionary mapping dataset names to file paths.
+                        Uses default config if None.
+    
+    Returns:
+        dict: Dictionary mapping analysis types to report paths
+    """
+    import copy
+
+    from .config import AnalysisConfig, ConfidentLearningConfig
+    
+    results = {}
+    
+    # Run standard analysis (without confident learning)
+    print("=" * 60)
+    print("RUNNING STANDARD ANALYSIS (WITHOUT CONFIDENT LEARNING)")
+    print("=" * 60)
+    standard_config = copy.deepcopy(DEFAULT_CONFIG)
+    standard_config.confident_learning.enabled = False
+    pipeline_standard = AnalysisPipeline(standard_config)
+    results['standard'] = pipeline_standard.run_batch_analysis(datasets)
+    
+    # Run confident learning analysis
+    print("\n" + "=" * 60)
+    print("RUNNING CONFIDENT LEARNING ANALYSIS")
+    print("=" * 60)
+    cl_config = copy.deepcopy(DEFAULT_CONFIG)
+    cl_config.confident_learning.enabled = True
+    
+    # Modify output directories to include "confident_learning" suffix
+    if datasets is None:
+        datasets = cl_config.input_files
+    
+    cl_datasets = {}
+    for name, filepath in datasets.items():
+        cl_datasets[name + "_confident_learning"] = filepath
+    
+    pipeline_cl = AnalysisPipeline(cl_config)
+    results['confident_learning'] = pipeline_cl.run_batch_analysis(cl_datasets)
+    
+    print("\n" + "=" * 60)
+    print("ANALYSIS COMPLETE")
+    print("=" * 60)
+    print("Standard analysis results:", results['standard'])
+    print("Confident learning analysis results:", results['confident_learning'])
+    
+    return results
+
+
 # Legacy functions for backward compatibility
 def fit_and_plot_model(
     df, model_name, model_tuple, corrected_lat_col, corrected_lon_col, output_prefix
