@@ -6,6 +6,60 @@ from scipy.interpolate import griddata
 from shapely.geometry import LineString, Point, box
 
 
+def haversine_distance(lat1, lon1, lat2, lon2):
+    """
+    Calculate the great circle distance between two points 
+    on the earth (specified in decimal degrees)
+    Returns distance in kilometers
+    """
+    # Convert decimal degrees to radians
+    lat1, lon1, lat2, lon2 = map(np.radians, [lat1, lon1, lat2, lon2])
+    
+    # Haversine formula
+    dlat = lat2 - lat1
+    dlon = lon2 - lon1
+    a = np.sin(dlat/2)**2 + np.cos(lat1) * np.cos(lat2) * np.sin(dlon/2)**2
+    c = 2 * np.arcsin(np.sqrt(a))
+    
+    # Radius of earth in kilometers
+    r = 6371
+    
+    return c * r
+
+
+def calculate_real_coordinate_errors(modern_lat, modern_lon, ptolemy_lat, ptolemy_lon):
+    """
+    Calculate the real geographic distance errors between modern and Ptolemaic coordinates
+    Returns error magnitudes in kilometers and error components in km
+    """
+    # Calculate the real distance errors in kilometers
+    error_distances_km = []
+    
+    for i in range(len(modern_lat)):
+        distance = haversine_distance(
+            modern_lat.iloc[i], modern_lon.iloc[i],
+            ptolemy_lat.iloc[i], ptolemy_lon.iloc[i]
+        )
+        error_distances_km.append(distance)
+    
+    error_distances_km = np.array(error_distances_km)
+    
+    # Calculate approximate error components in km for visualization
+    # This is an approximation for small distances
+    lat_errors_deg = ptolemy_lat - modern_lat
+    lon_errors_deg = ptolemy_lon - modern_lon
+    
+    # Convert degree differences to approximate km
+    # 1 degree of latitude ≈ 111 km
+    lat_errors_km = lat_errors_deg * 111.0
+    
+    # 1 degree of longitude varies with latitude: cos(lat) * 111 km
+    avg_lat_rad = np.radians((modern_lat + ptolemy_lat) / 2)
+    lon_errors_km = lon_errors_deg * 111.0 * np.cos(avg_lat_rad)
+    
+    return error_distances_km, lat_errors_km, lon_errors_km
+
+
 def plot_roman_cities(
     df,
     output_path,
@@ -101,7 +155,8 @@ def plot_roman_cities(
         ptolemy_lat_col=ptolemy_lat_col,
         ptolemy_lon_col=ptolemy_lon_col,
         city_col=city_col,
-        model_name=model_name
+        model_name=model_name,
+        use_real_distances=True  # Use real geographic distances by default
     )
 
 
@@ -346,6 +401,7 @@ def plot_error_vectors(
     arrow_scale=None,
     show_grid_vectors=True,
     grid_density=15,
+    use_real_distances=True,
 ):
     """
     Plot error vectors showing the direction and magnitude of coordinate errors
@@ -364,13 +420,32 @@ def plot_error_vectors(
     - arrow_scale: If None, will be automatically calculated
     - show_grid_vectors: Whether to show interpolated grid vectors (default True)
     - grid_density: Number of grid points along each axis for interpolation (default 15)
+    - use_real_distances: Whether to use real geographic distances in km (default True)
     """
-    # Calculate error vectors
-    lat_errors = df[ptolemy_lat_col] - df[modern_lat_col]
-    lon_errors = df[ptolemy_lon_col] - df[modern_lon_col]
-    
-    # Calculate error magnitudes for coloring
-    error_magnitudes = np.sqrt(lat_errors**2 + lon_errors**2)
+    if use_real_distances:
+        # Calculate real geographic distance errors in kilometers
+        error_magnitudes_km, lat_errors_km, lon_errors_km = calculate_real_coordinate_errors(
+            df[modern_lat_col], df[modern_lon_col],
+            df[ptolemy_lat_col], df[ptolemy_lon_col]
+        )
+        
+        # Convert km back to approximate degrees for arrow display
+        # This ensures arrows point in the right direction but with magnitudes representing real distances
+        lat_errors = lat_errors_km / 111.0  # Convert km back to degrees for display
+        avg_lat_rad = np.radians(df[modern_lat_col])
+        lon_errors = lon_errors_km / (111.0 * np.cos(avg_lat_rad))  # Convert km back to degrees for display
+        
+        # Use real distance errors for coloring and statistics
+        error_magnitudes = error_magnitudes_km
+        distance_unit = "km"
+        distance_label = "Error Magnitude (kilometers)"
+    else:
+        # Use original degree-based calculation
+        lat_errors = df[ptolemy_lat_col] - df[modern_lat_col]
+        lon_errors = df[ptolemy_lon_col] - df[modern_lon_col]
+        error_magnitudes = np.sqrt(lat_errors**2 + lon_errors**2)
+        distance_unit = "degrees"
+        distance_label = "Error Magnitude (degrees)"
     
     # Load a more detailed map of Spain and Portugal
     spain_portugal = gpd.read_file(
@@ -414,14 +489,22 @@ def plot_error_vectors(
         # Prepare data for interpolation
         points = np.column_stack((df[modern_lon_col].values, df[modern_lat_col].values))
         
+        if use_real_distances:
+            # For interpolation, we use the km-based errors but convert back to degrees for display
+            interpolation_lat_errors = lat_errors_km / 111.0  # Convert to degrees for spatial interpolation
+            interpolation_lon_errors = lon_errors_km / (111.0 * np.cos(np.radians(df[modern_lat_col].mean())))
+        else:
+            interpolation_lat_errors = lat_errors
+            interpolation_lon_errors = lon_errors
+        
         # Interpolate error vectors to grid points
         grid_lat_errors = griddata(
-            points, lat_errors.values, 
+            points, interpolation_lat_errors.values if use_real_distances else interpolation_lat_errors.values, 
             (grid_lon_mesh, grid_lat_mesh), 
             method='cubic', fill_value=0
         )
         grid_lon_errors = griddata(
-            points, lon_errors.values,
+            points, interpolation_lon_errors.values if use_real_distances else interpolation_lon_errors.values,
             (grid_lon_mesh, grid_lat_mesh), 
             method='cubic', fill_value=0
         )
@@ -498,7 +581,7 @@ def plot_error_vectors(
     
     # Add colorbar for city error magnitudes (use the city quiver for colorbar)
     cbar = plt.colorbar(city_quiver, ax=ax, shrink=0.8)
-    cbar.set_label('Error Magnitude (degrees)', rotation=270, labelpad=20)
+    cbar.set_label(distance_label, rotation=270, labelpad=20)
     
     # Add city labels (optional, might be crowded)
     for x, y, name in zip(df[modern_lon_col], df[modern_lat_col], df[city_col]):
@@ -516,7 +599,7 @@ def plot_error_vectors(
         color='red', scale=1, scale_units='xy', angles='xy',
         width=0.006, headwidth=3, headlength=4, zorder=7
     )
-    ax.text(ref_lon, ref_lat - 0.3, f'Max Error: {ref_error:.3f}°', 
+    ax.text(ref_lon, ref_lat - 0.3, f'Max Error: {ref_error:.2f} {distance_unit}', 
             fontsize=10, color='red', weight='bold',
             bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
     
@@ -541,11 +624,18 @@ def plot_error_vectors(
     
     # Print some statistics
     print(f"\nError Vector Statistics for {model_name}:")
-    print(f"Maximum error magnitude: {error_magnitudes.max():.4f} degrees")
-    print(f"Mean error magnitude: {error_magnitudes.mean():.4f} degrees")
-    print(f"Standard deviation: {error_magnitudes.std():.4f} degrees")
-    print(f"Maximum latitude error: {lat_errors.abs().max():.4f} degrees")
-    print(f"Maximum longitude error: {lon_errors.abs().max():.4f} degrees")
+    if use_real_distances:
+        print(f"Maximum error magnitude: {error_magnitudes.max():.2f} km")
+        print(f"Mean error magnitude: {error_magnitudes.mean():.2f} km")
+        print(f"Standard deviation: {error_magnitudes.std():.2f} km")
+        print(f"Maximum latitude error: {np.abs(lat_errors_km).max():.2f} km")
+        print(f"Maximum longitude error: {np.abs(lon_errors_km).max():.2f} km")
+    else:
+        print(f"Maximum error magnitude: {error_magnitudes.max():.4f} degrees")
+        print(f"Mean error magnitude: {error_magnitudes.mean():.4f} degrees")
+        print(f"Standard deviation: {error_magnitudes.std():.4f} degrees")
+        print(f"Maximum latitude error: {np.abs(lat_errors).max():.4f} degrees")
+        print(f"Maximum longitude error: {np.abs(lon_errors).max():.4f} degrees")
 
 
 if __name__ == "__main__":
