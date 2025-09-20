@@ -77,6 +77,7 @@ def generate_pdf_report(
     map_plots=None,
     grid_plots=None,
     error_heatmaps=None,
+    error_vectors=None,
     mae_r2_scores=None,
 ):
     """
@@ -89,6 +90,7 @@ def generate_pdf_report(
         map_plots (dict): Dictionary containing paths to map plots for each model.
         grid_plots (dict): Dictionary containing paths to grid plots for each model.
         error_heatmaps (dict): Dictionary containing paths to error heatmap plots for each model.
+        error_vectors (dict): Dictionary containing paths to error vector plots for each model.
         mae_r2_scores (dict): Dictionary containing MAE and R² scores for each model.
 
     Returns:
@@ -274,6 +276,15 @@ def generate_pdf_report(
                     img = Image(grid_path, width=5*inch, height=3.75*inch)
                     story.append(img)
                     story.append(Paragraph(f"<i>Prediction grid visualization for {model_name} model</i>", styles['Normal']))
+                    story.append(Spacer(1, 15))
+            
+            # Add error vector plot
+            if error_vectors and model_name in error_vectors:
+                vector_path = error_vectors[model_name]
+                if os.path.exists(vector_path):
+                    img = Image(vector_path, width=5*inch, height=3.75*inch)
+                    story.append(img)
+                    story.append(Paragraph(f"<i>Error vector field visualization for {model_name} model</i>", styles['Normal']))
                     story.append(Spacer(1, 15))
             
             # Add error heatmaps
