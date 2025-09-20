@@ -42,10 +42,14 @@ class SimpleNeuralNetwork(nn.Module):
 class NeuralNetworkWrapper:
     """Wrapper class to make PyTorch model compatible with sklearn-like interface."""
     
-    def __init__(self, model, scaler_X=None, scaler_y=None):
+    def __init__(self, model, scaler_X=None, scaler_y=None, device=None):
         self.model = model
         self.scaler_X = scaler_X
         self.scaler_y = scaler_y
+        self.device = device if device is not None else torch.device('cpu')
+        
+        # Move model to the specified device
+        self.model.to(self.device)
     
     def predict(self, X):
         """Predict using the neural network model."""
@@ -55,11 +59,11 @@ class NeuralNetworkWrapper:
         if self.scaler_X is not None:
             X = self.scaler_X.transform(X)
         
-        # Convert to tensor
-        X_tensor = torch.FloatTensor(X)
+        # Convert to tensor and move to device
+        X_tensor = torch.FloatTensor(X).to(self.device)
         
         with torch.no_grad():
-            predictions = self.model(X_tensor).numpy()
+            predictions = self.model(X_tensor).cpu().numpy()
         
         # Inverse scale predictions if scaler is available
         if self.scaler_y is not None:
@@ -81,6 +85,7 @@ def fit_neural_network_model(
     batch_size=32,
     early_stopping_patience=50,
     random_state=42,
+    use_gpu=True,
     output_path=None,
 ):
     """
@@ -99,14 +104,26 @@ def fit_neural_network_model(
         batch_size (int): Batch size for training. Default is 32.
         early_stopping_patience (int): Patience for early stopping. Default is 50.
         random_state (int): Random seed for reproducibility. Default is 42.
+        use_gpu (bool): Whether to use GPU if available. Default is True.
         output_path (str): Path to save the fitted models. If None, models are not saved.
 
     Returns:
         tuple: Two neural network wrapper objects, one for latitude and one for longitude.
     """
+    # Check for GPU availability and set device
+    if use_gpu and torch.cuda.is_available():
+        device = torch.device('cuda')
+        print(f"Using GPU: {torch.cuda.get_device_name(0)}")
+    else:
+        device = torch.device('cpu')
+        print("Using CPU for training")
+    
     # Set random seed for reproducibility
     torch.manual_seed(random_state)
     np.random.seed(random_state)
+    if device.type == 'cuda':
+        torch.cuda.manual_seed(random_state)
+        torch.cuda.manual_seed_all(random_state)
     
     # Extract Ptolemaic and modern coordinates
     X = df[[ptolemy_lat_col, ptolemy_lon_col]].values
@@ -122,24 +139,24 @@ def fit_neural_network_model(
     y_lat_scaled = scaler_y_lat.fit_transform(y_lat)
     y_lon_scaled = scaler_y_lon.fit_transform(y_lon)
     
-    # Convert to tensors
-    X_tensor = torch.FloatTensor(X_scaled)
-    y_lat_tensor = torch.FloatTensor(y_lat_scaled)
-    y_lon_tensor = torch.FloatTensor(y_lon_scaled)
+    # Convert to tensors and move to device
+    X_tensor = torch.FloatTensor(X_scaled).to(device)
+    y_lat_tensor = torch.FloatTensor(y_lat_scaled).to(device)
+    y_lon_tensor = torch.FloatTensor(y_lon_scaled).to(device)
     
-    # Create models
+    # Create models and move to device
     lat_model = SimpleNeuralNetwork(
         input_size=2, 
         hidden_sizes=hidden_sizes, 
         output_size=1, 
         dropout_rate=dropout_rate
-    )
+    ).to(device)
     lon_model = SimpleNeuralNetwork(
         input_size=2, 
         hidden_sizes=hidden_sizes, 
         output_size=1, 
         dropout_rate=dropout_rate
-    )
+    ).to(device)
     
     # Define loss function and optimizers
     criterion = nn.MSELoss()
@@ -188,26 +205,92 @@ def fit_neural_network_model(
     train_model(lon_model, lon_optimizer, X_tensor, y_lon_tensor, "Longitude")
     
     # Create wrapper objects
-    lat_wrapper = NeuralNetworkWrapper(lat_model, scaler_X, scaler_y_lat)
-    lon_wrapper = NeuralNetworkWrapper(lon_model, scaler_X, scaler_y_lon)
+    lat_wrapper = NeuralNetworkWrapper(lat_model, scaler_X, scaler_y_lat, device)
+    lon_wrapper = NeuralNetworkWrapper(lon_model, scaler_X, scaler_y_lon, device)
     
     # Save the models if output_path is provided
     if output_path:
+        # Move models to CPU before saving to ensure compatibility
         torch.save({
-            'model_state_dict': lat_model.state_dict(),
+            'model_state_dict': lat_model.cpu().state_dict(),
             'scaler_X': scaler_X,
             'scaler_y': scaler_y_lat,
             'hidden_sizes': hidden_sizes,
-            'dropout_rate': dropout_rate
+            'dropout_rate': dropout_rate,
+            'device': device.type
         }, f"{output_path}_lat_model.pkl")
         
         torch.save({
-            'model_state_dict': lon_model.state_dict(),
+            'model_state_dict': lon_model.cpu().state_dict(),
             'scaler_X': scaler_X,
             'scaler_y': scaler_y_lon,
             'hidden_sizes': hidden_sizes,
-            'dropout_rate': dropout_rate
+            'dropout_rate': dropout_rate,
+            'device': device.type
         }, f"{output_path}_lon_model.pkl")
+        
+        # Move models back to original device
+        lat_model.to(device)
+        lon_model.to(device)
+    
+    return lat_wrapper, lon_wrapper
+
+
+def load_neural_network_models(lat_model_path, lon_model_path, use_gpu=True):
+    """
+    Load saved neural network models with proper device handling.
+    
+    Args:
+        lat_model_path (str): Path to the saved latitude model.
+        lon_model_path (str): Path to the saved longitude model.
+        use_gpu (bool): Whether to use GPU if available. Default is True.
+    
+    Returns:
+        tuple: Two neural network wrapper objects, one for latitude and one for longitude.
+    """
+    # Determine device
+    if use_gpu and torch.cuda.is_available():
+        device = torch.device('cuda')
+        print(f"Loading models to GPU: {torch.cuda.get_device_name(0)}")
+    else:
+        device = torch.device('cpu')
+        print("Loading models to CPU")
+    
+    # Load latitude model
+    lat_checkpoint = torch.load(lat_model_path, map_location=device)
+    lat_model = SimpleNeuralNetwork(
+        input_size=2,
+        hidden_sizes=lat_checkpoint['hidden_sizes'],
+        output_size=1,
+        dropout_rate=lat_checkpoint['dropout_rate']
+    )
+    lat_model.load_state_dict(lat_checkpoint['model_state_dict'])
+    lat_model.to(device)
+    
+    # Load longitude model
+    lon_checkpoint = torch.load(lon_model_path, map_location=device)
+    lon_model = SimpleNeuralNetwork(
+        input_size=2,
+        hidden_sizes=lon_checkpoint['hidden_sizes'],
+        output_size=1,
+        dropout_rate=lon_checkpoint['dropout_rate']
+    )
+    lon_model.load_state_dict(lon_checkpoint['model_state_dict'])
+    lon_model.to(device)
+    
+    # Create wrapper objects
+    lat_wrapper = NeuralNetworkWrapper(
+        lat_model, 
+        lat_checkpoint['scaler_X'], 
+        lat_checkpoint['scaler_y'], 
+        device
+    )
+    lon_wrapper = NeuralNetworkWrapper(
+        lon_model, 
+        lon_checkpoint['scaler_X'], 
+        lon_checkpoint['scaler_y'], 
+        device
+    )
     
     return lat_wrapper, lon_wrapper
 

@@ -60,27 +60,30 @@ class AnalysisPipeline:
         regression_plots = {}
         map_plots = {}
         error_heatmaps_plots = {}
+        error_vectors_plots = {}
         mae_r2_scores = {}
         
         # Process original coordinates first
         print("Processing original coordinates...")
-        df, scores, regression_plot, map_plot, error_heatmaps = self._process_model(
+        df, scores, regression_plot, map_plot, error_heatmaps, error_vectors = self._process_model(
             df, "Original", (None, None), output_dir
         )
         regression_plots["Original"] = regression_plot
         map_plots["Original"] = map_plot
         error_heatmaps_plots["Original"] = error_heatmaps
+        error_vectors_plots["Original"] = error_vectors
         mae_r2_scores["Original"] = scores
         
         # Process each fitted model
         for model_name, model_tuple in models.items():
             print(f"Processing {model_name}...")
-            df, scores, regression_plot, map_plot, error_heatmaps = self._process_model(
+            df, scores, regression_plot, map_plot, error_heatmaps, error_vectors = self._process_model(
                 df, model_name, model_tuple, output_dir
             )
             regression_plots[model_name] = regression_plot
             map_plots[model_name] = map_plot
             error_heatmaps_plots[model_name] = error_heatmaps
+            error_vectors_plots[model_name] = error_vectors
             mae_r2_scores[model_name] = scores
         
         # Generate grid plots
@@ -106,6 +109,7 @@ class AnalysisPipeline:
             map_plots=map_plots,
             grid_plots=grid_plots,
             error_heatmaps=error_heatmaps_plots,
+            error_vectors=error_vectors_plots,
             mae_r2_scores=mae_r2_scores,
         )
         
@@ -174,14 +178,15 @@ class AnalysisPipeline:
             model_name=model_name,
         )
         
-        # Generate error heatmap paths
+        # Generate error heatmap and error vector paths
         base_path = map_plot_path.rsplit('.', 1)[0]
         error_heatmaps = {
             'lat': f"{base_path}_lat_error_heatmap.png",
             'lon': f"{base_path}_lon_error_heatmap.png"
         }
+        error_vectors = f"{base_path}_error_vectors.png"
         
-        return df, scores, regression_plot_path, map_plot_path, error_heatmaps
+        return df, scores, regression_plot_path, map_plot_path, error_heatmaps, error_vectors
     
     def _generate_grid_plots(
         self, 
