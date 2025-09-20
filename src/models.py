@@ -205,8 +205,16 @@ def fit_neural_network_model(
     lat_optimizer = optim.Adam(lat_model.parameters(), lr=learning_rate)
     lon_optimizer = optim.Adam(lon_model.parameters(), lr=learning_rate)
     
+    # Define learning rate schedulers
+    lat_scheduler = optim.lr_scheduler.ReduceLROnPlateau(
+        lat_optimizer, mode='min', factor=0.5, patience=20, min_lr=1e-7
+    )
+    lon_scheduler = optim.lr_scheduler.ReduceLROnPlateau(
+        lon_optimizer, mode='min', factor=0.5, patience=20, min_lr=1e-7
+    )
+    
     # Training function
-    def train_model(model, optimizer, X_train, y_train, model_name):
+    def train_model(model, optimizer, scheduler, X_train, y_train, model_name):
         model.train()
         best_loss = float('inf')
         patience_counter = 0
@@ -223,6 +231,9 @@ def fit_neural_network_model(
             
             current_loss = loss.item()
             
+            # Update learning rate scheduler
+            scheduler.step(current_loss)
+            
             # Early stopping
             if current_loss < best_loss:
                 best_loss = current_loss
@@ -236,15 +247,15 @@ def fit_neural_network_model(
                 
             # Print progress every 100 epochs
             if (epoch + 1) % 100 == 0:
-                print(f"{model_name} Epoch [{epoch+1}/{epochs}], Loss: {current_loss:.6f}")
+                print(f"{model_name} Epoch [{epoch+1}/{epochs}], Loss: {current_loss:.6f}, LR: {optimizer.param_groups[0]['lr']:.8f}")
     
     # Train latitude model
     print("Training latitude model...")
-    train_model(lat_model, lat_optimizer, X_tensor, y_lat_tensor, "Latitude")
+    train_model(lat_model, lat_optimizer, lat_scheduler, X_tensor, y_lat_tensor, "Latitude")
     
     # Train longitude model
     print("Training longitude model...")
-    train_model(lon_model, lon_optimizer, X_tensor, y_lon_tensor, "Longitude")
+    train_model(lon_model, lon_optimizer, lon_scheduler, X_tensor, y_lon_tensor, "Longitude")
     
     # Create wrapper objects
     lat_wrapper = NeuralNetworkWrapper(lat_model, scaler_X, scaler_y_lat, device)

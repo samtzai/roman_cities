@@ -87,7 +87,7 @@ class AnalysisConfig:
                 "Random Forest": ModelConfig(
                     name="Random Forest",
                     params={
-                        "n_estimators": 100,
+                        "n_estimators": 200,
                         "random_state": 42
                     },
                     output_suffix="rf"
@@ -95,7 +95,7 @@ class AnalysisConfig:
                 "XGBoost": ModelConfig(
                     name="XGBoost",
                     params={
-                        "n_estimators": 100,
+                        "n_estimators": 200,
                         "learning_rate": 0.1,
                         "max_depth": 3,
                         "random_state": 42
@@ -105,7 +105,7 @@ class AnalysisConfig:
                 "Spline": ModelConfig(
                     name="Spline",
                     params={
-                        "n_knots": 5,
+                        "n_knots": 7,
                         "degree": 3
                     },
                     output_suffix="spline"
@@ -115,7 +115,7 @@ class AnalysisConfig:
                     params={
                         "hidden_sizes": [128, 64, 32, 16, 8],
                         "dropout_rate": 0.1,
-                        "learning_rate": 0.00001,
+                        "learning_rate": 0.01,
                         "epochs": 4000,
                         "batch_size": 16,
                         "early_stopping_patience": 1000,
