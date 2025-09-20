@@ -422,16 +422,11 @@ def plot_error_vectors(
     fig, ax = plt.subplots(figsize=(16, 14))
     spain_portugal.plot(ax=ax, color="lightgray", edgecolor="black", alpha=0.8)
     
-    # Automatically calculate arrow scale if not provided
+    # Use real coordinate differences (no automatic scaling)
     if arrow_scale is None:
-        # Calculate a reasonable scale based on the data extent and error magnitudes
-        lon_range = df[modern_lon_col].max() - df[modern_lon_col].min()
-        lat_range = df[modern_lat_col].max() - df[modern_lat_col].min()
-        plot_extent = max(lon_range, lat_range)
-        max_error = error_magnitudes.max()
-        arrow_scale = plot_extent / (max_error * 10)  # Scale so largest arrow is ~1/10 of plot extent
+        arrow_scale = 1.0  # Real size: 1 degree error = 1 degree arrow length
     
-    # Apply scale factor
+    # Apply scale factor (user can still manually scale if needed)
     arrow_scale *= scale_factor
     
     # Create interpolated grid vectors if requested
@@ -549,25 +544,32 @@ def plot_error_vectors(
         ax.text(x + 0.05, y + 0.05, name, fontsize=7, color="black", 
                 bbox=dict(boxstyle="round,pad=0.2", facecolor="white", alpha=0.7))
     
-    # Add a reference arrow to show scale
+    # Add a reference arrow to show scale using actual max error vector direction
     ref_lon = df[modern_lon_col].min() + 0.1 * (df[modern_lon_col].max() - df[modern_lon_col].min())
     ref_lat = df[modern_lat_col].min() + 0.1 * (df[modern_lat_col].max() - df[modern_lat_col].min())
     ref_error = error_magnitudes.max()
     
+    # Find the city with maximum error to get the actual error vector direction
+    max_error_idx = error_magnitudes.idxmax()
+    max_lat_error = lat_errors.iloc[max_error_idx]
+    max_lon_error = lon_errors.iloc[max_error_idx]
+    max_city_name = df[city_col].iloc[max_error_idx]
+    
     ax.quiver(
         ref_lon, ref_lat,
-        ref_error * arrow_scale, 0,
+        max_lon_error * arrow_scale, max_lat_error * arrow_scale,
         color='red', scale=1, scale_units='xy', angles='xy',
         width=0.006, headwidth=3, headlength=4, zorder=7
     )
-    ax.text(ref_lon, ref_lat - 0.3, f'Max Error: {ref_error:.2f} {distance_unit}', 
+    ax.text(ref_lon, ref_lat - 0.3, f'Max Error: {ref_error:.2f} {distance_unit}\n({max_city_name})', 
             fontsize=10, color='red', weight='bold',
             bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
     
     # Enhanced title with grid information
     grid_info = f" with {grid_density}×{grid_density} interpolated field" if show_grid_vectors else ""
-    plt.title(f"Coordinate Error Vector Field - Roman Cities in Iberian Peninsula\nModel: {model_name}{grid_info}\n"
-              f"Arrows show direction and magnitude of coordinate transformation errors")
+    scale_info = f" (Scale: {scale_factor}x)" if scale_factor != 1.0 else " (Real Scale)"
+    plt.title(f"Coordinate Error Vector Field - Roman Cities in Iberian Peninsula\nModel: {model_name}{grid_info}{scale_info}\n"
+              f"Arrows show actual coordinate differences: Modern → Predicted")
     plt.xlabel("Longitude")
     plt.ylabel("Latitude")
     plt.legend(loc='upper right', fontsize=9)
