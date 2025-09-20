@@ -134,8 +134,9 @@ class AnalysisConfig:
         if self.input_files is None:
             self.input_files = {
                 "muller": "data/roman_cities_93_curated_muller.xlsx",
-                "madrid": "data/roman_cities_93_curated_madrid.xlsx", 
-                "vaticana": "data/roman_cities_93_curated_vaticana.xlsx"
+                # "madrid": "data/roman_cities_93_curated_madrid.xlsx", 
+                # "vaticana": "data/roman_cities_93_curated_vaticana.xlsx",
+                # "copilot": "data/ciudades_romanas_hispania_copilot.xlsx",
             }
 
 
