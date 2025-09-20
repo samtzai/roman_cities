@@ -86,6 +86,7 @@ def fit_neural_network_model(
     early_stopping_patience=50,
     random_state=42,
     use_gpu=True,
+    weight_decay=0.0,
     output_path=None,
     use_confident_learning=False,
     outlier_method="iqr",
@@ -109,6 +110,7 @@ def fit_neural_network_model(
         early_stopping_patience (int): Patience for early stopping. Default is 50.
         random_state (int): Random seed for reproducibility. Default is 42.
         use_gpu (bool): Whether to use GPU if available. Default is True.
+        weight_decay (float): L2 regularization strength for Adam optimizer. Default is 0.0.
         output_path (str): Path to save the fitted models. If None, models are not saved.
         use_confident_learning (bool): Whether to apply confident learning to filter outliers.
         outlier_method (str): Method for outlier detection ('iqr', 'zscore', 'percentile').
@@ -202,8 +204,8 @@ def fit_neural_network_model(
     
     # Define loss function and optimizers
     criterion = nn.MSELoss()
-    lat_optimizer = optim.Adam(lat_model.parameters(), lr=learning_rate)
-    lon_optimizer = optim.Adam(lon_model.parameters(), lr=learning_rate)
+    lat_optimizer = optim.Adam(lat_model.parameters(), lr=learning_rate, weight_decay=weight_decay)
+    lon_optimizer = optim.Adam(lon_model.parameters(), lr=learning_rate, weight_decay=weight_decay)
     
     # Define learning rate schedulers
     lat_scheduler = optim.lr_scheduler.ReduceLROnPlateau(
@@ -270,6 +272,7 @@ def fit_neural_network_model(
             'scaler_y': scaler_y_lat,
             'hidden_sizes': hidden_sizes,
             'dropout_rate': dropout_rate,
+            'weight_decay': weight_decay,
             'device': device.type
         }, f"{output_path}_lat_model.pkl")
         
@@ -279,6 +282,7 @@ def fit_neural_network_model(
             'scaler_y': scaler_y_lon,
             'hidden_sizes': hidden_sizes,
             'dropout_rate': dropout_rate,
+            'weight_decay': weight_decay,
             'device': device.type
         }, f"{output_path}_lon_model.pkl")
         
