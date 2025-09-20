@@ -1,7 +1,7 @@
 [project]
 name = "RomanCities"
 dynamic = ["version"]
-description = "A template for Python projects"
+description = "Estimating the Modern Locations of Ancient Roman Cities Using Machine Learning"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -21,6 +21,7 @@ dependencies = [
 ########################## Tool Configuration ##########################
 [tool.ruff]
 line-length = 100
+exclude = ["__init__.py"]
  
 [tool.ruff.lint]
 select = [
@@ -38,7 +39,6 @@ ignore = [
     "C901",  # Too complex 
     "PD901", # Avoid using df for DataFrames
 ]
-exclude = ["__init__.py"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

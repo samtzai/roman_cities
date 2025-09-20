@@ -1,0 +1,258 @@
+"""
+Main analysis pipeline for Roman Cities coordinate transformation.
+"""
+import os
+from typing import Any, Dict
+
+import numpy as np
+import pandas as pd
+
+from .config import AnalysisConfig
+from .data_loader import DataLoader
+from .model_factory import ModelFactory
+from .models import add_corrected_coordinates_and_plot
+from .plot_maps import plot_iberia_grid, plot_roman_cities
+from .reports import generate_pdf_report
+
+
+class AnalysisPipeline:
+    """Main pipeline for running Roman Cities analysis."""
+    
+    def __init__(self, config: AnalysisConfig = None):
+        """
+        Initialize the analysis pipeline.
+        
+        Args:
+            config: Analysis configuration. Uses default if None.
+        """
+        self.config = config or AnalysisConfig()
+        self.data_loader = DataLoader(self.config.data)
+        self.model_factory = ModelFactory(self.config.data)
+    
+    def run_analysis(self, input_file: str, output_dir: str) -> str:
+        """
+        Run complete analysis pipeline.
+        
+        Args:
+            input_file: Path to input Excel file
+            output_dir: Directory for output files
+            
+        Returns:
+            str: Path to generated PDF report
+        """
+        print(f"Starting analysis for {input_file}")
+        print(f"Output directory: {output_dir}")
+        
+        # Create output directory
+        os.makedirs(output_dir, exist_ok=True)
+        
+        # Load and validate data
+        df = self.data_loader.load_data(input_file)
+        print(f"Loaded data with {len(df)} cities")
+        
+        # Create all models
+        print("Fitting models...")
+        models = self.model_factory.create_all_models(
+            self.config.models, df, output_dir
+        )
+        
+        # Run analysis for each model
+        regression_plots = {}
+        map_plots = {}
+        error_heatmaps_plots = {}
+        mae_r2_scores = {}
+        
+        # Process original coordinates first
+        print("Processing original coordinates...")
+        df, scores, regression_plot, map_plot, error_heatmaps = self._process_model(
+            df, "Original", (None, None), output_dir
+        )
+        regression_plots["Original"] = regression_plot
+        map_plots["Original"] = map_plot
+        error_heatmaps_plots["Original"] = error_heatmaps
+        mae_r2_scores["Original"] = scores
+        
+        # Process each fitted model
+        for model_name, model_tuple in models.items():
+            print(f"Processing {model_name}...")
+            df, scores, regression_plot, map_plot, error_heatmaps = self._process_model(
+                df, model_name, model_tuple, output_dir
+            )
+            regression_plots[model_name] = regression_plot
+            map_plots[model_name] = map_plot
+            error_heatmaps_plots[model_name] = error_heatmaps
+            mae_r2_scores[model_name] = scores
+        
+        # Generate grid plots
+        print("Generating grid plots...")
+        grid_plots = self._generate_grid_plots(df, models, output_dir)
+        
+        # Save corrected coordinates
+        corrected_coords_path = f"{output_dir}/roman_cities_corrected_coordinates.xlsx"
+        self.data_loader.save_results(df, corrected_coords_path)
+        print(f"Saved corrected coordinates to {corrected_coords_path}")
+        
+        # Test models on sample coordinates
+        print("Testing models on sample coordinates...")
+        self.model_factory.test_models_on_coordinates(models, self.config.test_coordinates)
+        
+        # Generate PDF report
+        print("Generating PDF report...")
+        report_filename = self._generate_report_filename(input_file)
+        report_path = generate_pdf_report(
+            output_dir=output_dir,
+            report_filename=report_filename,
+            regression_plots=regression_plots,
+            map_plots=map_plots,
+            grid_plots=grid_plots,
+            error_heatmaps=error_heatmaps_plots,
+            mae_r2_scores=mae_r2_scores,
+        )
+        
+        print(f"Analysis complete! PDF report generated at {report_path}")
+        return report_path
+    
+    def _process_model(
+        self, 
+        df: pd.DataFrame, 
+        model_name: str, 
+        model_tuple: tuple, 
+        output_dir: str
+    ) -> tuple:
+        """
+        Process a single model: fit, plot, and calculate metrics.
+        
+        Args:
+            df: DataFrame with data
+            model_name: Name of the model
+            model_tuple: (lat_model, lon_model) tuple
+            output_dir: Output directory
+            
+        Returns:
+            tuple: (updated_df, scores, regression_plot_path, map_plot_path, error_heatmaps)
+        """
+        # Generate file paths
+        model_suffix = model_name.replace(' ', '_').lower()
+        regression_plot_path = f"{output_dir}/roman_cities_{model_suffix}_regression.png"
+        map_plot_path = f"{output_dir}/roman_cities_{model_suffix}_map.png"
+        
+        # Get corrected coordinate column names
+        if model_name == "Original":
+            corrected_lat_col = "Corrected_Lat_Original"
+            corrected_lon_col = "Corrected_Lon_Original"
+        else:
+            corrected_lat_col = f"Corrected_Lat_{model_name.replace(' ', '_')}"
+            corrected_lon_col = f"Corrected_Lon_{model_name.replace(' ', '_')}"
+        
+        # Add corrected coordinates and plot
+        df, scores = add_corrected_coordinates_and_plot(
+            df=df,
+            ptolemy_lat_col=self.config.data.ptolemy_lat_col,
+            ptolemy_lon_col=self.config.data.ptolemy_lon_col,
+            modern_lat_col=self.config.data.modern_lat_col,
+            modern_lon_col=self.config.data.modern_lon_col,
+            model_tuple=model_tuple,
+            corrected_lat_col=corrected_lat_col,
+            corrected_lon_col=corrected_lon_col,
+            model_name=model_name,
+            output_path=regression_plot_path,
+        )
+        
+        # Generate map plot
+        plot_roman_cities(
+            df=df,
+            output_path=map_plot_path,
+            modern_lat_col=self.config.data.modern_lat_col,
+            modern_lon_col=self.config.data.modern_lon_col,
+            ptolemy_lat_col=corrected_lat_col,
+            ptolemy_lon_col=corrected_lon_col,
+            city_col=self.config.data.city_col,
+            model_name=model_name,
+        )
+        
+        # Generate error heatmap paths
+        base_path = map_plot_path.rsplit('.', 1)[0]
+        error_heatmaps = {
+            'lat': f"{base_path}_lat_error_heatmap.png",
+            'lon': f"{base_path}_lon_error_heatmap.png"
+        }
+        
+        return df, scores, regression_plot_path, map_plot_path, error_heatmaps
+    
+    def _generate_grid_plots(
+        self, 
+        df: pd.DataFrame, 
+        models: Dict[str, tuple], 
+        output_dir: str
+    ) -> Dict[str, str]:
+        """
+        Generate Iberian grid plots for all models.
+        
+        Args:
+            df: DataFrame with data
+            models: Dictionary of fitted models
+            output_dir: Output directory
+            
+        Returns:
+            Dict[str, str]: Dictionary mapping model names to grid plot paths
+        """
+        grid_plots = {}
+        
+        for model_name, model_tuple in models.items():
+            grid_output_path = f"{output_dir}/iberia_grid_{model_name.replace(' ', '_').lower()}.png"
+            plot_iberia_grid(
+                df=df,
+                model_lat=model_tuple[0],
+                model_lon=model_tuple[1],
+                output_path=grid_output_path,
+                model_name=model_name,
+            )
+            grid_plots[model_name] = grid_output_path
+        
+        return grid_plots
+    
+    def _generate_report_filename(self, input_file: str) -> str:
+        """
+        Generate report filename based on input file.
+        
+        Args:
+            input_file: Path to input file
+            
+        Returns:
+            str: Generated report filename
+        """
+        base_name = os.path.basename(input_file)
+        # Extract the dataset identifier (e.g., 'muller', 'madrid', 'vaticana')
+        parts = base_name.split('.')[0].split('_')
+        if len(parts) > 0:
+            dataset_id = parts[-1]
+            return f"model_results_report_{dataset_id}.pdf"
+        else:
+            return "model_results_report.pdf"
+    
+    def run_batch_analysis(self, datasets: Dict[str, str] = None) -> Dict[str, str]:
+        """
+        Run analysis on multiple datasets.
+        
+        Args:
+            datasets: Dictionary mapping dataset names to file paths.
+                     Uses default config if None.
+        
+        Returns:
+            Dict[str, str]: Dictionary mapping dataset names to report paths
+        """
+        if datasets is None:
+            datasets = self.config.input_files
+        
+        reports = {}
+        
+        for dataset_name, input_file in datasets.items():
+            output_dir = f"outs/{dataset_name}"
+            try:
+                report_path = self.run_analysis(input_file, output_dir)
+                reports[dataset_name] = report_path
+            except Exception as e:
+                print(f"Error processing {dataset_name}: {e}")
+                reports[dataset_name] = None
+        
+        return reports

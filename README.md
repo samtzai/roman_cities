@@ -77,13 +77,49 @@ The project employs regression models to estimate the modern locations of Roman 
 
 ### Prerequisites
 
-- Python 3.8+
-- Required Python libraries: `pandas`, `numpy`, `matplotlib`, `geopandas`, `shapely`, `scikit-learn`, `xgboost`, `reportlab`
+- Python 3.10+
+- [uv](https://docs.astral.sh/uv/) (recommended) or pip
 
-Install the required libraries using:
+The project uses the following main dependencies (automatically installed):
+- **Data Processing**: `pandas`, `geopandas`, `openpyxl`
+- **Machine Learning**: `scikit-learn`, `xgboost`, `scipy`, `statsmodels`
+- **Visualization**: `matplotlib`, `shapely`
+- **Reporting**: `reportlab`
+
+### Installation
+
+#### Using uv (recommended)
 
 ```bash
-pip install -r requirements.txt
+# Clone the repository
+git clone https://github.com/samtzai/roman_cities.git
+cd roman_cities
+
+# Install dependencies and create virtual environment
+uv sync
+```
+
+#### Using pip
+
+```bash
+# Clone the repository
+git clone https://github.com/samtzai/roman_cities.git
+cd roman_cities
+
+# Install in development mode with dependencies
+pip install -e .
+```
+
+#### For Development
+
+If you plan to contribute or modify the code:
+
+```bash
+# Using uv (recommended for development)
+uv sync --dev
+
+# Or using pip with development dependencies
+pip install -e ".[dev]"
 ```
 
 ### Running the Project
@@ -98,17 +134,63 @@ pip install -r requirements.txt
 2. **Run the Main Script**: Execute the main script to fit models, generate plots, and create the PDF report:
 
 ```bash
-python src/fit_model.py
+# Simple batch analysis (analyzes all default datasets)
+python run_analysis.py
+
+# Or use the CLI for more control
+python -m src.cli --batch
+
+# Or analyze a specific dataset
+python -m src.cli -i data/roman_cities_93_curated_madrid.xlsx -o outs/madrid
 ```
 
-3. **Output**: The results will be saved in the `out/` directory:
+3. **Output**: The results will be saved in the `outs/` directory:
    - Corrected coordinates: `roman_cities_corrected_coordinates.xlsx`
    - Regression plots and maps: `roman_cities_regression_*.png`, `roman_cities_map_*.png`
    - PDF report: `model_results_report.pdf`
 
-### Example
+### Example Usage
 
-The project includes an example dataset (`data/roman_cities.xlsx`) to demonstrate its functionality. Replace this file with your own dataset to analyze new data.
+The project includes several example datasets in the `data/` directory:
+- `roman_cities_93_curated_madrid.xlsx`
+- `roman_cities_93_curated_muller.xlsx` 
+- `roman_cities_93_curated_vaticana.xlsx`
+
+#### Quick Start - Analyze All Datasets
+```bash
+# Run batch analysis on all default datasets
+python run_analysis.py
+```
+
+#### Advanced CLI Usage
+```bash
+# Analyze a specific dataset
+python -m src.cli -i data/roman_cities_93_curated_madrid.xlsx -o outs/madrid
+
+# Analyze with custom test coordinates
+python -m src.cli -i data/roman_cities_93_curated_muller.xlsx -o outs/muller \
+    --test-coords "37.41,12.00" "42.50,10.50"
+
+# Run only specific models
+python -m src.cli -i data/roman_cities_93_curated_vaticana.xlsx -o outs/vaticana \
+    --models polynomial2 rf xgboost
+```
+
+#### Python API Usage
+```python
+from src.fit_model import run_model_analysis, run_batch_analysis
+
+# Analyze a single dataset
+report_path = run_model_analysis(
+    input_file="data/roman_cities_93_curated_madrid.xlsx",
+    output_dir="outs/madrid"
+)
+
+# Run batch analysis
+reports = run_batch_analysis()
+```
+
+Replace the example datasets with your own data following the same column structure.
 
 ## Results
 

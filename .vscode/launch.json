@@ -16,12 +16,13 @@
             "console": "integratedTerminal"
         }, 
         {
-            "name": "Train Model",
+            "name": "Run Analysis",
             "type": "debugpy",
             "request": "launch",
-            "module": "src.fit_model",
+            "program": "${workspaceFolder}/run_analysis.py",
             "console": "integratedTerminal"
-        },
+        }, 
+
         
     ]
   }
