@@ -120,7 +120,7 @@ class AnalysisConfig:
                         "batch_size": 16,
                         "early_stopping_patience": 1000000000,
                         "random_state": 42,
-                        "weight_decay": 0.0001                    },
+                        "weight_decay": 0.01                    },
                     output_suffix="neural_net"
                 )
             }

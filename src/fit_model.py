@@ -115,7 +115,7 @@ def fit_and_plot_model(
         ptolemy_lon_col="Ptolemy_Lon",
         modern_lat_col="Modern_Lat",
         modern_lon_col="Modern_Lon",
-        model_tuple=model_tuple,
+        model_wrapper=model_tuple,
         corrected_lat_col=corrected_lat_col,
         corrected_lon_col=corrected_lon_col,
         model_name=model_name,
@@ -158,8 +158,7 @@ def generate_grid_plots(df, models, output_dir):
         grid_output_path = f"{output_dir}/iberia_grid_{model_name.replace(' ', '_').lower()}.png"
         plot_iberia_grid(
             df,
-            model_lat=model_tuple[0],
-            model_lon=model_tuple[1],
+            model_wrapper=model_tuple,
             output_path=grid_output_path,
             model_name=model_name,
         )
