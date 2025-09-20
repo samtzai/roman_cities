@@ -64,7 +64,7 @@ def generate_grid_plots(df, models):
 
 
 if __name__ == "__main__":
-    file_path = "data/roman_cities_93_curated.xlsx"  # Replace with your file path
+    file_path = "data/roman_cities_93_curated_muller.xlsx"  # Replace with your file path
     df = pd.read_excel(file_path)
     os.makedirs("out", exist_ok=True)
 
