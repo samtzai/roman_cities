@@ -6,8 +6,9 @@ from typing import Any, Dict, Tuple
 import numpy as np
 
 from .config import DataConfig, ModelConfig
-from .models import (fit_polynomial_model, fit_random_forest_model,
-                     fit_spline_model, fit_xgboost_model)
+from .models import (fit_neural_network_model, fit_polynomial_model,
+                     fit_random_forest_model, fit_spline_model,
+                     fit_xgboost_model)
 
 
 class ModelFactory:
@@ -88,6 +89,23 @@ class ModelFactory:
                 modern_lon_col=self.data_config.modern_lon_col,
                 n_knots=params["n_knots"],
                 degree=params["degree"],
+                output_path=output_path
+            )
+        
+        elif model_name == "Neural Network":
+            return fit_neural_network_model(
+                df=df,
+                ptolemy_lat_col=self.data_config.ptolemy_lat_col,
+                ptolemy_lon_col=self.data_config.ptolemy_lon_col,
+                modern_lat_col=self.data_config.modern_lat_col,
+                modern_lon_col=self.data_config.modern_lon_col,
+                hidden_sizes=params["hidden_sizes"],
+                dropout_rate=params["dropout_rate"],
+                learning_rate=params["learning_rate"],
+                epochs=params["epochs"],
+                batch_size=params["batch_size"],
+                early_stopping_patience=params["early_stopping_patience"],
+                random_state=params["random_state"],
                 output_path=output_path
             )
         

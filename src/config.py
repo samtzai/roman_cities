@@ -94,6 +94,19 @@ class AnalysisConfig:
                         "degree": 3
                     },
                     output_suffix="spline"
+                ),
+                "Neural Network": ModelConfig(
+                    name="Neural Network",
+                    params={
+                        "hidden_sizes": [64, 32, 16],
+                        "dropout_rate": 0.2,
+                        "learning_rate": 0.001,
+                        "epochs": 1000,
+                        "batch_size": 32,
+                        "early_stopping_patience": 50,
+                        "random_state": 42
+                    },
+                    output_suffix="neural_net"
                 )
             }
         
