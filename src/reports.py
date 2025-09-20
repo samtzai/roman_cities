@@ -46,6 +46,7 @@ def generate_pdf_report(
     regression_plots=None,
     map_plots=None,
     grid_plots=None,  # New parameter for grid plots
+    error_heatmaps=None,  # New parameter for error heatmaps
     mae_r2_scores=None,
 ):
     """
@@ -57,6 +58,7 @@ def generate_pdf_report(
         regression_plots (dict): Dictionary containing paths to regression plots for each model.
         map_plots (dict): Dictionary containing paths to map plots for each model.
         grid_plots (dict): Dictionary containing paths to grid plots for each model.  # New description
+        error_heatmaps (dict): Dictionary containing paths to error heatmap plots for each model. Each entry should have 'lat' and 'lon' keys.
         mae_r2_scores (dict): Dictionary containing MAE and R² scores for each model.
 
     Returns:
@@ -172,6 +174,50 @@ def generate_pdf_report(
                 except Exception as e:
                     c.setFont("Helvetica", 10)
                     c.drawString(70, y_position, f"Error loading grid plot: {e}")
+                    y_position -= 20
+
+        # Add error heatmaps
+        if error_heatmaps and model_name in error_heatmaps:
+            heatmaps = error_heatmaps[model_name]
+            
+            # Add latitude error heatmap
+            if 'lat' in heatmaps and os.path.exists(heatmaps['lat']):
+                # Add page break if needed
+                if y_position < 350:
+                    c.showPage()
+                    y_position = height - 50
+                
+                try:
+                    c.setFont("Helvetica-Bold", 12)
+                    c.drawString(50, y_position, "Latitude Error Heatmap")
+                    y_position -= 20
+                    
+                    img = Image(heatmaps['lat'], width=400, height=300)
+                    img.drawOn(c, 50, y_position - 300)
+                    y_position -= 320
+                except Exception as e:
+                    c.setFont("Helvetica", 10)
+                    c.drawString(70, y_position, f"Error loading latitude heatmap: {e}")
+                    y_position -= 20
+            
+            # Add longitude error heatmap
+            if 'lon' in heatmaps and os.path.exists(heatmaps['lon']):
+                # Add page break if needed
+                if y_position < 350:
+                    c.showPage()
+                    y_position = height - 50
+                
+                try:
+                    c.setFont("Helvetica-Bold", 12)
+                    c.drawString(50, y_position, "Longitude Error Heatmap")
+                    y_position -= 20
+                    
+                    img = Image(heatmaps['lon'], width=400, height=300)
+                    img.drawOn(c, 50, y_position - 300)
+                    y_position -= 320
+                except Exception as e:
+                    c.setFont("Helvetica", 10)
+                    c.drawString(70, y_position, f"Error loading longitude heatmap: {e}")
                     y_position -= 20
 
         # Add a page break if space is insufficient
