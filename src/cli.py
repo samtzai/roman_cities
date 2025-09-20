@@ -61,7 +61,7 @@ Examples:
     parser.add_argument(
         '--models',
         nargs='*',
-        choices=['polynomial1', 'polynomial2', 'polynomial3', 'rf', 'xgboost', 'spline'],
+        choices=['polynomial1', 'polynomial2', 'polynomial3', 'rf', 'xgboost', 'spline', 'neural_net'],
         help='Select specific models to run (default: all models)'
     )
     
@@ -129,7 +129,8 @@ def create_config(args):
             'polynomial3': '3nd Degree Polynomial',
             'rf': 'Random Forest',
             'xgboost': 'XGBoost',
-            'spline': 'Spline'
+            'spline': 'Spline',
+            'neural_net': 'Neural Network'
         }
         
         selected_models = {}
