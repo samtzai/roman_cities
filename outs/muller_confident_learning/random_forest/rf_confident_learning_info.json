@@ -1,0 +1,38 @@
+{
+  "latitude_filtering": {
+    "original_size": 93,
+    "filtered_size": 93,
+    "removed_count": 0,
+    "removal_percentage": 0.0,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.4123046594982084,
+      "std": 0.3229468393799556,
+      "min": 0.006666666666653498,
+      "max": 1.1893333333333587,
+      "outlier_threshold": 1.5238333333333607
+    },
+    "removed_cities": []
+  },
+  "longitude_filtering": {
+    "original_size": 93,
+    "filtered_size": 92,
+    "removed_count": 1,
+    "removal_percentage": 1.0752688172043012,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 1.1121111111111113,
+      "std": 0.6716988631847338,
+      "min": 0.06900000000000261,
+      "max": 3.154,
+      "outlier_threshold": 3.112333333333325
+    },
+    "removed_cities": [
+      "SEGOVIA"
+    ]
+  },
+  "total_original_size": 93,
+  "total_filtered_size": 92,
+  "total_removed_count": 1,
+  "total_removal_percentage": 1.0752688172043012
+}
