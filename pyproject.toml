@@ -15,7 +15,9 @@ dependencies = [
 "openpyxl",
 "torch",
 "xgboost",
-"reportlab"
+"reportlab",
+"libpysal",
+"esda"
 ]
 
 ########################## Tool Configuration ##########################
