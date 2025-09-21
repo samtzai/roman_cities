@@ -1,0 +1,36 @@
+{
+  "latitude_filtering": {
+    "original_size": 93,
+    "filtered_size": 93,
+    "removed_count": 0,
+    "removal_percentage": 0.0,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.4853579470055887,
+      "std": 0.39804234367603664,
+      "min": 0.0013168593173205068,
+      "max": 1.5359006631140275,
+      "outlier_threshold": 1.5805579929309879
+    },
+    "removed_cities": []
+  },
+  "longitude_filtering": {
+    "original_size": 93,
+    "filtered_size": 93,
+    "removed_count": 0,
+    "removal_percentage": 0.0,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.8500738271837995,
+      "std": 0.6718428011715425,
+      "min": 0.033936215825820515,
+      "max": 2.610354580993074,
+      "outlier_threshold": 2.8953041180606522
+    },
+    "removed_cities": []
+  },
+  "total_original_size": 93,
+  "total_filtered_size": 93,
+  "total_removed_count": 0,
+  "total_removal_percentage": 0.0
+}

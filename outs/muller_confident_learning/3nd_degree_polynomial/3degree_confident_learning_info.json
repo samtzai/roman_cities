@@ -1,0 +1,51 @@
+{
+  "latitude_filtering": {
+    "original_size": 93,
+    "filtered_size": 84,
+    "removed_count": 9,
+    "removal_percentage": 9.67741935483871,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.42152071316798634,
+      "std": 0.4178325219269373,
+      "min": 0.01090583827159719,
+      "max": 2.405264220590311,
+      "outlier_threshold": 1.0047355361539658
+    },
+    "removed_cities": [
+      "ARUNDA",
+      "CAURIUM",
+      "AMMAIA",
+      "DIANIUM",
+      "IRIA FLAVIA",
+      "LUCUS AUGUSTA",
+      "BRACARA AUGUSTA",
+      "AQUA FLAVIAE",
+      "SEGOVIA"
+    ]
+  },
+  "longitude_filtering": {
+    "original_size": 84,
+    "filtered_size": 80,
+    "removed_count": 4,
+    "removal_percentage": 4.761904761904762,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.6024289680908208,
+      "std": 0.46686120688214783,
+      "min": 0.007770991599935773,
+      "max": 1.9259393100664361,
+      "outlier_threshold": 1.679290589341523
+    },
+    "removed_cities": [
+      "OSSONOBA",
+      "AEMINIUM",
+      "EBURA",
+      "RAUDA"
+    ]
+  },
+  "total_original_size": 93,
+  "total_filtered_size": 80,
+  "total_removed_count": 13,
+  "total_removal_percentage": 13.978494623655912
+}
