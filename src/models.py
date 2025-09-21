@@ -13,6 +13,92 @@ from sklearn.preprocessing import (PolynomialFeatures, SplineTransformer,
                                    StandardScaler)
 from xgboost import XGBRegressor  # Import XGBoost Regressor
 
+# Add spatial analysis imports
+try:
+    from esda.moran import Moran
+    from libpysal.weights import KNN, Queen, Rook
+    HAS_SPATIAL = True
+except ImportError:
+    HAS_SPATIAL = False
+    print("Warning: libpysal and esda not installed. Spatial autocorrelation tests will be skipped.")
+    print("Install with: pip install libpysal esda")
+
+
+def calculate_morans_i(df, residual_col, lat_col, lon_col, weights_type='knn', k=8):
+    """
+    Calculate Moran's I statistic for spatial autocorrelation in residuals.
+    
+    Args:
+        df (pd.DataFrame): DataFrame containing residuals and coordinates.
+        residual_col (str): Column name for residuals.
+        lat_col (str): Column name for latitude coordinates.
+        lon_col (str): Column name for longitude coordinates.
+        weights_type (str): Type of spatial weights ('knn', 'queen', 'rook'). Default is 'knn'.
+        k (int): Number of neighbors for KNN weights. Default is 8.
+    
+    Returns:
+        dict: Dictionary containing Moran's I results or None if spatial libraries unavailable.
+    """
+    if not HAS_SPATIAL:
+        return None
+    
+    try:
+        # Create coordinates array
+        coords = df[[lon_col, lat_col]].values  # Note: libpysal expects (x, y) = (lon, lat)
+        
+        # Create spatial weights matrix
+        if weights_type.lower() == 'knn':
+            w = KNN.from_array(coords, k=k)
+        elif weights_type.lower() == 'queen':
+            # For Queen contiguity, we need to create a grid or use a different approach
+            # Since we have point data, we'll use KNN with a larger k
+            w = KNN.from_array(coords, k=k)
+        elif weights_type.lower() == 'rook':
+            # Similar to Queen for point data
+            w = KNN.from_array(coords, k=k)
+        else:
+            w = KNN.from_array(coords, k=k)
+        
+        # Row-standardize weights
+        w.transform = 'r'
+        
+        # Calculate Moran's I
+        residuals = df[residual_col].values
+        moran = Moran(residuals, w)
+        
+        return {
+            'morans_i': moran.I,
+            'expected_i': moran.EI,
+            'variance': moran.VI_norm,
+            'z_score': moran.z_norm,
+            'p_value': moran.p_norm,
+            'interpretation': interpret_morans_i(moran.I, moran.p_norm)
+        }
+        
+    except Exception as e:
+        print(f"Error calculating Moran's I: {e}")
+        return None
+
+
+def interpret_morans_i(morans_i, p_value, alpha=0.05):
+    """
+    Interpret Moran's I test results.
+    
+    Args:
+        morans_i (float): Moran's I statistic.
+        p_value (float): P-value of the test.
+        alpha (float): Significance level. Default is 0.05.
+    
+    Returns:
+        str: Interpretation of the results.
+    """
+    if p_value > alpha:
+        return f"No significant spatial autocorrelation (p={p_value:.4f})"
+    elif morans_i > 0:
+        return f"Significant positive spatial autocorrelation (I={morans_i:.4f}, p={p_value:.4f}) - similar residuals cluster together"
+    else:
+        return f"Significant negative spatial autocorrelation (I={morans_i:.4f}, p={p_value:.4f}) - dissimilar residuals cluster together"
+
 
 class SimpleNeuralNetwork(nn.Module):
     """Simple neural network with dense layers and dropout for coordinate transformation."""
@@ -336,9 +422,13 @@ def add_corrected_coordinates_and_plot(
     corrected_lon_col="Corrected_Lon",
     model_name="Model",
     output_path=None,
+    test_spatial_autocorr=True,  # New parameter
+    spatial_weights_type='knn',  # New parameter
+    spatial_k=8,  # New parameter
 ):
     """
     Adds corrected coordinates to the DataFrame and plots regression and residual plots.
+    Now includes Moran's I test for spatial autocorrelation in residuals.
 
     Args:
         df (pd.DataFrame): DataFrame containing the data.
@@ -351,9 +441,12 @@ def add_corrected_coordinates_and_plot(
         corrected_lon_col (str): Column name for corrected longitude. Default is "Corrected_Lon".
         model_name (str): Name of the model used for the transformation. Default is "Model".
         output_path (str): Path to save the regression plot. If None, the plot is shown.
+        test_spatial_autocorr (bool): Whether to perform Moran's I test. Default is True.
+        spatial_weights_type (str): Type of spatial weights for Moran's I. Default is 'knn'.
+        spatial_k (int): Number of neighbors for spatial weights. Default is 8.
 
     Returns:
-        tuple: Updated DataFrame, MAE and R² scores for latitude and longitude.
+        tuple: Updated DataFrame, MAE and R² scores for latitude and longitude, and spatial test results.
     """
     # Extract Ptolemaic coordinates
     X = df[[ptolemy_lat_col, ptolemy_lon_col]].values
@@ -399,6 +492,45 @@ def add_corrected_coordinates_and_plot(
     mae_lat = mean_absolute_error(df[modern_lat_col], df[corrected_lat_col])
     mae_lon = mean_absolute_error(df[modern_lon_col], df[corrected_lon_col])
 
+    # Perform Moran's I test for spatial autocorrelation
+    spatial_results = {}
+    if test_spatial_autocorr and HAS_SPATIAL and len(df) > spatial_k:
+        print(f"\n=== Spatial Autocorrelation Analysis for {model_name} ===")
+        
+        # Test latitude residuals
+        moran_lat = calculate_morans_i(
+            df, "Residual_Lat", modern_lat_col, modern_lon_col, 
+            weights_type=spatial_weights_type, k=spatial_k
+        )
+        if moran_lat:
+            spatial_results['latitude'] = moran_lat
+            print(f"Latitude residuals: {moran_lat['interpretation']}")
+            print(f"  Moran's I = {moran_lat['morans_i']:.4f}, Z-score = {moran_lat['z_score']:.4f}")
+        
+        # Test longitude residuals
+        moran_lon = calculate_morans_i(
+            df, "Residual_Lon", modern_lat_col, modern_lon_col, 
+            weights_type=spatial_weights_type, k=spatial_k
+        )
+        if moran_lon:
+            spatial_results['longitude'] = moran_lon
+            print(f"Longitude residuals: {moran_lon['interpretation']}")
+            print(f"  Moran's I = {moran_lon['morans_i']:.4f}, Z-score = {moran_lon['z_score']:.4f}")
+        
+        # Overall assessment
+        if moran_lat and moran_lon:
+            lat_significant = moran_lat['p_value'] < 0.05
+            lon_significant = moran_lon['p_value'] < 0.05
+            
+            if lat_significant or lon_significant:
+                print(f"\n⚠️  WARNING: Spatial autocorrelation detected in residuals!")
+                print("This suggests:")
+                print("- Model may be missing spatial variables")
+                print("- Consider spatial lag or spatial error models")
+                print("- Standard errors may be biased")
+            else:
+                print(f"\n✅ No significant spatial autocorrelation in residuals")
+
     # Plot regression and residual plots
     fig, axes = plt.subplots(2, 2, figsize=(12, 12))
 
@@ -410,7 +542,15 @@ def add_corrected_coordinates_and_plot(
         color="red",
         linestyle="--",
     )
-    axes[0, 0].set_title(f"{model_name} Latitude Regression (R²={r2_lat:.2f}, MAE={mae_lat:.2f})")
+    
+    # Add Moran's I to title if available
+    lat_title = f"{model_name} Latitude Regression (R²={r2_lat:.2f}, MAE={mae_lat:.2f})"
+    if 'latitude' in spatial_results:
+        moran_i = spatial_results['latitude']['morans_i']
+        p_val = spatial_results['latitude']['p_value']
+        lat_title += f"\nMoran's I = {moran_i:.3f} (p={p_val:.3f})"
+    
+    axes[0, 0].set_title(lat_title)
     axes[0, 0].set_xlabel("Actual Modern Latitude")
     axes[0, 0].set_ylabel("Predicted Modern Latitude")
 
@@ -422,7 +562,15 @@ def add_corrected_coordinates_and_plot(
         color="red",
         linestyle="--",
     )
-    axes[0, 1].set_title(f"{model_name} Longitude Regression (R²={r2_lon:.2f}, MAE={mae_lon:.2f})")
+    
+    # Add Moran's I to title if available
+    lon_title = f"{model_name} Longitude Regression (R²={r2_lon:.2f}, MAE={mae_lon:.2f})"
+    if 'longitude' in spatial_results:
+        moran_i = spatial_results['longitude']['morans_i']
+        p_val = spatial_results['longitude']['p_value']
+        lon_title += f"\nMoran's I = {moran_i:.3f} (p={p_val:.3f})"
+    
+    axes[0, 1].set_title(lon_title)
     axes[0, 1].set_xlabel("Actual Modern Longitude")
     axes[0, 1].set_ylabel("Predicted Modern Longitude")
 
@@ -446,7 +594,16 @@ def add_corrected_coordinates_and_plot(
     else:
         plt.show()
 
-    return df, {"MAE_Lat": mae_lat, "R2_Lat": r2_lat, "MAE_Lon": mae_lon, "R2_Lon": r2_lon}
+    # Return results including spatial analysis
+    results = {
+        "MAE_Lat": mae_lat, 
+        "R2_Lat": r2_lat, 
+        "MAE_Lon": mae_lon, 
+        "R2_Lon": r2_lon,
+        "spatial_autocorr": spatial_results
+    }
+
+    return df, results
 
 
 def fit_polynomial_model(
