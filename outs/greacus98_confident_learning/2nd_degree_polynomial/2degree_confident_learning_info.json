@@ -1,0 +1,43 @@
+{
+  "latitude_filtering": {
+    "original_size": 98,
+    "filtered_size": 96,
+    "removed_count": 2,
+    "removal_percentage": 2.0408163265306123,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.37140888188090204,
+      "std": 0.30649135348222634,
+      "min": 0.0008515899214245337,
+      "max": 1.3896599161780117,
+      "outlier_threshold": 1.1392535246432347
+    },
+    "removed_cities": [
+      "ACCINIPO",
+      "SEGOVIA"
+    ]
+  },
+  "longitude_filtering": {
+    "original_size": 96,
+    "filtered_size": 93,
+    "removed_count": 3,
+    "removal_percentage": 3.125,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.7394504171925016,
+      "std": 0.5125934001122325,
+      "min": 0.005254823808731324,
+      "max": 2.2324688284841407,
+      "outlier_threshold": 2.069787132846143
+    },
+    "removed_cities": [
+      "OLIOSIPUM",
+      "AEMINIUM",
+      "EBURA"
+    ]
+  },
+  "total_original_size": 98,
+  "total_filtered_size": 93,
+  "total_removed_count": 5,
+  "total_removal_percentage": 5.1020408163265305
+}

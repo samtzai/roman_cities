@@ -1,0 +1,39 @@
+{
+  "latitude_filtering": {
+    "original_size": 98,
+    "filtered_size": 98,
+    "removed_count": 0,
+    "removal_percentage": 0.0,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.4605238095238102,
+      "std": 0.30267474291721,
+      "min": 0.004333333333349287,
+      "max": 1.1200000000000188,
+      "outlier_threshold": 1.405375000000018
+    },
+    "removed_cities": []
+  },
+  "longitude_filtering": {
+    "original_size": 98,
+    "filtered_size": 96,
+    "removed_count": 2,
+    "removal_percentage": 2.0408163265306123,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.9392346938775514,
+      "std": 0.6742805743837994,
+      "min": 0.022666666666665947,
+      "max": 3.0216666666666665,
+      "outlier_threshold": 2.539458333333343
+    },
+    "removed_cities": [
+      "TUDAE",
+      "SEGOVIA"
+    ]
+  },
+  "total_original_size": 98,
+  "total_filtered_size": 96,
+  "total_removed_count": 2,
+  "total_removal_percentage": 2.0408163265306123
+}
