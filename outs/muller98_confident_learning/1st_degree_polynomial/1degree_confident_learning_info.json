@@ -1,0 +1,44 @@
+{
+  "latitude_filtering": {
+    "original_size": 98,
+    "filtered_size": 97,
+    "removed_count": 1,
+    "removal_percentage": 1.0204081632653061,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.3378319121908977,
+      "std": 0.2689137719835832,
+      "min": 2.184146552508537e-08,
+      "max": 1.4062077545715752,
+      "outlier_threshold": 1.029868815159828
+    },
+    "removed_cities": [
+      "ARUNDA"
+    ]
+  },
+  "longitude_filtering": {
+    "original_size": 97,
+    "filtered_size": 92,
+    "removed_count": 5,
+    "removal_percentage": 5.154639175257731,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.5933298391789855,
+      "std": 0.4438932970248339,
+      "min": 0.002772182740529594,
+      "max": 2.04884042611208,
+      "outlier_threshold": 1.5503160389814385
+    },
+    "removed_cities": [
+      "AEMINIUM",
+      "EBURA",
+      "TUDAE",
+      "RAUDA",
+      "SEGOVIA"
+    ]
+  },
+  "total_original_size": 98,
+  "total_filtered_size": 92,
+  "total_removed_count": 6,
+  "total_removal_percentage": 6.122448979591836
+}

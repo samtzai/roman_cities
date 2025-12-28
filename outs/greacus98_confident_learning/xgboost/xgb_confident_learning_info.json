@@ -1,0 +1,40 @@
+{
+  "latitude_filtering": {
+    "original_size": 98,
+    "filtered_size": 97,
+    "removed_count": 1,
+    "removal_percentage": 1.0204081632653061,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.5016295737960712,
+      "std": 0.384811267041212,
+      "min": 0.016540781656900094,
+      "max": 1.6742780049641937,
+      "outlier_threshold": 1.5688985506693491
+    },
+    "removed_cities": [
+      "LUCUS AUGUSTA"
+    ]
+  },
+  "longitude_filtering": {
+    "original_size": 97,
+    "filtered_size": 96,
+    "removed_count": 1,
+    "removal_percentage": 1.0309278350515463,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.9207478168860233,
+      "std": 0.6534409665180998,
+      "min": 0.004588445027668975,
+      "max": 2.780187034606934,
+      "outlier_threshold": 2.6369976520538314
+    },
+    "removed_cities": [
+      "TUDAE"
+    ]
+  },
+  "total_original_size": 98,
+  "total_filtered_size": 96,
+  "total_removed_count": 2,
+  "total_removal_percentage": 2.0408163265306123
+}

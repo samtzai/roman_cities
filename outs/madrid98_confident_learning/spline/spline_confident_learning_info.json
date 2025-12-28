@@ -1,0 +1,38 @@
+{
+  "latitude_filtering": {
+    "original_size": 98,
+    "filtered_size": 97,
+    "removed_count": 1,
+    "removal_percentage": 1.0204081632653061,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.44847138994386343,
+      "std": 0.35917914983417976,
+      "min": 0.0018173646474934912,
+      "max": 1.6020701238605568,
+      "outlier_threshold": 1.4752894102796583
+    },
+    "removed_cities": [
+      "GRACURRIS"
+    ]
+  },
+  "longitude_filtering": {
+    "original_size": 97,
+    "filtered_size": 97,
+    "removed_count": 0,
+    "removal_percentage": 0.0,
+    "outlier_method": "iqr",
+    "residual_stats": {
+      "mean": 0.7973233189731312,
+      "std": 0.6092315319505355,
+      "min": 0.0029435237601509456,
+      "max": 2.3970961261878845,
+      "outlier_threshold": 2.676289706452133
+    },
+    "removed_cities": []
+  },
+  "total_original_size": 98,
+  "total_filtered_size": 97,
+  "total_removed_count": 1,
+  "total_removal_percentage": 1.0204081632653061
+}
