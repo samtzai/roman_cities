@@ -42,13 +42,16 @@ def run_batch_analysis(datasets: dict = None) -> dict:
     return pipeline.run_batch_analysis(datasets)
 
 
-def run_dual_analysis(datasets: dict = None) -> dict:
+def run_dual_analysis(datasets: dict = None, use_kfold: bool = True) -> dict:
     """
-    Run analysis twice on multiple datasets - once with confident learning and once without.
+    Run analysis on multiple datasets using k-fold cross-validation.
+    Provides separate results for train, validation, and test sets.
     
     Args:
         datasets (dict): Dictionary mapping dataset names to file paths.
                         Uses default config if None.
+        use_kfold (bool): If True, uses k-fold cross-validation with train/val/test splits.
+                         If False, runs standard analysis (legacy behavior).
     
     Returns:
         dict: Dictionary mapping analysis types to report paths
@@ -59,38 +62,82 @@ def run_dual_analysis(datasets: dict = None) -> dict:
     
     results = {}
     
-    # Run standard analysis (without confident learning)
-    print("=" * 60)
-    print("RUNNING STANDARD ANALYSIS (WITHOUT CONFIDENT LEARNING)")
-    print("=" * 60)
-    standard_config = copy.deepcopy(DEFAULT_CONFIG)
-    standard_config.confident_learning.enabled = False
-    pipeline_standard = AnalysisPipeline(standard_config)
-    results['standard'] = pipeline_standard.run_batch_analysis(datasets)
-    
-    # Run confident learning analysis
-    print("\n" + "=" * 60)
-    print("RUNNING CONFIDENT LEARNING ANALYSIS")
-    print("=" * 60)
-    cl_config = copy.deepcopy(DEFAULT_CONFIG)
-    cl_config.confident_learning.enabled = True
-    
-    # Modify output directories to include "confident_learning" suffix
-    if datasets is None:
-        datasets = cl_config.input_files
-    
-    cl_datasets = {}
-    for name, filepath in datasets.items():
-        cl_datasets[name + "_confident_learning"] = filepath
-    
-    pipeline_cl = AnalysisPipeline(cl_config)
-    results['confident_learning'] = pipeline_cl.run_batch_analysis(cl_datasets)
-    
-    print("\n" + "=" * 60)
-    print("ANALYSIS COMPLETE")
-    print("=" * 60)
-    print("Standard analysis results:", results['standard'])
-    print("Confident learning analysis results:", results['confident_learning'])
+    if use_kfold:
+        # Run k-fold analysis with confident learning
+        print("=" * 60)
+        print("RUNNING K-FOLD CROSS-VALIDATION ANALYSIS")
+        print("K-Fold provides separate train/validation/test results")
+        print("=" * 60)
+        
+        kfold_config = copy.deepcopy(DEFAULT_CONFIG)
+        kfold_config.confident_learning.enabled = True
+        kfold_config.confident_learning.cv_folds = 5  # Use 5 folds
+        
+        # Modify output directories to include "kfold" suffix
+        if datasets is None:
+            datasets = kfold_config.input_files
+        
+        kfold_datasets = {}
+        for name, filepath in datasets.items():
+            kfold_datasets[name + "_kfold"] = filepath
+        
+        pipeline_kfold = AnalysisPipeline(kfold_config)
+        
+        # Run fold-based analysis for each dataset
+        kfold_results = {}
+        for dataset_name, input_file in kfold_datasets.items():
+            output_dir = f"outs/{dataset_name}"
+            try:
+                print(f"\nProcessing {dataset_name}...")
+                report_path = pipeline_kfold.run_analysis(input_file, output_dir, use_folds=True)
+                kfold_results[dataset_name] = report_path
+            except Exception as e:
+                print(f"Error processing {dataset_name}: {e}")
+                kfold_results[dataset_name] = None
+        
+        results['kfold'] = kfold_results
+        
+        print("\n" + "=" * 60)
+        print("K-FOLD ANALYSIS COMPLETE")
+        print("=" * 60)
+        print("Results show metrics from validation/test sets only")
+        print("Check the Excel files for 'Fold' column indicating train/test assignments")
+        print("\nK-fold analysis results:", results['kfold'])
+        
+    else:
+        # Legacy behavior: Run standard analysis and confident learning analysis separately
+        # Run standard analysis (without confident learning)
+        print("=" * 60)
+        print("RUNNING STANDARD ANALYSIS (WITHOUT CONFIDENT LEARNING)")
+        print("=" * 60)
+        standard_config = copy.deepcopy(DEFAULT_CONFIG)
+        standard_config.confident_learning.enabled = False
+        pipeline_standard = AnalysisPipeline(standard_config)
+        results['standard'] = pipeline_standard.run_batch_analysis(datasets)
+        
+        # Run confident learning analysis
+        print("\n" + "=" * 60)
+        print("RUNNING CONFIDENT LEARNING ANALYSIS")
+        print("=" * 60)
+        cl_config = copy.deepcopy(DEFAULT_CONFIG)
+        cl_config.confident_learning.enabled = True
+        
+        # Modify output directories to include "confident_learning" suffix
+        if datasets is None:
+            datasets = cl_config.input_files
+        
+        cl_datasets = {}
+        for name, filepath in datasets.items():
+            cl_datasets[name + "_confident_learning"] = filepath
+        
+        pipeline_cl = AnalysisPipeline(cl_config)
+        results['confident_learning'] = pipeline_cl.run_batch_analysis(cl_datasets)
+        
+        print("\n" + "=" * 60)
+        print("ANALYSIS COMPLETE")
+        print("=" * 60)
+        print("Standard analysis results:", results['standard'])
+        print("Confident learning analysis results:", results['confident_learning'])
     
     return results
 
