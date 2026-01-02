@@ -4,7 +4,9 @@ Data loading and validation utilities for Roman Cities analysis.
 import os
 from typing import Optional
 
+import numpy as np
 import pandas as pd
+from sklearn.model_selection import KFold
 
 from .config import DataConfig
 
@@ -12,14 +14,18 @@ from .config import DataConfig
 class DataLoader:
     """Handles data loading and validation for Roman Cities analysis."""
     
-    def __init__(self, config: DataConfig = None):
+    def __init__(self, config: DataConfig = None, n_folds: int = 5, random_state: int = 42):
         """
         Initialize DataLoader with configuration.
         
         Args:
             config: DataConfig instance with column names and other settings
+            n_folds: Number of folds for cross-validation
+            random_state: Random state for reproducibility
         """
         self.config = config or DataConfig()
+        self.n_folds = n_folds
+        self.random_state = random_state
     
     def load_data(self, file_path: str) -> pd.DataFrame:
         """
@@ -45,6 +51,54 @@ class DataLoader:
         
         self._validate_columns(df, file_path)
         return df
+    
+    def add_fold_column(self, df: pd.DataFrame, fold_column: str = "Fold") -> pd.DataFrame:
+        """
+        Add a fold column to the dataframe for cross-validation.
+        
+        Args:
+            df: DataFrame to add fold column to
+            fold_column: Name of the fold column to add
+            
+        Returns:
+            pd.DataFrame: DataFrame with fold column added
+        """
+        df = df.copy()
+        
+        # Initialize KFold
+        kfold = KFold(n_splits=self.n_folds, shuffle=True, random_state=self.random_state)
+        
+        # Create fold indices array
+        fold_indices = np.zeros(len(df), dtype=int)
+        
+        # Assign fold numbers (1-indexed for easier interpretation)
+        for fold_num, (_, test_idx) in enumerate(kfold.split(df), start=1):
+            fold_indices[test_idx] = fold_num
+        
+        # Add fold column to dataframe
+        df[fold_column] = fold_indices
+        
+        return df
+    
+    def get_fold_split(self, df: pd.DataFrame, fold_num: int, fold_column: str = "Fold") -> tuple:
+        """
+        Split data into train and test based on fold number.
+        
+        Args:
+            df: DataFrame with fold column
+            fold_num: Current fold number for testing
+            fold_column: Name of the fold column
+            
+        Returns:
+            tuple: (train_df, test_df)
+        """
+        if fold_column not in df.columns:
+            raise ValueError(f"Fold column '{fold_column}' not found in dataframe")
+        
+        test_df = df[df[fold_column] == fold_num].copy()
+        train_df = df[df[fold_column] != fold_num].copy()
+        
+        return train_df, test_df
     
     def _validate_columns(self, df: pd.DataFrame, file_path: str) -> None:
         """

@@ -72,6 +72,13 @@ Examples:
         help='Enable verbose output'
     )
     
+    # Fold-based analysis
+    parser.add_argument(
+        '--use-folds',
+        action='store_true',
+        help='Perform fold-based cross-validation analysis (trains on k-1 folds, tests on 1 fold)'
+    )
+    
     args = parser.parse_args()
     
     # Validate arguments
@@ -98,7 +105,7 @@ Examples:
                     print(f"✗ {dataset.capitalize()}: Failed")
         else:
             print(f"Running analysis on {args.input}")
-            report_path = pipeline.run_analysis(args.input, args.output)
+            report_path = pipeline.run_analysis(args.input, args.output, use_folds=args.use_folds)
             print(f"✓ Analysis complete: {report_path}")
             
     except Exception as e:
