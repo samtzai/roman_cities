@@ -1,0 +1,83 @@
+╔════════════════════════════════════════════════════════════════╗
+║          K-FOLD CROSS-VALIDATION - QUICK REFERENCE            ║
+╚════════════════════════════════════════════════════════════════╝
+
+┌────────────────────────────────────────────────────────────────┐
+│ WHAT'S NEW?                                                    │
+└────────────────────────────────────────────────────────────────┘
+
+  ✓ run_dual_analysis() now uses K-FOLD by default
+  ✓ Models trained on 80% of data, tested on 20%
+  ✓ Each city tested exactly once (no data leakage)
+  ✓ Results show TRAIN/VAL/TEST performance
+  ✓ Metrics: Mean ± Std across all folds
+
+┌────────────────────────────────────────────────────────────────┐
+│ HOW TO RUN                                                     │
+└────────────────────────────────────────────────────────────────┘
+
+  # Default (K-fold enabled)
+  python3 run_analysis.py
+
+  # Legacy mode (no k-fold)
+  python3 -c "from src.fit_model import run_dual_analysis; \
+              run_dual_analysis(use_kfold=False)"
+
+┌────────────────────────────────────────────────────────────────┐
+│ K-FOLD PROCESS (5 folds = 80% train, 20% test each iteration) │
+└────────────────────────────────────────────────────────────────┘
+
+  Fold 1: Train=[2,3,4,5]  Test=[1]  → Results 1
+  Fold 2: Train=[1,3,4,5]  Test=[2]  → Results 2
+  Fold 3: Train=[1,2,4,5]  Test=[3]  → Results 3
+  Fold 4: Train=[1,2,3,5]  Test=[4]  → Results 4
+  Fold 5: Train=[1,2,3,4]  Test=[5]  → Results 5
+  
+  Final: Average(Results 1-5) ± Std
+
+┌────────────────────────────────────────────────────────────────┐
+│ OUTPUT FILES                                                   │
+└────────────────────────────────────────────────────────────────┘
+
+  outs/dataset_kfold/
+  ├── fold_1/ ... fold_5/          # Per-fold results
+  ├── roman_cities_..._folds.xlsx  # Has 'Fold' column
+  └── model_results_..._folds.pdf  # Aggregated metrics
+
+┌────────────────────────────────────────────────────────────────┐
+│ METRICS EXAMPLE                                                │
+└────────────────────────────────────────────────────────────────┘
+
+  Random Forest:
+    MAE_lat: 0.22 ± 0.05°  ← Realistic (test data only)
+    MAE_lon: 0.18 ± 0.04°
+    R2_lat:  0.94 ± 0.03
+    R2_lon:  0.96 ± 0.02
+
+  vs. Legacy (no k-fold):
+    MAE_lat: 0.15°         ← May be optimistic (same data)
+    R2_lat:  0.98
+
+┌────────────────────────────────────────────────────────────────┐
+│ CONFIGURATION                                                  │
+└────────────────────────────────────────────────────────────────┘
+
+  # Change number of folds
+  config.confident_learning.cv_folds = 10  # Default: 5
+
+  # Set random seed
+  config.confident_learning.random_state = 42
+
+┌────────────────────────────────────────────────────────────────┐
+│ BENEFITS                                                       │
+└────────────────────────────────────────────────────────────────┘
+
+  ✓ Prevents overfitting
+  ✓ Realistic performance metrics
+  ✓ Confidence intervals (± Std)
+  ✓ Every city gets unbiased prediction
+  ✓ Better model comparison
+
+╔════════════════════════════════════════════════════════════════╗
+║  See KFOLD_UPDATE.md for full documentation                   ║
+╚════════════════════════════════════════════════════════════════╝
