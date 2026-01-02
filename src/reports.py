@@ -269,11 +269,30 @@ def generate_pdf_report(
             # Model performance text
             if mae_r2_scores and model_name in mae_r2_scores:
                 scores = mae_r2_scores[model_name]
-                performance_text = f"""
-                <b>Performance Metrics:</b><br/>
-                • Latitude - MAE: {scores['MAE_Lat']:.3f}, R²: {scores['R2_Lat']:.3f}<br/>
-                • Longitude - MAE: {scores['MAE_Lon']:.3f}, R²: {scores['R2_Lon']:.3f}
-                """
+                # Handle both key formats
+                mae_lat = scores.get('MAE_Lat', scores.get('mae_lat', 0))
+                r2_lat = scores.get('R2_Lat', scores.get('r2_lat', 0))
+                mae_lon = scores.get('MAE_Lon', scores.get('mae_lon', 0))
+                r2_lon = scores.get('R2_Lon', scores.get('r2_lon', 0))
+                
+                # Check if std is available (k-fold results)
+                mae_lat_std = scores.get('mae_lat_std', None)
+                r2_lat_std = scores.get('r2_lat_std', None)
+                mae_lon_std = scores.get('mae_lon_std', None)
+                r2_lon_std = scores.get('r2_lon_std', None)
+                
+                if mae_lat_std is not None:
+                    performance_text = f"""
+                    <b>Performance Metrics (Mean ± Std across folds):</b><br/>
+                    • Latitude - MAE: {mae_lat:.3f} ± {mae_lat_std:.3f}, R²: {r2_lat:.3f} ± {r2_lat_std:.3f}<br/>
+                    • Longitude - MAE: {mae_lon:.3f} ± {mae_lon_std:.3f}, R²: {r2_lon:.3f} ± {r2_lon_std:.3f}
+                    """
+                else:
+                    performance_text = f"""
+                    <b>Performance Metrics:</b><br/>
+                    • Latitude - MAE: {mae_lat:.3f}, R²: {r2_lat:.3f}<br/>
+                    • Longitude - MAE: {mae_lon:.3f}, R²: {r2_lon:.3f}
+                    """
                 story.append(Paragraph(performance_text, styles['Normal']))
                 story.append(Spacer(1, 10))
             
@@ -378,10 +397,12 @@ def generate_pdf_report(
 def _generate_enhanced_metrics_plot(output_dir, mae_r2_scores):
     """Generate an enhanced metrics comparison plot"""
     models = list(mae_r2_scores.keys())
-    mae_lat = [mae_r2_scores[model]["MAE_Lat"] for model in models]
-    mae_lon = [mae_r2_scores[model]["MAE_Lon"] for model in models]
-    r2_lat = [max(mae_r2_scores[model]["R2_Lat"],0.0) for model in models]
-    r2_lon = [max(mae_r2_scores[model]["R2_Lon"],0.0) for model in models]
+    
+    # Handle both uppercase and lowercase key formats
+    mae_lat = [mae_r2_scores[model].get("MAE_Lat", mae_r2_scores[model].get("mae_lat", 0)) for model in models]
+    mae_lon = [mae_r2_scores[model].get("MAE_Lon", mae_r2_scores[model].get("mae_lon", 0)) for model in models]
+    r2_lat = [max(mae_r2_scores[model].get("R2_Lat", mae_r2_scores[model].get("r2_lat", 0)), 0.0) for model in models]
+    r2_lon = [max(mae_r2_scores[model].get("R2_Lon", mae_r2_scores[model].get("r2_lon", 0)), 0.0) for model in models]
 
     # Create a figure with better styling and compact layout
     fig, axes = plt.subplots(2, 2, figsize=(12, 7))
@@ -455,20 +476,33 @@ def _generate_conclusions(mae_r2_scores):
     if not mae_r2_scores:
         return "No performance data available for analysis."
     
+    # Helper function to get value with either key format
+    def get_metric(scores, metric_name):
+        """Get metric value handling both uppercase and lowercase keys"""
+        uppercase_key = metric_name
+        lowercase_key = metric_name.lower()
+        return scores.get(uppercase_key, scores.get(lowercase_key, 0))
+    
     # Find best performing models
-    best_lat_r2 = max(mae_r2_scores.items(), key=lambda x: x[1]['R2_Lat'])
-    best_lon_r2 = max(mae_r2_scores.items(), key=lambda x: x[1]['R2_Lon'])
-    best_lat_mae = min(mae_r2_scores.items(), key=lambda x: x[1]['MAE_Lat'])
-    best_lon_mae = min(mae_r2_scores.items(), key=lambda x: x[1]['MAE_Lon'])
+    best_lat_r2 = max(mae_r2_scores.items(), key=lambda x: get_metric(x[1], 'R2_Lat'))
+    best_lon_r2 = max(mae_r2_scores.items(), key=lambda x: get_metric(x[1], 'R2_Lon'))
+    best_lat_mae = min(mae_r2_scores.items(), key=lambda x: get_metric(x[1], 'MAE_Lat'))
+    best_lon_mae = min(mae_r2_scores.items(), key=lambda x: get_metric(x[1], 'MAE_Lon'))
+    
+    # Get values
+    best_lat_r2_val = get_metric(best_lat_r2[1], 'R2_Lat')
+    best_lon_r2_val = get_metric(best_lon_r2[1], 'R2_Lon')
+    best_lat_mae_val = get_metric(best_lat_mae[1], 'MAE_Lat')
+    best_lon_mae_val = get_metric(best_lon_mae[1], 'MAE_Lon')
     
     conclusions = f"""
     <b>Key Findings:</b><br/><br/>
     
-    • <b>Best Latitude Performance:</b> {best_lat_r2[0]} achieved the highest R² score ({best_lat_r2[1]['R2_Lat']:.3f}) 
-    for latitude predictions, while {best_lat_mae[0]} achieved the lowest MAE ({best_lat_mae[1]['MAE_Lat']:.3f}).<br/><br/>
+    • <b>Best Latitude Performance:</b> {best_lat_r2[0]} achieved the highest R² score ({best_lat_r2_val:.3f}) 
+    for latitude predictions, while {best_lat_mae[0]} achieved the lowest MAE ({best_lat_mae_val:.3f}).<br/><br/>
     
-    • <b>Best Longitude Performance:</b> {best_lon_r2[0]} achieved the highest R² score ({best_lon_r2[1]['R2_Lon']:.3f}) 
-    for longitude predictions, while {best_lon_mae[0]} achieved the lowest MAE ({best_lon_mae[1]['MAE_Lon']:.3f}).<br/><br/>
+    • <b>Best Longitude Performance:</b> {best_lon_r2[0]} achieved the highest R² score ({best_lon_r2_val:.3f}) 
+    for longitude predictions, while {best_lon_mae[0]} achieved the lowest MAE ({best_lon_mae_val:.3f}).<br/><br/>
     
     <b>Recommendations:</b><br/><br/>
     

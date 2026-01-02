@@ -595,7 +595,6 @@ def plot_error_vectors(
     ax.set_ylim(df[modern_lat_col].min() - lat_padding, df[modern_lat_col].max() + lat_padding)
     
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
-    plt.show()
     plt.close()  # Close the figure to free memory
     
     # Print some statistics
