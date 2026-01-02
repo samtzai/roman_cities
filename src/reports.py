@@ -196,12 +196,36 @@ def generate_pdf_report(
         table_data = [['Model', 'Latitude MAE', 'Latitude R²', 'Longitude MAE', 'Longitude R²']]
         
         for model_name, scores in mae_r2_scores.items():
+            # Handle both uppercase (MAE_Lat) and lowercase (mae_lat) key formats
+            mae_lat = scores.get('MAE_Lat', scores.get('mae_lat', 0))
+            r2_lat = scores.get('R2_Lat', scores.get('r2_lat', 0))
+            mae_lon = scores.get('MAE_Lon', scores.get('mae_lon', 0))
+            r2_lon = scores.get('R2_Lon', scores.get('r2_lon', 0))
+            
+            # Include standard deviations if available (from k-fold analysis)
+            mae_lat_std = scores.get('mae_lat_std', None)
+            r2_lat_std = scores.get('r2_lat_std', None)
+            mae_lon_std = scores.get('mae_lon_std', None)
+            r2_lon_std = scores.get('r2_lon_std', None)
+            
+            # Format with std if available
+            if mae_lat_std is not None:
+                mae_lat_str = f"{mae_lat:.3f} ± {mae_lat_std:.3f}"
+                r2_lat_str = f"{r2_lat:.3f} ± {r2_lat_std:.3f}"
+                mae_lon_str = f"{mae_lon:.3f} ± {mae_lon_std:.3f}"
+                r2_lon_str = f"{r2_lon:.3f} ± {r2_lon_std:.3f}"
+            else:
+                mae_lat_str = f"{mae_lat:.3f}"
+                r2_lat_str = f"{r2_lat:.3f}"
+                mae_lon_str = f"{mae_lon:.3f}"
+                r2_lon_str = f"{r2_lon:.3f}"
+            
             table_data.append([
                 model_name,
-                f"{scores['MAE_Lat']:.3f}",
-                f"{scores['R2_Lat']:.3f}",
-                f"{scores['MAE_Lon']:.3f}",
-                f"{scores['R2_Lon']:.3f}"
+                mae_lat_str,
+                r2_lat_str,
+                mae_lon_str,
+                r2_lon_str
             ])
         
         table = Table(table_data, colWidths=[2*inch, 1.2*inch, 1.2*inch, 1.2*inch, 1.2*inch])
