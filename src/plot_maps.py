@@ -561,20 +561,22 @@ def plot_error_vectors(
     ref_error = error_magnitudes.max()
     
     # Find the city with maximum error to get the actual error vector direction
-    max_error_idx = error_magnitudes.idxmax()
-    max_lat_error = lat_errors.iloc[max_error_idx]
-    max_lon_error = lon_errors.iloc[max_error_idx]
-    max_city_name = df[city_col].iloc[max_error_idx]
-    
-    ax.quiver(
-        ref_lon, ref_lat,
-        max_lon_error * arrow_scale, max_lat_error * arrow_scale,
-        color='red', scale=1, scale_units='xy', angles='xy',
-        width=0.006, headwidth=3, headlength=4, zorder=7
-    )
-    ax.text(ref_lon, ref_lat - 0.3, f'Max Error: {ref_error:.2f} {distance_unit}\n({max_city_name})', 
-            fontsize=10, color='red', weight='bold',
-            bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
+    # Use .loc instead of .iloc to handle non-default indices from fold splits
+    if len(error_magnitudes) > 0:
+        max_error_idx = error_magnitudes.idxmax()
+        max_lat_error = lat_errors.loc[max_error_idx]
+        max_lon_error = lon_errors.loc[max_error_idx]
+        max_city_name = df[city_col].loc[max_error_idx]
+        
+        ax.quiver(
+            ref_lon, ref_lat,
+            max_lon_error * arrow_scale, max_lat_error * arrow_scale,
+            color='red', scale=1, scale_units='xy', angles='xy',
+            width=0.006, headwidth=3, headlength=4, zorder=7
+        )
+        ax.text(ref_lon, ref_lat - 0.3, f'Max Error: {ref_error:.2f} {distance_unit}\n({max_city_name})', 
+                fontsize=10, color='red', weight='bold',
+                bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
     
     # Enhanced title with grid information
     grid_info = f" with {grid_density}×{grid_density} interpolated field" if show_grid_vectors else ""
