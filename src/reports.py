@@ -299,33 +299,46 @@ def generate_pdf_report(
             # Add confident learning information if available
             if confident_learning_info and model_name in confident_learning_info:
                 cl_info = confident_learning_info[model_name]
-                cl_text = f"""
-                <b>Confident Learning Data Filtering:</b><br/>
-                • Original training set size: {cl_info['total_original_size']} cities<br/>
-                • Filtered training set size: {cl_info['total_filtered_size']} cities<br/>
-                • Outliers removed: {cl_info['total_removed_count']} cities ({cl_info['total_removal_percentage']:.1f}%)<br/>
-                • Outlier detection method: {cl_info.get('latitude_filtering', {}).get('outlier_method', 'N/A').upper()}
-                """
                 
-                # Add removed cities if available
-                lat_filtering = cl_info.get('latitude_filtering', {})
-                lon_filtering = cl_info.get('longitude_filtering', {})
+                # Check if this is aggregated k-fold data (has _std keys) or single-run data
+                is_kfold = 'total_removal_percentage_std' in cl_info
                 
-                if 'removed_cities' in lat_filtering and lat_filtering['removed_cities']:
-                    removed_cities = lat_filtering['removed_cities']
-                    if len(removed_cities) <= 10:
-                        cities_text = ", ".join(removed_cities)
-                    else:
-                        cities_text = ", ".join(removed_cities[:10]) + f" ... and {len(removed_cities) - 10} more"
-                    cl_text += f"<br/>• Cities removed (latitude filtering): {cities_text}"
-                
-                if 'removed_cities' in lon_filtering and lon_filtering['removed_cities']:
-                    removed_cities = lon_filtering['removed_cities']
-                    if len(removed_cities) <= 10:
-                        cities_text = ", ".join(removed_cities)
-                    else:
-                        cities_text = ", ".join(removed_cities[:10]) + f" ... and {len(removed_cities) - 10} more"
-                    cl_text += f"<br/>• Cities removed (longitude filtering): {cities_text}"
+                if is_kfold:
+                    # K-fold aggregated results
+                    cl_text = f"""
+                    <b>Confident Learning Data Filtering (Aggregated across folds):</b><br/>
+                    • Outliers removed: {cl_info['total_removed_count']} ± {cl_info['total_removed_count_std']:.1f} cities<br/>
+                    • Removal percentage: {cl_info['total_removal_percentage']:.1f} ± {cl_info['total_removal_percentage_std']:.1f}%
+                    """
+                else:
+                    # Single-run results
+                    cl_text = f"""
+                    <b>Confident Learning Data Filtering:</b><br/>
+                    • Original training set size: {cl_info.get('total_original_size', 'N/A')} cities<br/>
+                    • Filtered training set size: {cl_info.get('total_filtered_size', 'N/A')} cities<br/>
+                    • Outliers removed: {cl_info.get('total_removed_count', 0)} cities ({cl_info.get('total_removal_percentage', 0):.1f}%)<br/>
+                    • Outlier detection method: {cl_info.get('latitude_filtering', {}).get('outlier_method', 'N/A').upper()}
+                    """
+                    
+                    # Add removed cities if available (only for non-k-fold)
+                    lat_filtering = cl_info.get('latitude_filtering', {})
+                    lon_filtering = cl_info.get('longitude_filtering', {})
+                    
+                    if 'removed_cities' in lat_filtering and lat_filtering['removed_cities']:
+                        removed_cities = lat_filtering['removed_cities']
+                        if len(removed_cities) <= 10:
+                            cities_text = ", ".join(removed_cities)
+                        else:
+                            cities_text = ", ".join(removed_cities[:10]) + f" ... and {len(removed_cities) - 10} more"
+                        cl_text += f"<br/>• Cities removed (latitude filtering): {cities_text}"
+                    
+                    if 'removed_cities' in lon_filtering and lon_filtering['removed_cities']:
+                        removed_cities = lon_filtering['removed_cities']
+                        if len(removed_cities) <= 10:
+                            cities_text = ", ".join(removed_cities)
+                        else:
+                            cities_text = ", ".join(removed_cities[:10]) + f" ... and {len(removed_cities) - 10} more"
+                        cl_text += f"<br/>• Cities removed (longitude filtering): {cities_text}"
                 
                 story.append(Paragraph(cl_text, styles['Normal']))
                 story.append(Spacer(1, 10))
