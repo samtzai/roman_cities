@@ -92,7 +92,10 @@ def run_dual_analysis(datasets: dict = None, use_kfold: bool = True) -> dict:
                 report_path = pipeline_kfold.run_analysis(input_file, output_dir, use_folds=True)
                 kfold_results[dataset_name] = report_path
             except Exception as e:
+                import traceback
                 print(f"Error processing {dataset_name}: {e}")
+                print("Traceback:")
+                traceback.print_exc()
                 kfold_results[dataset_name] = None
         
         results['kfold'] = kfold_results

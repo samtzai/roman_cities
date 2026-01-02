@@ -70,7 +70,6 @@ def plot_roman_cities(
     plt.ylabel("Latitude")
     plt.grid(True, alpha=0.3)
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
-    plt.show()
     plt.close()  # Close the figure to free memory
     
     # Generate error heatmaps
@@ -306,7 +305,6 @@ def plot_error_heatmaps(
     ax.set_ylim(lat_min, lat_max)
     
     plt.savefig(output_path_lat, dpi=300, bbox_inches="tight")
-    plt.show()
     plt.close()  # Close the figure to free memory
     
     # Longitude Error Heatmap with interpolation
@@ -344,7 +342,6 @@ def plot_error_heatmaps(
     ax.set_ylim(lat_min, lat_max)
     
     plt.savefig(output_path_lon, dpi=300, bbox_inches="tight")
-    plt.show()
     plt.close()  # Close the figure to free memory
 
 

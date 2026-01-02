@@ -430,16 +430,28 @@ class AnalysisPipeline:
         report_filename = self._generate_report_filename(input_file)
         report_filename = report_filename.replace(".pdf", "_folds.pdf")
         
-        # For the report, we'll use the first fold's plots as representative
+        # Use the first available fold's plots as representative
         # In a more sophisticated version, you might want to aggregate or show all folds
+        if fold_regression_plots:
+            first_fold_num = min(fold_regression_plots.keys())
+            representative_regression = fold_regression_plots[first_fold_num]
+            representative_maps = fold_map_plots[first_fold_num]
+            representative_heatmaps = fold_error_heatmaps_plots[first_fold_num]
+            representative_vectors = fold_error_vectors_plots[first_fold_num]
+        else:
+            representative_regression = {}
+            representative_maps = {}
+            representative_heatmaps = {}
+            representative_vectors = {}
+        
         report_path = generate_pdf_report(
             output_dir=output_dir,
             report_filename=report_filename,
-            regression_plots=fold_regression_plots[1],
-            map_plots=fold_map_plots[1],
+            regression_plots=representative_regression,
+            map_plots=representative_maps,
             grid_plots={},  # Skip grid plots for fold-based analysis
-            error_heatmaps=fold_error_heatmaps_plots[1],
-            error_vectors=fold_error_vectors_plots[1],
+            error_heatmaps=representative_heatmaps,
+            error_vectors=representative_vectors,
             mae_r2_scores=self._aggregate_fold_scores(fold_mae_r2_scores),
             confident_learning_info=self._aggregate_confident_learning_info(fold_confident_learning_info) if self.config.confident_learning.enabled else None,
         )
