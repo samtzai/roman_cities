@@ -647,8 +647,8 @@ def fit_polynomial_model(
         from .confident_learning import apply_confident_learning
 
         # Create temporary models for outlier detection
-        temp_lat_model = make_pipeline(PolynomialFeatures(degree), LinearRegression())
-        temp_lon_model = make_pipeline(PolynomialFeatures(degree), LinearRegression())
+        temp_lat_model = make_pipeline(StandardScaler(), PolynomialFeatures(degree), LinearRegression())
+        temp_lon_model = make_pipeline(StandardScaler(), PolynomialFeatures(degree), LinearRegression())
         
         training_df, filtering_info = apply_confident_learning(
             df=df,
@@ -672,8 +672,8 @@ def fit_polynomial_model(
     y_lon = training_df[modern_lon_col].values
 
     # Create polynomial regression pipelines
-    lat_model = make_pipeline(PolynomialFeatures(degree), LinearRegression())
-    lon_model = make_pipeline(PolynomialFeatures(degree), LinearRegression())
+    lat_model = make_pipeline(StandardScaler(), PolynomialFeatures(degree), LinearRegression())
+    lon_model = make_pipeline(StandardScaler(), PolynomialFeatures(degree), LinearRegression())
 
     # Fit the models
     lat_model.fit(X, y_lat)
@@ -739,8 +739,8 @@ def fit_random_forest_model(
         from .confident_learning import apply_confident_learning
 
         # Create temporary models for outlier detection
-        temp_lat_model = RandomForestRegressor(n_estimators=50, random_state=random_state)
-        temp_lon_model = RandomForestRegressor(n_estimators=50, random_state=random_state)
+        temp_lat_model = make_pipeline(StandardScaler(), RandomForestRegressor(n_estimators=50, random_state=random_state))
+        temp_lon_model = make_pipeline(StandardScaler(), RandomForestRegressor(n_estimators=50, random_state=random_state))
         
         training_df, filtering_info = apply_confident_learning(
             df=df,
@@ -764,8 +764,8 @@ def fit_random_forest_model(
     y_lon = training_df[modern_lon_col].values
 
     # Create and fit Random Forest models
-    lat_model = RandomForestRegressor(n_estimators=n_estimators, random_state=random_state)
-    lon_model = RandomForestRegressor(n_estimators=n_estimators, random_state=random_state)
+    lat_model = make_pipeline(StandardScaler(), RandomForestRegressor(n_estimators=n_estimators, random_state=random_state))
+    lon_model = make_pipeline(StandardScaler(), RandomForestRegressor(n_estimators=n_estimators, random_state=random_state))
 
     lat_model.fit(X, y_lat)
     lon_model.fit(X, y_lon)
@@ -834,14 +834,14 @@ def fit_xgboost_model(
         from .confident_learning import apply_confident_learning
 
         # Create temporary models for outlier detection
-        temp_lat_model = XGBRegressor(
+        temp_lat_model = make_pipeline(StandardScaler(), XGBRegressor(
             n_estimators=50, learning_rate=learning_rate, max_depth=max_depth, 
             random_state=random_state
-        )
-        temp_lon_model = XGBRegressor(
+        ))
+        temp_lon_model = make_pipeline(StandardScaler(), XGBRegressor(
             n_estimators=50, learning_rate=learning_rate, max_depth=max_depth, 
             random_state=random_state
-        )
+        ))
         
         training_df, filtering_info = apply_confident_learning(
             df=df,
@@ -865,18 +865,18 @@ def fit_xgboost_model(
     y_lon = training_df[modern_lon_col].values
 
     # Create and fit XGBoost models
-    lat_model = XGBRegressor(
+    lat_model = make_pipeline(StandardScaler(), XGBRegressor(
         n_estimators=n_estimators,
         learning_rate=learning_rate,
         max_depth=max_depth,
         random_state=random_state,
-    )
-    lon_model = XGBRegressor(
+    ))
+    lon_model = make_pipeline(StandardScaler(), XGBRegressor(
         n_estimators=n_estimators,
         learning_rate=learning_rate,
         max_depth=max_depth,
         random_state=random_state,
-    )
+    ))
 
     lat_model.fit(X, y_lat)
     lon_model.fit(X, y_lon)
@@ -942,10 +942,12 @@ def fit_spline_model(
 
         # Create temporary models for outlier detection
         temp_lat_model = make_pipeline(
+            StandardScaler(),
             SplineTransformer(n_knots=n_knots, degree=degree, include_bias=False),
             LinearRegression(),
         )
         temp_lon_model = make_pipeline(
+            StandardScaler(),
             SplineTransformer(n_knots=n_knots, degree=degree, include_bias=False),
             LinearRegression(),
         )
@@ -973,10 +975,12 @@ def fit_spline_model(
 
     # Create spline regression pipelines
     lat_model = make_pipeline(
+        StandardScaler(),
         SplineTransformer(n_knots=n_knots, degree=degree, include_bias=False),
         LinearRegression(),
     )
     lon_model = make_pipeline(
+        StandardScaler(),
         SplineTransformer(n_knots=n_knots, degree=degree, include_bias=False),
         LinearRegression(),
     )

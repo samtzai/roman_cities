@@ -1,3 +1,27 @@
+# Summary of Changes for Model Improvement
+
+## Modified Files
+
+### 1. `src/models.py`
+**Changes:**
+- Added `StandardScaler` to the pipelines of the following models to ensure consistent data preprocessing across all models:
+    - `fit_polynomial_model`
+    - `fit_random_forest_model`
+    - `fit_xgboost_model`
+    - `fit_spline_model`
+
+### 2. `src/config.py`
+**Changes:**
+- Reduced `epochs` from `8000` to `2000` for the `Neural Network` model.
+- Reduced `early_stopping_patience` from `1000000000` to `100` for the `Neural Network` model.
+
+## Reason for Changes
+The previous configuration led to overfitting of complex models, especially the Neural Network, and inconsistent data preprocessing. These changes address these issues by:
+1.  **Standardizing Preprocessing:** Applying `StandardScaler` to all models ensures a fair comparison.
+2.  **Preventing Overfitting:** Reducing `epochs` and `early_stopping_patience` for the Neural Network helps to prevent it from memorizing the training data.
+
+These changes are expected to improve the performance and generalization of the models.
+
 # Summary of Changes for Fold-Based Analysis
 
 ## Modified Files

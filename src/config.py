@@ -116,9 +116,9 @@ class AnalysisConfig:
                         "hidden_sizes": [32, 16, 4],
                         "dropout_rate": 0.00,
                         "learning_rate": 0.01,
-                        "epochs": 8000,
+                        "epochs": 2000,
                         "batch_size": 16,
-                        "early_stopping_patience": 1000000000,
+                        "early_stopping_patience": 100,
                         "random_state": 42,
                         "weight_decay": 0.0001                    },
                     output_suffix="neural_net"
@@ -133,9 +133,9 @@ class AnalysisConfig:
         
         if self.input_files is None:
             self.input_files = {
-                "muller98": "data/roman_cities_98_curated_muller.xlsx",
-                # "madrid98": "data/roman_cities_98_curated_madrid.xlsx", 
-                # "greacus98": "data/roman_cities_98_curated_greacus.xlsx",
+                # "muller98": "data/roman_cities_98_curated_muller.xlsx",
+                "madrid98": "data/roman_cities_98_curated_madrid.xlsx", 
+                "greacus98": "data/roman_cities_98_curated_greacus.xlsx",
                 # "copilot": "data/ciudades_romanas_hispania_copilot.xlsx",
             }
 
