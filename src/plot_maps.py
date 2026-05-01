@@ -22,16 +22,20 @@ def plot_roman_cities(
     # Automatically display the column names for reference
     print("Columns in file:", df.columns.tolist())
 
+    df_plot = df.dropna(subset=[modern_lon_col, modern_lat_col, ptolemy_lon_col, ptolemy_lat_col]).copy()
+
     # Create GeoDataFrames
     gdf_modern = gpd.GeoDataFrame(
-        df, geometry=gpd.points_from_xy(df[modern_lon_col], df[modern_lat_col])
+        df_plot, geometry=gpd.points_from_xy(df_plot[modern_lon_col], df_plot[modern_lat_col])
     )
     gdf_modern.set_crs(epsg=4326, inplace=True)
+    gdf_modern = gdf_modern[gdf_modern.geometry.is_valid & ~gdf_modern.geometry.is_empty]
 
     gdf_ptolemy = gpd.GeoDataFrame(
-        df, geometry=gpd.points_from_xy(df[ptolemy_lon_col], df[ptolemy_lat_col])
+        df_plot, geometry=gpd.points_from_xy(df_plot[ptolemy_lon_col], df_plot[ptolemy_lat_col])
     )
     gdf_ptolemy.set_crs(epsg=4326, inplace=True)
+    gdf_ptolemy = gdf_ptolemy[gdf_ptolemy.geometry.is_valid & ~gdf_ptolemy.geometry.is_empty]
 
     # Load a more detailed map of Spain and Portugal
     spain_portugal = gpd.read_file(
@@ -52,13 +56,13 @@ def plot_roman_cities(
     gdf_modern.plot(ax=ax, color="blue", markersize=80, alpha=0.9, 
                    edgecolors='black', linewidth=1, label="Modern Coordinates")
     gdf_ptolemy.plot(ax=ax, color="red", markersize=80, marker="x", alpha=0.9,
-                    edgecolors='black', linewidth=2, label="Ptolemaic Coordinates")
+                    linewidth=2, label="Ptolemaic Coordinates")
 
     # Label each city with enhanced styling
-    for x, y, name in zip(gdf_modern.geometry.x, gdf_modern.geometry.y, df[city_col]):
-        ax.text(x + 0.05, y + 0.05, name, fontsize=7, color="blue", 
+    for x, y, name in zip(gdf_modern.geometry.x, gdf_modern.geometry.y, df_plot[city_col]):
+        ax.text(x + 0.05, y + 0.05, name, fontsize=7, color="blue",
                 bbox=dict(boxstyle="round,pad=0.2", facecolor="white", alpha=0.7))
-    for x, y, name in zip(gdf_ptolemy.geometry.x, gdf_ptolemy.geometry.y, df[city_col]):
+    for x, y, name in zip(gdf_ptolemy.geometry.x, gdf_ptolemy.geometry.y, df_plot[city_col]):
         ax.text(x + 0.05, y - 0.05, name, fontsize=7, color="red",
                 bbox=dict(boxstyle="round,pad=0.2", facecolor="white", alpha=0.7))
 
