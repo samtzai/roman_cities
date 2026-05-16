@@ -41,9 +41,11 @@ class DataConfig:
 class FeatureConfig:
     """Configuration for feature engineering."""
     use_coast_distance: bool = True
-    use_elevation: bool = False
+    use_elevation: bool = True
+    use_real_dem: bool = True
+    use_roman_road_distance: bool = True
     use_river_distance: bool = False
-    use_intercity_distances: bool = True
+    use_intercity_distances: bool = False
     n_nearest_intercity: int = 5
     coast_resolution: float = 0.5
 
@@ -114,22 +116,22 @@ class AnalysisConfig:
             self.models = {
                 "1st Degree Polynomial": ModelConfig(
                     name="1st Degree Polynomial",
-                    params={"degree": 1},
+                    params={"degree": 1, "regularization": "ridge", "alpha": 1.0},
                     output_suffix="1degree"
                 ),
                 "2nd Degree Polynomial": ModelConfig(
                     name="2nd Degree Polynomial",
-                    params={"degree": 2},
+                    params={"degree": 2, "regularization": "ridge", "alpha": 1.0},
                     output_suffix="2degree"
                 ),
                 "3rd Degree Polynomial": ModelConfig(
                     name="3rd Degree Polynomial",
-                    params={"degree": 3},
+                    params={"degree": 3, "regularization": "ridge", "alpha": 10.0},
                     output_suffix="3degree"
                 ),
                 "Spline": ModelConfig(
                     name="Spline",
-                    params={"n_knots": 7, "degree": 3},
+                    params={"n_knots": 7, "degree": 3, "regularization": "ridge", "alpha": 1.0},
                     output_suffix="spline"
                 ),
                 "Random Forest": ModelConfig(
@@ -198,6 +200,7 @@ class AnalysisConfig:
             self.input_files = {
                 "madrid98": "data/roman_cities_98_curated_madrid.xlsx",
                 "greacus98": "data/roman_cities_98_curated_greacus.xlsx",
+                "expanded": "data/roman_cities_expanded.xlsx",
             }
 
 

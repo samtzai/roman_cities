@@ -24,18 +24,37 @@ def plot_roman_cities(
 
     df_plot = df.dropna(subset=[modern_lon_col, modern_lat_col, ptolemy_lon_col, ptolemy_lat_col]).copy()
 
+    # Remove rows with non-finite coordinates in either coordinate set
+    valid_mask = (
+        np.isfinite(df_plot[modern_lon_col]) & np.isfinite(df_plot[modern_lat_col]) &
+        np.isfinite(df_plot[ptolemy_lon_col]) & np.isfinite(df_plot[ptolemy_lat_col])
+    )
+    df_plot = df_plot[valid_mask].copy()
+
+    # Keep only rows where both coordinate sets are within reasonable geographic bounds
+    # This handles model extrapolation errors that produce extreme predictions
+    coord_mask = (
+        (df_plot[modern_lat_col] >= 30) & (df_plot[modern_lat_col] <= 50) &
+        (df_plot[modern_lon_col] >= -15) & (df_plot[modern_lon_col] <= 10) &
+        (df_plot[ptolemy_lat_col] >= 25) & (df_plot[ptolemy_lat_col] <= 55) &
+        (df_plot[ptolemy_lon_col] >= -20) & (df_plot[ptolemy_lon_col] <= 15)
+    )
+    df_plot = df_plot[coord_mask].copy()
+
+    if len(df_plot) == 0:
+        print(f"  Skipping map plot for {model_name}: no valid coordinates within geographic bounds")
+        return
+
     # Create GeoDataFrames
     gdf_modern = gpd.GeoDataFrame(
         df_plot, geometry=gpd.points_from_xy(df_plot[modern_lon_col], df_plot[modern_lat_col])
     )
     gdf_modern.set_crs(epsg=4326, inplace=True)
-    gdf_modern = gdf_modern[gdf_modern.geometry.is_valid & ~gdf_modern.geometry.is_empty]
 
     gdf_ptolemy = gpd.GeoDataFrame(
         df_plot, geometry=gpd.points_from_xy(df_plot[ptolemy_lon_col], df_plot[ptolemy_lat_col])
     )
     gdf_ptolemy.set_crs(epsg=4326, inplace=True)
-    gdf_ptolemy = gdf_ptolemy[gdf_ptolemy.geometry.is_valid & ~gdf_ptolemy.geometry.is_empty]
 
     # Load a more detailed map of Spain and Portugal
     spain_portugal = gpd.read_file(
