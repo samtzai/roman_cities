@@ -67,6 +67,8 @@ class ModelFactory:
                 modern_lat_col=self.data_config.modern_lat_col,
                 modern_lon_col=self.data_config.modern_lon_col,
                 degree=params["degree"], output_path=output_path,
+                regularization=params.get("regularization"),
+                alpha=params.get("alpha", 1.0),
                 **cl,
             )
 
@@ -106,6 +108,8 @@ class ModelFactory:
                 modern_lon_col=self.data_config.modern_lon_col,
                 n_knots=params["n_knots"], degree=params["degree"],
                 output_path=output_path,
+                regularization=params.get("regularization"),
+                alpha=params.get("alpha", 1.0),
                 **cl,
             )
 

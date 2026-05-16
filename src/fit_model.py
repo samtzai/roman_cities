@@ -67,7 +67,7 @@ def run_comparative_analysis(input_file=None, output_dir=None, use_folds=True):
 
         enhanced_config = copy.deepcopy(config)
         enhanced_config.features.use_coast_distance = True
-        enhanced_config.features.use_intercity_distances = True
+        enhanced_config.features.use_intercity_distances = False
 
         pipeline_baseline = AnalysisPipeline(baseline_config)
 
@@ -116,7 +116,7 @@ def run_comparative_analysis(input_file=None, output_dir=None, use_folds=True):
 
         enhanced_config = copy.deepcopy(config)
         enhanced_config.features.use_coast_distance = True
-        enhanced_config.features.use_intercity_distances = True
+        enhanced_config.features.use_intercity_distances = False
         enhanced_config.confident_learning.enabled = True
 
         pipeline_enhanced = AnalysisPipeline(enhanced_config)

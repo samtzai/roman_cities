@@ -4,6 +4,7 @@ Explicitly models known systematic errors in Ptolemy's Geographia.
 """
 
 import numpy as np
+import pandas as pd
 from sklearn.base import BaseEstimator
 
 
@@ -22,19 +23,33 @@ class PtolemaicAffineCorrection(BaseEstimator):
     - Rotation/shear between coordinate systems (cross terms)
     """
 
-    def __init__(self):
+    def __init__(self, ptolemy_lat_col="Ptolemy_Lat", ptolemy_lon_col="Ptolemy_Lon"):
         self.lat_coeffs = None
         self.lon_coeffs = None
+        self.ptolemy_lat_col = ptolemy_lat_col
+        self.ptolemy_lon_col = ptolemy_lon_col
+        self._is_df_input = False
+        self._lat_idx = 0
+        self._lon_idx = 1
 
     def fit(self, X, y_lat, y_lon):
         """
         Fit affine transformation using least squares.
 
         Args:
-            X: Array of shape (n, 2) with [ptolemy_lat, ptolemy_lon].
+            X: DataFrame with ptolemy_lat_col and ptolemy_lon_col columns,
+               or numpy array (first 2 cols assumed to be lat, lon).
             y_lat: Modern latitude values.
             y_lon: Modern longitude values.
         """
+        if isinstance(X, pd.DataFrame):
+            X = X[[self.ptolemy_lat_col, self.ptolemy_lon_col]].values
+            self._is_df_input = True
+        else:
+            self._is_df_input = False
+            self._lat_idx = 0
+            self._lon_idx = 1
+
         n = X.shape[0]
         X_aug = np.column_stack([X, np.ones(n)])
 
@@ -48,11 +63,16 @@ class PtolemaicAffineCorrection(BaseEstimator):
         Predict modern coordinates.
 
         Args:
-            X: Array of shape (n, 2) with [ptolemy_lat, ptolemy_lon].
+            X: DataFrame or numpy array (same format as fit).
 
         Returns:
             Tuple of (predicted_lat, predicted_lon).
         """
+        if isinstance(X, pd.DataFrame):
+            X = X[[self.ptolemy_lat_col, self.ptolemy_lon_col]].values
+        elif not self._is_df_input:
+            X = X[:, [self._lat_idx, self._lon_idx]]
+
         n = X.shape[0]
         X_aug = np.column_stack([X, np.ones(n)])
 
@@ -96,15 +116,24 @@ class PtolemaicSimilarityCorrection(BaseEstimator):
         modern = s * R(theta) * ptolemy + t
     """
 
-    def __init__(self):
+    def __init__(self, ptolemy_lat_col="Ptolemy_Lat", ptolemy_lon_col="Ptolemy_Lon"):
         self.scale = None
         self.rotation = None
         self.translation = None
+        self.ptolemy_lat_col = ptolemy_lat_col
+        self.ptolemy_lon_col = ptolemy_lon_col
+        self._is_df_input = False
 
     def fit(self, X, y_lat, y_lon):
         """
         Fit using Procrustes analysis.
         """
+        if isinstance(X, pd.DataFrame):
+            X = X[[self.ptolemy_lat_col, self.ptolemy_lon_col]].values
+            self._is_df_input = True
+        else:
+            self._is_df_input = False
+
         y = np.column_stack([y_lat, y_lon])
 
         X_mean = X.mean(axis=0)
@@ -131,6 +160,11 @@ class PtolemaicSimilarityCorrection(BaseEstimator):
         """
         Predict modern coordinates.
         """
+        if isinstance(X, pd.DataFrame):
+            X = X[[self.ptolemy_lat_col, self.ptolemy_lon_col]].values
+        elif not self._is_df_input:
+            X = X[:, [0, 1]]
+
         transformed = (self.scale * (X @ self.rotation.T)) + self.translation
         return transformed[:, 0], transformed[:, 1]
 

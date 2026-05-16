@@ -25,6 +25,7 @@ class ImprovementReportGenerator:
             "feature_importance": {},
             "uncertainty_analysis": {},
             "spatial_analysis": {},
+            "regularization_results": {},
         }
 
     def add_model_result(self, model_name, metrics, config_info=None):
@@ -50,6 +51,10 @@ class ImprovementReportGenerator:
     def add_uncertainty_analysis(self, uncertainty_results):
         """Add uncertainty quantification results."""
         self.results["uncertainty_analysis"] = uncertainty_results
+
+    def add_regularization_results(self, reg_results):
+        """Add regularization comparison results."""
+        self.results["regularization_results"] = reg_results
 
     def generate_summary_table(self):
         """Generate a summary table comparing all models."""
@@ -151,6 +156,43 @@ class ImprovementReportGenerator:
 
         return path
 
+    def generate_uncertainty_plot(self, uncertainty_data, filename="gpr_uncertainty.png"):
+        """Generate GPR uncertainty calibration plot."""
+        if not uncertainty_data:
+            return None
+
+        fig, axes = plt.subplots(1, 2, figsize=(14, 6))
+
+        if "lat_coverage" in uncertainty_data:
+            levels = uncertainty_data.get("confidence_levels", [])
+            lat_coverages = uncertainty_data.get("lat_coverage", [])
+            lon_coverages = uncertainty_data.get("lon_coverage", [])
+
+            axes[0].plot(levels, lat_coverages, "bo-", label="Latitude", markersize=8)
+            axes[0].plot(levels, lon_coverages, "ro-", label="Longitude", markersize=8)
+            axes[0].plot(levels, levels, "k--", label="Perfect calibration")
+            axes[0].set_xlabel("Confidence Level")
+            axes[0].set_ylabel("Empirical Coverage")
+            axes[0].set_title("GPR Uncertainty Calibration")
+            axes[0].legend()
+            axes[0].grid(True, alpha=0.3)
+
+        if "lat_mean_std" in uncertainty_data:
+            axes[1].bar(["Latitude", "Longitude"],
+                       [uncertainty_data.get("lat_mean_std", 0),
+                        uncertainty_data.get("lon_mean_std", 0)],
+                       color=["blue", "red"], alpha=0.7)
+            axes[1].set_ylabel("Mean Predicted Std (degrees)")
+            axes[1].set_title("Average GPR Uncertainty")
+            axes[1].grid(True, alpha=0.3, axis="y")
+
+        plt.tight_layout()
+        path = os.path.join(self.output_dir, filename)
+        plt.savefig(path, dpi=300, bbox_inches="tight")
+        plt.close()
+
+        return path
+
     def generate_text_report(self):
         """Generate a comprehensive text report."""
         lines = []
@@ -226,7 +268,7 @@ class ImprovementReportGenerator:
 
         uncertainty = self.results.get("uncertainty_analysis", {})
         if uncertainty:
-            lines.append("5. UNCERTAINTY QUANTIFICATION")
+            lines.append("5. UNCERTAINTY QUANTIFICATION (GPR)")
             lines.append("-" * 40)
 
             for model_name, info in uncertainty.items():
@@ -237,12 +279,27 @@ class ImprovementReportGenerator:
                     lines.append(f"    Coverage 95% CI: {info.get('coverage_95', 0):.1%}")
                 lines.append("")
 
-        lines.append("6. RECOMMENDATIONS")
+        reg_results = self.results.get("regularization_results", {})
+        if reg_results:
+            lines.append("6. REGULARIZATION EFFECTS")
+            lines.append("-" * 40)
+
+            for model_name, results in reg_results.items():
+                lines.append(f"  {model_name}:")
+                if "comparison" in results:
+                    for config, metrics in results["comparison"].items():
+                        km = metrics.get("MAE_km", 0)
+                        lines.append(f"    {config}: MAE_km={km:.2f}")
+                lines.append("")
+
+        lines.append("7. RECOMMENDATIONS")
         lines.append("-" * 40)
         lines.append("- Use the model with lowest MAE_km for archaeological site prediction")
         lines.append("- Report uncertainty estimates (95% CI) for all predictions")
         lines.append("- Validate spatial generalization using region-based cross-validation")
+        lines.append("- Use Ridge-regularized polynomials/splines when engineering features")
         lines.append("- Consider ensemble methods for improved robustness")
+        lines.append("- Integrate real SRTM elevation and Roman road network data")
         lines.append("")
         lines.append("=" * 80)
 
@@ -265,15 +322,24 @@ class ImprovementReportGenerator:
         """Generate all report formats."""
         text_report = self.generate_text_report()
         comparison_plot = self.generate_comparison_plot()
+
+        uncertainty = self.results.get("uncertainty_analysis", {})
+        uncertainty_plot = None
+        if uncertainty:
+            uncertainty_plot = self.generate_uncertainty_plot(uncertainty)
+
         json_path = self.generate_json_report()
 
         print(f"\nReports generated:")
         print(f"  Text: {os.path.join(self.output_dir, 'improvement_report.txt')}")
-        print(f"  Plot: {comparison_plot}")
+        print(f"  Comparison: {comparison_plot}")
+        if uncertainty_plot:
+            print(f"  Uncertainty: {uncertainty_plot}")
         print(f"  JSON: {json_path}")
 
         return {
             "text": os.path.join(self.output_dir, "improvement_report.txt"),
             "plot": comparison_plot,
+            "uncertainty": uncertainty_plot,
             "json": json_path,
         }

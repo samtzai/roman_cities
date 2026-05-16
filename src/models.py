@@ -273,18 +273,39 @@ def fit_polynomial_model(
     df, ptolemy_lat_col, ptolemy_lon_col, modern_lat_col, modern_lon_col,
     degree=2, output_path=None, use_confident_learning=False,
     outlier_method="iqr", city_col=None, feature_cols=None,
+    regularization=None, alpha=1.0,
     **confident_learning_kwargs,
 ):
     """Fit polynomial regression model for coordinate transformation."""
     training_df = df.copy()
     filtering_info = None
 
+    if regularization == "ridge":
+        Regressor = Ridge
+        reg_params = {"alpha": alpha}
+    elif regularization == "lasso":
+        Regressor = None
+    elif regularization == "elasticnet":
+        Regressor = None
+    else:
+        Regressor = LinearRegression
+        reg_params = {}
+
+    if Regressor is None:
+        from sklearn.linear_model import Lasso, ElasticNet
+        if regularization == "lasso":
+            Regressor = Lasso
+            reg_params = {"alpha": alpha, "max_iter": 10000}
+        elif regularization == "elasticnet":
+            Regressor = ElasticNet
+            reg_params = {"alpha": alpha, "l1_ratio": 0.5, "max_iter": 10000}
+
     if use_confident_learning:
         temp_lat_model = make_pipeline(
-            StandardScaler(), PolynomialFeatures(degree), LinearRegression()
+            StandardScaler(), PolynomialFeatures(degree), Regressor(**reg_params)
         )
         temp_lon_model = make_pipeline(
-            StandardScaler(), PolynomialFeatures(degree), LinearRegression()
+            StandardScaler(), PolynomialFeatures(degree), Regressor(**reg_params)
         )
 
         training_df, filtering_info = apply_confident_learning(
@@ -305,8 +326,8 @@ def fit_polynomial_model(
     y_lat = training_df[modern_lat_col].values
     y_lon = training_df[modern_lon_col].values
 
-    lat_model = make_pipeline(StandardScaler(), PolynomialFeatures(degree), LinearRegression())
-    lon_model = make_pipeline(StandardScaler(), PolynomialFeatures(degree), LinearRegression())
+    lat_model = make_pipeline(StandardScaler(), PolynomialFeatures(degree), Regressor(**reg_params))
+    lon_model = make_pipeline(StandardScaler(), PolynomialFeatures(degree), Regressor(**reg_params))
 
     lat_model.fit(X, y_lat)
     lon_model.fit(X, y_lon)
@@ -462,22 +483,38 @@ def fit_spline_model(
     df, ptolemy_lat_col, ptolemy_lon_col, modern_lat_col, modern_lon_col,
     n_knots=5, degree=3, output_path=None, use_confident_learning=False,
     outlier_method="iqr", city_col=None, feature_cols=None,
+    regularization=None, alpha=1.0,
     **confident_learning_kwargs,
 ):
     """Fit spline regression model for coordinate transformation."""
     training_df = df.copy()
     filtering_info = None
 
+    if regularization == "ridge":
+        Regressor = Ridge
+        reg_params = {"alpha": alpha}
+    elif regularization == "lasso":
+        from sklearn.linear_model import Lasso
+        Regressor = Lasso
+        reg_params = {"alpha": alpha, "max_iter": 10000}
+    elif regularization == "elasticnet":
+        from sklearn.linear_model import ElasticNet
+        Regressor = ElasticNet
+        reg_params = {"alpha": alpha, "l1_ratio": 0.5, "max_iter": 10000}
+    else:
+        Regressor = LinearRegression
+        reg_params = {}
+
     if use_confident_learning:
         temp_lat_model = make_pipeline(
             StandardScaler(),
             SplineTransformer(n_knots=n_knots, degree=degree, include_bias=False),
-            LinearRegression(),
+            Regressor(**reg_params),
         )
         temp_lon_model = make_pipeline(
             StandardScaler(),
             SplineTransformer(n_knots=n_knots, degree=degree, include_bias=False),
-            LinearRegression(),
+            Regressor(**reg_params),
         )
 
         training_df, filtering_info = apply_confident_learning(
@@ -501,12 +538,12 @@ def fit_spline_model(
     lat_model = make_pipeline(
         StandardScaler(),
         SplineTransformer(n_knots=n_knots, degree=degree, include_bias=False),
-        LinearRegression(),
+        Regressor(**reg_params),
     )
     lon_model = make_pipeline(
         StandardScaler(),
         SplineTransformer(n_knots=n_knots, degree=degree, include_bias=False),
-        LinearRegression(),
+        Regressor(**reg_params),
     )
 
     lat_model.fit(X, y_lat)
