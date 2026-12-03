@@ -25,6 +25,10 @@ Each model was assessed on two metrics: Mean Absolute Error (MAE) and R² score 
 
 ## Results
 
+> **Note:** the table below predates the k-fold evaluation: models were fitted and scored on
+> all cities (in-sample), so it is optimistic. For held-out (cross-validated) numbers in km use
+> `python -m src.experiments` (see [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)).
+
 The table below summarizes the performance of each model:
 
 | Model                  | Latitude MAE | Latitude R² | Longitude MAE | Longitude R² |
@@ -163,6 +167,21 @@ python -m src.cli -i data/roman_cities_93_curated_madrid.xlsx -o outs/madrid
      - `1st_degree_polynomial/`, `2nd_degree_polynomial/`, `3nd_degree_polynomial/`
      - `spline/`, `neural_network/`, `random_forest/`, `xgboost/`, `original/`
    - Saved model files: `*.pkl` for traditional models, `*_model.pkl` for neural networks
+
+### Comparing models and datasets (recommended starting point)
+
+For quick, reproducible comparisons use the lightweight experiment runner. It does no plotting
+and needs no network access, and reports **held-out** errors in km (repeated k-fold, random or
+spatial blocks) in tidy CSV files:
+
+```bash
+python -m src.experiments --list
+python -m src.experiments -d madrid98 greacus98 muller98 --repeats 5
+python -m src.experiments --split spatial --confident-learning
+make test
+```
+
+See [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) for all options and outputs.
 
 ### Example Usage
 
