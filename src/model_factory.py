@@ -1,7 +1,7 @@
 """
 Model factory for creating and managing regression models.
 """
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 import numpy as np
 
@@ -169,17 +169,24 @@ class ModelFactory:
             
             # Save model files in subdirectory
             output_path = f"{model_output_dir}/{config.output_suffix}"
-            result = self.create_model(config, df, output_path)
-            
-            # Handle confident learning results
-            if self.confident_learning_config.enabled and len(result) == 3:
-                # Store the full result including filtering info
-                models[model_name] = result
-            else:
-                # Standard case without confident learning
-                models[model_name] = result
+            models[model_name] = self.create_model(config, df, output_path)
         
         return models
+
+    def unpack_result(self, result) -> Tuple[Any, Optional[dict]]:
+        """
+        Split the output of ``create_model`` into ``(predictor, confident_learning_info)``.
+
+        ``predictor`` is either a neural-network wrapper or a ``(lat_model, lon_model)``
+        tuple, i.e. what ``predict_coordinates`` and the plotting code expect.
+        ``confident_learning_info`` is ``None`` when confident learning is disabled.
+        """
+        if self.confident_learning_config.enabled and isinstance(result, tuple):
+            if len(result) == 2:  # neural network: (wrapper, cl_info)
+                return result[0], result[1]
+            if len(result) == 3:  # other models: (lat_model, lon_model, cl_info)
+                return (result[0], result[1]), result[2]
+        return result, None
     
     def predict_coordinates(
         self, 

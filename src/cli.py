@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 from .analysis_pipeline import AnalysisPipeline
-from .config import DEFAULT_CONFIG, AnalysisConfig
+from .config import DEFAULT_CONFIG, MODEL_ALIASES, AnalysisConfig
 
 
 def main():
@@ -61,10 +61,17 @@ Examples:
     parser.add_argument(
         '--models',
         nargs='*',
-        choices=['polynomial1', 'polynomial2', 'polynomial3', 'rf', 'xgboost', 'spline', 'neural_net'],
+        choices=list(MODEL_ALIASES),
         help='Select specific models to run (default: all models)'
     )
     
+    # Confident learning
+    parser.add_argument(
+        '--confident-learning',
+        action='store_true',
+        help='Remove outlier cities from the training data (see CONFIDENT_LEARNING.md)'
+    )
+
     # Verbosity
     parser.add_argument(
         '-v', '--verbose',
@@ -128,21 +135,14 @@ def create_config(args):
                 raise ValueError(f"Invalid coordinate format: {coord_str}. Use 'lat,lon' format.")
         config.test_coordinates = test_coords
     
+    if args.confident_learning:
+        config.confident_learning.enabled = True
+
     # Filter models if specified
     if args.models:
-        model_mapping = {
-            'polynomial1': '1st Degree Polynomial',
-            'polynomial2': '2nd Degree Polynomial', 
-            'polynomial3': '3nd Degree Polynomial',
-            'rf': 'Random Forest',
-            'xgboost': 'XGBoost',
-            'spline': 'Spline',
-            'neural_net': 'Neural Network'
-        }
-        
         selected_models = {}
         for model_key in args.models:
-            model_name = model_mapping[model_key]
+            model_name = MODEL_ALIASES[model_key]
             if model_name in config.models:
                 selected_models[model_name] = config.models[model_name]
         

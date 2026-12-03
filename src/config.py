@@ -6,6 +6,29 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Tuple
 
 
+# Short CLI/experiment aliases -> model names used as keys of ``AnalysisConfig.models``.
+MODEL_ALIASES: Dict[str, str] = {
+    "polynomial1": "1st Degree Polynomial",
+    "polynomial2": "2nd Degree Polynomial",
+    "polynomial3": "3nd Degree Polynomial",
+    "rf": "Random Forest",
+    "xgboost": "XGBoost",
+    "spline": "Spline",
+    "neural_net": "Neural Network",
+}
+
+# All curated datasets shipped in ``data/`` (name -> Excel file).
+DATASETS: Dict[str, str] = {
+    "madrid98": "data/roman_cities_98_curated_madrid.xlsx",
+    "greacus98": "data/roman_cities_98_curated_greacus.xlsx",
+    "muller98": "data/roman_cities_98_curated_muller.xlsx",
+    "madrid93": "data/roman_cities_93_curated_madrid.xlsx",
+    "muller93": "data/roman_cities_93_curated_muller.xlsx",
+    "vaticana93": "data/roman_cities_93_curated_vaticana.xlsx",
+    "copilot": "data/ciudades_romanas_hispania_copilot.xlsx",
+}
+
+
 @dataclass
 class ModelConfig:
     """Configuration for individual models."""
@@ -120,7 +143,8 @@ class AnalysisConfig:
                         "batch_size": 16,
                         "early_stopping_patience": 100,
                         "random_state": 42,
-                        "weight_decay": 0.0001                    },
+                        "weight_decay": 0.0001,
+                    },
                     output_suffix="neural_net"
                 )
             }
@@ -132,12 +156,8 @@ class AnalysisConfig:
             ]
         
         if self.input_files is None:
-            self.input_files = {
-                # "muller98": "data/roman_cities_98_curated_muller.xlsx",
-                "madrid98": "data/roman_cities_98_curated_madrid.xlsx", 
-                "greacus98": "data/roman_cities_98_curated_greacus.xlsx",
-                # "copilot": "data/ciudades_romanas_hispania_copilot.xlsx",
-            }
+            # Default datasets for batch runs; every other one is available in DATASETS.
+            self.input_files = {name: DATASETS[name] for name in ("madrid98", "greacus98")}
 
 
 # Default configuration instance
