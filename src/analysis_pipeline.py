@@ -85,35 +85,13 @@ class AnalysisPipeline:
         for model_name, model_result in models.items():
             print(f"Processing {model_name}...")
 
-            # Extract model wrapper and confident learning info if present
-            if (
-                self.config.confident_learning.enabled
-                and isinstance(model_result, tuple)
-                and len(model_result) == 2
-            ):
-                # Neural network with confident learning: (wrapper, cl_info)
-                model_wrapper, cl_info = model_result
+            model_wrapper, cl_info = self.model_factory.unpack_result(model_result)
+            if cl_info is not None:
                 confident_learning_info[model_name] = cl_info
                 print(
                     f"  Confident learning removed {cl_info['total_removed_count']} outliers "
                     f"({cl_info['total_removal_percentage']:.1f}%)"
                 )
-            elif (
-                self.config.confident_learning.enabled
-                and isinstance(model_result, tuple)
-                and len(model_result) == 3
-            ):
-                # Traditional models with confident learning: (lat_model, lon_model, cl_info)
-                lat_model, lon_model, cl_info = model_result
-                model_wrapper = (lat_model, lon_model)
-                confident_learning_info[model_name] = cl_info
-                print(
-                    f"  Confident learning removed {cl_info['total_removed_count']} outliers "
-                    f"({cl_info['total_removal_percentage']:.1f}%)"
-                )
-            else:
-                # No confident learning: either single wrapper or tuple of models
-                model_wrapper = model_result
 
             df, scores, regression_plot, map_plot, error_heatmaps, error_vectors = (
                 self._process_model(df, model_name, model_wrapper, output_dir)
@@ -124,28 +102,11 @@ class AnalysisPipeline:
             error_vectors_plots[model_name] = error_vectors
             mae_r2_scores[model_name] = scores
 
-        # Update models dict to contain only the model wrappers for grid plots
-        models_for_grid = {}
-        for model_name, model_result in models.items():
-            if (
-                self.config.confident_learning.enabled
-                and isinstance(model_result, tuple)
-                and len(model_result) == 2
-            ):
-                # Neural network with confident learning: (wrapper, cl_info)
-                model_wrapper, _ = model_result
-                models_for_grid[model_name] = model_wrapper
-            elif (
-                self.config.confident_learning.enabled
-                and isinstance(model_result, tuple)
-                and len(model_result) == 3
-            ):
-                # Traditional models with confident learning: (lat_model, lon_model, cl_info)
-                lat_model, lon_model, _ = model_result
-                models_for_grid[model_name] = (lat_model, lon_model)
-            else:
-                # No confident learning: either single wrapper or tuple of models
-                models_for_grid[model_name] = model_result
+        # Only the model wrappers (without confident learning info) are needed for grid plots
+        models_for_grid = {
+            model_name: self.model_factory.unpack_result(model_result)[0]
+            for model_name, model_result in models.items()
+        }
 
         # Generate grid plots
         print("Generating grid plots...")
@@ -404,35 +365,13 @@ class AnalysisPipeline:
             for model_name, model_result in models.items():
                 print(f"  Processing {model_name} on test data...")
 
-                # Extract model wrapper and confident learning info if present
-                if (
-                    self.config.confident_learning.enabled
-                    and isinstance(model_result, tuple)
-                    and len(model_result) == 2
-                ):
-                    # Neural network with confident learning: (wrapper, cl_info)
-                    model_wrapper, cl_info = model_result
+                model_wrapper, cl_info = self.model_factory.unpack_result(model_result)
+                if cl_info is not None:
                     fold_confident_learning_info[fold_num][model_name] = cl_info
                     print(
                         f"    Confident learning removed {cl_info['total_removed_count']} outliers "
                         f"({cl_info['total_removal_percentage']:.1f}%)"
                     )
-                elif (
-                    self.config.confident_learning.enabled
-                    and isinstance(model_result, tuple)
-                    and len(model_result) == 3
-                ):
-                    # Traditional models with confident learning: (lat_model, lon_model, cl_info)
-                    lat_model, lon_model, cl_info = model_result
-                    model_wrapper = (lat_model, lon_model)
-                    fold_confident_learning_info[fold_num][model_name] = cl_info
-                    print(
-                        f"    Confident learning removed {cl_info['total_removed_count']} outliers "
-                        f"({cl_info['total_removal_percentage']:.1f}%)"
-                    )
-                else:
-                    # No confident learning: either single wrapper or tuple of models
-                    model_wrapper = model_result
 
                 test_df, scores, regression_plot, map_plot, error_heatmaps, error_vectors = (
                     self._process_model(test_df, model_name, model_wrapper, fold_output_dir)
