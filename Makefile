@@ -1,4 +1,4 @@
-.PHONY: init test format lint
+.PHONY: install repro experiments test format lint
 
 install_uv:
 	@echo "Installing uv..."
@@ -20,8 +20,14 @@ repro:
 	python3 -m src.fit_model
 
 
+experiments:
+	python3 -m src.experiments
+
+test:
+	python3 -m pytest
+
 format:
-	ruff src 
+	ruff format src
 
 lint:
-	ruff check src 
+	ruff check src
