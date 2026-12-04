@@ -17,7 +17,10 @@ MODEL_ALIASES: Dict[str, str] = {
     "neural_net": "Neural Network",
 }
 
-# All curated datasets shipped in ``data/`` (name -> Excel file).
+# Virtual dataset built on the fly from the three 98-city editions (see src/editions.py)
+FUSED_MEAN98 = "virtual:fused_mean98"
+
+# All curated datasets shipped in ``data/`` (name -> Excel file or virtual path).
 DATASETS: Dict[str, str] = {
     "madrid98": "data/roman_cities_98_curated_madrid.xlsx",
     "greacus98": "data/roman_cities_98_curated_greacus.xlsx",
@@ -26,7 +29,11 @@ DATASETS: Dict[str, str] = {
     "muller93": "data/roman_cities_93_curated_muller.xlsx",
     "vaticana93": "data/roman_cities_93_curated_vaticana.xlsx",
     "copilot": "data/ciudades_romanas_hispania_copilot.xlsx",
+    "fused_mean98": FUSED_MEAN98,  # mean of madrid98 / greacus98 / muller98
 }
+
+# Default datasets of the experiment runner (best single edition + consensus of the three)
+EXPERIMENT_DATASETS = ("muller98", "fused_mean98")
 
 
 @dataclass
