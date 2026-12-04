@@ -9,8 +9,8 @@ Affine maps from Ptolemy's coordinates to modern coordinates (fit/predict classe
   independent provinces; the intercept is never shrunk. Provinces with fewer than
   ``min_places`` training places, or unknown, use the global map.
 
-Both accept per-place ``sample_weight`` (used by the Huber-type down-weighting of
-``src/cleaning.py``) and serialise to plain dicts for ``src/inference.py``.
+Both serialise to plain dicts (``to_dict`` / ``from_dict``) for ``src/inference.py`` and for the
+fitted-map records of the cv stage; ``average_models`` averages such records (jackknife mean).
 """
 
 from __future__ import annotations
@@ -31,17 +31,9 @@ def design(df: pd.DataFrame) -> np.ndarray:
     return np.column_stack([np.ones(len(x)), x - CENTER])
 
 
-def _weights(df: pd.DataFrame, sample_weight) -> np.ndarray:
-    w = np.ones(len(df)) if sample_weight is None else np.asarray(sample_weight, float)
-    if len(w) != len(df) or (w < 0).any():
-        raise ValueError("sample_weight must be non-negative and match the rows of df")
-    return w
-
-
-def _wls(xd: np.ndarray, y: np.ndarray, w: np.ndarray, pen=None, prior=None) -> np.ndarray:
-    """Weighted least squares with an optional ridge penalty towards ``prior``."""
-    a = xd.T @ (xd * w[:, None])
-    b = xd.T @ (y * w[:, None])
+def _ols(xd: np.ndarray, y: np.ndarray, pen=None, prior=None) -> np.ndarray:
+    """Least squares with an optional ridge penalty towards ``prior``."""
+    a, b = xd.T @ xd, xd.T @ y
     if pen is not None:
         a, b = a + pen, b + pen @ prior
     return np.linalg.solve(a, b)
@@ -55,8 +47,8 @@ class LinearMap:
     def __init__(self) -> None:
         self.coef_: np.ndarray | None = None
 
-    def fit(self, df: pd.DataFrame, sample_weight=None) -> LinearMap:
-        self.coef_ = _wls(design(df), df[MODERN].to_numpy(float), _weights(df, sample_weight))
+    def fit(self, df: pd.DataFrame) -> LinearMap:
+        self.coef_ = _ols(design(df), df[MODERN].to_numpy(float))
         return self
 
     def predict(self, df: pd.DataFrame) -> np.ndarray:
@@ -85,18 +77,17 @@ class ProvinceLinear:
         self.global_: np.ndarray | None = None
         self.coef_: dict[str, np.ndarray] = {}
 
-    def fit(self, df: pd.DataFrame, sample_weight=None) -> ProvinceLinear:
-        w = _weights(df, sample_weight)
+    def fit(self, df: pd.DataFrame) -> ProvinceLinear:
         xd, y = design(df), df[MODERN].to_numpy(float)
         prov = df["province"].fillna("Unknown").to_numpy()
-        self.global_ = _wls(xd, y, w)
+        self.global_ = _ols(xd, y)
         pen = np.diag([0.0, 1.0, 1.0]) * self.alpha
         self.coef_ = {}
         for p in sorted(set(prov)):
-            s = (prov == p) & (w > 0)
+            s = prov == p
             if p == "Unknown" or s.sum() < self.min_places:
                 continue
-            self.coef_[p] = _wls(xd[s], y[s], w[s], pen, self.global_)
+            self.coef_[p] = _ols(xd[s], y[s], pen, self.global_)
         return self
 
     def predict(self, df: pd.DataFrame) -> np.ndarray:
@@ -140,3 +131,27 @@ def build_model(spec: dict[str, Any]) -> LinearMap | ProvinceLinear:
 
 def model_from_dict(d: dict[str, Any]) -> LinearMap | ProvinceLinear:
     return {"linear": LinearMap, "province_linear": ProvinceLinear}[d["kind"]].from_dict(d)
+
+
+def average_models(dicts: list[dict[str, Any]]) -> LinearMap | ProvinceLinear:
+    """
+    Mean of fitted maps (``to_dict`` records), e.g. the leave-one-out replicates (jackknife mean).
+
+    Coefficients of an affine map are averaged element-wise; a province map is averaged over the
+    replicates that fitted that province.
+    """
+    if not dicts:
+        raise ValueError("no maps to average")
+    first = dicts[0]
+    if first["kind"] == "linear":
+        out = LinearMap()
+        out.coef_ = np.mean([np.asarray(d["coef"], float) for d in dicts], axis=0)
+        return out
+    out = ProvinceLinear(first["alpha"], first["min_places"])
+    out.global_ = np.mean([np.asarray(d["global"], float) for d in dicts], axis=0)
+    names = sorted({p for d in dicts for p in d["provinces"]})
+    out.coef_ = {
+        p: np.mean([np.asarray(d["provinces"][p], float) for d in dicts if p in d["provinces"]], 0)
+        for p in names
+    }
+    return out

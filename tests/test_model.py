@@ -35,16 +35,6 @@ def test_unknown_or_small_province_uses_global_map():
     np.testing.assert_allclose(m.predict(test), test.pipe(LinearMap().fit(df).predict))
 
 
-def test_zero_weight_equals_dropping_the_row():
-    df = synthetic_places(90, noise_deg=0.3)
-    w = np.ones(len(df))
-    w[:7] = 0
-    for model in (LinearMap(), ProvinceLinear(alpha=20)):
-        a = model.fit(df, sample_weight=w).predict(df)
-        b = type(model)(**({} if isinstance(model, LinearMap) else {"alpha": 20}))
-        np.testing.assert_allclose(a, b.fit(df.iloc[7:]).predict(df), atol=1e-9)
-
-
 def test_serialisation_round_trip_and_factory():
     df = synthetic_places(60, noise_deg=0.1)
     for spec in ({"kind": "linear"}, {"kind": "province_linear", "alpha": 20.0}):
