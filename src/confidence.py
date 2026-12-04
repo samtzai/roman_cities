@@ -5,14 +5,13 @@ For every held-out place the ``cv`` stage predicted 80 / 90 % radii (``src/uncer
 calibrated on training folds only) and a confidence level (``alta`` / ``media`` / ``baja``).
 This stage checks them against the real sites:
 
-* ``city_confidence.csv`` - recommended method, ``figures.confidence_split`` CV (first repeat):
-  one row per place with prediction, real site, error, radii, inside flags, confidence level, the
-  share of the 5 repeats in which the real site fell inside, and the ``suspect`` flag of the
+* ``city_confidence.csv`` - best method, leave-one-out: one row per place with prediction, real
+  site, error, radii, inside flags, confidence level and the ``suspect`` flag of the
   data-quality review (``src/suspects.py``);
-* ``calibration.csv``     - every cell x CV x post: coverage at 80 / 90 % (adaptive and plain
+* ``calibration.csv``     - every cell x post: coverage at 80 / 90 % (adaptive and plain
   conformal), mean radius, Spearman correlation radius vs error, mean error per level;
-* ``reliability.csv``     - nominal vs empirical coverage (5-95 %) of baseline and recommended;
-* ``metrics.json``        - coverage and correlation of the recommended method (``dvc metrics``).
+* ``reliability.csv``     - nominal vs empirical coverage (5-95 %) of baseline and best;
+* ``metrics.json``        - coverage and correlation of the best method (``dvc metrics``).
 
     python3 -m src.confidence --cv-dir outputs/cv --reports outputs/reports \\
         --output-dir outputs/reports/confidence
@@ -31,7 +30,6 @@ from scipy.stats import spearmanr
 from src.aggregate import KEY, load_predictions
 from src.metrics import eval_mask
 from src.utils.io import read_json, write_json
-from src.utils.params import load_params
 
 NOMINAL = np.round(np.arange(0.05, 0.951, 0.05), 2)
 
@@ -136,19 +134,18 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--reports", default="outputs/reports")
     parser.add_argument("--output-dir", default="outputs/reports/confidence")
     args = parser.parse_args(argv)
-    params = load_params()
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
     preds = load_predictions(args.cv_dir)
     best_info = read_json(Path(args.reports) / "best.json")
     suspects = pd.read_csv(Path(args.reports) / "suspect_places.csv")
-    split = params["figures"]["confidence_split"]
-    best = select(preds, best_info["recommended"])
+    split = "loo"
+    best = select(preds, best_info["best"])
 
     city = city_table(best, suspects, split)
     city.to_csv(out / "city_confidence.csv", index=False)
     calibration_table(preds).to_csv(out / "calibration.csv", index=False)
-    keys = {"baseline": best_info["baseline"], "recommended": best_info["recommended"]}
+    keys = {"baseline": best_info["baseline"], "best": best_info["best"]}
     reliability(preds, keys).to_csv(out / "reliability.csv", index=False)
     metrics: dict[str, Any] = {}
     for sp, g in best.groupby("split"):
@@ -161,7 +158,7 @@ def main(argv: list[str] | None = None) -> None:
     write_json(metrics, out / "metrics.json")
     m = metrics[split]
     print(
-        f"recommended method, {split} CV: coverage 80 % = {m['coverage_80']:.3f}, "
+        f"best method, leave-one-out: coverage 80 % = {m['coverage_80']:.3f}, "
         f"90 % = {m['coverage_90']:.3f}, Spearman(radius, error) = {m['spearman_radius_error']:.3f}"
     )
 

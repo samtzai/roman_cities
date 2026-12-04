@@ -27,16 +27,11 @@ stages:
       - ${output_path}/data/places.csv
 
   make_splits:
-    desc: Leave-one-out folds and repeated spatial (k-means blocks) folds.
+    desc: Leave-one-out folds (every place held out once; the only evaluation).
     cmd: python3 -m src.splits --data ${output_path}/data/places.csv --output-dir ${output_path}/splits
     deps:
       - ${output_path}/data/places.csv
       - src/splits.py
-    params:
-      - random_seed
-      - cv.n_folds
-      - cv.n_repeats
-      - cv.spatial_blocks
     outs:
       - ${output_path}/splits/splits.json
 
@@ -56,36 +51,33 @@ stages:
       - ${output_path}/reports/suspect_places.csv
 
   cv_raw:
-    foreach: [loo, spatial]
-    do:
-      desc: Reference - Ptolemy's coordinates scored as they are.
-      cmd: >-
-        python3 -m src.run_cv --raw --split ${item} --data ${output_path}/data/places.csv
-        --splits ${output_path}/splits/splits.json --output-dir ${output_path}/cv/${item}/raw
-      deps:
-        - ${output_path}/data/places.csv
-        - ${output_path}/splits/splits.json
-        - src/run_cv.py
-        - src/metrics.py
-      params:
-        - random_seed
-      outs:
-        - ${output_path}/cv/${item}/raw/predictions.csv
-        - ${output_path}/cv/${item}/raw/maps.json
-      metrics:
-        - ${output_path}/cv/${item}/raw/metrics.json:
-            cache: false
+    desc: Reference - Ptolemy's coordinates scored as they are.
+    cmd: >-
+      python3 -m src.run_cv --raw --split loo --data ${output_path}/data/places.csv
+      --splits ${output_path}/splits/splits.json --output-dir ${output_path}/cv/loo/raw
+    deps:
+      - ${output_path}/data/places.csv
+      - ${output_path}/splits/splits.json
+      - src/run_cv.py
+      - src/metrics.py
+    params:
+      - random_seed
+    outs:
+      - ${output_path}/cv/loo/raw/predictions.csv
+      - ${output_path}/cv/loo/raw/maps.json
+    metrics:
+      - ${output_path}/cv/loo/raw/metrics.json:
+          cache: false
 
   cv:
-    desc: Experiment matrix (data x model x CV), each with and without the terrain prior.
+    desc: Experiment matrix (data x model) under leave-one-out, each with and without the terrain prior.
     matrix:
       data: ${experiments.data}
       model: ${experiments.model}
-      split: ${experiments.split}
     cmd: >-
-      python3 -m src.run_cv --split ${item.split} --train-data ${item.data} --model ${item.model}
+      python3 -m src.run_cv --split loo --train-data ${item.data} --model ${item.model}
       --data ${output_path}/data/places.csv --splits ${output_path}/splits/splits.json
-      --output-dir ${output_path}/cv/${item.split}/${item.data}/${item.model}
+      --output-dir ${output_path}/cv/loo/${item.data}/${item.model}
     deps:
       - ${output_path}/data/places.csv
       - ${output_path}/splits/splits.json
@@ -106,29 +98,34 @@ stages:
       - uncertainty
       - geodata.cache_dir
     outs:
-      - ${output_path}/cv/${item.split}/${item.data}/${item.model}/predictions.csv
-      - ${output_path}/cv/${item.split}/${item.data}/${item.model}/maps.json
+      - ${output_path}/cv/loo/${item.data}/${item.model}/predictions.csv
+      - ${output_path}/cv/loo/${item.data}/${item.model}/maps.json
     metrics:
-      - ${output_path}/cv/${item.split}/${item.data}/${item.model}/metrics.json:
+      - ${output_path}/cv/loo/${item.data}/${item.model}/metrics.json:
           cache: false
 
   aggregate:
-    desc: Summary per cell, paired per-city Wilcoxon + Holm vs baseline, recommended and best method.
-    cmd: python3 -m src.aggregate --cv-dir ${output_path}/cv --output-dir ${output_path}/reports
+    desc: Summary per cell, paired per-city Wilcoxon + Holm vs baseline, reference and best (min LOO MAE).
+    cmd: >-
+      python3 -m src.aggregate --cv-dir ${output_path}/cv --output-dir ${output_path}/reports
+      --data ${output_path}/data/places.csv
     deps:
       - ${output_path}/cv
+      - ${output_path}/data/places.csv
       - src/aggregate.py
       - src/metrics.py
     params:
       - random_seed
       - stats
       - selection
-      - recommended
+      - reference
     outs:
       - ${output_path}/reports/summary.csv
       - ${output_path}/reports/paired_tests.csv
       - ${output_path}/reports/best.json
       - ${output_path}/reports/results_E98.md
+      - ${output_path}/reports/error_by_type.csv:
+          cache: false
     metrics:
       - ${output_path}/reports/metrics.json:
           cache: false
@@ -137,7 +134,7 @@ stages:
           cache: false
           x: err_km
           y: cdf
-          title: Error CDF (E98, selection split)
+          title: Error CDF (E98, leave-one-out)
 
   confidence:
     desc: Per-city confidence (80/90 % radii, level) and its calibration against the real sites.
@@ -151,7 +148,6 @@ stages:
       - src/confidence.py
       - src/aggregate.py
     params:
-      - figures.confidence_split
       - uncertainty.levels
     outs:
       - ${output_path}/reports/confidence/city_confidence.csv
@@ -168,7 +164,7 @@ stages:
 
   residuals:
     desc: >-
-      Is the error near the floor? LOO residual vectors of baseline and recommended, Moran's I /
+      Is the error near the floor? LOO residual vectors of baseline and best, Moran's I /
       semivariogram vs distance with a permutation test, shift-only error and the LOO gain of a
       local IDW correction of the residuals.
     cmd: >-
@@ -217,18 +213,20 @@ stages:
       - ${output_path}/reports/confidence/metrics.json
       - ${output_path}/reports/residuals/metrics.json
       - ${output_path}/reports/residuals/variogram.csv
+      - ${dataset.path}
       - ${geodata.cache_dir}
       - src/figures
       - src/jackknife.py
       - src/model.py
     params:
       - figures
+      - dataset.path
       - geodata.cache_dir
     outs:
       - ${output_path}/figures
 
   fit_final:
-    desc: Final model of the recommended method (jackknife mean of the LOO maps) for src/inference.py.
+    desc: Final model of the best method (jackknife mean of the LOO maps) for src/inference.py.
     cmd: >-
       python3 -m src.fit_final --data ${output_path}/data/places.csv --cv-dir ${output_path}/cv
       --reports ${output_path}/reports --output-dir ${output_path}/final

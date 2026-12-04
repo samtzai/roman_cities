@@ -1,7 +1,7 @@
 """
 Stage ``residuals``: is ~65 km close to the floor, or could a finer / smoother map still gain?
 
-For the baseline and the recommended method this stage looks at the leave-one-out (LOO) residual
+For the baseline and the best method this stage looks at the leave-one-out (LOO) residual
 vectors ``r = real site - prediction`` in km (UTM 30N east / north) of every place:
 
 * **reference errors** - LOO error after a shift only (mean offset of the training places, as in
@@ -151,12 +151,12 @@ def _cell(cv_dir, key) -> pd.DataFrame:
 def analyse(
     places: pd.DataFrame, cv_dir: str | Path, best: dict[str, Any], params: dict[str, Any]
 ) -> tuple[dict[str, Any], pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """``(metrics, variogram, per-place residuals, idw)`` for the baseline and recommended cells."""
+    """``(metrics, variogram, per-place residuals, idw)`` for the baseline and best cells."""
     rp = params["residuals"]
     orig = places.is_original98.astype(bool).to_numpy()
     metrics: dict[str, Any] = {}
     vario, per_place, idw_rows = [], [], []
-    for name in ("baseline", "recommended"):
+    for name in ("baseline", "best"):
         key = best[name]
         pred = _cell(cv_dir, key)
         r = residual_vectors(pred)

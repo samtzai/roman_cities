@@ -1,7 +1,7 @@
 """
 Stage ``cv``: one experiment cell = (training data, model) under one CV strategy.
 
-For every fold of ``splits.json`` (leave-one-out, or spatial blocks with repeats):
+For every leave-one-out fold of ``splits.json``:
 
 1. training places = the training fold (``d0_98``: only its original 98 cities);
 2. fit the model; an inner K-fold on the training places gives out-of-fold errors (km);
@@ -19,8 +19,8 @@ The held-out places never take part in steps 2-4. Outputs (in ``--output-dir``):
 * ``metrics.json``    - MAE / median / p90 / R² / coverage per post-processing and evaluation
   set (E98 = the original 98 cities, Enew = the new places, Eall = all).
 
-    python3 -m src.run_cv --split spatial --train-data d1_241 --model linear \\
-        --output-dir outputs/cv/spatial/d1_241/linear
+    python3 -m src.run_cv --split loo --train-data d1_241 --model linear \\
+        --output-dir outputs/cv/loo/d1_241/linear
     python3 -m src.run_cv --raw --split loo --output-dir outputs/cv/loo/raw
 """
 
@@ -162,7 +162,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--data", default="outputs/data/places.csv")
     parser.add_argument("--splits", default="outputs/splits/splits.json")
-    parser.add_argument("--split", required=True, choices=["loo", "spatial"])
+    parser.add_argument("--split", required=True, choices=["loo"])
     parser.add_argument("--train-data", default="d0_98")
     parser.add_argument("--model", default="linear")
     parser.add_argument("--raw", action="store_true", help="score Ptolemy's raw coordinates")

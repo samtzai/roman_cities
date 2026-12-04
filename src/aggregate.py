@@ -2,20 +2,22 @@
 Stage ``aggregate``: collect every experiment cell, compare against the baseline and pick the
 best method.
 
-Inputs: ``<cv-dir>/<split>/<data>/<model>/predictions.csv`` (and ``<split>/raw``).
+Inputs: ``<cv-dir>/loo/<data>/<model>/predictions.csv`` (and ``loo/raw``); leave-one-out is the
+only evaluation (a new city in an area with known cities).
 Outputs in ``--output-dir``:
 
 * ``summary.csv``         - one row per cell x post-processing x evaluation set: MAE / median /
-  p90 / RMSE / R² (lat, lon, 2-D km) / coverage / radii (averaged over repeats for spatial CV);
-* ``paired_tests.csv``    - every cell vs the baseline on ``stats.eval_set`` (same CV): mean and
-  median difference per city (error averaged over repeats first, so repeats are not counted as
-  independent), Wilcoxon signed-rank p, Holm-adjusted p within each CV, bootstrap 95 % CI;
-* ``best.json``           - the baseline, the recommended method (``recommended`` in params) and
-  the cell with the lowest ``selection.metric`` under ``selection.split`` on E98 (the automatic
-  "best", post-processing included; it is within noise of the recommendation);
-* ``metrics.json``        - baseline / recommended / best numbers for ``dvc metrics show/diff``;
-* ``error_cdf.csv``       - error distribution of baseline / recommended (``dvc plots``);
-* ``results_E98.md``      - readable results table.
+  p90 / RMSE / R² (lat, lon, 2-D km) / coverage / radii;
+* ``paired_tests.csv``    - every cell vs the baseline on ``stats.eval_set``: mean and median
+  difference per city, Wilcoxon signed-rank p, Holm-adjusted p, bootstrap 95 % CI;
+* ``best.json``           - the baseline, the simple reference (``reference`` in params: one linear
+  map + prior) and the best method = the cell with the lowest ``selection.metric`` under
+  leave-one-out on E98 (post-processing included);
+* ``metrics.json``        - baseline / reference / best numbers for ``dvc metrics show/diff``;
+* ``error_cdf.csv``       - error distribution of baseline / reference / best (``dvc plots``);
+* ``error_by_type.csv``   - leave-one-out error per place type (city, river mouth, cape, port)
+  of baseline / reference / best on all places (needs ``--data``);
+* ``results_E98.md``      - readable results table (+ the per-type table).
 
     python3 -m src.aggregate --cv-dir outputs/cv --output-dir outputs/reports
 """
@@ -116,14 +118,14 @@ def select_best(summary: pd.DataFrame, params: dict[str, Any]) -> dict[str, Any]
     core = summary[(summary.data != "raw") & (summary.eval_set == "E98")]
     cand = core[core.split == sel["split"]].sort_values(sel["metric"])
     key = {k: cand.iloc[0][k] for k in KEY[1:]}
-    base, rec = params["stats"]["baseline"], params["recommended"]
+    base, ref = params["stats"]["baseline"], params["reference"]
     return {
-        "rule": f"lowest {sel['metric']} on E98 under {sel['split']} CV among all cells",
+        "rule": f"lowest {sel['metric']} on E98 under leave-one-out among all cells",
         "best": key,
-        "recommended": dict(rec),
+        "reference": dict(ref),
         "baseline": dict(base),
         "best_label": label(key),
-        "recommended_label": label(rec),
+        "reference_label": label(ref),
         "baseline_label": label(base),
     }
 
@@ -147,18 +149,16 @@ def pick(summary: pd.DataFrame, key: dict[str, Any], split: str, es: str = "E98"
 def dvc_metrics(summary: pd.DataFrame, best: dict[str, Any]) -> dict[str, Any]:
     cols = ["mae_km", "median_km", "p90_km", "r2_lat", "r2_lon", "r2_km", "coverage_90"]
     out = {}
-    for name in ("baseline", "recommended", "best"):
-        out[name] = {}
-        for split in SPLITS:
-            r = pick(summary, best[name], split)
-            out[name][split] = {c: round(float(r[c]), 4) for c in cols}
+    for name in ("baseline", "reference", "best"):
+        r = pick(summary, best[name], SPLITS[0])
+        out[name] = {c: round(float(r[c]), 4) for c in cols}
     return out
 
 
 def error_cdf(preds: pd.DataFrame, best: dict[str, Any], split: str) -> pd.DataFrame:
     rows = []
-    keys = {"baseline": best["baseline"], "recommended": best["recommended"]}
-    for name, key in keys.items():
+    for name in ("baseline", "reference", "best"):
+        key = best[name]
         m = (preds.split == split) & preds.is_original98.astype(bool)
         for k, v in key.items():
             m &= preds[k] == v
@@ -169,30 +169,76 @@ def error_cdf(preds: pd.DataFrame, best: dict[str, Any], split: str) -> pd.DataF
     return pd.concat(rows, ignore_index=True)
 
 
+def error_by_type(preds: pd.DataFrame, places: pd.DataFrame, best: dict[str, Any]) -> pd.DataFrame:
+    """Held-out error per ``place_type`` (all places) of baseline / reference / best."""
+    types = places.set_index("City").place_type
+    rows = []
+    for name in ("baseline", "reference", "best"):
+        m = preds.split == SPLITS[0]
+        for k, v in best[name].items():
+            m &= preds[k] == v
+        g = preds[m].assign(place_type=lambda d: d.City.map(types))
+        for t, h in g.groupby("place_type"):
+            rows.append(
+                {
+                    "method": name,
+                    "place_type": t,
+                    "n": len(h),
+                    "mae_km": float(h.err_km.mean()),
+                    "median_km": float(h.err_km.median()),
+                    "p90_km": float(h.err_km.quantile(0.9)),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def type_markdown(by_type: pd.DataFrame) -> str:
+    w = by_type.pivot_table(
+        index="place_type", columns="method", values=["n", "mae_km", "median_km"]
+    )
+    lines = [
+        "",
+        "Leave-one-out error per place type, all places (for the baseline the added places are "
+        "predicted by the 98-city map, never trained on).",
+        "",
+        "| place type | n | baseline MAE (median) | reference MAE (median) | best MAE (median) |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for t in w.index:
+        cell = [
+            f"{w.loc[t, ('mae_km', n)]:.1f} ({w.loc[t, ('median_km', n)]:.1f})"
+            for n in ("baseline", "reference", "best")
+        ]
+        lines.append(f"| {t} | {int(w.loc[t, ('n', 'best')])} | " + " | ".join(cell) + " |")
+    return "\n".join(lines) + "\n"
+
+
 def results_markdown(summary: pd.DataFrame, tests: pd.DataFrame, best: dict[str, Any]) -> str:
     s = summary[summary.eval_set == "E98"]
     t = tests.set_index(KEY) if not tests.empty else None
     lines = [
-        f"Baseline (B0): {best['baseline_label']}. Recommended: {best['recommended_label']}. "
-        f"Automatic best by {best['rule']}: {best['best_label']}.",
+        f"Leave-one-out (a new city in an area with known cities), 98 curated cities. "
+        f"Baseline (B0): {best['baseline_label']}. Reference: {best['reference_label']}. "
+        f"Best ({best['rule']}): {best['best_label']}.",
         "",
-        "| CV | data | model | post | MAE | median | p90 | R² lat | R² lon | R² km | Δ vs B0 | "
+        "| data | model | post | MAE | median | p90 | R² lat | R² lon | R² km | Δ vs B0 | "
         "Holm p | |",
-        "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
-    for _, r in s.sort_values(["split", "data", "model", "post"]).iterrows():
+    for _, r in s.sort_values(["data", "model", "post"]).iterrows():
         k = tuple(r[c] for c in KEY)
         d, p = ("", "")
         if t is not None and k in t.index:
-            d, p = f"{t.loc[k, 'delta_mean_km']:+.1f}", f"{t.loc[k, 'holm_p']:.3f}"
+            hp = t.loc[k, "holm_p"]
+            d, p = f"{t.loc[k, 'delta_mean_km']:+.1f}", "<0.001" if hp < 0.001 else f"{hp:.3f}"
         mark = {
             "baseline": "baseline",
-            "recommended": "recommended",
-            "best": "auto-best",
+            "reference": "reference",
+            "best": "best",
         }
         tags = [v for n, v in mark.items() if k[1:] == tuple(best[n][c] for c in KEY[1:])]
         lines.append(
-            f"| {r.split} | {r.data} | {r.model} | {r.post} | {r.mae_km:.1f} | "
+            f"| {r.data} | {r.model} | {r.post} | {r.mae_km:.1f} | "
             f"{r.median_km:.1f} | {r.p90_km:.1f} | {r.r2_lat:.3f} | {r.r2_lon:.3f} | "
             f"{r.r2_km:.3f} | {d} | {p} | {', '.join(tags)} |"
         )
@@ -203,6 +249,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--cv-dir", default="outputs/cv")
     parser.add_argument("--output-dir", default="outputs/reports")
+    parser.add_argument("--data", default="outputs/data/places.csv")
     args = parser.parse_args(argv)
     params = load_params()
     out = Path(args.output_dir)
@@ -216,8 +263,13 @@ def main(argv: list[str] | None = None) -> None:
     write_json(best, out / "best.json")
     write_json(dvc_metrics(summary, best), out / "metrics.json")
     error_cdf(preds, best, params["selection"]["split"]).to_csv(out / "error_cdf.csv", index=False)
-    (out / "results_E98.md").write_text(results_markdown(summary, tests, best))
-    print(f"best: {best['best_label']} ({best['rule']}); recommended: {best['recommended_label']}")
+    md = results_markdown(summary, tests, best)
+    if Path(args.data).exists():
+        by_type = error_by_type(preds, pd.read_csv(args.data), best)
+        by_type.to_csv(out / "error_by_type.csv", index=False)
+        md += type_markdown(by_type)
+    (out / "results_E98.md").write_text(md)
+    print(f"best: {best['best_label']} ({best['rule']}); reference: {best['reference_label']}")
 
 
 if __name__ == "__main__":

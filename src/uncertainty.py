@@ -89,7 +89,7 @@ class CityUncertainty:
     3. a held-out place ``i`` gets ``radius_L = q_L * s_i``.
 
     ``features`` selects the difficulty features (default ``DEFAULT_FEATURES``; ``log_knn`` is
-    left out because under spatial CV it inflates every radius without ranking the errors).
+    left out because it inflates every radius without ranking the errors).
     The confidence level is ``alta`` / ``media`` / ``baja`` by the tertiles of the 90 % radius
     of the training places. ``pit`` gives the fraction of calibration scores below a place's
     score, used for the reliability curve. Nothing from the held-out places is used to fit.

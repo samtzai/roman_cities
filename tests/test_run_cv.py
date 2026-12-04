@@ -7,8 +7,8 @@ from src.splits import make_splits
 from tests.helpers import cell, synthetic_places
 
 
-def _folds(df, split="loo"):
-    return list(make_splits(df, 5, 2, split, 42, 10))
+def _folds(df):
+    return list(make_splits(df))
 
 
 def test_held_out_labels_never_influence_their_prediction():
@@ -43,7 +43,7 @@ def test_loo_returns_one_fitted_map_per_fold():
 
 def test_metrics_include_r2_and_coverage():
     df = synthetic_places(90, noise_deg=0.3)
-    preds, _ = run_cell(cell(df), _folds(df, "spatial"))
+    preds, _ = run_cell(cell(df), _folds(df))
     m = summarise(preds)["none"]
     assert set(m) == {"E98", "Enew", "Eall"}
     for key in ("r2_lat", "r2_lon", "r2_km", "coverage_80", "coverage_90", "mae_km_sd"):
