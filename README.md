@@ -184,10 +184,15 @@ python -m src.site_prior download
 python -m src.experiments -m polynomial1 --repeats 5 --split spatial --post coast prior
 
 python -m src.editions     # where the Madrid / Graecus / Müller editions disagree
+
+# expanded dataset: 98 cities + 143 other identified places of Ptolemy 2.4-2.6
+python -m src.experiments -d muller98 hispania_expanded --repeats 5
+python -m src.experiments -d hispania_expanded --eval-original98 --repeats 5 --split spatial
 make test
 ```
 
-See [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) for all options and outputs.
+See [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) for all options and outputs, and
+[data/SOURCES_expanded.md](data/SOURCES_expanded.md) for the sources and licences of the expanded dataset.
 
 ### Example Usage
 
