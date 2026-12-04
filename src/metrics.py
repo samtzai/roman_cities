@@ -50,3 +50,51 @@ def error_metrics(true_lat, true_lon, pred_lat, pred_lon) -> dict[str, float]:
         "r2_lon": r2(true_lon, pred_lon),
         "r2_km": r2_km(true_lat, true_lon, pred_lat, pred_lon),
     }
+
+
+EVAL_SETS = ("E98", "Enew", "Eall")
+
+
+def eval_mask(pred, eval_set: str) -> np.ndarray:
+    """Rows of a predictions table that belong to an evaluation set."""
+    orig = pred["is_original98"].astype(bool).to_numpy()
+    if eval_set == "E98":
+        return orig
+    if eval_set == "Enew":
+        return ~orig
+    if eval_set == "Eall":
+        return np.ones(len(pred), bool)
+    raise ValueError(f"Unknown evaluation set {eval_set!r}")
+
+
+def repeat_metrics(pred) -> dict[str, float]:
+    """
+    Metrics of a held-out predictions table (one cell, one post, one evaluation set).
+
+    Every repeat covers each place once; metrics are computed on the pooled out-of-fold
+    predictions of each repeat and averaged over repeats (``mae_km_sd`` = std over repeats).
+    Coverage and the Spearman correlation between the predicted 90 % radius and the error are
+    included when the table has radii.
+    """
+    from scipy.stats import spearmanr
+
+    per_rep = []
+    for _, g in pred.groupby("repeat"):
+        m = error_metrics(g.true_lat, g.true_lon, g.pred_lat, g.pred_lon)
+        if "radius_90" in g and g.radius_90.notna().all():
+            m["coverage_80"] = float(g.inside_80.mean())
+            m["coverage_90"] = float(g.inside_90.mean())
+            m["coverage_90_global"] = float(g.inside_90_global.mean())
+            m["radius_80_km"] = float(g.radius_80.mean())
+            m["radius_90_km"] = float(g.radius_90.mean())
+            rho = spearmanr(g.radius_90, g.err_km).statistic if g.radius_90.nunique() > 1 else 0
+            m["spearman_radius_error"] = float(rho)
+        per_rep.append(m)
+    keys = per_rep[0].keys()
+    out = {k: float(np.mean([m[k] for m in per_rep])) for k in keys}
+    out["n"] = int(per_rep[0]["n"])
+    out["mae_km_sd"] = (
+        float(np.std([m["mae_km"] for m in per_rep], ddof=1)) if len(per_rep) > 1 else 0.0
+    )
+    out["repeats"] = len(per_rep)
+    return out
