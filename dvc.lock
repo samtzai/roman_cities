@@ -4622,8 +4622,8 @@ stages:
       size: 4497
     - path: src/inference.py
       hash: md5
-      md5: 11d33cc9bdf00af56f586765a748f4ea
-      size: 3109
+      md5: ba8a8f8c1c94fdb6ea3a31ef6f1618e0
+      size: 3423
     - path: src/jackknife.py
       hash: md5
       md5: 98cfab1410ae6f0b36c924ca40b82efa
@@ -5966,3 +5966,135 @@ stages:
       hash: md5
       md5: a1c2129cfcc1015f68d6ce4657edfa95
       size: 142458
+  export_calculator:
+    cmd: python3 -m src.export_calculator --data outputs/data/places.csv 
+      --cv-dir outputs/cv --reports outputs/reports --output-dir calculator 
+      --metrics outputs/calculator/metrics.json
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/cv
+      hash: md5
+      md5: 624d03848c5958d913ca4123b8c73ad8.dir
+      size: 1483163
+      nfiles: 19
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: 4706ffd00c478adbb52943addc9742d7
+      size: 27024
+    - path: outputs/reports/best.json
+      hash: md5
+      md5: e1d2a547db16a841dde02e66eb0f3a9f
+      size: 508
+    - path: outputs/reports/summary.csv
+      hash: md5
+      md5: 787ef48fa4dee578e6ef0e02ad3ad387
+      size: 8043
+    - path: src/calculator.py
+      hash: md5
+      md5: 68a49372e685ed3ed8c46457d6a8d971
+      size: 17942
+    - path: src/export_calculator.py
+      hash: md5
+      md5: dcf0ec64a060e912928a7df81876463e
+      size: 12254
+    - path: src/fit_final.py
+      hash: md5
+      md5: d7bb2a374c2269a6c30dac8064684a8e
+      size: 4497
+    - path: src/inference.py
+      hash: md5
+      md5: ba8a8f8c1c94fdb6ea3a31ef6f1618e0
+      size: 3423
+    - path: src/jackknife.py
+      hash: md5
+      md5: 98cfab1410ae6f0b36c924ca40b82efa
+      size: 2271
+    - path: src/model.py
+      hash: md5
+      md5: 523ac9a86cd1c665b953456c25f89e3d
+      size: 5815
+    - path: src/oof.py
+      hash: md5
+      md5: d16122c30b0a6ba0ebb6f6cf49bae5e1
+      size: 1676
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: de0dc8fb2b2c15b173bca74baf53c40c
+      size: 8931
+    params:
+      params.yaml:
+        calculator:
+          methods:
+          - baseline
+          - reference
+          - best
+          province_rule:
+            k: 5
+          raster:
+            bbox:
+            - -10.0
+            - 35.8
+            - 4.5
+            - 44.2
+            step_deg: 0.02
+            t_floor: -6.0
+        cv.inner_folds: 5
+        data_variants:
+          d0_98:
+            subset: original
+          d1_241:
+            subset: all
+        geodata.cache_dir: data/geodata
+        models:
+          linear:
+            kind: linear
+          province_pooled:
+            kind: province_linear
+            alpha: 20.0
+            min_places: 6
+        post.prior:
+          lam: 0.5
+          radius_km: 75.0
+          step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: calculator/models.json
+      hash: md5
+      md5: b9832f2a557235aa8e607c2e434aca7b
+      size: 182159
+    - path: calculator/prior_grid.bin
+      hash: md5
+      md5: 942dd4813710187b2e749cd34e5f01f0
+      size: 304500
+    - path: calculator/reference_predictions.json
+      hash: md5
+      md5: 4c636feead6c9ed45de4b1a6929458e3
+      size: 95474
+    - path: outputs/calculator/metrics.json
+      hash: md5
+      md5: 742ffffa6e1f17d3bc1716ef202b3f9d
+      size: 1044
