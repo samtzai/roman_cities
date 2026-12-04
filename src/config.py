@@ -20,6 +20,11 @@ MODEL_ALIASES: Dict[str, str] = {
 # Virtual dataset built on the fly from the three 98-city editions (see src/editions.py)
 FUSED_MEAN98 = "virtual:fused_mean98"
 
+# Expanded Hispania dataset (98 originals + other identified places of Ptolemy 2.4-2.6),
+# built by scripts/build_expanded_hispania.py; variants are filtered views (see src/places.py)
+EXPANDED_HISPANIA = "data/roman_places_hispania_expanded.xlsx"
+EXPANDED_VARIANTS = ("hispania_expanded", "hispania_expanded_certain", "hispania_expanded_xi")
+
 # All curated datasets shipped in ``data/`` (name -> Excel file or virtual path).
 DATASETS: Dict[str, str] = {
     "madrid98": "data/roman_cities_98_curated_madrid.xlsx",
@@ -30,6 +35,12 @@ DATASETS: Dict[str, str] = {
     "vaticana93": "data/roman_cities_93_curated_vaticana.xlsx",
     "copilot": "data/ciudades_romanas_hispania_copilot.xlsx",
     "fused_mean98": FUSED_MEAN98,  # mean of madrid98 / greacus98 / muller98
+    # 98 originals (Müller) + new identified mainland places (Xi), all confidence levels
+    "hispania_expanded": "virtual:hispania_expanded",
+    # same, new places restricted to confidence == "certain"
+    "hispania_expanded_certain": "virtual:hispania_expanded_certain",
+    # all rows with the Xi recension of Graßhoff & Defaux (originals included)
+    "hispania_expanded_xi": "virtual:hispania_expanded_xi",
 }
 
 # Default datasets of the experiment runner (best single edition + consensus of the three)
