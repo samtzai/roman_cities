@@ -1,32 +1,17 @@
 {
   "loo": {
-    "coverage_80": 0.8133,
-    "coverage_90": 0.9004,
-    "coverage_90_global": 0.9004,
-    "radius_80_km": 102.3219,
-    "radius_90_km": 131.4147,
-    "radius_90_global_km": 138.763,
-    "spearman_radius_error": 0.3188,
-    "mae_alta_km": 55.1415,
-    "coverage_90_alta": 0.9024,
-    "mae_media_km": 70.3178,
-    "coverage_90_media": 0.8919,
-    "mae_baja_km": 85.8605,
-    "coverage_90_baja": 0.9059
-  },
-  "spatial": {
-    "coverage_80": 0.8133,
-    "coverage_90": 0.9029,
-    "coverage_90_global": 0.8905,
-    "radius_80_km": 115.9379,
-    "radius_90_km": 153.9229,
-    "radius_90_global_km": 138.7155,
-    "spearman_radius_error": -0.0508,
-    "mae_alta_km": 69.9907,
-    "coverage_90_alta": 0.8346,
-    "mae_media_km": 81.9277,
-    "coverage_90_media": 0.8338,
-    "mae_baja_km": 70.8426,
-    "coverage_90_baja": 0.9528
+    "coverage_80": 0.8216,
+    "coverage_90": 0.917,
+    "coverage_90_global": 0.9087,
+    "radius_80_km": 100.6377,
+    "radius_90_km": 127.9933,
+    "radius_90_global_km": 135.9889,
+    "spearman_radius_error": 0.3176,
+    "mae_alta_km": 44.5057,
+    "coverage_90_alta": 0.9221,
+    "mae_media_km": 72.4346,
+    "coverage_90_media": 0.8889,
+    "mae_baja_km": 79.9915,
+    "coverage_90_baja": 0.9398
   }
 }
