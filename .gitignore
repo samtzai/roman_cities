@@ -199,7 +199,7 @@ data/geodata/
 /outputs/cv/**/maps.json
 /outputs/reports/summary.csv
 /outputs/reports/paired_tests.csv
-/outputs/reports/cleaning_effect.csv
+/outputs/reports/residuals/residuals.csv
 /outputs/reports/best.json
 /outputs/reports/results_E98.md
 /outputs/reports/suspect_places.csv

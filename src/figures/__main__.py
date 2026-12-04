@@ -1,8 +1,9 @@
 """
-Stage ``figures``: the four plain-language figures of the project.
+Stage ``figures``: the five plain-language figures of the project.
 
 1 the problem; 2 the correction (warped grid, jackknife stability, held-out errors);
-3 how good (leave-one-out vs spatial CV); 4 per-city confidence.
+3 how good (leave-one-out vs spatial CV); 4 per-city confidence; 5 residuals (is the error
+near the floor?).
 
     python3 -m src.figures --cv-dir outputs/cv --reports outputs/reports \\
         --output-dir outputs/figures
@@ -17,9 +18,10 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from src.figures.basemap import STYLE, Basemap
-from src.figures.clear import fig_problem, methods
+from src.figures.clear import cell_predictions, fig_problem, methods
 from src.figures.confidence import fig_confidence
 from src.figures.correction import fig_correction
+from src.figures.residuals import fig_residuals
 from src.figures.results import fig_results
 from src.utils.io import read_json
 from src.utils.params import load_params
@@ -51,6 +53,14 @@ def main(argv: list[str] | None = None) -> None:
         "how_good": fig_results(summary, tests, best, out),
         "confidence": fig_confidence(
             bm, city, read_json(rep / "confidence" / "metrics.json"), split, out
+        ),
+        "residuals": fig_residuals(
+            bm,
+            pd.read_csv(rep / "residuals" / "variogram.csv"),
+            read_json(rep / "residuals" / "metrics.json"),
+            cell_predictions(args.cv_dir, "loo", meth["recommended"][0]),
+            params["figures"]["residuals_radius_km"],
+            out,
         ),
     }
     for name, p in paths.items():

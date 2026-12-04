@@ -58,5 +58,14 @@ def test_final_model_is_the_jackknife_mean():
 
 
 def test_figures_exist():
-    for n in ("1_the_problem", "2_the_correction", "3_how_good", "4_confidence"):
+    for n in ("1_the_problem", "2_the_correction", "3_how_good", "4_confidence", "5_residuals"):
         assert (OUT / "figures" / f"{n}.png").stat().st_size > 10_000
+
+
+def test_residual_analysis():
+    m = read_json(OUT / "reports" / "residuals" / "metrics.json")
+    for name in ("baseline", "recommended"):
+        r = m[name]
+        assert r["shift_only_mae_km"] > r["map_mae_km"]
+        assert 0 < r["moran_first_bin_p"] <= 1
+        assert {"idw_predicted", "idw_true_site"} <= set(r)
