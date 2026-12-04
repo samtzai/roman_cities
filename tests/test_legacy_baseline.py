@@ -1,27 +1,26 @@
-"""Regression test: the new code reproduces the published spatial-CV baseline (98 cities)."""
+"""Regression test: leave-one-out error of the linear baseline on the curated Müller 98 file.
+
+The published baseline of ``feat/clear-figures`` was scored with spatial CV (70.755 km); the
+pipeline now uses leave-one-out only, so this pins the leave-one-out number of the same linear map
+on the same 98 cities (it equals the baseline cell of the pipeline, 68.08 km).
+"""
 
 import numpy as np
 import pandas as pd
-import pytest
 
 from src.metrics import haversine_km
 from src.model import LinearMap
 from src.splits import make_splits
 
 MULLER98 = "data/roman_cities_98_curated_muller.xlsx"
-# python -m src.experiments -d muller98 -m polynomial1 --repeats 5 --split spatial
-# (feat/clear-figures @ 4e74541): MAE of the linear baseline in km
-LEGACY = {"spatial": 70.755}
+LOO_MAE_KM = 68.078
 
 
-@pytest.mark.parametrize("split", ["spatial"])
-def test_linear_baseline_matches_legacy_numbers(split):
+def test_linear_baseline_loo_on_muller98():
     df = pd.read_excel(MULLER98).reset_index(drop=True)
-    maes = {}
-    for rep, _, tr, te in make_splits(df, 5, 5, split, 42):
+    err = []
+    for _, _, tr, te in make_splits(df):
         pred = LinearMap().fit(df.iloc[tr]).predict(df.iloc[te])
         t = df.iloc[te]
-        err = haversine_km(t.Modern_Lat, t.Modern_Lon, pred[:, 0], pred[:, 1])
-        maes.setdefault(rep, []).extend(err.tolist())
-    mae = float(np.mean([np.mean(v) for v in maes.values()]))
-    assert abs(mae - LEGACY[split]) < 0.2
+        err += haversine_km(t.Modern_Lat, t.Modern_Lon, pred[:, 0], pred[:, 1]).tolist()
+    assert abs(float(np.mean(err)) - LOO_MAE_KM) < 0.05

@@ -1,5 +1,5 @@
 """
-Stage ``fit_final``: the final model of the recommended method (``best.json``).
+Stage ``fit_final``: the final model of the best method (``best.json``: lowest leave-one-out error).
 
 The final map is the **jackknife mean** of the maps fitted in the leave-one-out folds of the
 ``cv`` stage (each one trained on all places but one; ``src/jackknife.py``). The per-city
@@ -48,7 +48,10 @@ def fit_final(
         "cell": best,
         "trained_on": len(df),
         "jackknife_maps": len(loo_maps or []),
-        "rule": "recommended method; map = mean of the leave-one-out maps (see best.json)",
+        "rule": (
+            "best method (lowest leave-one-out error); "
+            "map = mean of the leave-one-out maps (see best.json)"
+        ),
         "model": model.to_dict(),
         "uncertainty": unc.to_dict(),
         "prior": None,
@@ -80,7 +83,7 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     params = load_params()
     places = pd.read_csv(args.data)
-    best = read_json(Path(args.reports) / "best.json")["recommended"]
+    best = read_json(Path(args.reports) / "best.json")["best"]
     card = fit_final(places, best, params, load_loo_maps(args.cv_dir, best))
     out = Path(args.output_dir)
     write_json(card, out / "model.json")

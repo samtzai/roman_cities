@@ -10,11 +10,7 @@ dataset:
   path: data/roman_places_hispania_expanded.xlsx
   variant: hispania_expanded         # 241 usable places (no islands, no duplicates)
 
-cv:                                  # outer evaluation (see src/splits.py)
-  # leave-one-out ("loo"): deterministic, every place is held out once; no parameters
-  n_folds: 5                         # spatial CV: GroupKFold over k-means blocks ...
-  n_repeats: 5                       # ... repeated with different block seeds
-  spatial_blocks: 15                 # k-means blocks on modern coordinates
+cv:                                  # outer evaluation: leave-one-out only (src/splits.py)
   inner_folds: 5                     # inner K-fold of a training set (uncertainty radii)
 
 # training data: which places of the training set are used
@@ -22,11 +18,10 @@ data_variants:
   d0_98: {subset: original}          # the 98 curated cities (Müller)
   d1_241: {subset: all}              # + 143 new places (Xi)
 
-# experiment matrix: 2 data x 2 models x 2 CV = 8 cells (x 2 post-processings: none, prior)
+# experiment matrix: 2 data x 2 models = 4 cells (x 2 post-processings: none, prior), all LOO
 experiments:
   data: [d0_98, d1_241]
   model: [linear, province_pooled]
-  split: [loo, spatial]
 
 models:
   linear: {kind: linear}                                                  # one map for Hispania
@@ -57,12 +52,12 @@ stats:
   alpha: 0.05
   bootstrap: 5000
 
-selection:                           # "best" = lowest mean error under this CV on E98
-  split: spatial
+selection:                           # "best" = lowest leave-one-out mean error on E98
+  split: loo
   metric: mae_km
 
-# the method we recommend (simple and robust; no method beats the baseline after Holm correction)
-recommended: {data: d1_241, model: linear, post: prior}
+# the simple reference shown next to the best: one linear map for Hispania + terrain prior
+reference: {data: d1_241, model: linear, post: prior}
 
 residuals:                           # is the error near the floor? (src/residuals.py)
   eval_set: E98                      # places used for the variogram / Moran's I
@@ -72,5 +67,3 @@ residuals:                           # is the error near the floor? (src/residua
 
 figures:
   residuals_radius_km: 100          # IDW setting shown in figure 5
-  per_province: {data: d1_241, model: province_pooled, post: prior}   # the per-province comparison
-  confidence_split: loo

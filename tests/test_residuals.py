@@ -44,7 +44,7 @@ def test_analyse_and_figure(tmp_path):
         "models": {"linear": {"kind": "linear"}},
         "data_variants": {"d0_98": {"subset": "original"}, "d1_241": {"subset": "all"}},
     }
-    best = {"baseline": PARAMS["stats"]["baseline"], "recommended": PARAMS["recommended"]}
+    best = {"baseline": PARAMS["stats"]["baseline"], "best": PARAMS["reference"]}
     metrics, vario, per_place, idw = analyse(df, tmp_path / "cv", best, params)
     for m in metrics.values():
         assert m["shift_only_mae_km"] > m["map_mae_km"] > 0

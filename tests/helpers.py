@@ -55,14 +55,14 @@ def cell(df, subset="all", model="province_pooled", posts=("none",), prior=None)
     return Cell(df, subset, MODELS[model], UNC, 5, 42, posts, prior)
 
 
-def run_all(df, splits=("loo", "spatial")):
-    """Predictions and maps of the 2 data x 2 models x ``splits`` cells, like the cv stage."""
+def run_all(df, splits=("loo",)):
+    """Predictions and maps of the 2 data x 2 models leave-one-out cells, like the cv stage."""
     from src.run_cv import run_cell
     from src.splits import make_splits
 
     preds, maps = [], {}
     for split in splits:
-        folds = list(make_splits(df, 5, 2, split, 42, 10))
+        folds = list(make_splits(df))
         for data, subset in (("d0_98", "original"), ("d1_241", "all")):
             for model in MODELS:
                 p, m = run_cell(cell(df, subset, model), folds)
