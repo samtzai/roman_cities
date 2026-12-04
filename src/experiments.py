@@ -20,6 +20,7 @@ Examples::
     python -m src.experiments -d madrid98 muller98 -m polynomial1 rf xgboost
     python -m src.experiments --repeats 5 --split spatial --post prior -m polynomial1
     python -m src.experiments -d madrid98 greacus98 muller98 -m polynomial1   # + outliers
+    python -m src.experiments -d hispania_expanded --eval-original98 -m polynomial1
     python -m src.experiments --list
 """
 
@@ -148,6 +149,7 @@ def run_experiment(
     post: Sequence[str] = ("none",),
     geo=None,
     prior_lambda: float = 0.5,
+    eval_original98: bool = False,
 ) -> Dict[str, pd.DataFrame]:
     """
     Run the experiment grid ``datasets x models x post-processing x (repeats x folds)``.
@@ -164,6 +166,9 @@ def run_experiment(
             (``none`` is always evaluated too, as the reference).
         geo: optional ``site_prior.GeoData`` (default: loaded from ``data/external``).
         prior_lambda: weight of the terrain term of the site prior.
+        eval_original98: on datasets with an ``is_original98`` column (expanded views), train
+            on all rows of the training folds but score only the original 98 cities, so the
+            metrics are comparable with the 98-city datasets.
         output_dir: where to write the CSV files (``None`` to skip writing).
 
     Returns:
@@ -195,6 +200,9 @@ def run_experiment(
                 df, [cols.modern_lat_col, cols.modern_lon_col], n_folds, n_repeats, split, seed
             )
         )
+        if eval_original98 and "is_original98" in df:
+            keep = df["is_original98"].astype(bool).values
+            splits = [(r, f, tr, te[keep[te]]) for r, f, tr, te in splits if keep[te].any()]
         for model_name, model_cfg in model_cfgs.items():
             for repeat, fold, train_idx, test_idx in splits:
                 train_df, test_df = df.iloc[train_idx], df.iloc[test_idx]
@@ -345,6 +353,11 @@ def main(argv: Optional[List[str]] = None) -> None:
         help="post-processing of the predictions (needs `python -m src.site_prior download`)",
     )
     parser.add_argument("--prior-lambda", type=float, default=0.5, help="terrain weight")
+    parser.add_argument(
+        "--eval-original98",
+        action="store_true",
+        help="expanded datasets: train on all rows, score only the original 98 cities",
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("-o", "--output", default="outs/experiments")
     parser.add_argument("--list", action="store_true", help="list available datasets and models")
@@ -395,6 +408,7 @@ def _run_from_args(args):
         output_dir=args.output,
         post=args.post,
         prior_lambda=args.prior_lambda,
+        eval_original98=args.eval_original98,
     )
 
 

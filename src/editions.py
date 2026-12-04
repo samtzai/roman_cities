@@ -99,9 +99,13 @@ def fused_dataset(
 
 
 def load_virtual(path: str, cols: Optional[DataConfig] = None) -> pd.DataFrame:
-    """Build a virtual dataset from its registry path (currently only ``FUSED_MEAN98``)."""
+    """Build a virtual dataset from its registry path (``FUSED_MEAN98`` or an expanded view)."""
     if path == FUSED_MEAN98:
         return fused_dataset(EDITIONS_98, "mean", cols)
+    if path.startswith("virtual:hispania_expanded"):
+        from .places import load_expanded
+
+        return load_expanded(path.split(":", 1)[1])
     raise ValueError(f"Unknown virtual dataset: {path}")
 
 
