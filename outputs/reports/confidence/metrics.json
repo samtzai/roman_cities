@@ -1,0 +1,32 @@
+{
+  "random": {
+    "coverage_80": 0.795,
+    "coverage_90": 0.888,
+    "coverage_90_global": 0.8855,
+    "radius_80_km": 98.3013,
+    "radius_90_km": 134.2309,
+    "radius_90_global_km": 134.2983,
+    "spearman_radius_error": 0.1335,
+    "mae_alta_km": 60.7935,
+    "coverage_90_alta": 0.8692,
+    "mae_media_km": 69.651,
+    "coverage_90_media": 0.8674,
+    "mae_baja_km": 71.2336,
+    "coverage_90_baja": 0.9234
+  },
+  "spatial": {
+    "coverage_80": 0.7685,
+    "coverage_90": 0.868,
+    "coverage_90_global": 0.868,
+    "radius_80_km": 102.6863,
+    "radius_90_km": 136.7749,
+    "radius_90_global_km": 133.9393,
+    "spearman_radius_error": 0.0915,
+    "mae_alta_km": 65.7404,
+    "coverage_90_alta": 0.8444,
+    "mae_media_km": 72.7379,
+    "coverage_90_media": 0.8378,
+    "mae_baja_km": 77.8018,
+    "coverage_90_baja": 0.8998
+  }
+}
