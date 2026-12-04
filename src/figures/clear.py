@@ -1,23 +1,22 @@
 """
-Four plain-language figures that explain the project at a glance (``python -m src.figures``).
+Four plain-language figures that explain the project at a glance.
 
-1. ``1_the_problem``      what Ptolemy wrote vs where the cities really are;
-2. ``2_the_correction``   held-out predictions of three methods, arrows to the real sites;
-3. ``3_ptolemy_grid``     Ptolemy's latitude/longitude grid warped onto modern Iberia;
-4. ``4_how_good``         held-out error of every method under random and spatial CV.
+1. ``1_the_problem``   what Ptolemy wrote vs where the places really are;
+2. ``2_the_correction`` held-out predictions of the baseline, the best method and the
+   per-province maps, with arrows to the real sites;
+3. ``3_ptolemy_grid``  Ptolemy's latitude/longitude grid warped onto modern Iberia;
+4. ``4_how_good``      held-out error (MAE, p90) and R² of each method under random and spatial
+   CV, also written as ``method_scores.csv``.
 
-Only four "methods" are shown:
-
-* raw: Ptolemy's coordinates as written;
-* baseline: one linear map fitted on the 98 curated cities (``muller98``);
-* best: one linear map fitted on the 241 places + land/terrain prior (``hispania_expanded``);
-* per province: one linear map per Ptolemaic province (``src/province_linear.py``).
-
-Errors are always measured on the original 98 cities so every method is scored on the same
-places. The predictions come from ``src.experiments`` runs passed with ``--bench``.
+The methods come from the pipeline: the baseline (``stats.baseline``), the best method chosen by
+``aggregate`` (``best.json``) and the per-province maps (``figures.per_province``). Errors are
+always measured on the original 98 cities, so every method is scored on the same places.
 """
 
 from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
 
 import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
@@ -26,11 +25,10 @@ import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.lines import Line2D
 
-from .figures import (
+from src.figures.basemap import (
     INK,
     OI,
     PROV_COLORS,
-    STYLE,
     _draw_geom,
     _save,
     draw_basemap,
@@ -39,32 +37,6 @@ from .figures import (
     regions_union,
 )
 
-FIGURES = ("problem", "correction", "grid", "how_good")
-
-# (dataset, model, post) of each method shown, and its plain-language label
-METHODS = {
-    "raw": (("muller98", "Original", "none"), "What Ptolemy wrote"),
-    "baseline": (
-        ("muller98", "1st Degree Polynomial", "none"),
-        "Baseline: one linear map\n(98 cities)",
-    ),
-    "province": (
-        ("hispania_expanded", "Per-province linear", "none"),
-        "One linear map per province\n(241 places)",
-    ),
-    "best": (
-        ("hispania_expanded", "1st Degree Polynomial", "prior"),
-        "Best: one linear map (241 places)\n+ land & terrain prior",
-    ),
-}
-PANEL_TITLES = {
-    "baseline": "Baseline: one linear map\nfitted on the 98 cities",
-    "best": "Best: one linear map on 241 places\n+ land & terrain prior",
-    "province": "One linear map per province\nfitted on 241 places",
-}
-METHOD_COLORS = {"raw": "#bdbdbd", "baseline": "#8c8c8c", "province": "#8c8c8c", "best": OI["blue"]}
-
-# well-known cities: dataset name -> (label, label offset in points)
 FAMOUS = {
     "EMERITA": ("Emerita Augusta\n(Mérida)", (-6, -4), "right"),
     "CORDUBA": ("Corduba (Córdoba)", (6, 3), "left"),
@@ -81,6 +53,8 @@ ERR_CMAP = LinearSegmentedColormap.from_list(
     "err", ["#2166ac", "#4393c3", "#f4a582", "#d6604d", "#8e0b21"]
 )
 HALO = [pe.withStroke(linewidth=2.0, foreground="white")]
+METHOD_COLORS = {"raw": "#bdbdbd", "baseline": "#8c8c8c", "province": "#8c8c8c", "best": OI["blue"]}
+RAW = {"data": "raw", "model": "raw", "cleaning": "none", "post": "none"}
 
 
 def _frame(fig, title, subtitle, caption):
@@ -106,44 +80,55 @@ def _frame(fig, title, subtitle, caption):
     )
 
 
-def method_scores(preds: pd.DataFrame, originals) -> pd.DataFrame:
-    """MAE / p90 (km) of each shown method on the original 98, per split (mean over repeats)."""
-    p = preds[preds.city.isin(set(originals))]
+def methods(best: dict[str, Any], params: dict[str, Any]) -> dict[str, tuple[dict, str]]:
+    """Shown methods: key -> (cell key, plain-language label)."""
+    from src.aggregate import label
+
+    prov = {**params["figures"]["per_province"], "post": best["best"]["post"]}
+    return {
+        "raw": (RAW, "What Ptolemy wrote"),
+        "baseline": (best["baseline"], "Baseline: " + label(best["baseline"])),
+        "province": (prov, "Per province: " + label(prov)),
+        "best": (best["best"], "Best: " + label(best["best"])),
+    }
+
+
+def cell_predictions(cv_dir: str | Path, split: str, key: dict[str, Any]) -> pd.DataFrame:
+    """Held-out predictions of one cell (one post-processing) under one CV."""
+    if key["data"] == "raw":
+        path = Path(cv_dir) / split / "raw" / "predictions.csv"
+    else:
+        path = (
+            Path(cv_dir) / split / key["data"] / key["model"] / key["cleaning"] / "predictions.csv"
+        )
+    p = pd.read_csv(path)
+    return p[p.post == key["post"]]
+
+
+def method_scores(summary: pd.DataFrame, meth: dict[str, tuple[dict, str]]) -> pd.DataFrame:
+    """E98 scores (MAE, median, p90, R²) of each shown method per CV."""
     rows = []
-    for key, ((ds, model, post), _) in METHODS.items():
+    for name, (key, lab) in meth.items():
         for split in ("random", "spatial"):
-            g = p[(p.split == split) & (p.dataset == ds) & (p.model == model) & (p.post == post)]
-            if g.empty:
+            m = (summary.split == split) & (summary.eval_set == "E98")
+            for k, v in key.items():
+                m &= summary[k] == v
+            if not m.any():
                 continue
-            r = g.groupby("repeat").err_km
+            r = summary[m].iloc[0]
             rows.append(
                 {
-                    "method": key,
+                    "method": name,
+                    "label": lab,
                     "split": split,
-                    "dataset": ds,
-                    "model": model,
-                    "post": post,
-                    "repeats": g.repeat.nunique(),
-                    "mae_km": r.mean().mean(),
-                    "median_km": r.median().mean(),
-                    "p90_km": r.quantile(0.9).mean(),
+                    **{k: key[k] for k in ("data", "model", "cleaning", "post")},
+                    **{
+                        c: r[c]
+                        for c in ("mae_km", "median_km", "p90_km", "r2_lat", "r2_lon", "r2_km")
+                    },
                 }
             )
     return pd.DataFrame(rows)
-
-
-def _method_preds(preds, key, split, originals, repeat=None):
-    (ds, model, post), _ = METHODS[key]
-    g = preds[
-        (preds.split == split)
-        & (preds.dataset == ds)
-        & (preds.model == model)
-        & (preds.post == post)
-        & preds.city.isin(set(originals))
-    ]
-    if g.empty:
-        return g
-    return g[g.repeat == (repeat if repeat is not None else g.repeat.min())]
 
 
 # ----------------------------------------------------------------------------- figure 1
@@ -244,16 +229,18 @@ def fig_problem(bm, places, out_dir):
 
 
 # ----------------------------------------------------------------------------- figure 2
-def fig_correction(bm, places, preds, originals, out_dir, split="spatial"):
+
+
+# ----------------------------------------------------------------------------- figure 2
+def fig_correction(bm, cv_dir, summary, meth, out_dir, split="spatial"):
     keys = ["baseline", "best", "province"]
-    scores = method_scores(preds, originals)
-    if not all(((scores.method == k) & (scores.split == split)).any() for k in keys):
-        return []
+    scores = method_scores(summary, meth)
     fig, axes = plt.subplots(1, 3, figsize=(13.0, 4.7), gridspec_kw={"wspace": 0.04})
     norm = Normalize(0, 150)
     for k, (ax, key) in enumerate(zip(axes, keys, strict=True)):
         draw_basemap(ax, bm, rivers=False, labels=k == 0, scalebar=k == 0, north=k == 2)
-        g = _method_preds(preds, key, split, originals)
+        g = cell_predictions(cv_dir, split, meth[key][0])
+        g = g[g.is_original98.astype(bool) & (g.repeat == g.repeat.min())]
         px, py = project(g.pred_lon.to_numpy(), g.pred_lat.to_numpy())
         tx, ty = project(g.true_lon.to_numpy(), g.true_lat.to_numpy())
         err = g.err_km.to_numpy()
@@ -273,8 +260,9 @@ def fig_correction(bm, places, preds, originals, out_dir, split="spatial"):
             )
         ax.scatter(tx, ty, s=5, c=INK, lw=0, zorder=4)
         s = scores[(scores.method == key) & (scores.split == split)].iloc[0]
+        title = meth[key][1].replace(": ", ":\n", 1)
         ax.set_title(
-            f"{PANEL_TITLES[key]}\naverage error {s.mae_km:.1f} km",
+            f"{title}\naverage error {s.mae_km:.1f} km, R² {s.r2_km:.3f}",
             loc="left",
             fontsize=8.5,
             color=OI["blue"] if key == "best" else INK,
@@ -298,14 +286,13 @@ def fig_correction(bm, places, preds, originals, out_dir, split="spatial"):
         "Each arrow starts at the predicted position and ends at the real site: shorter and bluer "
         "is better.",
         f"Predictions for the original 98 cities, each made while its whole region was hidden "
-        f"from the model ({split} cross-validation, first of 5 repeats; average errors are the "
-        "mean over the 5 repeats). Separate province maps fit well where they have neighbours but "
-        "go wrong when a whole region is missing (long red arrows in the south and west).",
+        f"from the model ({split} cross-validation, first of 5 repeats; average errors and R² "
+        "(2-D, in km) are the mean over the 5 repeats). Separate province maps fit well where they "
+        "have neighbours but can go wrong when a whole region is missing.",
     )
     return _save(fig, out_dir, "2_the_correction")
 
 
-# ----------------------------------------------------------------------------- figure 3
 def _grid_lines():
     lons = [(np.full(200, lo), np.linspace(34, 47, 200), lo, "lon") for lo in range(2, 22)]
     lats = [(np.linspace(1, 23, 300), np.full(300, la), la, "lat") for la in range(35, 47)]
@@ -315,7 +302,7 @@ def _grid_lines():
 def fig_grid(bm, places, out_dir):
     import shapely
 
-    from .province_linear import CENTER, ProvinceLinear
+    from src.model import CENTER, ProvinceLinear
 
     regions = provinces_overlay(places, bm)
     iberia = regions_union(regions)
@@ -413,8 +400,8 @@ def fig_grid(bm, places, out_dir):
 
 
 # ----------------------------------------------------------------------------- figure 4
-def fig_how_good(preds, originals, out_dir):
-    s = method_scores(preds, originals)
+def fig_how_good(summary, meth, out_dir):
+    s = method_scores(summary, meth)
     if s.empty:
         return []
     order = [k for k in ("raw", "baseline", "province", "best") if (s.method == k).any()]
@@ -460,7 +447,7 @@ def fig_how_good(preds, originals, out_dir):
             ax.text(
                 r.p90_km + 2,
                 y,
-                f"{r.p90_km:.0f}",
+                f"{r.p90_km:.0f}   R² {r.r2_km:.3f}",
                 ha="left",
                 va="center",
                 fontsize=7,
@@ -472,7 +459,7 @@ def fig_how_good(preds, originals, out_dir):
         ax.grid(axis="x", color="#e5e5e5", lw=0.6, zorder=0)
         ax.spines[["top", "right"]].set_visible(False)
         ax.set_yticks(range(len(order)))
-        ax.set_yticklabels([METHODS[k][1] for k in order[::-1]], fontsize=7.5)
+        ax.set_yticklabels([meth[k][1].replace(": ", ":\n", 1) for k in order[::-1]], fontsize=7)
     axes[0].set_title("Random CV\nhide random cities, predict them", loc="left", fontsize=9)
     axes[1].set_title(
         "Spatial CV\npredicting a region with no known neighbours", loc="left", fontsize=9
@@ -480,27 +467,13 @@ def fig_how_good(preds, originals, out_dir):
     _frame(
         fig,
         "How good is it",
-        "Average held-out error (dark bar) and the distance that covers 90 % of cities "
-        "(light bar).",
+        "Average held-out error (dark bar), the distance that covers 90 % of cities (light bar) "
+        "and R² of the 2-D position.",
         "Each city is predicted by a model that never saw it (5-fold cross-validation, mean of 5 "
         "repeats). Spatial CV = predicting a region with no known neighbours; it is the fairer "
-        "test for finding unknown sites, so 'best' is the method with the lowest spatial-CV error.",
+        "test for finding unknown sites, so 'best' is the method with the lowest spatial-CV error. "
+        "R² = share of the variance of the real positions (in km) explained; the raw coordinates "
+        "have a negative R² because they are 1,200 km off.",
     )
-    s.to_csv(f"{out_dir}/method_scores.csv", index=False)
+    s.to_csv(Path(out_dir) / "method_scores.csv", index=False)
     return _save(fig, out_dir, "4_how_good")
-
-
-def make_clear_figures(bm, places, preds, out_dir, only=None):
-    plt.rcParams.update(STYLE)
-    originals = places.loc[places.is_original98.astype(bool), "City"].tolist()
-    todo = only or FIGURES
-    out = {}
-    if "problem" in todo:
-        out["problem"] = fig_problem(bm, places, out_dir)
-    if "correction" in todo and not preds.empty:
-        out["correction"] = fig_correction(bm, places, preds, originals, out_dir)
-    if "grid" in todo:
-        out["grid"] = fig_grid(bm, places, out_dir)
-    if "how_good" in todo and not preds.empty:
-        out["how_good"] = fig_how_good(preds, originals, out_dir)
-    return {k: v for k, v in out.items() if v}
