@@ -29,8 +29,6 @@ def synthetic_places(n: int = 120, noise_deg: float = 0.0, seed: int = 0) -> pd.
             "catalogue_id": [f"2.0{4 + i % 3}.{i:02d}" for i in range(n)],
             "Ptolemy_Lat": plat,
             "Ptolemy_Lon": plon,
-            "Ptolemy_Lat_Xi": plat,
-            "Ptolemy_Lon_Xi": plon,
             "Modern_Lat": y[:, 0],
             "Modern_Lon": y[:, 1],
             "province": prov,
@@ -41,3 +39,43 @@ def synthetic_places(n: int = 120, noise_deg: float = 0.0, seed: int = 0) -> pd.
             "source_group": np.where(orig, "original", conf),
         }
     )
+
+
+MODELS = {
+    "linear": {"kind": "linear"},
+    "province_pooled": {"kind": "province_linear", "alpha": 20.0},
+}
+UNC = {"levels": [0.8, 0.9]}
+
+
+def cell(df, subset="all", model="province_pooled", posts=("none",), prior=None):
+    """A ``run_cv.Cell`` on synthetic places (no geodata unless ``prior`` is given)."""
+    from src.run_cv import Cell
+
+    return Cell(df, subset, MODELS[model], UNC, 5, 42, posts, prior)
+
+
+def run_all(df, splits=("loo", "spatial")):
+    """Predictions and maps of the 2 data x 2 models x ``splits`` cells, like the cv stage."""
+    from src.run_cv import run_cell
+    from src.splits import make_splits
+
+    preds, maps = [], {}
+    for split in splits:
+        folds = list(make_splits(df, 5, 2, split, 42, 10))
+        for data, subset in (("d0_98", "original"), ("d1_241", "all")):
+            for model in MODELS:
+                p, m = run_cell(cell(df, subset, model), folds)
+                for k, v in reversed({"split": split, "data": data, "model": model}.items()):
+                    p.insert(0, k, v)
+                preds.append(p)
+                maps[split, data, model] = m
+        raw = cell(df)
+        raw.model_spec = None
+        p, _ = run_cell(raw, folds)
+        for k, v in reversed({"split": split, "data": "raw", "model": "raw"}.items()):
+            p.insert(0, k, v)
+        preds.append(p)
+    import pandas as pd
+
+    return pd.concat(preds, ignore_index=True), maps

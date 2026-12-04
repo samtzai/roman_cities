@@ -2,19 +2,19 @@
 Stage ``aggregate``: collect every experiment cell, compare against the baseline and pick the
 best method.
 
-Inputs: ``<cv-dir>/<split>/<data>/<model>/<cleaning>/predictions.csv`` (and ``<split>/raw``).
+Inputs: ``<cv-dir>/<split>/<data>/<model>/predictions.csv`` (and ``<split>/raw``).
 Outputs in ``--output-dir``:
 
 * ``summary.csv``         - one row per cell x post-processing x evaluation set: MAE / median /
-  p90 / RMSE / R² (lat, lon, 2-D km) / coverage / radii, averaged over repeats;
+  p90 / RMSE / R² (lat, lon, 2-D km) / coverage / radii (averaged over repeats for spatial CV);
 * ``paired_tests.csv``    - every cell vs the baseline on ``stats.eval_set`` (same CV): mean and
   median difference per city (error averaged over repeats first, so repeats are not counted as
   independent), Wilcoxon signed-rank p, Holm-adjusted p within each CV, bootstrap 95 % CI;
-* ``cleaning_effect.csv`` - each cleaning vs no cleaning for the same data/model/post/CV;
-* ``best.json``           - the best core cell (lowest ``selection.metric`` under
-  ``selection.split`` on E98, post-processing included) and the baseline;
-* ``metrics.json``        - baseline and best numbers for ``dvc metrics show/diff``;
-* ``error_cdf.csv``       - error distribution of raw / baseline / best (``dvc plots``);
+* ``best.json``           - the baseline, the recommended method (``recommended`` in params) and
+  the cell with the lowest ``selection.metric`` under ``selection.split`` on E98 (the automatic
+  "best", post-processing included; it is within noise of the recommendation);
+* ``metrics.json``        - baseline / recommended / best numbers for ``dvc metrics show/diff``;
+* ``error_cdf.csv``       - error distribution of baseline / recommended (``dvc plots``);
 * ``results_E98.md``      - readable results table.
 
     python3 -m src.aggregate --cv-dir outputs/cv --output-dir outputs/reports
@@ -23,7 +23,6 @@ Outputs in ``--output-dir``:
 from __future__ import annotations
 
 import argparse
-from itertools import product
 from pathlib import Path
 from typing import Any
 
@@ -32,11 +31,11 @@ import pandas as pd
 from scipy.stats import wilcoxon
 
 from src.metrics import EVAL_SETS, eval_mask, repeat_metrics
+from src.splits import SPLITS
 from src.utils.io import write_json
 from src.utils.params import load_params
 
-KEY = ["split", "data", "model", "cleaning", "post"]
-GROUPS = ("experiments", "ablation_cleaning", "ablation_edition")
+KEY = ["split", "data", "model", "post"]
 
 
 def load_predictions(cv_dir: str | Path) -> pd.DataFrame:
@@ -46,19 +45,7 @@ def load_predictions(cv_dir: str | Path) -> pd.DataFrame:
     return pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
 
 
-def cell_groups(params: dict[str, Any]) -> dict[tuple, str]:
-    """(split, data, model, cleaning) -> experiment group name (core or ablation)."""
-    out = {}
-    for group in GROUPS:
-        g = params[group]
-        for split, data, model, cleaning in product(
-            g["split"], g["data"], g["model"], g["cleaning"]
-        ):
-            out.setdefault((split, data, model, cleaning), group)
-    return out
-
-
-def summary_table(preds: pd.DataFrame, groups: dict[tuple, str]) -> pd.DataFrame:
+def summary_table(preds: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for key, g in preds.groupby(KEY, sort=False):
         for es in EVAL_SETS:
@@ -67,12 +54,7 @@ def summary_table(preds: pd.DataFrame, groups: dict[tuple, str]) -> pd.DataFrame
                 continue
             row = dict(zip(KEY, key, strict=True))
             row["eval_set"] = es
-            row["group"] = "raw" if row["data"] == "raw" else groups.get(key[:4], "other")
             row.update(repeat_metrics(sub))
-            if "n_removed" in sub:
-                row["removed_per_fold"] = float(
-                    sub.groupby(["repeat", "fold"]).n_removed.first().mean()
-                )
             rows.append(row)
     return pd.DataFrame(rows)
 
@@ -109,63 +91,47 @@ def paired(diff: np.ndarray, rng: np.random.Generator, n_boot: int) -> dict[str,
     }
 
 
-def paired_tests(preds, params, groups) -> tuple[pd.DataFrame, pd.DataFrame]:
+def paired_tests(preds: pd.DataFrame, params: dict[str, Any]) -> pd.DataFrame:
+    """Every fitted cell vs the baseline (same CV), paired per city, Holm within each CV."""
     st = params["stats"]
     base = st["baseline"]
     rng = np.random.default_rng(params["random_seed"])
     table = per_city(preds, st["eval_set"])
-    tests, clean = [], []
+    rows = []
     for col in table.columns:
-        split, data, model, cleaning, post = col
-        if data == "raw":
+        split, data, model, post = col
+        b = (split, base["data"], base["model"], base["post"])
+        if data == "raw" or col == b or b not in table.columns:
             continue
-        b = (split, base["data"], base["model"], base["cleaning"], base["post"])
-        if col != b and b in table.columns:
-            d = (table[col] - table[b]).dropna().to_numpy()
-            row = dict(zip(KEY, col, strict=True), group=groups.get(col[:4], "other"))
-            row.update(paired(d, rng, st["bootstrap"]))
-            tests.append(row)
-        ref = (split, data, model, "none", post)
-        if cleaning != "none" and ref in table.columns:
-            d = (table[col] - table[ref]).dropna().to_numpy()
-            row = dict(zip(KEY, col, strict=True))
-            row.update(paired(d, rng, st["bootstrap"]))
-            clean.append(row)
-    out = []
-    for df in (pd.DataFrame(tests), pd.DataFrame(clean)):
-        if not df.empty:
-            df["holm_p"] = df.groupby("split").wilcoxon_p.transform(lambda s: holm(s.to_numpy()))
-            df["significant"] = df.holm_p < st["alpha"]
-        out.append(df)
-    return out[0], out[1]
+        d = (table[col] - table[b]).dropna().to_numpy()
+        rows.append({**dict(zip(KEY, col, strict=True)), **paired(d, rng, st["bootstrap"])})
+    df = pd.DataFrame(rows)
+    df["holm_p"] = df.groupby("split").wilcoxon_p.transform(lambda s: holm(s.to_numpy()))
+    df["significant"] = df.holm_p < st["alpha"]
+    return df
 
 
 def select_best(summary: pd.DataFrame, params: dict[str, Any]) -> dict[str, Any]:
     sel = params["selection"]
-    core = summary[(summary.group == "experiments") & (summary.eval_set == "E98")]
+    core = summary[(summary.data != "raw") & (summary.eval_set == "E98")]
     cand = core[core.split == sel["split"]].sort_values(sel["metric"])
-    best = cand.iloc[0]
-    key = {k: best[k] for k in KEY[1:]}
-    base = params["stats"]["baseline"]
+    key = {k: cand.iloc[0][k] for k in KEY[1:]}
+    base, rec = params["stats"]["baseline"], params["recommended"]
     return {
-        "rule": f"lowest {sel['metric']} on E98 under {sel['split']} CV among the core cells",
+        "rule": f"lowest {sel['metric']} on E98 under {sel['split']} CV among all cells",
         "best": key,
+        "recommended": dict(rec),
         "baseline": dict(base),
         "best_label": label(key),
+        "recommended_label": label(rec),
         "baseline_label": label(base),
     }
 
 
 def label(key: dict[str, Any]) -> str:
-    names = {
-        "linear": "linear map",
-        "province": "per-province maps",
-        "province_pooled": "per-province maps (pooled)",
-    }
-    data = {"d0_98": "98 cities", "d1_241": "241 places", "d1_241_xi": "241 places (Xi)"}
+    names = {"linear": "linear map", "province_pooled": "per-province maps"}
+    data = {"d0_98": "98 cities", "d1_241": "241 places"}
     s = f"{names.get(key['model'], key['model'])}, {data.get(key['data'], key['data'])}"
-    if key["cleaning"] != "none":
-        s += f", cleaning {key['cleaning']}"
     if key["post"] == "prior":
         s += " + terrain prior"
     return s
@@ -181,9 +147,9 @@ def pick(summary: pd.DataFrame, key: dict[str, Any], split: str, es: str = "E98"
 def dvc_metrics(summary: pd.DataFrame, best: dict[str, Any]) -> dict[str, Any]:
     cols = ["mae_km", "median_km", "p90_km", "r2_lat", "r2_lon", "r2_km", "coverage_90"]
     out = {}
-    for name in ("baseline", "best"):
+    for name in ("baseline", "recommended", "best"):
         out[name] = {}
-        for split in ("random", "spatial"):
+        for split in SPLITS:
             r = pick(summary, best[name], split)
             out[name][split] = {c: round(float(r[c]), 4) for c in cols}
     return out
@@ -191,7 +157,7 @@ def dvc_metrics(summary: pd.DataFrame, best: dict[str, Any]) -> dict[str, Any]:
 
 def error_cdf(preds: pd.DataFrame, best: dict[str, Any], split: str) -> pd.DataFrame:
     rows = []
-    keys = {"baseline": best["baseline"], "best": best["best"]}
+    keys = {"baseline": best["baseline"], "recommended": best["recommended"]}
     for name, key in keys.items():
         m = (preds.split == split) & preds.is_original98.astype(bool)
         for k, v in key.items():
@@ -203,23 +169,32 @@ def error_cdf(preds: pd.DataFrame, best: dict[str, Any], split: str) -> pd.DataF
     return pd.concat(rows, ignore_index=True)
 
 
-def results_markdown(summary: pd.DataFrame, tests: pd.DataFrame) -> str:
-    s = summary[(summary.eval_set == "E98") & (summary.group.isin(["experiments", "raw"]))]
+def results_markdown(summary: pd.DataFrame, tests: pd.DataFrame, best: dict[str, Any]) -> str:
+    s = summary[summary.eval_set == "E98"]
     t = tests.set_index(KEY) if not tests.empty else None
     lines = [
-        "| CV | data | model | cleaning | post | MAE | median | p90 | R² lat | R² lon | R² km | "
-        "Δ vs B0 | Holm p |",
-        "|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        f"Baseline (B0): {best['baseline_label']}. Recommended: {best['recommended_label']}. "
+        f"Automatic best by {best['rule']}: {best['best_label']}.",
+        "",
+        "| CV | data | model | post | MAE | median | p90 | R² lat | R² lon | R² km | Δ vs B0 | "
+        "Holm p | |",
+        "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
-    for _, r in s.sort_values(["split", "group", "data", "model", "cleaning", "post"]).iterrows():
+    for _, r in s.sort_values(["split", "data", "model", "post"]).iterrows():
         k = tuple(r[c] for c in KEY)
         d, p = ("", "")
         if t is not None and k in t.index:
             d, p = f"{t.loc[k, 'delta_mean_km']:+.1f}", f"{t.loc[k, 'holm_p']:.3f}"
+        mark = {
+            "baseline": "baseline",
+            "recommended": "recommended",
+            "best": "auto-best",
+        }
+        tags = [v for n, v in mark.items() if k[1:] == tuple(best[n][c] for c in KEY[1:])]
         lines.append(
-            f"| {r.split} | {r.data} | {r.model} | {r.cleaning} | {r.post} | {r.mae_km:.1f} | "
+            f"| {r.split} | {r.data} | {r.model} | {r.post} | {r.mae_km:.1f} | "
             f"{r.median_km:.1f} | {r.p90_km:.1f} | {r.r2_lat:.3f} | {r.r2_lon:.3f} | "
-            f"{r.r2_km:.3f} | {d} | {p} |"
+            f"{r.r2_km:.3f} | {d} | {p} | {', '.join(tags)} |"
         )
     return "\n".join(lines) + "\n"
 
@@ -233,18 +208,16 @@ def main(argv: list[str] | None = None) -> None:
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
     preds = load_predictions(args.cv_dir)
-    groups = cell_groups(params)
-    summary = summary_table(preds, groups)
-    tests, clean = paired_tests(preds, params, groups)
+    summary = summary_table(preds)
+    tests = paired_tests(preds, params)
     best = select_best(summary, params)
     summary.to_csv(out / "summary.csv", index=False)
     tests.to_csv(out / "paired_tests.csv", index=False)
-    clean.to_csv(out / "cleaning_effect.csv", index=False)
     write_json(best, out / "best.json")
     write_json(dvc_metrics(summary, best), out / "metrics.json")
     error_cdf(preds, best, params["selection"]["split"]).to_csv(out / "error_cdf.csv", index=False)
-    (out / "results_E98.md").write_text(results_markdown(summary, tests))
-    print(f"best: {best['best_label']} ({best['rule']})")
+    (out / "results_E98.md").write_text(results_markdown(summary, tests, best))
+    print(f"best: {best['best_label']} ({best['rule']}); recommended: {best['recommended_label']}")
 
 
 if __name__ == "__main__":

@@ -2,9 +2,9 @@
 Stage ``prepare_data``: build the table of places used by every experiment.
 
 One row per usable place of Ptolemy's Geography II.4-6 (the 98 curated cities plus the other
-identified mainland places, see ``src/places.py``). Besides the Müller/Xi coordinates used by
-default it keeps the all-Xi coordinates (``Ptolemy_Lat_Xi`` / ``Ptolemy_Lon_Xi``) for the edition
-ablation and the metadata used by the per-city uncertainty model.
+identified mainland places, see ``src/places.py``): the Ptolemaic coordinates (Müller for the 98
+originals, Xi for the new places), the modern site and the metadata used by the per-city
+uncertainty model.
 
     python3 -m src.prepare_data --output-dir outputs/data
 """
@@ -24,8 +24,6 @@ COLUMNS = [
     "catalogue_id",
     "Ptolemy_Lat",
     "Ptolemy_Lon",
-    "Ptolemy_Lat_Xi",
-    "Ptolemy_Lon_Xi",
     "Modern_Lat",
     "Modern_Lon",
     "province",
@@ -40,10 +38,7 @@ COLUMNS = [
 def build_places(path: str, variant: str = "hispania_expanded") -> pd.DataFrame:
     """Places table (see module docstring); rows keep the order of the source file."""
     df = load_expanded(variant, path)
-    xi = load_expanded("hispania_expanded_xi", path).set_index("catalogue_id")
     df = df.copy()
-    df["Ptolemy_Lat_Xi"] = df.catalogue_id.map(xi.Ptolemy_Lat).fillna(df.Ptolemy_Lat)
-    df["Ptolemy_Lon_Xi"] = df.catalogue_id.map(xi.Ptolemy_Lon).fillna(df.Ptolemy_Lon)
     # homonyms (e.g. Mirobriga in three provinces) get their catalogue number appended
     dup = df.City.duplicated(keep=False)
     df.loc[dup, "City"] = df.City[dup] + " [" + df.catalogue_id[dup].astype(str) + "]"

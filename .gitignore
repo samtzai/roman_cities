@@ -196,7 +196,7 @@ data/geodata/
 /outputs/final/model.json
 /outputs/final/predictions.csv
 /outputs/cv/**/predictions.csv
-/outputs/cv/**/cleaning_log.csv
+/outputs/cv/**/maps.json
 /outputs/reports/summary.csv
 /outputs/reports/paired_tests.csv
 /outputs/reports/cleaning_effect.csv
@@ -205,4 +205,3 @@ data/geodata/
 /outputs/reports/suspect_places.csv
 /outputs/reports/confidence/city_confidence.csv
 /outputs/reports/confidence/calibration.csv
-/outputs/reports/confidence/calibration_groups.csv

@@ -5,16 +5,14 @@ For every held-out place the ``cv`` stage predicted 80 / 90 % radii (``src/uncer
 calibrated on training folds only) and a confidence level (``alta`` / ``media`` / ``baja``).
 This stage checks them against the real sites:
 
-* ``city_confidence.csv`` - best method, ``figures.confidence_split`` CV, first repeat: one row
-  per place with prediction, real site, error, radii, inside flags, confidence level, the
+* ``city_confidence.csv`` - recommended method, ``figures.confidence_split`` CV (first repeat):
+  one row per place with prediction, real site, error, radii, inside flags, confidence level, the
   share of the 5 repeats in which the real site fell inside, and the ``suspect`` flag of the
   data-quality review (``src/suspects.py``);
-* ``calibration.csv``     - every core cell x CV x post: coverage at 80 / 90 % (adaptive and
-  plain conformal), mean radius, Spearman correlation radius vs error, mean error per level;
-* ``calibration_groups.csv`` - best method: coverage per province and per source group;
-* ``reliability.csv``     - nominal vs empirical coverage (5-95 %) of baseline and best;
-* ``error_vs_radius.csv`` - best method: predicted 90 % radius vs actual error per place;
-* ``metrics.json``        - coverage and correlation of the best method (``dvc metrics``).
+* ``calibration.csv``     - every cell x CV x post: coverage at 80 / 90 % (adaptive and plain
+  conformal), mean radius, Spearman correlation radius vs error, mean error per level;
+* ``reliability.csv``     - nominal vs empirical coverage (5-95 %) of baseline and recommended;
+* ``metrics.json``        - coverage and correlation of the recommended method (``dvc metrics``).
 
     python3 -m src.confidence --cv-dir outputs/cv --reports outputs/reports \\
         --output-dir outputs/reports/confidence
@@ -84,15 +82,6 @@ def calibration_table(preds: pd.DataFrame, eval_sets=("E98", "Eall")) -> pd.Data
     return pd.DataFrame(rows)
 
 
-def group_table(best: pd.DataFrame) -> pd.DataFrame:
-    rows = []
-    for split, g in best.groupby("split"):
-        for by in ("province", "source_group"):
-            for val, s in g.groupby(by):
-                rows.append({"split": split, "by": by, "group": val, **calibration_row(s)})
-    return pd.DataFrame(rows)
-
-
 def reliability(preds: pd.DataFrame, keys: dict[str, dict]) -> pd.DataFrame:
     rows = []
     for name, key in keys.items():
@@ -154,18 +143,13 @@ def main(argv: list[str] | None = None) -> None:
     best_info = read_json(Path(args.reports) / "best.json")
     suspects = pd.read_csv(Path(args.reports) / "suspect_places.csv")
     split = params["figures"]["confidence_split"]
-    best = select(preds, best_info["best"])
+    best = select(preds, best_info["recommended"])
 
     city = city_table(best, suspects, split)
     city.to_csv(out / "city_confidence.csv", index=False)
     calibration_table(preds).to_csv(out / "calibration.csv", index=False)
-    group_table(best).to_csv(out / "calibration_groups.csv", index=False)
-    keys = {"baseline": best_info["baseline"], "best": best_info["best"]}
+    keys = {"baseline": best_info["baseline"], "recommended": best_info["recommended"]}
     reliability(preds, keys).to_csv(out / "reliability.csv", index=False)
-    evr = best[(best.split == split) & (best.repeat == best.repeat.min())]
-    evr = evr[["City", "is_original98", "radius_90", "err_km", "inside_90", "confidence_level"]]
-    evr.to_csv(out / "error_vs_radius.csv", index=False)
-
     metrics: dict[str, Any] = {}
     for sp, g in best.groupby("split"):
         row = calibration_row(g)
@@ -177,7 +161,7 @@ def main(argv: list[str] | None = None) -> None:
     write_json(metrics, out / "metrics.json")
     m = metrics[split]
     print(
-        f"best method, {split} CV: coverage 80 % = {m['coverage_80']:.3f}, "
+        f"recommended method, {split} CV: coverage 80 % = {m['coverage_80']:.3f}, "
         f"90 % = {m['coverage_90']:.3f}, Spearman(radius, error) = {m['spearman_radius_error']:.3f}"
     )
 
