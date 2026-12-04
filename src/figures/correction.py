@@ -1,14 +1,15 @@
 """
-Figure 2: the fitted corrections as Ptolemy's lat/lon grid warped onto modern Iberia.
+Figure 2 and 2b: what the corrections do.
 
-Top row, one panel per method: the grid of the final map (the jackknife mean of the
-leave-one-out maps, ``src/jackknife.py``) with an ellipse at every second grid node showing how
-much that corner of the map moves when one place is left out (stable = small, unstable = large;
-magnified for visibility). A global map is drawn once over the peninsula; a per-province map is
-drawn per province, clipped to it and coloured by province.
+``2_the_correction`` - one panel per method (baseline, one linear map + prior, best), in the
+style of figure 1b: the leave-one-out prediction of every place (hollow orange) and its real site
+(grey), the ten well-known cities highlighted with an arrow from the prediction to the real site
+at true scale, and Ptolemy's lat/lon grid as warped by the method, very faint, behind (one grid
+for a global map, one per province, clipped and coloured, for a per-province map).
 
-Bottom row: the same grids, faint, with the held-out error of each of the 98 cities
-(leave-one-out): an arrow from the predicted position to the real site.
+``2b_the_grid`` - the same grids, drawn clearly, with the jackknife ~95 % region of the corrected
+position at every second grid node (from the leave-one-out maps, ``src/jackknife.py``), drawn at
+true map scale: where the map is stable and where it depends on a few places.
 """
 
 from __future__ import annotations
@@ -34,15 +35,16 @@ from src.figures.basemap import (
     regions_union,
     utm_to_map,
 )
-from src.figures.clear import ERR_CMAP, HALO, _frame, cell_predictions, method_scores
+from src.figures.clear import ERR_CMAP, HALO, _frame, cell_predictions, error_panel, method_scores
 from src.jackknife import load_loo_maps, mean_map, node_spread
 from src.model import CENTER
 from src.site_prior import to_km
 
-MAGNIFY = 2.0  # jackknife ellipses are drawn this many times larger than they are
+# radius of the jackknife ellipse in standard errors: sqrt(chi2_2(0.95)), the 95 % region of a
+# 2-D normal (2 s.e. would hold only 86 %); drawn at true scale (no magnification)
+K95 = 2.4477
 SE_CMAP = plt.get_cmap("magma_r")
 LONS, LATS = np.arange(2, 22), np.arange(35, 47)  # Ptolemy's degrees covering Hispania
-METHOD_LINE = {"baseline": OI["blue"], "recommended": OI["blue"], "province": None}
 
 
 def _lines():
@@ -63,7 +65,7 @@ def _groups(model_key, maps, regions, iberia):
     return [(p, maps, regions[p], PROV_COLORS[p]) for p in regions]
 
 
-def _draw_grid(ax, groups, mean, lw_scale=1.0, alpha_scale=1.0, label=False):
+def _draw_grid(ax, groups, mean, lw_scale=1.0, alpha_scale=1.0, label=False, outline_alpha=1.0):
     for prov, _, region, col in groups:
         for lon, lat, val, kind in _lines():
             y = mean.predict(_frame_df(lon, lat, prov))
@@ -96,14 +98,14 @@ def _draw_grid(ax, groups, mean, lw_scale=1.0, alpha_scale=1.0, label=False):
                     zorder=5,
                 )
         if prov != "Unknown":
-            _draw_geom(ax, region, fc="none", ec=col, lw=0.9, zorder=3.5)
+            _draw_geom(ax, region, fc="none", ec=col, lw=0.9, zorder=2.9, alpha=outline_alpha)
 
 
 def _ellipse_patch(centre_utm, cov, **kw):
-    """Magnified 2-sigma ellipse of a jackknife covariance (UTM km) as a map polygon."""
+    """95 % ellipse of a jackknife covariance (UTM km) as a map polygon, at true scale."""
     w, v = np.linalg.eigh(cov)
     t = np.linspace(0, 2 * np.pi, 40)
-    ring = (v * (2 * np.sqrt(np.maximum(w, 0)) * MAGNIFY)) @ np.vstack([np.cos(t), np.sin(t)])
+    ring = (v * (K95 * np.sqrt(np.maximum(w, 0)))) @ np.vstack([np.cos(t), np.sin(t)])
     x, y = utm_to_map(centre_utm + ring.T)
     return MplPolygon(np.column_stack([x, y]), closed=True, **kw)
 
@@ -143,116 +145,139 @@ def _arrows(ax, g, norm):
     ax.scatter(tx, ty, s=5, c=INK, lw=0, zorder=5)
 
 
-def fig_correction(bm, places, cv_dir, summary, meth, out_dir):
-    keys = ["baseline", "recommended", "province"]
+def _panels(places, cv_dir, meth, keys, bm):
     regions = provinces_overlay(places, bm)
     iberia = regions_union(regions)
-    scores = method_scores(summary, meth)
-    fig, axes = plt.subplots(2, 3, figsize=(13.0, 8.6), gridspec_kw={"wspace": 0.04, "hspace": 0.1})
-    err_norm = Normalize(0, 150)
-    panels = []
+    out = []
     for key in keys:
         cell = meth[key][0]
         maps = load_loo_maps(cv_dir, cell)
-        groups = _groups(cell["model"], maps, regions, iberia)
-        panels.append((key, cell, groups, mean_map(maps), _node_spreads(groups)))
-    se_max = max(s[2] for p in panels for s in p[4])
-    se_norm = Normalize(0, se_max)
+        out.append((key, cell, _groups(cell["model"], maps, regions, iberia), mean_map(maps)))
+    return out
+
+
+def _title(ax, meth, key, s):
+    name, method = meth[key][1].split(": ", 1)
+    ax.set_title(
+        f"{name}: {method}\nleave-one-out error {s.mae_km:.1f} km (98 cities)",
+        loc="left",
+        fontsize=8.5,
+        color=OI["blue"] if key == "best" else INK,
+        fontweight="bold" if key == "best" else "normal",
+    )
+
+
+def _scores(summary, meth):
+    sc = method_scores(summary, meth)
+    return {k: sc[(sc.method == k) & (sc.split == "loo")].iloc[0] for k in sc.method.unique()}
+
+
+KEYS = ["baseline", "reference", "best"]
+
+
+def fig_correction(bm, places, cv_dir, summary, meth, out_dir):
+    panels = _panels(places, cv_dir, meth, KEYS, bm)
+    scores = _scores(summary, meth)
+    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.4), gridspec_kw={"wspace": 0.03})
+    for k, (key, cell, groups, mean) in enumerate(panels):
+        g = cell_predictions(cv_dir, "loo", cell).set_index("City").loc[places.City].reset_index()
+
+        def under(ax, groups=groups, mean=mean):
+            _draw_grid(ax, groups, mean, lw_scale=0.6, alpha_scale=0.3, outline_alpha=0.5)
+
+        error_panel(
+            axes[k],
+            bm,
+            g.City,
+            g.pred_lon,
+            g.pred_lat,
+            g.true_lon,
+            g.true_lat,
+            pred_label="predicted (leave-one-out)",
+            arrow_label="remaining error (true scale)",
+            north=k == 2,
+            legend=k == 0,
+            labels=k == 0,
+            under=under,
+        )
+        _title(axes[k], meth, key, scores[key])
+    _frame(
+        fig,
+        "The correction: where each method puts the cities it has not seen",
+        "Each place is predicted by a map fitted on all the other places (leave-one-out); arrows "
+        "go from that prediction to the real site.",
+        "Hollow orange: leave-one-out prediction of every place; grey: real sites; highlighted: "
+        "the ten well-known cities of figure 1, whose arrows are drawn at true scale (equal-area "
+        "map, 200 km bar). Faint lines: Ptolemy's lat/lon grid as warped by the method (one grid "
+        "for a single map; for per-province maps one grid per province, in the province colour, "
+        "clipped to its approximate outline). Errors in the titles are the mean over the 98 "
+        "curated cities.",
+    )
+    return _save(fig, out_dir, "2_the_correction")
+
+
+def fig_grid(bm, places, cv_dir, summary, meth, out_dir):
+    panels = _panels(places, cv_dir, meth, KEYS, bm)
+    scores = _scores(summary, meth)
+    spreads = [_node_spreads(p[2]) for p in panels]
+    se_norm = Normalize(0, max(s[2] for sp in spreads for s in sp))
+    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.4), gridspec_kw={"wspace": 0.03})
     lin = None
-    for k, (key, cell, groups, mean, spreads) in enumerate(panels):
-        top, bottom = axes[0, k], axes[1, k]
-        draw_basemap(top, bm, rivers=False, graticule=False, scalebar=True, north=False)
-        draw_basemap(bottom, bm, rivers=False, graticule=False, scalebar=True, north=k == 2)
-        _draw_grid(top, groups, mean, label=(k == 0))
-        for centre, cov, se in spreads:
-            top.add_patch(
+    for k, ((key, cell, groups, mean), sp) in enumerate(zip(panels, spreads, strict=True)):
+        ax = axes[k]
+        draw_basemap(ax, bm, rivers=False, graticule=False, north=k == 2)
+        _draw_grid(ax, groups, mean, label=(k == 0))
+        for centre, cov, se in sp:
+            ax.add_patch(
                 _ellipse_patch(
-                    centre,
-                    cov,
-                    fc=SE_CMAP(se_norm(se)),
-                    ec="#333333",
-                    lw=0.4,
-                    alpha=0.6,
-                    zorder=2.5,
+                    centre, cov, fc=SE_CMAP(se_norm(se)), ec="#333333", lw=0.4, alpha=0.7,
+                    zorder=3.6,
                 )
-            )
-        _draw_grid(bottom, groups, mean, lw_scale=0.7, alpha_scale=0.45)
+            )  # fmt: skip
         if cell["model"] == "province_pooled":
             for prov, _, region, col in groups:
                 c = region.representative_point()
-                top.text(
-                    c.x,
-                    c.y,
-                    prov,
-                    ha="center",
-                    va="center",
-                    fontsize=8,
-                    fontweight="bold",
-                    color=col,
-                    style="italic",
-                    zorder=6,
+                ax.text(
+                    c.x, c.y, prov, ha="center", va="center", fontsize=8, fontweight="bold",
+                    color=col, style="italic", zorder=6,
                     path_effects=[pe.withStroke(linewidth=2.5, foreground="white")],
-                )
+                )  # fmt: skip
         elif lin is None:
             lin = mean
-        g = cell_predictions(cv_dir, "loo", cell)
-        g = g[g.is_original98.astype(bool)]
-        _arrows(bottom, g, err_norm)
-        s = scores[scores.method == key].set_index("split")
-        title = meth[key][1].replace(": ", ":\n", 1)
-        top.set_title(
-            f"{title}\nerror {s.mae_km['loo']:.1f} km (leave-one-out), "
-            f"{s.mae_km['spatial']:.1f} km (spatial)",
-            loc="left",
-            fontsize=8.5,
-            color=OI["blue"] if key == "recommended" else INK,
-        )
-        bottom.set_title(
-            f"held-out errors (leave-one-out), R² {s.r2_km['loo']:.3f}", loc="left", fontsize=8
-        )
-    for ax, cm, norm, lab in (
-        (
-            axes[0],
-            SE_CMAP,
-            se_norm,
-            f"jackknife s.e. of the corrected position (km)\n"
-            f"(ellipses drawn {MAGNIFY:.0f}x larger)",
-        ),
-        (axes[1], ERR_CMAP, err_norm, "held-out error (km)"),
-    ):
-        cb = fig.colorbar(
-            plt.cm.ScalarMappable(norm=norm, cmap=cm), ax=ax, fraction=0.015, pad=0.01
-        )
-        cb.set_label(lab, fontsize=7)
-    axes[0, 0].legend(
+        _title(ax, meth, key, scores[key])
+    cb = fig.colorbar(
+        plt.cm.ScalarMappable(norm=se_norm, cmap=SE_CMAP), ax=axes, fraction=0.012, pad=0.01
+    )
+    cb.set_label("jackknife s.e. of the corrected position (km)", fontsize=7)
+    axes[0].legend(
         handles=[
             Line2D([], [], color=OI["blue"], lw=1.1, label="every 5° of Ptolemy's grid"),
             Line2D([], [], color=OI["blue"], lw=0.45, label="every 1°"),
+            MplPolygon(
+                [[0, 0]], fc=SE_CMAP(0.5), ec="#333333", lw=0.4, alpha=0.7,
+                label="jackknife ~95 % region,\ndrawn at true scale",
+            ),
         ],
         loc="lower right",
         fontsize=6.5,
-    )
-    g = lin.coef_ if lin is not None else None
+    )  # fmt: skip
     facts = ""
-    if g is not None:
-        scale = g[2, 1]
+    if lin is not None:
+        g = lin.coef_
         tilt = np.degrees(np.arctan2(g[2, 0], g[2, 1] * np.cos(np.radians(CENTER[0]))))
         facts = (
-            f"With one map, a degree of Ptolemy's longitude covers {100 * scale:.0f} % of a real "
-            f"one and his grid is tilted by about {abs(tilt):.0f}°. "
+            f"With one map, a degree of Ptolemy's longitude covers {100 * g[2, 1]:.0f} % of a "
+            f"real one and his grid is tilted by about {abs(tilt):.0f}°. "
         )
     _frame(
         fig,
-        "How the corrections look: Ptolemy's grid drawn on the modern map",
-        "Top: each line is one of Ptolemy's latitudes or longitudes where it really falls; "
-        "ellipses show how stable the map is. Bottom: where the held-out cities land.",
-        facts
-        + "Per-province maps (right) let Baetica, Lusitania and Tarraconensis bend differently. "
-        "Grids are the final maps (mean of the leave-one-out fits, before the terrain prior); "
-        "ellipses are 2 s.e. of the leave-one-out (jackknife) spread, drawn x2, so a large one "
-        "means the map there depends on which few places were used. Arrows go from the "
-        "leave-one-out prediction (with the terrain prior when the method uses it) to the real "
-        "site, for the original 98 cities, drawn at true scale (equal-area map, 200 km bars). "
-        "Province outlines are approximate.",
+        "Ptolemy's grid on the modern map, and how stable it is",
+        "Each line is one of Ptolemy's latitudes or longitudes where the method puts it; "
+        "ellipses show how much the map moves when a single place is left out.",
+        facts + "Per-province maps let Baetica, Lusitania and Tarraconensis bend differently. "
+        "Grids are the final maps (mean of the leave-one-out fits, before the terrain prior). "
+        "Ellipses: ~95 % region of the leave-one-out (jackknife) spread at every second grid "
+        "node, drawn at true scale (200 km bar) - small almost everywhere, large where a "
+        "province map rests on few places. Province outlines are approximate.",
     )
-    return _save(fig, out_dir, "2_the_correction")
+    return _save(fig, out_dir, "2b_the_grid")

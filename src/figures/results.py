@@ -1,12 +1,10 @@
 """
-Figure 3: how good is each method? Two bars per method: leave-one-out and spatial CV.
+Figure 3: how good is each method? Leave-one-out error of every combination.
 
-* leave-one-out = a new city in an area where other cities are known (interpolation);
-* spatial blocks = an area with no known cities (extrapolation), the honest test for finding a
-  site far from the known ones.
-
-Errors are measured on the original 98 cities. ``*`` = better than the baseline after Holm
-correction (paired Wilcoxon per city).
+Leave-one-out = every city is predicted by a map fitted on all the other places, i.e. a *new
+city in an area where other cities are known*. One bar per method (MAE), with the median and the
+90th percentile marked, R² of the 2-D position, and ``*`` = better than the baseline after Holm
+correction (paired Wilcoxon per city). Errors are measured on the original 98 cities.
 """
 
 from __future__ import annotations
@@ -19,14 +17,10 @@ import pandas as pd
 from src.figures.basemap import INK, OI, _save
 from src.figures.clear import _frame
 
-COLORS = {"loo": OI["blue"], "spatial": OI["orange"]}
-SPLIT_LABEL = {
-    "loo": "new city in a known area (leave-one-out)",
-    "spatial": "area with no known cities (spatial blocks)",
-}
 MODEL_LABEL = {"linear": "one linear map", "province_pooled": "map per province"}
 DATA_LABEL = {"d0_98": "98 cities", "d1_241": "241 places"}
-XMAX = 110
+TAG_COLORS = {"best": OI["blue"], "reference": OI["orange"], "baseline": INK}
+XMAX = 150
 
 
 def _name(r) -> str:
@@ -36,98 +30,61 @@ def _name(r) -> str:
 
 
 def fig_results(summary: pd.DataFrame, tests: pd.DataFrame, best: dict[str, Any], out_dir):
-    s = summary[summary.eval_set == "E98"]
-    fitted = s[s.data != "raw"]
-    t = tests.set_index(["split", "data", "model", "post"])
-    cells = (
-        fitted[fitted.split == "spatial"]
-        .sort_values(["data", "model", "post"], ascending=[False, True, True])
-        .reset_index(drop=True)
-    )
-    tags = {
-        tuple(best[n][c] for c in ("data", "model", "post")): v
-        for n, v in (
-            ("best", "auto-best"),
-            ("recommended", "recommended"),
-            ("baseline", "baseline"),
+    s = summary[(summary.eval_set == "E98") & (summary.split == "loo")]
+    cells = s[s.data != "raw"].sort_values("mae_km", ascending=False).reset_index(drop=True)
+    t = tests.set_index(["data", "model", "post"])
+    tags = {tuple(best[n][c] for c in ("data", "model", "post")): n for n in TAG_COLORS}
+    raw = s[s.data == "raw"]
+    fig, ax = plt.subplots(figsize=(10.0, 0.45 * len(cells) + 1.6))
+    for y, r in cells.iterrows():
+        key = (r.data, r.model, r.post)
+        tag = tags.get(key)
+        col = TAG_COLORS.get(tag, "#9ab7d3")
+        ax.barh(y, r.mae_km, height=0.62, color=col, zorder=3)
+        ax.plot([r.median_km] * 2, [y - 0.31, y + 0.31], color="white", lw=1.6, zorder=4)
+        ax.plot([r.p90_km], [y], marker="|", ms=11, mew=1.6, color=INK, zorder=4)
+        star = "*" if key in t.index and bool(t.loc[key, "significant"]) else ""
+        hp = t.loc[key, "holm_p"] if key in t.index else None
+        p = (
+            "reference of the tests"
+            if hp is None
+            else ("Holm p < 0.001" if hp < 0.001 else f"Holm p {hp:.3f}")
         )
-    }
-    raw = s[s.data == "raw"].set_index("split")
-    fig, ax = plt.subplots(figsize=(10.5, 0.62 * len(cells) + 1.6))
-    h = 0.36
-    for i, r in cells.iterrows():
-        y = len(cells) - 1 - i
-        tag = tags.get((r.data, r.model, r.post))
-        for j, split in enumerate(("loo", "spatial")):
-            m = s[
-                (s.split == split) & (s.data == r.data) & (s.model == r.model) & (s.post == r.post)
-            ]
-            m = m.iloc[0]
-            yy = y + (0.19 if j == 0 else -0.19)
-            ax.barh(yy, m.mae_km, height=h, color=COLORS[split], zorder=3, alpha=1 if tag else 0.7)
-            star = ""
-            key = (split, r.data, r.model, r.post)
-            if key in t.index and bool(t.loc[key, "significant"]):
-                star = "*"
-            ax.text(
-                m.mae_km - 1.5,
-                yy,
-                f"{m.mae_km:.1f}{star}",
-                ha="right",
-                va="center",
-                fontsize=7.5,
-                color="white",
-                fontweight="bold",
-                zorder=4,
-            )
-            ax.text(
-                m.mae_km + 1.5,
-                yy,
-                f"R² {m.r2_km:.3f}   90 %: {m.p90_km:.0f} km",
-                ha="left",
-                va="center",
-                fontsize=6.5,
-                color="#555555",
-                zorder=4,
-            )
-        if tag:
-            ax.text(
-                XMAX,
-                y,
-                tag,
-                ha="right",
-                va="center",
-                fontsize=8,
-                fontweight="bold",
-                color=OI["blue"] if tag != "baseline" else INK,
-            )
+        ax.text(
+            r.mae_km - 1.5, y, f"{r.mae_km:.1f}{star}", ha="right", va="center", fontsize=8,
+            color="white", fontweight="bold", zorder=5,
+        )  # fmt: skip
+        ax.text(
+            r.p90_km + 2.5, y, f"R² {r.r2_km:.3f}   {p}", ha="left", va="center", fontsize=6.8,
+            color="#555555", zorder=5,
+        )  # fmt: skip
     ax.set_yticks(range(len(cells)))
-    ax.set_yticklabels([_name(r) for _, r in cells.iloc[::-1].iterrows()], fontsize=8)
+    names = []
+    for _, r in cells.iterrows():
+        tag = tags.get((r.data, r.model, r.post))
+        names.append(f"{tag.upper()}: {_name(r)}" if tag else _name(r))
+    ax.set_yticklabels(names, fontsize=8)
+    for tick, (_, r) in zip(ax.get_yticklabels(), cells.iterrows(), strict=True):
+        tag = tags.get((r.data, r.model, r.post))
+        if tag:
+            tick.set_color(TAG_COLORS[tag])
+            tick.set_fontweight("bold")
     ax.set_xlim(0, XMAX)
     ax.set_ylim(-0.6, len(cells) - 0.4)
-    ax.set_xlabel("average error on the 98 cities (km)")
+    ax.set_xlabel("leave-one-out error on the 98 cities (km): bar = mean, white = median, | = 90 %")
     ax.grid(axis="x", color="#e5e5e5", lw=0.6, zorder=0)
     ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(
-        handles=[
-            plt.Rectangle((0, 0), 1, 1, color=c, label=SPLIT_LABEL[k]) for k, c in COLORS.items()
-        ],
-        loc="upper center",
-        bbox_to_anchor=(0.5, -0.12),
-        ncol=2,
-        fontsize=7.5,
-    )
+    b = best["best_label"]
     _frame(
         fig,
-        "How much error is left?",
+        "How much error is left? (a new city in an area with known cities)",
         f"Average distance between the predicted and the real site; Ptolemy's raw numbers are "
-        f"{raw.mae_km.mean():,.0f} km off (not drawn).",
-        "Each city is predicted by a map that never saw it. Blue: leave-one-out (every city held "
-        "out once). Orange: whole regions held out (5-fold over k-means blocks, mean of 5 "
-        "repeats). R² = share of the variance of the real positions (km) explained. * = better "
-        "than the baseline after Holm correction. When a new city falls among known ones more "
-        "data, the terrain prior and province maps all help a little; for a region with no known "
-        "cities no method beats the baseline significantly, so we recommend the simple linear map "
-        "with the terrain prior and keep the province maps as a comparison.",
+        f"{raw.mae_km.mean():,.0f} km off (not drawn). Best: {b}.",
+        "Leave-one-out: each of the 98 cities is predicted by a map fitted on all the other "
+        "places, so it measures a new site among known ones, not a region with no known places. "
+        "R² = share of the variance of the real positions (km) explained. * = better than the "
+        "baseline (one linear map, 98 cities) after Holm correction over the seven comparisons "
+        "(paired Wilcoxon per city). Reference = one linear map for all Hispania with the "
+        "terrain prior, the simple alternative.",
     )
     return _save(fig, out_dir, "3_how_good")
