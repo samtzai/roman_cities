@@ -67,3 +67,11 @@ residuals:                           # is the error near the floor? (src/residua
 
 figures:
   residuals_radius_km: 100          # IDW setting shown in figure 5
+
+calculator:                          # online calculator + Colab bundle (src/export_calculator.py)
+  methods: [baseline, reference, best]   # cells of reports/best.json offered to the user
+  province_rule: {k: 5}              # a new point gets the province of its k nearest known places
+  raster:                            # terrain prior precomputed for the browser (~2 km cells)
+    bbox: [-10.0, 35.8, 4.5, 44.2]   # lon_min, lat_min, lon_max, lat_max
+    step_deg: 0.02
+    t_floor: -6.0                    # lowest log-weight kept (high, steep ground)
