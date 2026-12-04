@@ -56,6 +56,9 @@ def synthetic():
             ("muller98", "1st Degree Polynomial", "prior"),
             ("hispania_expanded", "Hierarchical Bayes", "none"),
             ("hispania_expanded", "Hierarchical Bayes", "prior"),
+            ("muller98", "Original", "none"),
+            ("hispania_expanded", "1st Degree Polynomial", "prior"),
+            ("hispania_expanded", "Per-province linear", "none"),
         ):
             for rep in (1, 2):
                 pred = true + rng.normal(0, 50, true.shape)
@@ -100,6 +103,23 @@ def test_all_figures_render(tmp_path, synthetic):
             assert os.path.getsize(p) > 1000
     table = benchmark_table(preds, places.City[places.is_original98])
     assert {"mae_km", "p90_km", "conformal_cov90", "cred_cov90"} <= set(table.columns)
+
+
+def test_clear_figures_render(tmp_path, synthetic):
+    from src.figures_clear import FIGURES, make_clear_figures, method_scores
+
+    places, _, _, preds = synthetic
+    places = places.copy()
+    places.loc[0, "City"] = "CORDUBA"  # one highlighted city
+    preds = preds.replace({"city": {"P0": "CORDUBA"}})
+    out = make_clear_figures(Basemap.synthetic(), places, preds, str(tmp_path))
+    assert set(out) == set(FIGURES)
+    for paths in out.values():
+        for p in paths:
+            assert os.path.getsize(p) > 1000
+    scores = method_scores(preds, places.City[places.is_original98])
+    assert set(scores.method) == {"raw", "baseline", "province", "best"}
+    assert set(scores.split) == {"random", "spatial"}
 
 
 def test_missing_cache_gives_clear_error(tmp_path):

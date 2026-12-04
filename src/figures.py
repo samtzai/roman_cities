@@ -14,10 +14,14 @@ Inputs (all local, nothing is downloaded implicitly):
 * ``--bench DIR``: one or more folders with ``predictions.csv`` of ``src.experiments`` (searched
   recursively; the split is read from the folder name: ``*random*`` / ``*spatial*``).
 
+By default the four plain-language figures of ``src/figures_clear.py`` are drawn (the problem,
+the correction, Ptolemy's grid, how good it is); ``--all`` adds the seven detailed figures below.
+
 Examples::
 
     python -m src.figures download
-    python -m src.figures --hbayes outs/hbayes --bench outs/bench -o figures
+    python -m src.figures --bench outs/bench -o figures
+    python -m src.figures --all --hbayes outs/hbayes --bench outs/bench -o figures
     python -m src.figures --only study_area distortion
 """
 
@@ -1241,6 +1245,9 @@ FIGURES = (
 )
 
 
+CLEAR_FIGURES = ("problem", "correction", "grid", "how_good")  # src/figures_clear.py
+
+
 def make_figures(bm, places, out_dir, prov_params=None, copy=None, preds=None, only=None):
     """Draw every figure whose inputs are available; returns ``{name: [paths]}``."""
     plt.rcParams.update(STYLE)
@@ -1293,7 +1300,14 @@ def main(argv=None) -> None:
     parser.add_argument("--hbayes", help="output folder of `python -m src.hierarchical`")
     parser.add_argument("--bench", nargs="*", default=[], help="folders with predictions.csv")
     parser.add_argument("--cache", default=CACHE_DIR)
-    parser.add_argument("--only", nargs="+", choices=FIGURES)
+    parser.add_argument(
+        "--only", nargs="+", choices=CLEAR_FIGURES + FIGURES, help="draw only these figures"
+    )
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="also draw the 7 detailed figures (study area, distortion field, HBayes, ...)",
+    )
     parser.add_argument("-o", "--output", default="figures")
     args = parser.parse_args(argv)
     if args.command == "download":
@@ -1315,7 +1329,13 @@ def main(argv=None) -> None:
         prov = pd.read_csv(os.path.join(args.hbayes, "province_params.csv"))
         copy = pd.read_csv(os.path.join(args.hbayes, "copy_errors.csv"))
     preds = load_benchmarks(args.bench)
-    out = make_figures(bm, places, args.output, prov, copy, preds, args.only)
+    from .figures_clear import make_clear_figures
+
+    clear = [f for f in (args.only or CLEAR_FIGURES) if f in CLEAR_FIGURES]
+    out = make_clear_figures(bm, places, preds, args.output, clear) if clear else {}
+    detailed = [f for f in (args.only or (FIGURES if args.all else ())) if f in FIGURES]
+    if detailed:
+        out.update(make_figures(bm, places, args.output, prov, copy, preds, detailed))
     for name, paths in out.items():
         print(f"{name:<18} " + "  ".join(paths))
 
