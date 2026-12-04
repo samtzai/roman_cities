@@ -14,15 +14,6 @@
             "request": "launch",
             "program": "${file}",
             "console": "integratedTerminal"
-        }, 
-        {
-            "name": "Run Analysis",
-            "type": "debugpy",
-            "request": "launch",
-            "program": "${workspaceFolder}/run_analysis.py",
-            "console": "integratedTerminal"
-        }, 
-
-        
+        }
     ]
-  }
+}
