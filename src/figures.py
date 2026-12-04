@@ -738,6 +738,27 @@ def fig_displacement(bm, places, out_dir):
         )
     a2.scatter(px, py, s=4, fc="white", ec=INK, lw=0.3, zorder=4)
     a2.scatter(tx, ty, s=5, c=INK, zorder=4, lw=0)
+    a2.legend(
+        handles=[
+            Line2D(
+                [],
+                [],
+                ls="",
+                marker="o",
+                ms=4,
+                mfc="white",
+                mec=INK,
+                mew=0.6,
+                label="Ptolemy, global affine map",
+            ),
+            Line2D(
+                [], [], ls="", marker="o", ms=4, mfc=INK, mec=INK, label="identified modern site"
+            ),
+        ],
+        loc="lower right",
+        fontsize=7,
+        framealpha=0.9,
+    )
     sm = plt.cm.ScalarMappable(norm=norm, cmap=cmap)
     cb = fig.colorbar(sm, ax=a2, fraction=0.035, pad=0.01, extend="max")
     cb.set_label("displacement (km)")
@@ -776,7 +797,7 @@ def fig_distortion(bm, places, out_dir, prov_params=None):
             a1.plot(mx, my, color=col, lw=0.8 if major else 0.35, zorder=3)
     _province_layer(a1, regions, labels=True, lw=0.6)
     _graticule(a1, bm.bounds(), labels=True)
-    a1.set_title("(a) Ptolemy's 1° x 0.5° grid warped per province")
+    a1.set_title("(a) Ptolemy's 1° × 0.5° grid warped per province")
     # (b) residual displacement field after the global affine map
     fits = affine_fit(places)
     pred = apply_affine(
@@ -786,7 +807,7 @@ def fig_distortion(bm, places, out_dir, prov_params=None):
     resid = true - pred
     rbf = RBFInterpolator(true, resid, kernel="thin_plate_spline", smoothing=len(true) * 25.0)
     x0, x1, y0, y1 = bm.bounds()
-    gx, gy = np.meshgrid(np.linspace(x0, x1, 160), np.linspace(y0, y1, 120))
+    gx, gy = np.meshgrid(np.linspace(x0, x1, 320), np.linspace(y0, y1, 240))
     lon, lat = _tf(MAP_CRS, 4326).transform(gx * 1000, gy * 1000)
     from .site_prior import to_km as tk
 
@@ -806,7 +827,7 @@ def fig_distortion(bm, places, out_dir, prov_params=None):
         vmin=0,
         vmax=np.nanquantile(mag[land], 0.98),
     )
-    step = 8
+    step = 16
     q = field_.reshape(gx.shape + (2,))
     sl = (slice(None, None, step), slice(None, None, step))
     keep = land[sl]
@@ -855,24 +876,40 @@ def fig_uncertainty(bm, preds, out_dir, dataset="hispania_expanded", model="Hier
     draw_basemap(ax, bm)
     mean = to_km(p.pred_lat.to_numpy(), p.pred_lon.to_numpy())
     true = to_km(p.true_lat.to_numpy(), p.true_lon.to_numpy())
-    d2 = []
-    for i in range(len(p)):
-        cov = np.array([[p.sxx.iloc[i], p.sxy.iloc[i]], [p.sxy.iloc[i], p.syy.iloc[i]]])
-        ring = _ellipse_points(mean[i], cov, scale)
-        mx, my = utm_to_map(ring)
-        r = true[i] - mean[i]
-        d2.append(r @ np.linalg.solve(cov, r))
-        inside = d2[-1] <= scale**2
-        col = OI["blue"] if inside else OI["vermillion"]
-        ax.fill(mx, my, fc=col, alpha=0.08, ec=col, lw=0.4, zorder=2)
-    d2 = np.array(d2)
+    covs = np.stack(
+        [
+            np.array([[p.sxx.iloc[i], p.sxy.iloc[i]], [p.sxy.iloc[i], p.syy.iloc[i]]])
+            for i in range(len(p))
+        ]
+    )
+    resid = true - mean
+    d2 = np.einsum("ni,nij,nj->n", resid, np.linalg.inv(covs), resid)
+    inside = d2 <= scale**2
+    # drawing all ~240 ellipses hides the map: show every miss plus a spatially thinned subset
+    # of covering ellipses (greedy farthest-point sampling on the posterior means)
+    show = ~inside
+    n_cover = min(18, int(inside.sum()))
+    cand = np.flatnonzero(inside)
+    if n_cover:
+        chosen = [cand[np.argmin(np.linalg.norm(mean[cand] - mean.mean(0), axis=1))]]
+        dmin = np.linalg.norm(mean[cand] - mean[chosen[0]], axis=1)
+        while len(chosen) < n_cover:
+            k = int(np.argmax(dmin))
+            chosen.append(cand[k])
+            dmin = np.minimum(dmin, np.linalg.norm(mean[cand] - mean[cand[k]], axis=1))
+        show[chosen] = True
+    for i in np.flatnonzero(show):
+        mx, my = utm_to_map(_ellipse_points(mean[i], covs[i], scale))
+        col = OI["blue"] if inside[i] else OI["vermillion"]
+        ax.fill(mx, my, fc=col, alpha=0.10, ec="none", zorder=2)
+        ax.plot(mx, my, color=col, lw=0.7, alpha=0.9, zorder=2.1)
     pmx, pmy = utm_to_map(mean)
     tmx, tmy = utm_to_map(true)
     for i in range(len(p)):
         ax.plot([pmx[i], tmx[i]], [pmy[i], tmy[i]], color="#555555", lw=0.35, zorder=3)
     ax.scatter(pmx, pmy, s=6, c=OI["blue"], zorder=4, lw=0, label="posterior mean (held out)")
     ax.scatter(tmx, tmy, s=10, marker="*", c=INK, zorder=5, lw=0, label="true site")
-    cov = (d2 <= scale**2).mean()
+    cov = inside.mean()
     handles = [
         Line2D(
             [],
@@ -886,19 +923,20 @@ def fig_uncertainty(bm, preds, out_dir, dataset="hispania_expanded", model="Hier
         ),
         Line2D([], [], ls="", marker="*", ms=6, mfc=INK, mec="none", label="true site"),
         matplotlib.patches.Patch(
-            fc=OI["blue"], alpha=0.3, ec=OI["blue"], label="90 % credible ellipse, covers"
+            fc=OI["blue"], alpha=0.3, ec=OI["blue"], label="90 % credible ellipse, covers (subset)"
         ),
         matplotlib.patches.Patch(
             fc=OI["vermillion"],
             alpha=0.3,
             ec=OI["vermillion"],
-            label="90 % credible ellipse, misses",
+            label="90 % credible ellipse, misses (all)",
         ),
     ]
     ax.legend(handles=handles, loc="lower right")
     ax.set_title(
-        f"Hierarchical Bayes, {len(p)} held-out places (random 5-fold, repeat 1): "
-        f"90 % ellipses cover {100 * cov:.0f} %"
+        f"Hierarchical Bayes: held-out 90 % credible ellipses ({len(p)} places)\n"
+        f"random 5-fold CV, repeat 1 — empirical coverage {100 * cov:.0f} %",
+        fontsize=10,
     )
     return _save(fig, out_dir, "04_posterior_uncertainty")
 
@@ -988,25 +1026,39 @@ def fig_copy_errors(
         )
     notable = gap[(gap.p_copy_error > 0.5)].sort_values("gap_arcmin", ascending=False)
     lab = pd.concat([gap[gap.city.isin(highlight) & (gap.p_copy_error > 0.5)], notable.head(6)])
-    for _, r in lab.drop_duplicates(["city", "source"]).iterrows():
+    # labels in a column right of the point cloud, with leader lines (no overlaps)
+    lab = lab.drop_duplicates(["city", "source"]).sort_values("p_copy_error", ascending=False)
+    x_text = max(3.2, gap.gap_arcmin.max() / 60 * 1.25)
+    for k, (_, r) in enumerate(lab.iterrows()):
+        name = r.city.title()
+        name = name if len(name) <= 20 else name[:19] + "…"
         ax2.annotate(
-            f"{r.city.title()} [{r.source}]",
+            f"{name} [{r.source}]",
             (r.gap_arcmin / 60, r.p_copy_error),
-            xytext=(-4, -9),
-            textcoords="offset points",
+            xytext=(x_text, 0.95 - 0.065 * k),
+            textcoords="data",
             fontsize=5.8,
-            ha="right",
+            ha="left",
+            va="center",
+            arrowprops={
+                "arrowstyle": "-",
+                "color": "#777777",
+                "lw": 0.4,
+                "shrinkA": 1,
+                "shrinkB": 2,
+            },
             path_effects=[matplotlib.patheffects.withStroke(linewidth=1.8, foreground="white")],
+            zorder=4,
         )
     ax2.set_xscale("symlog", linthresh=0.25)
-    ax2.set_xlim(-0.02, max(6.0, gap.gap_arcmin.max() / 60 * 1.2))
+    ax2.set_xlim(-0.02, x_text * 5.5)
     ax2.set_ylim(-0.04, 1.06)
     ax2.axhline(0.5, color="#999999", lw=0.6, ls=(0, (3, 2)))
     ax2.set_xlabel("distance to the other sources of the same place (°, symlog)")
     ax2.set_ylabel("posterior probability of a copying error")
     ax2.grid(color="#eeeeee", lw=0.5)
     ax2.spines[["top", "right"]].set_visible(False)
-    ax2.legend(loc="center right", fontsize=6.5, title="source", title_fontsize=7)
+    ax2.legend(loc="center left", fontsize=6.5, title="source", title_fontsize=7)
     n_hi = int((copy.p_copy_error > 0.5).sum())
     ax2.set_title(f"(b) {n_hi} of {len(copy)} observations flagged (P > 0.5)")
     return _save(fig, out_dir, "05_copying_errors")
@@ -1052,7 +1104,7 @@ def fig_model_comparison(table, preds, originals, out_dir):
     a1.grid(axis="x", color="#dddddd", lw=0.5)
     a1.spines[["top", "right"]].set_visible(False)
     a1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=4, fontsize=6.5)
-    a1.set_title("(a) held-out error on the original 98 cities  [training set]")
+    a1.set_title("(a) held-out error on the original 98 cities  [training set in brackets]")
     # (b) calibration: nominal vs empirical coverage
     levels = np.linspace(0.5, 0.95, 10)
     p = preds[preds.city.isin(set(originals)) & (preds.post == "none")]
@@ -1099,11 +1151,34 @@ def fig_model_comparison(table, preds, originals, out_dir):
                 ms=2.5,
                 label=name,
             )
-    a2.plot([0.5, 0.95], [0.5, 0.95], color="#999999", lw=0.6, ls=":")
+    a2.plot([0.5, 0.95], [0.5, 0.95], color="#999999", lw=0.6, ls=":", label="ideal")
     a2.set_xlabel("nominal coverage")
     a2.set_ylabel("empirical coverage (original 98)")
     a2.set_aspect("equal")
-    a2.legend(fontsize=5.5, loc="upper left")
+    seen, handles = set(), []
+    for ln in a2.get_lines():
+        lab = ln.get_label()
+        if lab.startswith("_") or lab == "ideal":
+            continue
+        key = lab.rsplit(",", 1)[0]
+        if key not in seen:
+            seen.add(key)
+            handles.append(
+                Line2D([], [], color=ln.get_color(), marker="o", ms=2.5, lw=1.2, label=key)
+            )
+    handles += [
+        Line2D([], [], color=INK, lw=1.0, ls="-", label="random CV"),
+        Line2D([], [], color=INK, lw=1.0, ls="--", label="spatial CV"),
+        Line2D([], [], color="#999999", lw=0.8, ls=":", label="ideal"),
+    ]
+    a2.legend(
+        handles=handles,
+        fontsize=6,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.16),
+        ncol=2,
+        frameon=False,
+    )
     a2.grid(color="#eeeeee", lw=0.5)
     a2.set_title("(b) calibration of the 50-95 % regions")
     return _save(fig, out_dir, "06_model_comparison")
