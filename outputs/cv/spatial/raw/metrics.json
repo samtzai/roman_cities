@@ -2,8 +2,7 @@
   "cell": {
     "split": "spatial",
     "data": "raw",
-    "model": "raw",
-    "cleaning": "none"
+    "model": "raw"
   },
   "post": {
     "none": {
