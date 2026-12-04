@@ -1,35 +1,41 @@
 [project]
-name = "RomanCities"
+name = "roman_cities"
 dynamic = ["version"]
-description = "Estimating the Modern Locations of Ancient Roman Cities Using Machine Learning"
+description = "Correcting Ptolemy's coordinates of Roman Hispania: reproducible DVC experiments"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
-"pandas",
-"geopandas",
-"matplotlib",
-"shapely",
-"scikit-learn",
-"scipy",
-"statsmodels",
-"openpyxl",
-"torch",
-"xgboost",
-"reportlab",
-"libpysal",
-"esda"
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scipy>=1.13",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
+    "shapely>=2.0",
+    "pyproj>=3.6",
+    "pillow>=10.0",
+    "openpyxl>=3.1",
+    "pyyaml>=6.0",
 ]
 
-[project.optional-dependencies]
-dev = ["pytest", "ruff"]
-# hierarchical Bayesian model (src/hierarchical.py)
-bayes = ["numpyro>=0.15", "jax"]
+[dependency-groups]
+dev = [
+    "dvc>=3.50",
+    "cleanlab>=2.6",
+]
+test = [
+    "pytest>=8.3",
+    "ruff>=0.9",
+]
 
 ########################## Tool Configuration ##########################
+[tool.uv]
+default-groups = ["dev", "test"]
+package = false
+
 [tool.ruff]
 line-length = 100
 exclude = ["__init__.py"]
- 
+
 [tool.ruff.lint]
 select = [
     "N",    # pep8-naming
@@ -43,9 +49,21 @@ select = [
     "NPY",  # NumPy-specific rules
 ]
 ignore = [
-    "C901",  # Too complex 
+    "C901",  # Too complex
     "PD901", # Avoid using df for DataFrames
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+testpaths = ["tests"]
+
+########################## Build Configuration ##########################
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/__init__.py"
+
+[tool.hatch.build.targets.wheel.force-include]
+"./src" = "roman_cities"

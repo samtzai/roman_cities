@@ -1,33 +1,28 @@
-.PHONY: install repro experiments test format lint
+.PHONY: install repro test lint format check geodata
 
-install_uv:
-	@echo "Installing uv..."
-	@curl -LsSf https://astral.sh/uv/install.sh | sh
-	@export PATH="$HOME/.local/bin:$PATH"
 install:
-	@uv sync 
+	@uv sync
 	@echo
-	@echo ------------------ PROJECT READY ---------------------- 
+	@echo ------------------ PROJECT READY ----------------------
 	@echo "Activate env: source .venv/bin/activate"
-	@echo "Enable dvc: dvc remote modify --local jisap-tecnalia password <password>"
-	@echo "Launch template: make repro"
+	@echo "Run the pipeline: make repro"
 	@echo
 
+geodata:
+	uv run dvc repro download_geodata
 
 repro:
-	@echo "Running ..."
-	# python3 -m src.plot_coordinates 
-	python3 -m src.fit_model
-
-
-experiments:
-	python3 -m src.experiments
+	uv run dvc repro
 
 test:
-	python3 -m pytest
-
-format:
-	ruff format src
+	uv run pytest tests
 
 lint:
-	ruff check src
+	uv run ruff check src tests
+	uv run ruff format --check src tests
+
+format:
+	uv run ruff check --fix src tests
+	uv run ruff format src tests
+
+check: lint test

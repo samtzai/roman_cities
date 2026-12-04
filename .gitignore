@@ -175,13 +175,15 @@ cython_debug/
 
 
 #uv
-uv.lock
 *.pkl
 
-outs/
+/outs/
+
+# DVC pipeline outputs (tracked by dvc.lock, not git)
+/outputs
 
 # External geodata cache (python -m src.site_prior download)
 data/external/
 
 # Rendered figures (python -m src.figures); 1.5-2.5 MB each at 300 dpi, rebuilt from the cache
-figures/
+/figures/
