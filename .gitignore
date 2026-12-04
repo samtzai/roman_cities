@@ -205,3 +205,8 @@ data/geodata/
 /outputs/reports/suspect_places.csv
 /outputs/reports/confidence/city_confidence.csv
 /outputs/reports/confidence/calibration.csv
+
+# Files the Colab notebook writes when it is run in place
+/notebooks/ptolemy_result.html
+/notebooks/ptolemy_converted.csv
+/notebooks/sample_places.csv
