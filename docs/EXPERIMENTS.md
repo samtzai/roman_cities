@@ -5,9 +5,9 @@
 ```
 download_geodata  prepare_data  make_splits  suspects
                       |             |
-                      +----- cv (data x model x CV) + cv_raw
+                      +----- cv (data x model, leave-one-out) + cv_raw
                                  |
-                  aggregate -> confidence -> figures
+           aggregate -> confidence -> residuals -> figures
                                  |
                               fit_final -> test_stage
 ```
@@ -19,30 +19,34 @@ download_geodata  prepare_data  make_splits  suspects
 | Training data | `d0_98` the 98 curated cities (Müller) - `d1_241` all 241 places (98 + 143 new, Xi) |
 | Model | `linear` one affine map - `province_pooled` one map per province, ridge-pooled to the global map (`alpha` 20) |
 | Post-processing | none - terrain prior (`src/site_prior.py`, fitted on the training places) |
-| Outer CV | `loo` leave-one-out (every place held out once; deterministic) - `spatial` 5-fold over 15 k-means blocks of the modern coordinates, 5 repeats |
+| Evaluation | leave-one-out (every place held out once; deterministic, no seed) |
 
-8 cells x 2 post-processings. Every cell is scored on the same held-out places; the headline set
+4 cells x 2 post-processings. Every cell is scored on the same held-out places; the headline set
 **E98** is the original 98 cities (comparable across training sets), `Enew` the new places.
 Metrics: MAE, median, p90, RMSE, R² of latitude, longitude and of the 2-D position (km), and the
 coverage of the per-city radii. Cells are compared with the baseline (linear, 98, no prior) by a
-paired Wilcoxon test per city (errors averaged over repeats), Holm-corrected within each CV, with
-a bootstrap 95 % CI of the difference.
+paired Wilcoxon test per city, Holm-corrected over the seven comparisons, with a bootstrap 95 % CI
+of the difference.
 
-* `loo` is the interpolation test (a new city among known ones). `spatial` is the extrapolation
-  test (a region with no known city) and decides the automatic **best** (`selection`).
-* The **recommended** method is chosen by us (`recommended`): the simplest one whose gains hold.
+* Leave-one-out measures how well a **new city in an area with known cities** is placed. It does
+  not measure a region with no known places (spatial-block CV was tried and dropped; per-province
+  maps were not better there).
+* The **best** method is the cell with the lowest leave-one-out MAE on E98 (`selection`): per-
+  province maps, 241 places + terrain prior. The **reference** (`reference`) is the simple
+  alternative shown next to it: one linear map, 241 places + terrain prior.
+* `error_by_type.csv` (and the end of `results_E98.md`) gives the error per place type.
 * Anything fitted inside a fold (the map, the inner out-of-fold errors behind the radii, the
   terrain prior) uses only that fold's training places. The only randomness left is the shuffle
-  of the inner 5-fold (fixed seed) and the k-means blocks of the spatial CV.
+  of the inner 5-fold (fixed seed).
 
 ## Final map and jackknife
 
 Each leave-one-out fold stores the map it fitted (`cv/loo/<data>/<model>/maps.json`). For the
-recommended method:
+best method:
 
 * the final map is the **mean** of these maps (`src/fit_final.py`, `outputs/final/model.json`);
 * the **jackknife spread** `(n-1)/n * sum (x_i - mean)^2` of the corrected position at the nodes
-  of Ptolemy's grid is drawn as ellipses in figure 2 (`src/jackknife.py`). For the 98-city
+  of Ptolemy's grid is drawn as ~95 % ellipses at true scale in figure 2b (`src/jackknife.py`). For the 98-city
   training set, only the 98 folds that hold out an original city are replicates (the other folds
   fit the identical map).
 
@@ -68,7 +72,7 @@ review list for a human; no experiment trains on cleaned data.
 
 ## Residual analysis (stage `residuals`)
 
-`src/residuals.py` answers "is ~65 km near the floor?" for the baseline and the recommended
+`src/residuals.py` answers "is the remaining error near the floor?" for the baseline and the best
 method: leave-one-out residual vectors in km (east / north), their magnitude quantiles, the
 leave-one-out error of a shift only, the semivariogram and vector Moran's I per 50 km bin (0-400
 km, between real sites) with a 999-permutation test, and the leave-one-out error of a local
@@ -76,8 +80,8 @@ correction: fit the map on the other places, interpolate their training residual
 distance (8 nearest within 50 / 100 / 150 km) around the held-out place's predicted position, add
 it. The same with neighbours searched around the real site is an oracle upper bound. Outputs:
 `outputs/reports/residuals/{metrics.json, variogram.csv, idw.csv, residuals.csv}`. Result:
-correlation only below ~50 km (I ~ 0.27, p < 0.02), the usable correction loses 3-10 km, the
-oracle would gain ~9 km - the error is close to the floor of a map from Ptolemy's coordinates.
+correlation only below ~50 km (I ~ 0.25, p ~ 0.01), the usable correction loses 2-11 km, the
+oracle would gain 6-9 km - the error is close to the floor of a map from Ptolemy's coordinates.
 
 ## Tried and dropped
 
@@ -86,7 +90,7 @@ cleaning inside each training set (robust z of out-of-fold errors, dropping or H
 down-weighting, other thresholds, cleanlab) - gains between -4 and +3 km, significant only in one
 or two of 56 comparisons, so no robust gain; maps without pooling (they overfit under spatial
 CV: +10 to +15 km); the all-Xi edition as input; random repeated 5-fold CV (replaced by
-leave-one-out); the hierarchical Bayesian model (`feat/hierarchical-bayes`: best on random CV, worse
+leave-one-out); spatial-block CV (dropped: leave-one-out only); the hierarchical Bayesian model (`feat/hierarchical-bayes`: best on random CV, worse
 on spatial). Polynomials, random forests and neural networks of the original paper overfit under
 spatial CV and are not part of this pipeline (branch `feat/clear-figures`).
 
@@ -95,9 +99,9 @@ spatial CV and are not part of this pipeline (branch `feat/clear-figures`).
 | Path | Content |
 |---|---|
 | `outputs/cv/<split>/<data>/<model>/` | `predictions.csv`, `maps.json`, `metrics.json` |
-| `outputs/reports/` | `summary.csv`, `paired_tests.csv`, `best.json`, `results_E98.md`, `metrics.json`, `error_cdf.csv`, `suspect_places.csv`, `confidence/` |
+| `outputs/reports/` | `summary.csv`, `paired_tests.csv`, `best.json`, `results_E98.md`, `error_by_type.csv`, `metrics.json`, `error_cdf.csv`, `suspect_places.csv`, `confidence/` |
 | `outputs/reports/residuals/` | residual analysis: `metrics.json`, `variogram.csv`, `idw.csv`, `residuals.csv` |
-| `outputs/figures/` | the five figures (PNG + PDF) |
+| `outputs/figures/` | the seven figures (PNG + PDF) |
 | `outputs/final/` | `model.json` (for `src/inference.py`), `metrics.json`, `predictions.csv` (in-sample) |
 
 Git versions `dvc.lock` and the small metrics / plot files; cached outputs are ignored.

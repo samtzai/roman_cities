@@ -4,8 +4,8 @@ Guide for agents and people working on this repository.
 
 ## What it is
 Correction of Ptolemy's coordinates of Roman Hispania into modern coordinates (lat/lon) with
-affine maps (global or per province), evaluated with leave-one-out and spatial-block
-cross-validation. Every experiment is a **DVC pipeline** (`dvc.yaml`) driven by `params.yaml`.
+affine maps (global or per province), evaluated with leave-one-out (a new city in an area
+with known cities). Every experiment is a **DVC pipeline** (`dvc.yaml`) driven by `params.yaml`.
 
 ## Environment
 - Python 3.12 (`.python-version`), managed with **uv** (`uv sync`; `uv.lock` is versioned).
@@ -28,13 +28,13 @@ cross-validation. Every experiment is a **DVC pipeline** (`dvc.yaml`) driven by 
 | Path | Role |
 |------|------|
 | `src/prepare_data.py`, `src/places.py` | 241-place table (98 curated + 143 new) |
-| `src/splits.py` | shared folds: leave-one-out and repeated spatial (k-means blocks) |
+| `src/splits.py` | shared leave-one-out folds |
 | `src/model.py` | `LinearMap` (global affine) and `ProvinceLinear` (per province, pooled) |
 | `src/oof.py` | inner out-of-fold errors and robust z (radii, suspects list) |
 | `src/uncertainty.py` | `CityUncertainty`: per-city 80/90 % radii and confidence level |
 | `src/site_prior.py` | land / terrain prior (post-processing) and geodata download |
 | `src/run_cv.py` | one experiment cell (radii and prior use the training fold only; stores each fold's map) |
-| `src/aggregate.py` | summary, paired per-city Wilcoxon + Holm, recommended and best method |
+| `src/aggregate.py` | summary, paired per-city Wilcoxon + Holm, reference and best method, error per place type |
 | `src/jackknife.py` | mean map and jackknife spread of the leave-one-out maps |
 | `src/confidence.py`, `src/suspects.py` | calibration report, per-city confidence, suspects |
 | `src/residuals.py` | residual analysis: Moran's I / variogram, shift-only and local IDW correction |
@@ -47,6 +47,6 @@ cross-validation. Every experiment is a **DVC pipeline** (`dvc.yaml`) driven by 
 - All cells share the same outer folds (`outputs/splits/splits.json`), so per-city
   comparisons are paired.
 - The headline set is **E98** (the 98 curated cities), comparable across training sets.
-- The automatic best is chosen by `selection` in `params.yaml`; the recommended method
-  (`recommended`) is a stated choice. State plainly that differences within noise are not wins:
-  report the Holm-corrected tests next to every comparison.
+- The best method is the lowest leave-one-out MAE on E98 (`selection` in `params.yaml`); the
+  simple reference (`reference`) is shown next to it. Report the Holm-corrected tests next to
+  every comparison, and say that leave-one-out measures a new city among known ones.
