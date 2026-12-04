@@ -18,7 +18,10 @@ def test_summary_covers_every_cell():
     assert {"mae_km", "median_km", "p90_km", "r2_lat", "r2_lon", "r2_km"} <= set(s.columns)
     assert set(s.split) == {"random", "spatial"}
     e98 = s[s.eval_set == "E98"]
-    assert e98.mae_km.between(10, 300).all()
+    fitted = e98[e98.model != "raw"]
+    assert fitted.mae_km.between(10, 300).all()
+    # Ptolemy's raw coordinates are the reference: about 1200 km off, far worse than any fitted map
+    assert (e98[e98.model == "raw"].mae_km > 5 * fitted.mae_km.max()).all()
     assert (e98.r2_km <= 1).all()
 
 
