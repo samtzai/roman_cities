@@ -4544,6 +4544,14 @@ stages:
       hash: md5
       md5: 4a91789477134b91290e3e2bed47de50
       size: 2501
+    - path: outputs/reports/residuals/metrics.json
+      hash: md5
+      md5: 9fc9e65b46d4868f3cce28e5eb714794
+      size: 2628
+    - path: outputs/reports/residuals/variogram.csv
+      hash: md5
+      md5: 10e8e493d31ad327195930a1c7dd24c8
+      size: 2177
     - path: outputs/reports/summary.csv
       hash: md5
       md5: 88ffa2315a607b3ccdccea9a0ba22097
@@ -4554,9 +4562,9 @@ stages:
       size: 22232
     - path: src/figures
       hash: md5
-      md5: 89d2451688bc063b791537768b6875c3.dir
-      size: 130605
-      nfiles: 15
+      md5: 7ba777b5702c65c618460b7c56482d5e.dir
+      size: 144847
+      nfiles: 17
     - path: src/jackknife.py
       hash: md5
       md5: 98cfab1410ae6f0b36c924ca40b82efa
@@ -4568,6 +4576,7 @@ stages:
     params:
       params.yaml:
         figures:
+          residuals_radius_km: 100
           per_province:
             data: d1_241
             model: province_pooled
@@ -4577,9 +4586,9 @@ stages:
     outs:
     - path: outputs/figures
       hash: md5
-      md5: cedcc1496f936b91f62a8814e7454fdf.dir
-      size: 15848036
-      nfiles: 8
+      md5: 497b17029b99f118a2923129521d3f77.dir
+      size: 18788533
+      nfiles: 10
   fit_final:
     cmd: python3 -m src.fit_final --data outputs/data/places.csv --cv-dir 
       outputs/cv --reports outputs/reports --output-dir outputs/final
@@ -4689,9 +4698,9 @@ stages:
     deps:
     - path: outputs/figures
       hash: md5
-      md5: cedcc1496f936b91f62a8814e7454fdf.dir
-      size: 15848036
-      nfiles: 8
+      md5: 497b17029b99f118a2923129521d3f77.dir
+      size: 18788533
+      nfiles: 10
     - path: outputs/final/model.json
       hash: md5
       md5: 02675442bbc4571f683be7dfb29e5152
@@ -4704,14 +4713,18 @@ stages:
       hash: md5
       md5: 45359a75040e4ec9a3ac981dad3886bd
       size: 845
+    - path: outputs/reports/residuals/metrics.json
+      hash: md5
+      md5: 9fc9e65b46d4868f3cce28e5eb714794
+      size: 2628
     - path: outputs/reports/summary.csv
       hash: md5
       md5: 88ffa2315a607b3ccdccea9a0ba22097
       size: 16367
     - path: tests/test_pipeline_outputs.py
       hash: md5
-      md5: eabf583acb6aa55fba765b366863afff
-      size: 2297
+      md5: 73294a8bda6b03096b3cd5d9a3a67020
+      size: 2638
   cv_raw@loo:
     cmd: python3 -m src.run_cv --raw --split loo --data outputs/data/places.csv 
       --splits outputs/splits/splits.json --output-dir outputs/cv/loo/raw
@@ -5472,3 +5485,85 @@ stages:
       hash: md5
       md5: b8737691ddbc3b0fa058ba72a51759fc
       size: 726247
+  residuals:
+    cmd: python3 -m src.residuals --data outputs/data/places.csv --cv-dir 
+      outputs/cv --reports outputs/reports --output-dir 
+      outputs/reports/residuals
+    deps:
+    - path: outputs/cv
+      hash: md5
+      md5: c159ef197dcfa122f2d301708ab1bfca.dir
+      size: 4692581
+      nfiles: 38
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: 4706ffd00c478adbb52943addc9742d7
+      size: 27024
+    - path: outputs/reports/best.json
+      hash: md5
+      md5: 5f34ad37468310522051305d85dea10d
+      size: 507
+    - path: src/model.py
+      hash: md5
+      md5: 523ac9a86cd1c665b953456c25f89e3d
+      size: 5815
+    - path: src/residuals.py
+      hash: md5
+      md5: 542fe40cffee7888bf4a24caf06bcfa3
+      size: 11569
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    params:
+      params.yaml:
+        data_variants:
+          d0_98:
+            subset: original
+          d1_241:
+            subset: all
+        models:
+          linear:
+            kind: linear
+          province_pooled:
+            kind: province_linear
+            alpha: 20.0
+            min_places: 6
+        random_seed: 42
+        residuals:
+          eval_set: E98
+          bins_km:
+          - 0
+          - 50
+          - 100
+          - 150
+          - 200
+          - 250
+          - 300
+          - 350
+          - 400
+          n_perm: 999
+          idw:
+            radius_km:
+            - 50
+            - 100
+            - 150
+            k: 8
+            power: 2
+    outs:
+    - path: outputs/reports/residuals/idw.csv
+      hash: md5
+      md5: e366628fc7af42420cec7751e828b951
+      size: 1247
+    - path: outputs/reports/residuals/metrics.json
+      hash: md5
+      md5: 9fc9e65b46d4868f3cce28e5eb714794
+      size: 2628
+    - path: outputs/reports/residuals/residuals.csv
+      hash: md5
+      md5: 4b8780fd23297e6eb5ca12b1ce5c4e27
+      size: 51097
+    - path: outputs/reports/residuals/variogram.csv
+      hash: md5
+      md5: 10e8e493d31ad327195930a1c7dd24c8
+      size: 2177
