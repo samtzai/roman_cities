@@ -132,6 +132,26 @@ def status(cache_dir: str = CACHE_DIR, zoom: int = DEM_ZOOM, bbox=DEM_BBOX) -> s
 
 
 # ----------------------------------------------------------------------------- data access
+def load_dem_mosaic(cache_dir: str = CACHE_DIR, zoom: int = DEM_ZOOM):
+    """Mosaic of the cached Terrarium tiles: ``(elevation_m, x0, y0)`` in tile pixels."""
+    from PIL import Image
+
+    files = glob.glob(os.path.join(cache_dir, f"terrarium_z{zoom}", "*_*.png"))
+    if not files:
+        raise SitePriorDataMissing(
+            f"No DEM tiles in {cache_dir}/terrarium_z{zoom}. "
+            "Run `python -m src.site_prior download` first."
+        )
+    xy = [tuple(map(int, re.findall(r"(\d+)_(\d+)\.png$", f)[0])) for f in files]
+    xs, ys = sorted({a for a, _ in xy}), sorted({b for _, b in xy})
+    elev = np.zeros(((ys[-1] - ys[0] + 1) * 256, (xs[-1] - xs[0] + 1) * 256), np.float32)
+    for f, (x, y) in zip(files, xy):
+        im = np.asarray(Image.open(f).convert("RGB")).astype(np.float32)
+        r, c = (y - ys[0]) * 256, (x - xs[0]) * 256
+        elev[r : r + 256, c : c + 256] = im[..., 0] * 256 + im[..., 1] + im[..., 2] / 256 - 32768
+    return elev, xs[0], ys[0]
+
+
 class Terrain:
     """
     Elevation raster in Web-Mercator tile pixels (Terrarium layout) plus derived layers:
@@ -156,24 +176,8 @@ class Terrain:
 
     @classmethod
     def from_cache(cls, cache_dir: str = CACHE_DIR, zoom: int = DEM_ZOOM) -> "Terrain":
-        from PIL import Image
-
-        files = glob.glob(os.path.join(cache_dir, f"terrarium_z{zoom}", "*_*.png"))
-        if not files:
-            raise SitePriorDataMissing(
-                f"No DEM tiles in {cache_dir}/terrarium_z{zoom}. "
-                "Run `python -m src.site_prior download` first."
-            )
-        xy = [tuple(map(int, re.findall(r"(\d+)_(\d+)\.png$", f)[0])) for f in files]
-        xs, ys = sorted({a for a, _ in xy}), sorted({b for _, b in xy})
-        elev = np.zeros(((ys[-1] - ys[0] + 1) * 256, (xs[-1] - xs[0] + 1) * 256), np.float32)
-        for f, (x, y) in zip(files, xy):
-            im = np.asarray(Image.open(f).convert("RGB")).astype(np.float32)
-            r, c = (y - ys[0]) * 256, (x - xs[0]) * 256
-            elev[r : r + 256, c : c + 256] = (
-                im[..., 0] * 256 + im[..., 1] + im[..., 2] / 256 - 32768
-            )
-        return cls(elev, zoom, xs[0], ys[0])
+        elev, x0, y0 = load_dem_mosaic(cache_dir, zoom)
+        return cls(elev, zoom, x0, y0)
 
     def _pixels(self, lat, lon):
         n = 2**self.zoom * 256
