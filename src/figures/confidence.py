@@ -162,6 +162,7 @@ def fig_confidence(bm, city: pd.DataFrame, metrics: dict, split: str, out_dir):
         "fit badly, the place is new or its identification is uncertain) and a level alta / "
         "media / baja (tertiles of the radius). Suspect places (ringed) are the ones whose error "
         "is far above the rest and deserve a manual check of their identification or coordinates "
-        "(src/suspects.py, suspect_places.csv).",
+        "(src/suspects.py, suspect_places.csv). Circles and prediction-to-site lines are drawn at "
+        "true scale (equal-area map, 200 km bar).",
     )
     return _save(fig, out_dir, "4_confidence")

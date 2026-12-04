@@ -161,8 +161,8 @@ def fig_correction(bm, places, cv_dir, summary, meth, out_dir):
     lin = None
     for k, (key, cell, groups, mean, spreads) in enumerate(panels):
         top, bottom = axes[0, k], axes[1, k]
-        draw_basemap(top, bm, rivers=False, graticule=False, scalebar=k == 0, north=False)
-        draw_basemap(bottom, bm, rivers=False, graticule=False, scalebar=False, north=k == 2)
+        draw_basemap(top, bm, rivers=False, graticule=False, scalebar=True, north=False)
+        draw_basemap(bottom, bm, rivers=False, graticule=False, scalebar=True, north=k == 2)
         _draw_grid(top, groups, mean, label=(k == 0))
         for centre, cov, se in spreads:
             top.add_patch(
@@ -249,9 +249,10 @@ def fig_correction(bm, places, cv_dir, summary, meth, out_dir):
         facts
         + "Per-province maps (right) let Baetica, Lusitania and Tarraconensis bend differently. "
         "Grids are the final maps (mean of the leave-one-out fits, before the terrain prior); "
-        "ellipses are 2 s.e. of the leave-one-out (jackknife) spread, so a large one means the "
-        "map there depends on which few places were used. Arrows go from the leave-one-out "
-        "prediction (with the terrain prior when the method uses it) to the real site, for the "
-        "original 98 cities. Province outlines are approximate.",
+        "ellipses are 2 s.e. of the leave-one-out (jackknife) spread, drawn x2, so a large one "
+        "means the map there depends on which few places were used. Arrows go from the "
+        "leave-one-out prediction (with the terrain prior when the method uses it) to the real "
+        "site, for the original 98 cities, drawn at true scale (equal-area map, 200 km bars). "
+        "Province outlines are approximate.",
     )
     return _save(fig, out_dir, "2_the_correction")

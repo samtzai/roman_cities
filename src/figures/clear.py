@@ -223,6 +223,6 @@ def fig_problem(bm, places, out_dir):
         f"Grey dots: all {len(places)} places of Geography II.4-6 with a known modern site; "
         "highlighted: ten well-known cities. In (b) Ptolemy's coordinates are moved by the average "
         "offset only (no rotation or scaling): the remaining arrows are what the models must "
-        "learn.",
+        "learn. Arrows are drawn at true scale (equal-area map, 200 km bar).",
     )
     return _save(fig, out_dir, "1_the_problem")
