@@ -382,8 +382,8 @@ class AnalysisPipeline:
                 fold_error_vectors_plots[fold_num][model_name] = error_vectors
                 fold_mae_r2_scores[fold_num][model_name] = scores
 
-            # Update df with test_df results for this fold
-            df.update(test_df)
+            # Copy this fold's held-out predictions back into df
+            df = self._merge_fold_predictions(df, test_df)
 
         # Save corrected coordinates with fold information
         corrected_coords_path = f"{output_dir}/roman_cities_corrected_coordinates_folds.xlsx"
@@ -427,6 +427,21 @@ class AnalysisPipeline:
 
         print(f"\nFold-based analysis complete! PDF report generated at {report_path}")
         return report_path
+
+    @staticmethod
+    def _merge_fold_predictions(df: pd.DataFrame, test_df: pd.DataFrame) -> pd.DataFrame:
+        """
+        Write the columns of ``test_df`` (a fold's held-out rows) back into ``df``.
+
+        ``DataFrame.update`` only touches columns that already exist in ``df``, so the
+        ``Corrected_*`` / ``Residual_*`` columns created per fold were silently dropped
+        from the saved ``..._folds.xlsx``; new columns are added here first.
+        """
+        new_cols = [c for c in test_df.columns if c not in df.columns]
+        for col in new_cols:
+            df[col] = np.nan
+        df.loc[test_df.index, test_df.columns] = test_df
+        return df
 
     def _aggregate_fold_scores(
         self, fold_scores: Dict[int, Dict[str, Dict[str, float]]]
