@@ -3,7 +3,7 @@ Figure 5: is the remaining error near the floor? (stage ``residuals``, ``src/res
 
 (a) vector Moran's I of the leave-one-out residuals per distance bin, with the 95 % band of the
 permutation null: only places closer than ~50 km share part of their error.
-(b) the recommended method's residual vectors (prediction -> real site) at true scale.
+(b) the best method's residual vectors (prediction -> real site) at true scale.
 (c) average error: shift only, the map, the map + a local (IDW) correction of its residuals with
 neighbours found around the predicted position (usable) and around the real site (oracle).
 """
@@ -21,9 +21,9 @@ from src.figures.correction import _arrows
 
 LABEL = {
     "baseline": "baseline (linear, 98 cities)",
-    "recommended": "recommended (linear, 241, prior)",
+    "best": "best (lowest leave-one-out error)",
 }
-COLOR = {"baseline": INK, "recommended": OI["blue"]}
+COLOR = {"baseline": INK, "best": OI["blue"]}
 
 
 def _moran(ax, vario: pd.DataFrame):
@@ -72,23 +72,24 @@ def _bars(ax, metrics: dict, radius: int):
     ax.spines[["top", "right", "left"]].set_visible(False)
 
 
-def fig_residuals(bm, vario, residuals_metrics, pred_recommended, radius, out_dir):
+def fig_residuals(bm, vario, residuals_metrics, pred_best, radius, out_dir):
     fig = plt.figure(figsize=(13.5, 5.6))
     gs = fig.add_gridspec(1, 3, width_ratios=[0.9, 1.5, 0.9], wspace=0.12)
     a, b, c = (fig.add_subplot(gs[0, i]) for i in range(3))
     _moran(a, vario)
     draw_basemap(b, bm, rivers=False, graticule=False, labels=False)
-    g = pred_recommended[pred_recommended.is_original98.astype(bool)]
+    g = pred_best[pred_best.is_original98.astype(bool)]
     norm = Normalize(0, 150)
     _arrows(b, g, norm)
-    b.set_title("(b) recommended: leave-one-out residuals (true scale)", loc="left", fontsize=9)
+    b.set_title("(b) best method: leave-one-out residuals (true scale)", loc="left", fontsize=9)
     _bars(c, residuals_metrics, radius)
-    m = residuals_metrics["recommended"]
+    m = residuals_metrics["best"]
     _frame(
         fig,
-        "Is the remaining ~65 km error near the floor?",
+        f"Is the remaining ~{m['map_mae_km']:.0f} km error near the floor?",
         "Neighbouring places share part of their error only below ~50 km; a local correction "
-        "cannot use it, because a new site's predicted position is itself ~65 km off.",
+        "cannot use it, because a new site's predicted position is itself "
+        f"~{m['map_mae_km']:.0f} km off.",
         f"(a) vector Moran's I of the leave-one-out residuals (real - predicted, km) per 50 km "
         f"bin; band = 95 % of 999 permutations; p = one-sided permutation p-value. "
         f"(b) arrows from the leave-one-out prediction to the real site, drawn at true scale. "

@@ -1,8 +1,9 @@
 """
-Stage ``figures``: the five plain-language figures of the project.
+Stage ``figures``: the seven plain-language figures of the project.
 
-1 the problem; 2 the correction (warped grid, jackknife stability, held-out errors);
-3 how good (leave-one-out vs spatial CV); 4 per-city confidence; 5 residuals (is the error
+0 the data (place types); 1 the problem; 2 the correction (leave-one-out predictions in the style
+of 1b); 2b the warped grid with its jackknife stability;
+3 how good (leave-one-out error per method); 4 per-city confidence; 5 residuals (is the error
 near the floor?).
 
     python3 -m src.figures --cv-dir outputs/cv --reports outputs/reports \\
@@ -20,7 +21,8 @@ import pandas as pd
 from src.figures.basemap import STYLE, Basemap
 from src.figures.clear import cell_predictions, fig_problem, methods
 from src.figures.confidence import fig_confidence
-from src.figures.correction import fig_correction
+from src.figures.correction import fig_correction, fig_grid
+from src.figures.data import fig_data
 from src.figures.residuals import fig_residuals
 from src.figures.results import fig_results
 from src.utils.io import read_json
@@ -43,22 +45,23 @@ def main(argv: list[str] | None = None) -> None:
     summary = pd.read_csv(rep / "summary.csv")
     tests = pd.read_csv(rep / "paired_tests.csv")
     best = read_json(rep / "best.json")
-    meth = methods(best, params)
-    split = params["figures"]["confidence_split"]
+    meth = methods(best)
     bm = Basemap.from_cache(params["geodata"]["cache_dir"])
     city = pd.read_csv(rep / "confidence" / "city_confidence.csv")
+    raw = pd.read_excel(params["dataset"]["path"])
+    excluded = raw[raw.is_island.astype(bool) | raw.duplicate_of.notna()]
     paths = {
+        "data": fig_data(bm, places, excluded, out),
         "problem": fig_problem(bm, places, out),
         "correction": fig_correction(bm, places, args.cv_dir, summary, meth, out),
+        "grid": fig_grid(bm, places, args.cv_dir, summary, meth, out),
         "how_good": fig_results(summary, tests, best, out),
-        "confidence": fig_confidence(
-            bm, city, read_json(rep / "confidence" / "metrics.json"), split, out
-        ),
+        "confidence": fig_confidence(bm, city, read_json(rep / "confidence" / "metrics.json"), out),
         "residuals": fig_residuals(
             bm,
             pd.read_csv(rep / "residuals" / "variogram.csv"),
             read_json(rep / "residuals" / "metrics.json"),
-            cell_predictions(args.cv_dir, "loo", meth["recommended"][0]),
+            cell_predictions(args.cv_dir, "loo", meth["best"][0]),
             params["figures"]["residuals_radius_km"],
             out,
         ),

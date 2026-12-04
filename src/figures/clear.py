@@ -4,15 +4,15 @@ Shared helpers and figure 1 of the plain-language figure set.
 1. ``1_the_problem``    what Ptolemy wrote vs where the places really are (this module);
 2. ``2_the_correction`` the fitted corrections as a warped grid, its jackknife stability and the
    held-out errors (``src/figures/correction.py``);
-3. ``3_how_good``       held-out error of each method, leave-one-out vs spatial CV
-   (``src/figures/results.py``);
+3. ``3_how_good``       leave-one-out error of each method (``src/figures/results.py``);
 4. ``4_confidence``     per-city confidence circles, coverage check and suspect places
-   (``src/figures/confidence.py``).
+   (``src/figures/confidence.py``);
+5. ``5_residuals``      is the remaining error near the floor? (``src/figures/residuals.py``).
 
-The shown methods come from the pipeline: the baseline (``stats.baseline``), the recommended
-method (``recommended``), the per-province comparison (``figures.per_province``) and the
-automatic best (``best.json``). Errors are always measured on the original 98 cities, so every
-method is scored on the same places.
+The shown methods come from ``best.json``: the baseline (``stats.baseline``), the simple
+reference (``reference``: one linear map + prior) and the best method (lowest leave-one-out
+error). Errors are always measured on the original 98 cities, so every method is scored on the
+same places.
 """
 
 from __future__ import annotations
@@ -55,8 +55,8 @@ HALO = [pe.withStroke(linewidth=2.0, foreground="white")]
 METHOD_COLORS = {
     "raw": "#bdbdbd",
     "baseline": "#8c8c8c",
-    "recommended": OI["blue"],
-    "province": OI["orange"],
+    "reference": OI["orange"],
+    "best": OI["blue"],
 }
 RAW = {"data": "raw", "model": "raw", "post": "none"}
 
@@ -84,21 +84,20 @@ def _frame(fig, title, subtitle, caption):
     )
 
 
-def methods(best: dict[str, Any], params: dict[str, Any]) -> dict[str, tuple[dict, str]]:
+def methods(best: dict[str, Any]) -> dict[str, tuple[dict, str]]:
     """Shown methods: key -> (cell key, plain-language label)."""
     from src.aggregate import label
 
-    prov = params["figures"]["per_province"]
     return {
         "raw": (RAW, "What Ptolemy wrote"),
         "baseline": (best["baseline"], "Baseline: " + label(best["baseline"])),
-        "recommended": (best["recommended"], "Recommended: " + label(best["recommended"])),
-        "province": (prov, "Per province: " + label(prov)),
+        "reference": (best["reference"], "One map for Hispania: " + label(best["reference"])),
+        "best": (best["best"], "Best: " + label(best["best"])),
     }
 
 
 def cell_predictions(cv_dir: str | Path, split: str, key: dict[str, Any]) -> pd.DataFrame:
-    """Held-out predictions of one cell (one post-processing) under one CV."""
+    """Held-out predictions of one cell (one post-processing); ``split`` is ``"loo"``."""
     if key["data"] == "raw":
         path = Path(cv_dir) / split / "raw" / "predictions.csv"
     else:
@@ -108,7 +107,7 @@ def cell_predictions(cv_dir: str | Path, split: str, key: dict[str, Any]) -> pd.
 
 
 def method_scores(summary: pd.DataFrame, meth: dict[str, tuple[dict, str]]) -> pd.DataFrame:
-    """E98 scores (MAE, median, p90, R²) of each shown method per CV."""
+    """E98 leave-one-out scores (MAE, median, p90, R²) of each shown method."""
     rows = []
     for name, (key, lab) in meth.items():
         for split in SPLITS:
@@ -137,7 +136,7 @@ def fig_problem(bm, places, out_dir):
     gs = fig.add_gridspec(1, 2, width_ratios=[1, 1.15], wspace=0.12)
     a1, a2 = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
     fam = places[places.City.isin(FAMOUS)]
-    pcol, tcol = OI["vermillion"], INK
+    pcol = OI["vermillion"]
 
     # (a) Ptolemy's own frame
     a1.scatter(places.Ptolemy_Lon, places.Ptolemy_Lat, s=6, c="#c9c9c9", lw=0, zorder=2)
@@ -163,52 +162,18 @@ def fig_problem(bm, places, out_dir):
     a1.set_title("(a) What Ptolemy wrote (c. 150 AD)", loc="left")
 
     # (b) modern map, Ptolemy shifted by the average offset only
-    draw_basemap(a2, bm, rivers=False, labels=True)
     shift_lon = float((places.Modern_Lon - places.Ptolemy_Lon).mean())
     shift_lat = float((places.Modern_Lat - places.Ptolemy_Lat).mean())
-    px, py = project(places.Ptolemy_Lon + shift_lon, places.Ptolemy_Lat + shift_lat)
-    tx, ty = project(places.Modern_Lon, places.Modern_Lat)
-    a2.scatter(px, py, s=5, fc="none", ec=pcol, lw=0.4, alpha=0.6, zorder=3)
-    a2.scatter(tx, ty, s=4, c="#555555", lw=0, alpha=0.6, zorder=3)
-    fpx, fpy = project(fam.Ptolemy_Lon + shift_lon, fam.Ptolemy_Lat + shift_lat)
-    ftx, fty = project(fam.Modern_Lon, fam.Modern_Lat)
-    for i in range(len(fam)):
-        a2.annotate(
-            "",
-            xy=(ftx[i], fty[i]),
-            xytext=(fpx[i], fpy[i]),
-            arrowprops={
-                "arrowstyle": "-|>,head_width=0.2,head_length=0.4",
-                "color": INK,
-                "lw": 0.8,
-            },
-            zorder=4,
-        )
-    a2.scatter(fpx, fpy, s=24, c=pcol, ec="white", lw=0.6, zorder=5)
-    a2.scatter(ftx, fty, s=24, c=tcol, ec="white", lw=0.6, zorder=5)
-    for i, (_, r) in enumerate(fam.iterrows()):
-        lab, off, ha = FAMOUS[r.City]
-        a2.annotate(
-            lab.replace("\n", " ") if len(lab) < 22 else lab,
-            (ftx[i], fty[i]),
-            xytext=off,
-            textcoords="offset points",
-            ha=ha,
-            va="center",
-            fontsize=6,
-            path_effects=HALO,
-            zorder=6,
-        )
-    a2.legend(
-        handles=[
-            Line2D(
-                [], [], ls="", marker="o", ms=5, mfc=pcol, mec="white", label="Ptolemy's position"
-            ),
-            Line2D([], [], ls="", marker="o", ms=5, mfc=tcol, mec="white", label="real site"),
-            Line2D([], [], color=INK, lw=0.8, label="the mistake to correct"),
-        ],
-        loc="lower right",
-        fontsize=7,
+    error_panel(
+        a2,
+        bm,
+        places.City,
+        places.Ptolemy_Lon + shift_lon,
+        places.Ptolemy_Lat + shift_lat,
+        places.Modern_Lon,
+        places.Modern_Lat,
+        pred_label="Ptolemy's position",
+        arrow_label="the mistake to correct",
     )
     a2.set_title(
         f"(b) Same coordinates on a modern map, only shifted by {abs(shift_lon):.0f}° W "
@@ -226,3 +191,75 @@ def fig_problem(bm, places, out_dir):
         "learn. Arrows are drawn at true scale (equal-area map, 200 km bar).",
     )
     return _save(fig, out_dir, "1_the_problem")
+
+
+def error_panel(
+    ax,
+    bm,
+    city,
+    pred_lon,
+    pred_lat,
+    true_lon,
+    true_lat,
+    pred_label="predicted position",
+    arrow_label="error (true scale)",
+    north=True,
+    legend=True,
+    labels=True,
+    under=None,
+):
+    """
+    The style of figure 1b: shaded-relief map, all places as light dots (hollow orange = predicted,
+    small grey = real site), the ten well-known cities highlighted (orange = predicted, black =
+    real) with an arrow predicted -> real at true scale, 200 km bar. ``under(ax)`` draws extra
+    faint layers (e.g. a warped grid) below the dots.
+    """
+    pcol, tcol = OI["vermillion"], INK
+    draw_basemap(ax, bm, rivers=False, labels=labels, north=north)
+    if under is not None:
+        under(ax)
+    city = pd.Series(np.asarray(city))
+    px, py = project(np.asarray(pred_lon, float), np.asarray(pred_lat, float))
+    tx, ty = project(np.asarray(true_lon, float), np.asarray(true_lat, float))
+    ax.scatter(px, py, s=5, fc="none", ec=pcol, lw=0.4, alpha=0.6, zorder=3)
+    ax.scatter(tx, ty, s=4, c="#555555", lw=0, alpha=0.6, zorder=3)
+    fam = np.flatnonzero(city.isin(FAMOUS).to_numpy())
+    for i in fam:
+        ax.annotate(
+            "",
+            xy=(tx[i], ty[i]),
+            xytext=(px[i], py[i]),
+            arrowprops={
+                "arrowstyle": "-|>,head_width=0.2,head_length=0.4",
+                "color": INK,
+                "lw": 0.8,
+                "shrinkA": 0,
+                "shrinkB": 2,
+            },
+            zorder=4,
+        )
+    ax.scatter(px[fam], py[fam], s=24, c=pcol, ec="white", lw=0.6, zorder=5)
+    ax.scatter(tx[fam], ty[fam], s=24, c=tcol, ec="white", lw=0.6, zorder=5)
+    for i in fam:
+        lab, off, ha = FAMOUS[city.iloc[i]]
+        ax.annotate(
+            lab.replace("\n", " ") if len(lab) < 22 else lab,
+            (tx[i], ty[i]),
+            xytext=off,
+            textcoords="offset points",
+            ha=ha,
+            va="center",
+            fontsize=6,
+            path_effects=HALO,
+            zorder=6,
+        )
+    if legend:
+        ax.legend(
+            handles=[
+                Line2D([], [], ls="", marker="o", ms=5, mfc=pcol, mec="white", label=pred_label),
+                Line2D([], [], ls="", marker="o", ms=5, mfc=tcol, mec="white", label="real site"),
+                Line2D([], [], color=INK, lw=0.8, label=arrow_label),
+            ],
+            loc="lower right",
+            fontsize=7,
+        )

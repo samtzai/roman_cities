@@ -10,7 +10,8 @@ from src.confidence import calibration_row, city_table, select
 from src.figures.basemap import STYLE, Basemap, FiguresDataMissing
 from src.figures.clear import fig_problem, methods
 from src.figures.confidence import fig_confidence
-from src.figures.correction import fig_correction
+from src.figures.correction import fig_correction, fig_grid
+from src.figures.data import fig_data
 from src.figures.results import fig_results
 from src.suspects import find_suspects
 from src.utils.io import write_json
@@ -32,7 +33,7 @@ def run(tmp_path_factory):
     tests = paired_tests(preds, PARAMS)
     best = select_best(summary, PARAMS)
     sus = find_suspects(df, {"kind": "linear"}, 3.0, 5, 1, 0)
-    rec = select(preds, best["recommended"])
+    rec = select(preds, best["best"])
     city = city_table(rec, sus, "loo")
     metrics = {sp: calibration_row(g) for sp, g in rec.groupby("split")}
     return tmp, df, summary, tests, best, city, metrics
@@ -41,17 +42,16 @@ def run(tmp_path_factory):
 def test_all_figures_render(run):
     tmp, df, summary, tests, best, city, metrics = run
     plt.rcParams.update(STYLE)
-    params = {
-        "figures": {"per_province": {"data": "d1_241", "model": "province_pooled", "post": "none"}}
-    }
-    meth = methods(best, params)
+    meth = methods(best)
     bm = Basemap.synthetic()
     out = tmp / "fig"
     paths = [
         fig_problem(bm, df, out),
+        fig_data(bm, df, None, out),
         fig_correction(bm, df, tmp / "cv", summary, meth, out),
+        fig_grid(bm, df, tmp / "cv", summary, meth, out),
         fig_results(summary, tests, best, out),
-        fig_confidence(bm, city, metrics, "loo", out),
+        fig_confidence(bm, city, metrics, out),
     ]
     for p in paths:
         assert p and all(os.path.getsize(x) > 1000 for x in p)

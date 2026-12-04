@@ -20,10 +20,9 @@ from src.figures.clear import FAMOUS, HALO, _frame
 
 INSIDE, OUTSIDE = OI["green"], OI["vermillion"]
 LEVEL_COLORS = {"alta": OI["blue"], "media": OI["orange"], "baja": OI["purple"]}
-SPLIT_NAME = {"loo": "leave-one-out", "spatial": "spatial blocks"}
 
 
-def _map(ax, bm, city, split):
+def _map(ax, bm, city):
     draw_basemap(ax, bm, rivers=False, labels=True)
     px, py = project(city.pred_lon.to_numpy(), city.pred_lat.to_numpy())
     tx, ty = project(city.true_lon.to_numpy(), city.true_lat.to_numpy())
@@ -74,31 +73,28 @@ def _map(ax, bm, city, split):
     )
     ax.set_title(
         f"Ten well-known cities and every miss ({(~ins).sum()} of {len(city)} places), "
-        f"{SPLIT_NAME[split]}",
+        "leave-one-out",
         loc="left",
     )
 
 
 def _coverage(ax, metrics):
     levels = (80, 90)
-    width = 0.25
-    cols = {"loo": OI["blue"], "spatial": OI["orange"]}
+    width = 0.35
     for j, lv in enumerate(levels):
         ax.bar(
-            j - width, lv, width, color="#d9d9d9", zorder=2, label="promised" if j == 0 else None
+            j - width / 2, lv, width, color="#d9d9d9", zorder=2,
+            label="promised" if j == 0 else None,
+        )  # fmt: skip
+        v = 100 * metrics["loo"][f"coverage_{lv}"]
+        ax.bar(
+            j + width / 2, v, width, color=OI["blue"], zorder=3,
+            label="observed (leave-one-out)" if j == 0 else None,
+        )  # fmt: skip
+        ax.text(j + width / 2, v + 1, f"{v:.0f}", ha="center", va="bottom", fontsize=7)
+        ax.text(
+            j - width / 2, lv + 1, f"{lv}", ha="center", va="bottom", fontsize=7, color="#666666"
         )
-        for k, split in enumerate(("loo", "spatial")):
-            v = 100 * metrics[split][f"coverage_{lv}"]
-            ax.bar(
-                j + k * width,
-                v,
-                width,
-                color=cols[split],
-                zorder=3,
-                label=SPLIT_NAME[split] if j == 0 else None,
-            )
-            ax.text(j + k * width, v + 1, f"{v:.0f}", ha="center", va="bottom", fontsize=7)
-        ax.text(j - width, lv + 1, f"{lv}", ha="center", va="bottom", fontsize=7, color="#666666")
     ax.set_xticks(range(len(levels)))
     ax.set_xticklabels([f"{lv} % circle" for lv in levels])
     ax.set_ylim(0, 160)
@@ -140,24 +136,24 @@ def _levels(ax, city):
     ax.set_title("Does the level mean anything?", loc="left", pad=22)
 
 
-def fig_confidence(bm, city: pd.DataFrame, metrics: dict, split: str, out_dir):
+def fig_confidence(bm, city: pd.DataFrame, metrics: dict, out_dir):
     fig = plt.figure(figsize=(13.0, 5.6))
     gs = fig.add_gridspec(2, 2, width_ratios=[1.7, 1], wspace=0.12, hspace=0.75)
     amap = fig.add_subplot(gs[:, 0])
-    _map(amap, bm, city, split)
+    _map(amap, bm, city)
     acov, alev = fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, 1])
     _coverage(acov, metrics)
     _levels(alev, city)
     for ax in (acov, alev):
         ax.spines[["top", "right"]].set_visible(False)
-    m = metrics[split]
+    m = metrics["loo"]
     _frame(
         fig,
         "Where can we trust a prediction?",
         f"The real site falls inside the predicted 90 % circle for {100 * m['coverage_90']:.0f} % "
-        f"of the {len(city)} places ({SPLIT_NAME[split]}), and inside the 80 % circle for "
+        f"of the {len(city)} places (leave-one-out), and inside the 80 % circle for "
         f"{100 * m['coverage_80']:.0f} %.",
-        "Recommended method. Each place gets a radius (split-conformal on the training places "
+        "Best method. Each place gets a radius (split-conformal on the training places "
         "only; larger where the Ptolemaic manuscripts disagree, the nearest training places "
         "fit badly, the place is new or its identification is uncertain) and a level alta / "
         "media / baja (tertiles of the radius). Suspect places (ringed) are the ones whose error "
