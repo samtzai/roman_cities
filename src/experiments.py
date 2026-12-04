@@ -3,18 +3,23 @@ Compact experiment runner: compare models / datasets with repeated k-fold CV.
 
 Unlike the full report pipeline (``src.cli``), this module does **no plotting, no PDF
 and no network access**. It fits every selected model on the training folds, predicts the
-held-out cities and writes three tidy CSV files, so that runs are fast and comparable:
+held-out cities and writes tidy CSV files, so that runs are fast and comparable:
 
-* ``results_folds.csv`` - one row per (dataset, model, repeat, fold) with held-out metrics
-* ``summary.csv``       - mean / std over folds and repeats, one row per (dataset, model)
-* ``predictions.csv``   - one row per held-out city prediction (useful for residual analysis,
-  e.g. joining terrain features later on)
+* ``results_folds.csv`` - one row per (dataset, model, post, repeat, fold) with held-out metrics
+* ``summary.csv``       - one row per (dataset, model, post): MAE / median / p90 km, conformal
+  80/90 % radii and coverage, paired Wilcoxon p-value vs the linear baseline
+* ``predictions.csv``   - one row per held-out city prediction
+* ``outliers.csv``      - (when >= 2 editions are run) cities failing in all editions vs one
+
+Optional geographic post-processing (``--post coast prior``, see ``src/site_prior.py``) needs
+the cached land mask / DEM: ``python -m src.site_prior download``.
 
 Examples::
 
-    python -m src.experiments                                   # default datasets, all models
+    python -m src.experiments                                   # muller98 + fused_mean98
     python -m src.experiments -d madrid98 muller98 -m polynomial1 rf xgboost
-    python -m src.experiments --repeats 5 --split spatial --confident-learning
+    python -m src.experiments --repeats 5 --split spatial --post prior -m polynomial1
+    python -m src.experiments -d madrid98 greacus98 muller98 -m polynomial1   # + outliers
     python -m src.experiments --list
 """
 
@@ -22,20 +27,25 @@ import argparse
 import contextlib
 import io
 import os
-from typing import Dict, Iterable, List, Optional
+from typing import Dict, Iterable, List, Optional, Sequence
 
 import numpy as np
 import pandas as pd
+from scipy.stats import wilcoxon
 from sklearn.cluster import KMeans
 from sklearn.metrics import mean_absolute_error, r2_score
 from sklearn.model_selection import GroupKFold, KFold
 
-from .config import DATASETS, MODEL_ALIASES, AnalysisConfig
+from .config import DATASETS, EXPERIMENT_DATASETS, MODEL_ALIASES, AnalysisConfig
 from .data_loader import DataLoader
+from .editions import EDITIONS_98
 from .model_factory import ModelFactory
+from .site_prior import SitePriorDataMissing, make_post
+from .uncertainty import GROUP, conformal_radii, persistent_outliers
 
 EARTH_RADIUS_KM = 6371.0088
-ORIGINAL = "Original"  # identity "model": raw Ptolemaic coordinates, the reference baseline
+ORIGINAL = "Original"  # identity "model": raw Ptolemaic coordinates
+BASELINE = "1st Degree Polynomial"  # linear map: reference for the paired Wilcoxon tests
 
 
 def haversine_km(lat1, lon1, lat2, lon2) -> np.ndarray:
@@ -81,15 +91,30 @@ def make_splits(
 
 
 def _fit_predict(factory: ModelFactory, model_cfg, train_df, test_df, cols) -> tuple:
-    """Fit one model on ``train_df`` and predict ``test_df``; returns (lat, lon, cl_info)."""
-    x_test = test_df[[cols.ptolemy_lat_col, cols.ptolemy_lon_col]].values
+    """
+    Fit one model on ``train_df`` and predict both folds.
+
+    Returns ``(test_lat, test_lon, train_lat, train_lon, cl_info)``; the training-fold
+    predictions are needed to calibrate post-processing (e.g. the site prior).
+    """
+    ptol = [cols.ptolemy_lat_col, cols.ptolemy_lon_col]
+    x_test, x_train = test_df[ptol].values, train_df[ptol].values
     if model_cfg is None:  # Original coordinates
-        return x_test[:, 0], x_test[:, 1], None
+        return x_test[:, 0], x_test[:, 1], x_train[:, 0], x_train[:, 1], None
     with contextlib.redirect_stdout(io.StringIO()):  # the fit_* functions are very chatty
         result = factory.create_model(model_cfg, train_df, output_path=None)
     predictor, cl_info = factory.unpack_result(result)
     lat, lon = factory.predict_coordinates(predictor, x_test)
-    return np.asarray(lat), np.asarray(lon), cl_info
+    tr_lat, tr_lon = factory.predict_coordinates(predictor, x_train)
+    return np.asarray(lat), np.asarray(lon), np.asarray(tr_lat), np.asarray(tr_lon), cl_info
+
+
+def _post_process(post, train_df, tr_lat, tr_lon, lat, lon, cols):
+    """Calibrate a post-processor on the training fold and apply it to the test fold."""
+    post.fit(
+        train_df[cols.modern_lat_col].values, train_df[cols.modern_lon_col].values, tr_lat, tr_lon
+    )
+    return post.apply(lat, lon)
 
 
 def _metrics(test_df, lat_pred, lon_pred, cols) -> Dict[str, float]:
@@ -100,6 +125,7 @@ def _metrics(test_df, lat_pred, lon_pred, cols) -> Dict[str, float]:
         "n_test": len(test_df),
         "mae_km": float(err_km.mean()),
         "median_km": float(np.median(err_km)),
+        "p90_km": float(np.quantile(err_km, 0.9)),
         "rmse_km": float(np.sqrt((err_km**2).mean())),
         "max_km": float(err_km.max()),
         "mae_lat_deg": mean_absolute_error(true_lat, lat_pred),
@@ -119,29 +145,43 @@ def run_experiment(
     seed: int = 42,
     output_dir: Optional[str] = "outs/experiments",
     verbose: bool = True,
+    post: Sequence[str] = ("none",),
+    geo=None,
+    prior_lambda: float = 0.5,
 ) -> Dict[str, pd.DataFrame]:
     """
-    Run the experiment grid ``datasets x models x (repeats x folds)``.
+    Run the experiment grid ``datasets x models x post-processing x (repeats x folds)``.
 
     Args:
-        datasets: ``{name: excel_path}``. Defaults to ``AnalysisConfig().input_files``.
-        models: model aliases (keys of ``MODEL_ALIASES``). Defaults to all models.
+        datasets: ``{name: path}``. Defaults to ``config.EXPERIMENT_DATASETS``
+            (muller98 and the fused consensus of the three editions).
+        models: model aliases (keys of ``MODEL_ALIASES``). Defaults to all models. The raw
+            coordinates (``Original``) and the linear baseline are always included.
         n_folds / n_repeats / split / seed: cross-validation setup (see ``make_splits``).
         confident_learning: filter outlier cities from each *training* fold (the held-out
             fold is never filtered, so metrics stay comparable across settings).
+        post: post-processing variants among ``none``, ``coast`` and ``prior``
+            (``none`` is always evaluated too, as the reference).
+        geo: optional ``site_prior.GeoData`` (default: loaded from ``data/external``).
+        prior_lambda: weight of the terrain term of the site prior.
         output_dir: where to write the CSV files (``None`` to skip writing).
 
     Returns:
-        ``{"folds": ..., "summary": ..., "predictions": ...}`` DataFrames.
+        ``{"folds", "summary", "predictions", "conformal"}`` DataFrames, plus ``"outliers"``
+        when two or more of the 98-city editions are evaluated.
     """
     config = AnalysisConfig()
     config.confident_learning.enabled = confident_learning
     config.confident_learning.cv_folds = n_folds
     config.confident_learning.random_state = seed
-    datasets = datasets or config.input_files
-    model_cfgs = {ORIGINAL: None}
+    datasets = datasets or {name: DATASETS[name] for name in EXPERIMENT_DATASETS}
+    model_cfgs = {ORIGINAL: None, BASELINE: config.models[BASELINE]}
     for alias in models or list(MODEL_ALIASES):
         model_cfgs[MODEL_ALIASES[alias]] = config.models[MODEL_ALIASES[alias]]
+    posts = ["none"] + [p for p in dict.fromkeys(post) if p != "none"]
+    post_objs = {}
+    for p in posts[1:]:
+        post_objs[p] = make_post(p, geo, lam=prior_lambda)
 
     cols = config.data
     factory = ModelFactory(config.data, config.confident_learning)
@@ -158,69 +198,114 @@ def run_experiment(
         for model_name, model_cfg in model_cfgs.items():
             for repeat, fold, train_idx, test_idx in splits:
                 train_df, test_df = df.iloc[train_idx], df.iloc[test_idx]
-                lat, lon, cl_info = _fit_predict(factory, model_cfg, train_df, test_df, cols)
-                row = dict(dataset=ds_name, model=model_name, repeat=repeat, fold=fold)
-                row.update(_metrics(test_df, lat, lon, cols))
-                row["n_removed"] = cl_info["total_removed_count"] if cl_info else 0
-                fold_rows.append(row)
-                pred_rows.append(
-                    pd.DataFrame(
-                        {
-                            "dataset": ds_name,
-                            "model": model_name,
-                            "repeat": repeat,
-                            "fold": fold,
-                            "city": test_df[cols.city_col].values,
-                            "true_lat": test_df[cols.modern_lat_col].values,
-                            "true_lon": test_df[cols.modern_lon_col].values,
-                            "pred_lat": lat,
-                            "pred_lon": lon,
-                            "err_km": haversine_km(
-                                test_df[cols.modern_lat_col].values,
-                                test_df[cols.modern_lon_col].values,
-                                lat,
-                                lon,
-                            ),
-                        }
-                    )
+                lat0, lon0, tr_lat, tr_lon, cl_info = _fit_predict(
+                    factory, model_cfg, train_df, test_df, cols
                 )
+                for p in posts:
+                    if p == "none" or model_cfg is None:  # never post-process raw coordinates
+                        lat, lon = lat0, lon0
+                        if p != "none":
+                            continue
+                    else:
+                        lat, lon = _post_process(
+                            post_objs[p], train_df, tr_lat, tr_lon, lat0, lon0, cols
+                        )
+                    row = dict(dataset=ds_name, model=model_name, post=p, repeat=repeat, fold=fold)
+                    row.update(_metrics(test_df, lat, lon, cols))
+                    row["n_removed"] = cl_info["total_removed_count"] if cl_info else 0
+                    fold_rows.append(row)
+                    true_lat = test_df[cols.modern_lat_col].values
+                    true_lon = test_df[cols.modern_lon_col].values
+                    pred_rows.append(
+                        pd.DataFrame(
+                            {
+                                "dataset": ds_name,
+                                "model": model_name,
+                                "post": p,
+                                "repeat": repeat,
+                                "fold": fold,
+                                "city": test_df[cols.city_col].values,
+                                "true_lat": true_lat,
+                                "true_lon": true_lon,
+                                "pred_lat": lat,
+                                "pred_lon": lon,
+                                "err_km": haversine_km(true_lat, true_lon, lat, lon),
+                            }
+                        )
+                    )
             if verbose:
-                last = [
-                    r for r in fold_rows if r["dataset"] == ds_name and r["model"] == model_name
-                ]
-                mean_mae = np.mean([r["mae_km"] for r in last])
-                print(f"[{ds_name}] {model_name:<24} MAE {mean_mae:8.1f} km")
+                for p in posts:
+                    last = [
+                        r["mae_km"]
+                        for r in fold_rows
+                        if r["dataset"] == ds_name and r["model"] == model_name and r["post"] == p
+                    ]
+                    if last:
+                        print(f"[{ds_name}] {model_name:<24} {p:<6} MAE {np.mean(last):8.1f} km")
 
     folds = pd.DataFrame(fold_rows)
-    summary = (
-        folds.groupby(["dataset", "model"], sort=False)
-        .agg(
-            mae_km=("mae_km", "mean"),
-            mae_km_std=("mae_km", "std"),
-            median_km=("median_km", "mean"),
-            rmse_km=("rmse_km", "mean"),
-            max_km=("max_km", "max"),
-            mae_lat_deg=("mae_lat_deg", "mean"),
-            mae_lon_deg=("mae_lon_deg", "mean"),
-            r2_lat=("r2_lat", "mean"),
-            r2_lon=("r2_lon", "mean"),
-            n_removed=("n_removed", "mean"),
-        )
-        .reset_index()
-        .sort_values(["dataset", "mae_km"])
-    )
+    predictions = pd.concat(pred_rows, ignore_index=True)
     out = {
         "folds": folds,
-        "summary": summary,
-        "predictions": pd.concat(pred_rows, ignore_index=True),
+        "summary": summarize(folds, predictions),
+        "predictions": predictions,
+        "conformal": conformal_radii(predictions),
     }
+    out["summary"] = out["summary"].merge(out["conformal"], on=GROUP, how="left")
+    eds = [d for d in datasets if d in EDITIONS_98]
+    if len(eds) >= 2:
+        out["outliers"] = persistent_outliers(predictions, eds, BASELINE, "none")
 
     if output_dir:
         os.makedirs(output_dir, exist_ok=True)
         out["folds"].to_csv(f"{output_dir}/results_folds.csv", index=False)
         out["summary"].to_csv(f"{output_dir}/summary.csv", index=False)
         out["predictions"].to_csv(f"{output_dir}/predictions.csv", index=False)
+        if "outliers" in out:
+            out["outliers"].to_csv(f"{output_dir}/outliers.csv", index=False)
     return out
+
+
+def summarize(folds: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
+    """
+    One row per (dataset, model, post).
+
+    ``mae_km``, ``median_km`` and ``p90_km`` are computed on the pooled out-of-fold predictions
+    of each repeat and averaged over repeats (``mae_km_std``: std over repeats). The degree /
+    R2 metrics are fold means. ``wilcoxon_p`` is a paired Wilcoxon signed-rank test of the
+    per-city errors (mean over repeats) against the linear baseline without post-processing on
+    the same dataset (NaN for the baseline itself).
+    """
+    pooled = (
+        predictions.groupby(GROUP + ["repeat"], sort=False)
+        .err_km.agg(mae_km="mean", median_km="median", p90_km=lambda e: e.quantile(0.9))
+        .groupby(level=GROUP, sort=False)
+    )
+    summary = pooled.mean()
+    summary["mae_km_std"] = pooled.mae_km.std()
+    rest = folds.groupby(GROUP, sort=False).agg(
+        rmse_km=("rmse_km", "mean"),
+        max_km=("max_km", "max"),
+        mae_lat_deg=("mae_lat_deg", "mean"),
+        mae_lon_deg=("mae_lon_deg", "mean"),
+        r2_lat=("r2_lat", "mean"),
+        r2_lon=("r2_lon", "mean"),
+        n_removed=("n_removed", "mean"),
+    )
+    summary = summary.join(rest).reset_index()
+
+    per_city = predictions.groupby(GROUP + ["city"]).err_km.mean()
+    pvals = []
+    for _, row in summary.iterrows():
+        key = (row.dataset, row.model, row.post)
+        ref_key = (row.dataset, BASELINE, "none")
+        if key == ref_key or ref_key not in per_city.index.droplevel("city"):
+            pvals.append(np.nan)
+            continue
+        a, b = per_city.loc[key], per_city.loc[ref_key].reindex(per_city.loc[key].index)
+        pvals.append(float(wilcoxon(a, b).pvalue) if np.any(a.values != b.values) else 1.0)
+    summary["wilcoxon_p"] = pvals
+    return summary.sort_values(["dataset", "mae_km"]).reset_index(drop=True)
 
 
 def _resolve_datasets(names: Optional[List[str]]) -> Optional[Dict[str, str]]:
@@ -252,6 +337,14 @@ def main(argv: Optional[List[str]] = None) -> None:
     parser.add_argument(
         "--confident-learning", action="store_true", help="filter outliers in each training fold"
     )
+    parser.add_argument(
+        "--post",
+        nargs="+",
+        choices=["none", "coast", "prior"],
+        default=["none"],
+        help="post-processing of the predictions (needs `python -m src.site_prior download`)",
+    )
+    parser.add_argument("--prior-lambda", type=float, default=0.5, help="terrain weight")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("-o", "--output", default="outs/experiments")
     parser.add_argument("--list", action="store_true", help="list available datasets and models")
@@ -262,7 +355,36 @@ def main(argv: Optional[List[str]] = None) -> None:
         print("Models:  ", ", ".join(f"{k} ({v})" for k, v in MODEL_ALIASES.items()))
         return
 
-    results = run_experiment(
+    try:
+        results = _run_from_args(args)
+    except SitePriorDataMissing as e:  # clear message instead of a traceback
+        raise SystemExit(f"error: {e}") from None
+    cols = [
+        "dataset",
+        "model",
+        "post",
+        "mae_km",
+        "median_km",
+        "p90_km",
+        "mae_km_std",
+        "r80_km",
+        "cov80",
+        "r90_km",
+        "cov90",
+        "wilcoxon_p",
+    ]
+    with pd.option_context("display.width", 200, "display.float_format", "{:.3g}".format):
+        print("\nHeld-out summary (pooled out-of-fold errors, mean over repeats):")
+        print(results["summary"][cols].to_string(index=False))
+        if "outliers" in results:
+            o = results["outliers"]
+            print("\nCities failing in all editions / in a single edition:")
+            print(o[o.category != ""].to_string(index=False))
+    print(f"\nCSV files written to {args.output}/")
+
+
+def _run_from_args(args):
+    return run_experiment(
         datasets=_resolve_datasets(args.datasets),
         models=args.models,
         n_folds=args.folds,
@@ -271,11 +393,9 @@ def main(argv: Optional[List[str]] = None) -> None:
         confident_learning=args.confident_learning,
         seed=args.seed,
         output_dir=args.output,
+        post=args.post,
+        prior_lambda=args.prior_lambda,
     )
-    with pd.option_context("display.width", 200, "display.float_format", "{:.2f}".format):
-        print("\nHeld-out summary (mean over folds and repeats):")
-        print(results["summary"].to_string(index=False))
-    print(f"\nCSV files written to {args.output}/")
 
 
 if __name__ == "__main__":
