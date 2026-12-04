@@ -179,11 +179,11 @@ cython_debug/
 
 /outs/
 
-# DVC pipeline outputs (tracked by dvc.lock, not git)
-/outputs
+# DVC pipeline outputs: dvc writes a .gitignore per output; metrics (cache: false) stay in git
 
-# External geodata cache (python -m src.site_prior download)
+# Geodata caches (stage download_geodata; data/external is the old location)
 data/external/
+data/geodata/
 
 # Rendered figures (python -m src.figures); 1.5-2.5 MB each at 300 dpi, rebuilt from the cache
 /figures/
