@@ -66,6 +66,19 @@ z-score (median / MAD) above 3: possible copying errors in the manuscripts or wr
 identifications (e.g. Turmogum, 315 km; ARUNDA, TUDAE, SEGOVIA among the originals). It is a
 review list for a human; no experiment trains on cleaned data.
 
+## Residual analysis (stage `residuals`)
+
+`src/residuals.py` answers "is ~65 km near the floor?" for the baseline and the recommended
+method: leave-one-out residual vectors in km (east / north), their magnitude quantiles, the
+leave-one-out error of a shift only, the semivariogram and vector Moran's I per 50 km bin (0-400
+km, between real sites) with a 999-permutation test, and the leave-one-out error of a local
+correction: fit the map on the other places, interpolate their training residuals by inverse
+distance (8 nearest within 50 / 100 / 150 km) around the held-out place's predicted position, add
+it. The same with neighbours searched around the real site is an oracle upper bound. Outputs:
+`outputs/reports/residuals/{metrics.json, variogram.csv, idw.csv, residuals.csv}`. Result:
+correlation only below ~50 km (I ~ 0.27, p < 0.02), the usable correction loses 3-10 km, the
+oracle would gain ~9 km - the error is close to the floor of a map from Ptolemy's coordinates.
+
 ## Tried and dropped
 
 On the way to this pipeline (see the `clean/dev` history) we evaluated: confident-learning style
@@ -83,7 +96,8 @@ spatial CV and are not part of this pipeline (branch `feat/clear-figures`).
 |---|---|
 | `outputs/cv/<split>/<data>/<model>/` | `predictions.csv`, `maps.json`, `metrics.json` |
 | `outputs/reports/` | `summary.csv`, `paired_tests.csv`, `best.json`, `results_E98.md`, `metrics.json`, `error_cdf.csv`, `suspect_places.csv`, `confidence/` |
-| `outputs/figures/` | the four figures (PNG + PDF) |
+| `outputs/reports/residuals/` | residual analysis: `metrics.json`, `variogram.csv`, `idw.csv`, `residuals.csv` |
+| `outputs/figures/` | the five figures (PNG + PDF) |
 | `outputs/final/` | `model.json` (for `src/inference.py`), `metrics.json`, `predictions.csv` (in-sample) |
 
 Git versions `dvc.lock` and the small metrics / plot files; cached outputs are ignored.

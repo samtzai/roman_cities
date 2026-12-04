@@ -58,10 +58,34 @@ Confident-learning style cleaning (dropping places with an out-of-fold error far
 Huber weights, cleanlab, other thresholds and the all-Xi edition were tried and gave no robust
 gain; they are not in the pipeline (history: `feat/clear-figures`, early `clean/dev` commits).
 
+## Is ~65 km near the floor? (stage `residuals`, figure `5_residuals`)
+
+Leave-one-out residual vectors (real - predicted, km), 98 cities:
+
+| | baseline | recommended |
+|---|---|---|
+| shift only (as in figure 1b) | 121.1 | 120.6 |
+| the map | 68.2 | 64.8 |
+| residual median / 90th percentile | 62 / 124 | 60 / 116 |
+| vector Moran's I, real sites < 50 km apart (permutation p, 999) | 0.25 (p = 0.011) | 0.28 (p = 0.006) |
+| Moran's I, 50-400 km | ~0 (150-200 km: p = 0.05) | ~0 (150-200 km: p = 0.009, 8 bins tested) |
+| map without prior + local IDW correction, 100 km (usable) | 68.1 -> 76.7 | 67.0 -> 69.7 |
+| same, neighbours around the *real* site (oracle, not usable) | 68.1 -> 61.5 | 67.0 -> 58.7 |
+
+Places closer than ~50 km share part of their error (semivariance there is about half of the
+variance), but beyond that the residuals are uncorrelated. A local correction cannot use the
+short-range part: the neighbours of an unknown site have to be found around its *predicted*
+position, which is itself ~65 km off, and the correction then makes things worse (-3 to -10 km).
+Even the oracle gains only ~9 km. So for a map driven by Ptolemy's coordinates alone the error is
+close to the floor; what remains is mostly place-by-place error in his numbers (copying,
+rounding, wrong identifications).
+
 ## Figures (`outputs/figures`, see [docs/FIGURES.md](docs/FIGURES.md))
 
 `1_the_problem` - `2_the_correction` (warped grid, jackknife stability, held-out errors) -
-`3_how_good` (leave-one-out vs spatial blocks) - `4_confidence` (per-city circles, coverage, suspects).
+`3_how_good` (leave-one-out vs spatial blocks) - `4_confidence` (per-city circles, coverage,
+suspects) - `5_residuals` (is the error near the floor?). Arrows and circles are drawn at true
+scale (equal-area map, 200 km bar on every map panel); only the jackknife ellipses are magnified.
 
 ## Run
 
