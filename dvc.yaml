@@ -166,8 +166,42 @@ stages:
           y: empirical
           title: Reliability of the per-city radii
 
+  residuals:
+    desc: >-
+      Is the error near the floor? LOO residual vectors of baseline and recommended, Moran's I /
+      semivariogram vs distance with a permutation test, shift-only error and the LOO gain of a
+      local IDW correction of the residuals.
+    cmd: >-
+      python3 -m src.residuals --data ${output_path}/data/places.csv --cv-dir ${output_path}/cv
+      --reports ${output_path}/reports --output-dir ${output_path}/reports/residuals
+    deps:
+      - ${output_path}/data/places.csv
+      - ${output_path}/cv
+      - ${output_path}/reports/best.json
+      - src/residuals.py
+      - src/model.py
+      - src/site_prior.py
+    params:
+      - residuals
+      - models
+      - data_variants
+      - random_seed
+    metrics:
+      - ${output_path}/reports/residuals/metrics.json:
+          cache: false
+    plots:
+      - ${output_path}/reports/residuals/variogram.csv:
+          cache: false
+          x: h_km
+          y: moran_i
+    outs:
+      - ${output_path}/reports/residuals/residuals.csv:
+          cache: false
+      - ${output_path}/reports/residuals/idw.csv:
+          cache: false
+
   figures:
-    desc: The four figures - problem, correction (grid + jackknife), results, confidence.
+    desc: The five figures - problem, correction (grid + jackknife), results, confidence, residuals.
     cmd: >-
       python3 -m src.figures --data ${output_path}/data/places.csv --cv-dir ${output_path}/cv
       --reports ${output_path}/reports --output-dir ${output_path}/figures
@@ -181,6 +215,8 @@ stages:
       - ${output_path}/reports/confidence/city_confidence.csv
       - ${output_path}/reports/confidence/reliability.csv
       - ${output_path}/reports/confidence/metrics.json
+      - ${output_path}/reports/residuals/metrics.json
+      - ${output_path}/reports/residuals/variogram.csv
       - ${geodata.cache_dir}
       - src/figures
       - src/jackknife.py
@@ -232,5 +268,6 @@ stages:
       - ${output_path}/reports/summary.csv
       - ${output_path}/reports/best.json
       - ${output_path}/reports/confidence/metrics.json
+      - ${output_path}/reports/residuals/metrics.json
       - ${output_path}/figures
       - ${output_path}/final/model.json

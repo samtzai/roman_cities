@@ -64,6 +64,13 @@ selection:                           # "best" = lowest mean error under this CV 
 # the method we recommend (simple and robust; no method beats the baseline after Holm correction)
 recommended: {data: d1_241, model: linear, post: prior}
 
+residuals:                           # is the error near the floor? (src/residuals.py)
+  eval_set: E98                      # places used for the variogram / Moran's I
+  bins_km: [0, 50, 100, 150, 200, 250, 300, 350, 400]
+  n_perm: 999
+  idw: {radius_km: [50, 100, 150], k: 8, power: 2}   # local correction of the map's residuals
+
 figures:
+  residuals_radius_km: 100          # IDW setting shown in figure 5
   per_province: {data: d1_241, model: province_pooled, post: prior}   # the per-province comparison
   confidence_split: loo
