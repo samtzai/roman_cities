@@ -178,6 +178,12 @@ spatial blocks) in tidy CSV files:
 python -m src.experiments --list
 python -m src.experiments -d madrid98 greacus98 muller98 --repeats 5
 python -m src.experiments --split spatial --confident-learning
+
+# land / terrain site prior (downloads ~57 MB of geodata once into data/external/)
+python -m src.site_prior download
+python -m src.experiments -m polynomial1 --repeats 5 --split spatial --post coast prior
+
+python -m src.editions     # where the Madrid / Graecus / Müller editions disagree
 make test
 ```
 
