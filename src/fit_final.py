@@ -88,7 +88,8 @@ def main(argv: list[str] | None = None) -> None:
         m = m[m[k] == v]
     cols = ["split", "mae_km", "median_km", "p90_km", "r2_lat", "r2_lon", "r2_km", "coverage_90"]
     write_json(
-        {r.split: {c: r[c] for c in cols[1:]} for r in m[cols].itertuples()}, out / "metrics.json"
+        {str(r["split"]): {c: float(r[c]) for c in cols[1:]} for _, r in m[cols].iterrows()},
+        out / "metrics.json",
     )
 
     from src.inference import InferenceModel
