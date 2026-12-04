@@ -48,6 +48,23 @@ EARTH_RADIUS_KM = 6371.0088
 ORIGINAL = "Original"  # identity "model": raw Ptolemaic coordinates
 BASELINE = "1st Degree Polynomial"  # linear map: reference for the paired Wilcoxon tests
 
+# Hierarchical Bayesian models (src/hierarchical.py): alias -> (model name, constructor kwargs).
+# Not in the default model list (each fold runs NUTS); select them with ``-m hbayes ...``.
+HBAYES_MODELS = {
+    "hbayes": ("Hierarchical Bayes", {"pool": True, "heavy": True}),
+    "hbayes_global": ("Hierarchical Bayes (global affine)", {"pool": False, "heavy": True}),
+    "hbayes_gauss": ("Hierarchical Bayes (no heavy tail)", {"pool": True, "heavy": False}),
+}
+CRED_COLS = ["cr80_km", "cr90_km", "sxx", "syy", "sxy"]
+
+
+class HBayesSpec:
+    """Marker for a hierarchical Bayesian model in the experiment grid."""
+
+    def __init__(self, name, num_warmup=500, num_samples=500, seed=0, **kwargs):
+        self.name, self.kwargs = name, kwargs
+        self.num_warmup, self.num_samples, self.seed = num_warmup, num_samples, seed
+
 
 def haversine_km(lat1, lon1, lat2, lon2) -> np.ndarray:
     """Great-circle distance in km between two sets of (lat, lon) points in degrees."""
@@ -100,6 +117,25 @@ def _fit_predict(factory: ModelFactory, model_cfg, train_df, test_df, cols) -> t
     """
     ptol = [cols.ptolemy_lat_col, cols.ptolemy_lon_col]
     x_test, x_train = test_df[ptol].values, train_df[ptol].values
+    if isinstance(model_cfg, HBayesSpec):
+        from .hierarchical import HierarchicalBayes
+
+        hb = HierarchicalBayes(
+            num_warmup=model_cfg.num_warmup,
+            num_samples=model_cfg.num_samples,
+            seed=model_cfg.seed,
+            cols=cols,
+            **model_cfg.kwargs,
+        ).fit(train_df)
+        te, tr = hb.predict(test_df), hb.predict(train_df)
+        extra = te[CRED_COLS].reset_index(drop=True)
+        return (
+            te.pred_lat.values,
+            te.pred_lon.values,
+            tr.pred_lat.values,
+            tr.pred_lon.values,
+            {"hbayes": extra},
+        )
     if model_cfg is None:  # Original coordinates
         return x_test[:, 0], x_test[:, 1], x_train[:, 0], x_train[:, 1], None
     with contextlib.redirect_stdout(io.StringIO()):  # the fit_* functions are very chatty
@@ -150,12 +186,13 @@ def run_experiment(
     geo=None,
     prior_lambda: float = 0.5,
     eval_original98: bool = False,
+    hb_samples: int = 500,
 ) -> Dict[str, pd.DataFrame]:
     """
     Run the experiment grid ``datasets x models x post-processing x (repeats x folds)``.
 
     Args:
-        datasets: ``{name: path}``. Defaults to ``config.EXPERIMENT_DATASETS``
+        datasets: ``{name: path or DataFrame}``. Defaults to ``config.EXPERIMENT_DATASETS``
             (muller98 and the fused consensus of the three editions).
         models: model aliases (keys of ``MODEL_ALIASES``). Defaults to all models. The raw
             coordinates (``Original``) and the linear baseline are always included.
@@ -169,6 +206,7 @@ def run_experiment(
         eval_original98: on datasets with an ``is_original98`` column (expanded views), train
             on all rows of the training folds but score only the original 98 cities, so the
             metrics are comparable with the 98-city datasets.
+        hb_samples: NUTS warm-up and posterior samples per fold of the ``hbayes*`` models.
         output_dir: where to write the CSV files (``None`` to skip writing).
 
     Returns:
@@ -182,7 +220,11 @@ def run_experiment(
     datasets = datasets or {name: DATASETS[name] for name in EXPERIMENT_DATASETS}
     model_cfgs = {ORIGINAL: None, BASELINE: config.models[BASELINE]}
     for alias in models or list(MODEL_ALIASES):
-        model_cfgs[MODEL_ALIASES[alias]] = config.models[MODEL_ALIASES[alias]]
+        if alias in HBAYES_MODELS:
+            name, kwargs = HBAYES_MODELS[alias]
+            model_cfgs[name] = HBayesSpec(name, hb_samples, hb_samples, seed, **kwargs)
+        else:
+            model_cfgs[MODEL_ALIASES[alias]] = config.models[MODEL_ALIASES[alias]]
     posts = ["none"] + [p for p in dict.fromkeys(post) if p != "none"]
     post_objs = {}
     for p in posts[1:]:
@@ -194,7 +236,8 @@ def run_experiment(
     fold_rows, pred_rows = [], []
 
     for ds_name, path in datasets.items():
-        df = loader.load_data(path).reset_index(drop=True)
+        df = path.copy() if isinstance(path, pd.DataFrame) else loader.load_data(path)
+        df = df.reset_index(drop=True)
         splits = list(
             make_splits(
                 df, [cols.modern_lat_col, cols.modern_lon_col], n_folds, n_repeats, split, seed
@@ -209,6 +252,8 @@ def run_experiment(
                 lat0, lon0, tr_lat, tr_lon, cl_info = _fit_predict(
                     factory, model_cfg, train_df, test_df, cols
                 )
+                cred = cl_info.pop("hbayes") if cl_info and "hbayes" in cl_info else None
+                cl_info = cl_info or None
                 for p in posts:
                     if p == "none" or model_cfg is None:  # never post-process raw coordinates
                         lat, lon = lat0, lon0
@@ -224,23 +269,24 @@ def run_experiment(
                     fold_rows.append(row)
                     true_lat = test_df[cols.modern_lat_col].values
                     true_lon = test_df[cols.modern_lon_col].values
-                    pred_rows.append(
-                        pd.DataFrame(
-                            {
-                                "dataset": ds_name,
-                                "model": model_name,
-                                "post": p,
-                                "repeat": repeat,
-                                "fold": fold,
-                                "city": test_df[cols.city_col].values,
-                                "true_lat": true_lat,
-                                "true_lon": true_lon,
-                                "pred_lat": lat,
-                                "pred_lon": lon,
-                                "err_km": haversine_km(true_lat, true_lon, lat, lon),
-                            }
-                        )
+                    pred = pd.DataFrame(
+                        {
+                            "dataset": ds_name,
+                            "model": model_name,
+                            "post": p,
+                            "repeat": repeat,
+                            "fold": fold,
+                            "city": test_df[cols.city_col].values,
+                            "true_lat": true_lat,
+                            "true_lon": true_lon,
+                            "pred_lat": lat,
+                            "pred_lon": lon,
+                            "err_km": haversine_km(true_lat, true_lon, lat, lon),
+                        }
                     )
+                    if cred is not None and p == "none":  # credible regions of the posterior
+                        pred = pd.concat([pred, cred.set_index(pred.index)], axis=1)
+                    pred_rows.append(pred)
             if verbose:
                 for p in posts:
                     last = [
@@ -260,6 +306,8 @@ def run_experiment(
         "conformal": conformal_radii(predictions),
     }
     out["summary"] = out["summary"].merge(out["conformal"], on=GROUP, how="left")
+    if "cr90_km" in predictions:
+        out["summary"] = out["summary"].merge(credible_coverage(predictions), on=GROUP, how="left")
     eds = [d for d in datasets if d in EDITIONS_98]
     if len(eds) >= 2:
         out["outliers"] = persistent_outliers(predictions, eds, BASELINE, "none")
@@ -272,6 +320,15 @@ def run_experiment(
         if "outliers" in out:
             out["outliers"].to_csv(f"{output_dir}/outliers.csv", index=False)
     return out
+
+
+def credible_coverage(predictions: pd.DataFrame) -> pd.DataFrame:
+    """Mean credible radius ``cr{80,90}_km`` and empirical coverage ``ccov{80,90}`` per group."""
+    p = predictions.dropna(subset=["cr90_km"])
+    g = p.assign(ccov80=p.err_km <= p.cr80_km, ccov90=p.err_km <= p.cr90_km).groupby(
+        GROUP, sort=False
+    )
+    return g[["cr80_km", "ccov80", "cr90_km", "ccov90"]].mean().reset_index()
 
 
 def summarize(folds: pd.DataFrame, predictions: pd.DataFrame) -> pd.DataFrame:
@@ -335,7 +392,14 @@ def main(argv: Optional[List[str]] = None) -> None:
         "-d", "--datasets", nargs="+", help="dataset names (see --list) or Excel paths"
     )
     parser.add_argument(
-        "-m", "--models", nargs="+", choices=list(MODEL_ALIASES), help="default: all"
+        "-m",
+        "--models",
+        nargs="+",
+        choices=list(MODEL_ALIASES) + list(HBAYES_MODELS),
+        help="default: all except the hbayes* models (NUTS per fold, slower)",
+    )
+    parser.add_argument(
+        "--hb-samples", type=int, default=500, help="NUTS warm-up = samples per fold (hbayes)"
     )
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument(
@@ -386,6 +450,7 @@ def main(argv: Optional[List[str]] = None) -> None:
         "cov90",
         "wilcoxon_p",
     ]
+    cols += [c for c in ("cr90_km", "ccov90") if c in results["summary"]]
     with pd.option_context("display.width", 200, "display.float_format", "{:.3g}".format):
         print("\nHeld-out summary (pooled out-of-fold errors, mean over repeats):")
         print(results["summary"][cols].to_string(index=False))
@@ -409,6 +474,7 @@ def _run_from_args(args):
         post=args.post,
         prior_lambda=args.prior_lambda,
         eval_original98=args.eval_original98,
+        hb_samples=args.hb_samples,
     )
 
 
