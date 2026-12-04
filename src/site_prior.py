@@ -30,11 +30,10 @@ import os
 import re
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from typing import Optional, Tuple
 
 import numpy as np
 
-CACHE_DIR = os.path.join("data", "external")
+CACHE_DIR = os.path.join("data", "geodata")
 LAND_FILE = "ne_10m_land.geojson"
 LAND_URL = (
     "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
@@ -49,7 +48,7 @@ LAND_SAMPLE_BBOX = (-9.5, 36.0, 3.3, 43.8)
 UTM_CRS = 25830  # ETRS89 / UTM 30N, used in km
 
 
-class SitePriorDataMissing(RuntimeError):
+class SitePriorDataMissing(RuntimeError):  # noqa: N818 (public name)
     """Raised when the land mask / DEM cache is not available."""
 
 
@@ -75,7 +74,7 @@ def to_km(lat, lon) -> np.ndarray:
     return np.column_stack([x, y]) / 1000.0
 
 
-def from_km(xy) -> Tuple[np.ndarray, np.ndarray]:
+def from_km(xy) -> tuple[np.ndarray, np.ndarray]:
     """(n, 2) UTM km -> (lat, lon) degrees."""
     global _FWD, _INV
     if _INV is None:
@@ -145,7 +144,7 @@ def load_dem_mosaic(cache_dir: str = CACHE_DIR, zoom: int = DEM_ZOOM):
     xy = [tuple(map(int, re.findall(r"(\d+)_(\d+)\.png$", f)[0])) for f in files]
     xs, ys = sorted({a for a, _ in xy}), sorted({b for _, b in xy})
     elev = np.zeros(((ys[-1] - ys[0] + 1) * 256, (xs[-1] - xs[0] + 1) * 256), np.float32)
-    for f, (x, y) in zip(files, xy):
+    for f, (x, y) in zip(files, xy, strict=True):
         im = np.asarray(Image.open(f).convert("RGB")).astype(np.float32)
         r, c = (y - ys[0]) * 256, (x - xs[0]) * 256
         elev[r : r + 256, c : c + 256] = im[..., 0] * 256 + im[..., 1] + im[..., 2] / 256 - 32768
@@ -364,7 +363,7 @@ class SitePrior:
         return from_km(out)
 
 
-def make_post(name: str, geo: Optional[GeoData] = None, lam: float = 0.5):
+def make_post(name: str, geo: GeoData | None = None, lam: float = 0.5):
     """Factory used by the experiment runner: ``none`` | ``coast`` | ``prior``."""
     if name == "none":
         return None

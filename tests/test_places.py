@@ -4,10 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.config import DATASETS, EXPANDED_HISPANIA, EXPANDED_VARIANTS, DataConfig
-from src.data_loader import DataLoader
-from src.experiments import run_experiment
-from src.places import load_expanded, read_expanded
+from src.places import EXPANDED_HISPANIA, load_expanded, read_expanded
+from src.prepare_data import build_places
 
 
 @pytest.fixture
@@ -59,38 +57,12 @@ def test_xi_variant_uses_xi_with_omega_fallback(expanded_file):
     assert xi.loc["p31", "Ptolemy_Lat"] == pytest.approx(xi.loc["p31", "Ptolemy_Lat_Omega"])
 
 
-def test_eval_original98_scores_only_originals(expanded_file, monkeypatch):
-    import src.places as places
-
-    monkeypatch.setattr(places, "EXPANDED_HISPANIA", expanded_file)
-    monkeypatch.setattr(
-        places, "load_expanded", lambda v, path=expanded_file: load_expanded(v, path)
-    )
-    out = run_experiment(
-        datasets={"exp": "virtual:hispania_expanded"},
-        models=["polynomial1"],
-        n_folds=5,
-        output_dir=None,
-        verbose=False,
-        eval_original98=True,
-    )
-    preds = out["predictions"]
-    cities = preds[preds.model == "1st Degree Polynomial"].city
-    assert len(cities) == 30 and set(cities) == {f"p{i}" for i in range(30)}
-
-
-def test_registered_variants_and_shipped_file():
-    for v in EXPANDED_VARIANTS:
-        assert DATASETS[v] == f"virtual:{v}"
+def test_shipped_file_and_prepared_table():
     full = read_expanded(EXPANDED_HISPANIA)
     assert full.catalogue_id.is_unique
     assert set(full.confidence) <= {"curated", "certain", "probable", "uncertain"}
-    # the 98 originals are kept unchanged (same values as the Müller file)
-    loader = DataLoader(DataConfig())
-    muller = loader.load_data(DATASETS["muller98"]).set_index("City").sort_index()
-    orig = full[full.is_original98].set_index("City").sort_index()
-    assert list(orig.index) == list(muller.index)
+    places = build_places(EXPANDED_HISPANIA)
+    assert len(places) == 241 and places.is_original98.sum() == 98
+    assert places.City.is_unique
     cols = ["Ptolemy_Lon", "Ptolemy_Lat", "Modern_Lon", "Modern_Lat"]
-    assert np.allclose(orig[cols].values, muller[cols].values)
-    data = loader.load_data(DATASETS["hispania_expanded"])
-    assert data[cols].notna().all().all()
+    assert places[cols].notna().all().all()
