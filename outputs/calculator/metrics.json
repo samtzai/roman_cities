@@ -1,0 +1,31 @@
+{
+  "methods": {
+    "baseline": {
+      "map_max_dev_km": 0.0,
+      "radius_90_max_dev_km": 0.0,
+      "radius_90_places_dev_above_0.01_km": 0,
+      "level_mismatch": 0
+    },
+    "reference": {
+      "map_max_dev_km": 0.0,
+      "radius_90_max_dev_km": 12.827070929124162,
+      "radius_90_places_dev_above_0.01_km": 2,
+      "level_mismatch": 1,
+      "prior_raster_vs_full_mean_km": 0.9157924415786604,
+      "prior_raster_vs_full_max_km": 39.258848812550696,
+      "prior_full_in_sample_mae_km": 69.51213689058174,
+      "prior_raster_in_sample_mae_km": 69.50074151037474
+    },
+    "best": {
+      "map_max_dev_km": 0.0,
+      "radius_90_max_dev_km": 11.158612966383487,
+      "radius_90_places_dev_above_0.01_km": 2,
+      "level_mismatch": 1,
+      "prior_raster_vs_full_mean_km": 0.5888342280545747,
+      "prior_raster_vs_full_max_km": 18.98752626266562,
+      "prior_full_in_sample_mae_km": 63.65337142659835,
+      "prior_raster_in_sample_mae_km": 63.74824501455663
+    }
+  },
+  "province_rule_loo_accuracy": 0.9294605809128631
+}
