@@ -41,6 +41,13 @@ class DataLoader:
             FileNotFoundError: If file doesn't exist
             ValueError: If required columns are missing
         """
+        if file_path.startswith("virtual:"):
+            from .editions import load_virtual
+
+            df = load_virtual(file_path, self.config)
+            self._validate_columns(df, file_path)
+            return df
+
         if not os.path.exists(file_path):
             raise FileNotFoundError(f"Data file not found: {file_path}")
         
@@ -50,7 +57,9 @@ class DataLoader:
             raise ValueError(f"Error reading Excel file {file_path}: {e}")
         
         self._validate_columns(df, file_path)
-        return df
+        from .editions import normalize_city_names
+
+        return normalize_city_names(df, self.config.city_col)
     
     def add_fold_column(self, df: pd.DataFrame, fold_column: str = "Fold") -> pd.DataFrame:
         """
