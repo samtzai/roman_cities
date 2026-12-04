@@ -55,6 +55,11 @@ HBAYES_MODELS = {
     "hbayes_global": ("Hierarchical Bayes (global affine)", {"pool": False, "heavy": True}),
     "hbayes_gauss": ("Hierarchical Bayes (no heavy tail)", {"pool": True, "heavy": False}),
 }
+# Per-province affine maps (src/province_linear.py): alias -> (model name, kwargs).
+PROVINCE_MODELS = {
+    "province": ("Per-province linear", {"alpha": 0.0}),
+    "province_pooled": ("Per-province linear (pooled)", {"alpha": 20.0}),
+}
 CRED_COLS = ["cr80_km", "cr90_km", "sxx", "syy", "sxy"]
 
 
@@ -64,6 +69,13 @@ class HBayesSpec:
     def __init__(self, name, num_warmup=500, num_samples=500, seed=0, **kwargs):
         self.name, self.kwargs = name, kwargs
         self.num_warmup, self.num_samples, self.seed = num_warmup, num_samples, seed
+
+
+class ProvinceSpec:
+    """Marker for a per-province linear model in the experiment grid."""
+
+    def __init__(self, name, **kwargs):
+        self.name, self.kwargs = name, kwargs
 
 
 def haversine_km(lat1, lon1, lat2, lon2) -> np.ndarray:
@@ -136,6 +148,12 @@ def _fit_predict(factory: ModelFactory, model_cfg, train_df, test_df, cols) -> t
             tr.pred_lon.values,
             {"hbayes": extra},
         )
+    if isinstance(model_cfg, ProvinceSpec):
+        from .province_linear import ProvinceLinear
+
+        pl = ProvinceLinear(cols=cols, **model_cfg.kwargs).fit(train_df)
+        te, tr = pl.predict(test_df), pl.predict(train_df)
+        return te[:, 0], te[:, 1], tr[:, 0], tr[:, 1], None
     if model_cfg is None:  # Original coordinates
         return x_test[:, 0], x_test[:, 1], x_train[:, 0], x_train[:, 1], None
     with contextlib.redirect_stdout(io.StringIO()):  # the fit_* functions are very chatty
@@ -223,6 +241,9 @@ def run_experiment(
         if alias in HBAYES_MODELS:
             name, kwargs = HBAYES_MODELS[alias]
             model_cfgs[name] = HBayesSpec(name, hb_samples, hb_samples, seed, **kwargs)
+        elif alias in PROVINCE_MODELS:
+            name, kwargs = PROVINCE_MODELS[alias]
+            model_cfgs[name] = ProvinceSpec(name, **kwargs)
         else:
             model_cfgs[MODEL_ALIASES[alias]] = config.models[MODEL_ALIASES[alias]]
     posts = ["none"] + [p for p in dict.fromkeys(post) if p != "none"]
@@ -395,7 +416,7 @@ def main(argv: Optional[List[str]] = None) -> None:
         "-m",
         "--models",
         nargs="+",
-        choices=list(MODEL_ALIASES) + list(HBAYES_MODELS),
+        choices=list(MODEL_ALIASES) + list(HBAYES_MODELS) + list(PROVINCE_MODELS),
         help="default: all except the hbayes* models (NUTS per fold, slower)",
     )
     parser.add_argument(
