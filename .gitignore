@@ -182,3 +182,6 @@ outs/
 
 # External geodata cache (python -m src.site_prior download)
 data/external/
+
+# Rendered figures (python -m src.figures); 1.5-2.5 MB each at 300 dpi, rebuilt from the cache
+figures/
