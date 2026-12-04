@@ -1,111 +1,89 @@
-# Running and comparing experiments
+# Experiments (DVC pipeline)
 
-There are two entry points; both read the same configuration (`src/config.py`).
+`params.yaml` is the only source of parameters; every stage is `python3 -m src.<module>`.
 
-| Goal | Command | Output |
-|------|---------|--------|
-| **Compare** models / datasets / settings quickly (no plots, no network) | `python -m src.experiments` | 3 CSV files in `outs/experiments/` |
-| Full **report** for one dataset (plots, maps, PDF) | `python -m src.cli -i data/<file>.xlsx -o outs/<name> --use-folds` | PDF + PNG + XLSX in `outs/<name>/` |
-| Full reports for the default datasets | `python run_analysis.py` (k-fold + confident learning) | `outs/<dataset>_kfold/` |
-
-## `python -m src.experiments`
-
-```bash
-python -m src.experiments --list                                   # datasets and model aliases
-python -m src.experiments                                          # muller98 + fused_mean98, all models
-python -m src.experiments -d madrid98 muller98 -m polynomial1 rf xgboost
-python -m src.experiments --repeats 5 --split spatial              # blocked (spatial) CV
-python -m src.experiments --repeats 5 --confident-learning         # filter outliers in train folds
-python -m src.experiments -m polynomial1 --repeats 5 --post coast prior   # geographic post-processing
-python -m src.experiments -d madrid98 greacus98 muller98 -m polynomial1   # + persistent-outlier report
-python -m src.experiments -d hispania_expanded --eval-original98 -m polynomial1  # train on 241, score the 98
+```
+download_geodata  prepare_data  make_splits  suspects
+                      |             |
+                      +----- cv (data x model x CV) + cv_raw
+                                 |
+                  aggregate -> confidence -> figures
+                                 |
+                              fit_final -> test_stage
 ```
 
-* **Datasets**: names from `DATASETS` in `src/config.py`, or paths to Excel files with the
-  columns `City, Ptolemy_Lat, Ptolemy_Lon, Modern_Lat, Modern_Lon`. City names are normalised
-  on load (whitespace, `ACCINIPO` -> `ACINIPPO`). Default: `muller98` (best single edition in
-  held-out tests) and `fused_mean98`, a virtual dataset with the per-city mean of the Madrid,
-  Graecus and Müller Ptolemaic coordinates (built by `src/editions.py`).
-* **Models**: aliases from `MODEL_ALIASES` (`polynomial1..3`, `spline`, `rf`, `xgboost`,
-  `neural_net`). The raw Ptolemaic coordinates (`Original`) and the linear baseline
-  (`1st Degree Polynomial`) are always included.
-* **Cross-validation**: `--folds` (default 5) x `--repeats` (default 1). Every city is a
-  held-out city exactly once per repeat; all metrics are computed on held-out cities only.
-  * `--split random`: shuffled k-fold.
-  * `--split spatial`: cities are grouped in geographic blocks (k-means on the modern
-    coordinates) and whole blocks are held out, which is a harsher and more honest estimate when
-    neighbouring cities share the same local distortion.
-* **Expanded dataset** (`hispania_expanded`, `hispania_expanded_certain`,
-  `hispania_expanded_xi`): the 98 cities plus other identified places of Ptolemy 2.4-2.6
-  (cities, river mouths, capes), see [data/SOURCES_expanded.md](../data/SOURCES_expanded.md).
-  `--eval-original98` keeps the folds of the whole dataset but scores only the original 98
-  cities, so the numbers are directly comparable with `muller98`.
-* **Confident learning** (`--confident-learning`) only filters the *training* folds; the
-  held-out fold is never filtered, so numbers stay comparable with and without it.
+## Design
 
-* **Post-processing** (`--post none coast prior`, `none` is always run as reference):
-  * `coast`: predictions in the sea are moved 5 km inside the nearest coastline.
-  * `prior`: land / terrain prior (`src/site_prior.py`). Each prediction becomes the posterior
-    mean over candidate sites within 75 km of a Gaussian error model (scale from the training
-    residuals), restricted to land and weighted by `(p_city / p_land)^lambda` of (elevation,
-    slope); `p_city` is estimated on the training cities only. `--prior-lambda` (default 0.5).
-  * Both need the cached land mask and DEM (Natural Earth 10m land + AWS Terrarium tiles,
-    ~57 MB, git-ignored): `python -m src.site_prior download` (`status` to check). Without
-    the cache the runner stops with a clear error; nothing is downloaded implicitly.
+| Factor | Levels |
+|---|---|
+| Training data | `d0_98` the 98 curated cities (Müller) - `d1_241` all 241 places (98 + 143 new, Xi) |
+| Model | `linear` one affine map - `province_pooled` one map per province, ridge-pooled to the global map (`alpha` 20) |
+| Post-processing | none - terrain prior (`src/site_prior.py`, fitted on the training places) |
+| Outer CV | `loo` leave-one-out (every place held out once; deterministic) - `spatial` 5-fold over 15 k-means blocks of the modern coordinates, 5 repeats |
 
-### Outputs (`--output`, default `outs/experiments/`)
+8 cells x 2 post-processings. Every cell is scored on the same held-out places; the headline set
+**E98** is the original 98 cities (comparable across training sets), `Enew` the new places.
+Metrics: MAE, median, p90, RMSE, R² of latitude, longitude and of the 2-D position (km), and the
+coverage of the per-city radii. Cells are compared with the baseline (linear, 98, no prior) by a
+paired Wilcoxon test per city (errors averaged over repeats), Holm-corrected within each CV, with
+a bootstrap 95 % CI of the difference.
 
-* `summary.csv` - one row per (dataset, model, post):
-  * `mae_km`, `median_km`, `p90_km`: haversine errors of the pooled out-of-fold predictions of
-    each repeat, averaged over repeats (`mae_km_std` = std over repeats);
-  * `r80_km` / `cov80`, `r90_km` / `cov90`: split-conformal radii for 80 / 90 % coverage
-    (calibrated on the other folds of the same repeat) and their empirical coverage;
-  * `wilcoxon_p`: paired Wilcoxon signed-rank test of per-city errors vs the linear baseline
-    without post-processing on the same dataset;
-  * RMSE / max error in km, MAE in degrees and R2 for lat/lon (fold means).
-* `results_folds.csv` - per-fold metrics for every (dataset, model, post, repeat, fold).
-* `predictions.csv` - every held-out prediction (city, true and predicted coordinates, error in km).
-* `outliers.csv` - written when two or more of `madrid98`, `greacus98`, `muller98` are run:
-  per-city error in each edition (linear baseline) with `category` = `all editions` (error
-  above the 90 % radius everywhere: wrong identification or an error in Ptolemy's source) or
-  `single edition: <name>` (likely a copying error in that edition).
+* `loo` is the interpolation test (a new city among known ones). `spatial` is the extrapolation
+  test (a region with no known city) and decides the automatic **best** (`selection`).
+* The **recommended** method is chosen by us (`recommended`): the simplest one whose gains hold.
+* Anything fitted inside a fold (the map, the inner out-of-fold errors behind the radii, the
+  terrain prior) uses only that fold's training places. The only randomness left is the shuffle
+  of the inner 5-fold (fixed seed) and the k-means blocks of the spatial CV.
 
-## Expanded dataset: first results
+## Final map and jackknife
 
-5 x 5-fold CV, linear baseline unless stated, MAE in km on held-out places
-(`/eval98`: trained on the expanded folds, scored on the original 98 cities only).
+Each leave-one-out fold stores the map it fitted (`cv/loo/<data>/<model>/maps.json`). For the
+recommended method:
 
-| Training data (rows) | scored on | random | random + prior | spatial | spatial + prior |
-|---|---|---|---|---|---|
-| `muller98` (98) | 98 | 69.1 | 66.7 | 70.8 | 68.9 |
-| `hispania_expanded` (241) | 98 originals | **67.2** | **65.1** | **69.3** | **67.6** |
-| `hispania_expanded_certain` (177) | 98 originals | 67.7 | 65.5 | 71.6 | 69.9 |
-| `hispania_expanded_xi` (241) | 98 originals (Xi coords) | 69.7 | - | 72.2 | - |
-| `hispania_expanded` (241) | all 241 | 72.3 | 70.9 | 75.4 | 74.2 |
-| `hispania_expanded_certain` (177) | all 177 | 71.9 | 70.9 | 77.3 | 76.3 |
+* the final map is the **mean** of these maps (`src/fit_final.py`, `outputs/final/model.json`);
+* the **jackknife spread** `(n-1)/n * sum (x_i - mean)^2` of the corrected position at the nodes
+  of Ptolemy's grid is drawn as ellipses in figure 2 (`src/jackknife.py`). For the 98-city
+  training set, only the 98 folds that hold out an original city are replicates (the other folds
+  fit the identical map).
 
-* Training on the expanded set improves the original 98 by ~2 km (random, Wilcoxon p < 0.001;
-  spatial p = 0.03) and adds up with the site prior.
-* Flexible models: with 241 places the cubic polynomial beats linear under random CV
-  (65.5 vs 72.3 km on all places, 62.9 vs 67.2 on the originals) but not under spatial CV
-  (84.4 vs 75.4), so the extra flexibility interpolates, it does not extrapolate.
-* New places are harder than the curated 98 (linear, random: new `certain` cities 78 km vs 67).
+The jackknife spread is **not** used for the per-city radii: the other leave-one-out maps have
+seen the city, so using them would leak. The radii come from a normalised split-conformal
+procedure on inner out-of-fold errors (`src/uncertainty.py`).
 
-## Edition disagreements
+## Per-city confidence
 
-`python -m src.editions [-o report.csv]` lists the cities whose Ptolemaic coordinates differ
-between the three editions and flags the edition that disagrees with the other two by more
-than 20' (`suspect_edition`).
+`src/uncertainty.py` gives each held-out place an 80 % and 90 % radius (larger where the
+manuscripts disagree, where the nearest training places fit badly, for new places and uncertain
+identifications) and a level (tertiles of the radius). `src/confidence.py` writes
+`reports/confidence/city_confidence.csv` (prediction, real site, error, radii, `inside_80`,
+`inside_90`, level, suspect flag), the coverage of every cell (`calibration.csv`), the reliability
+curve and `metrics.json` (coverage 80 / 90 %, Spearman radius vs error, error per level).
 
-### Adding a model or a dataset
+## Suspect places
 
-* Dataset: add one line to `DATASETS` in `src/config.py` (`EXPERIMENT_DATASETS` sets the
-  runner defaults).
-* Model: add its `ModelConfig` in `AnalysisConfig.__post_init__`, a branch in
-  `ModelFactory.create_model` and an alias in `MODEL_ALIASES`. It is then available in both entry points.
+`suspects` lists places whose mean out-of-fold error with the global linear map has a robust
+z-score (median / MAD) above 3: possible copying errors in the manuscripts or wrong
+identifications (e.g. Turmogum, 315 km; ARUNDA, TUDAE, SEGOVIA among the originals). It is a
+review list for a human; no experiment trains on cleaned data.
 
-## Tests
+## Tried and dropped
 
-```bash
-make test        # or: python -m pytest
-```
+On the way to this pipeline (see the `clean/dev` history) we evaluated: confident-learning style
+cleaning inside each training set (robust z of out-of-fold errors, dropping or Huber
+down-weighting, other thresholds, cleanlab) - gains between -4 and +3 km, significant only in one
+or two of 56 comparisons, so no robust gain; maps without pooling (they overfit under spatial
+CV: +10 to +15 km); the all-Xi edition as input; random repeated 5-fold CV (replaced by
+leave-one-out); the hierarchical Bayesian model (`feat/hierarchical-bayes`: best on random CV, worse
+on spatial). Polynomials, random forests and neural networks of the original paper overfit under
+spatial CV and are not part of this pipeline (branch `feat/clear-figures`).
+
+## Outputs
+
+| Path | Content |
+|---|---|
+| `outputs/cv/<split>/<data>/<model>/` | `predictions.csv`, `maps.json`, `metrics.json` |
+| `outputs/reports/` | `summary.csv`, `paired_tests.csv`, `best.json`, `results_E98.md`, `metrics.json`, `error_cdf.csv`, `suspect_places.csv`, `confidence/` |
+| `outputs/figures/` | the four figures (PNG + PDF) |
+| `outputs/final/` | `model.json` (for `src/inference.py`), `metrics.json`, `predictions.csv` (in-sample) |
+
+Git versions `dvc.lock` and the small metrics / plot files; cached outputs are ignored.
