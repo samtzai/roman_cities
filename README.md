@@ -189,6 +189,10 @@ python -m src.editions     # where the Madrid / Graecus / Müller editions disag
 python -m src.experiments -d muller98 hispania_expanded --repeats 5
 python -m src.experiments -d hispania_expanded --eval-original98 --repeats 5 --split spatial
 make test
+# one linear map per Ptolemaic province (plain and pooled towards the global map)
+python -m src.experiments -d hispania_expanded -m province province_pooled --post prior --repeats 5
+# plain-language figures (docs/FIGURES.md)
+python -m src.figures --bench outs/bench -o figures   # predictions in outs/bench/{random,spatial}
 ```
 
 See [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) for all options and outputs, and
