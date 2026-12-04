@@ -92,3 +92,37 @@ def test_run_experiment_smoke(cities, tmp_path):
     # 3 models x 2 repeats x 4 folds, and every city predicted once per model and repeat
     assert len(res["folds"]) == 3 * 2 * 4
     assert len(res["predictions"]) == 3 * 2 * len(cities)
+
+
+def test_run_experiment_with_post_processing(geo, tmp_path):
+    rng = np.random.default_rng(3)
+    n = 40
+    lat, lon = rng.uniform(38.3, 41.7, n), rng.uniform(-5.7, -2.3, n)
+    df = pd.DataFrame(
+        {
+            "City": [f"c{i}" for i in range(n)],
+            "Ptolemy_Lat": lat + 0.5 + rng.normal(0, 0.2, n),
+            "Ptolemy_Lon": lon + 11.5 + rng.normal(0, 0.2, n),
+            "Modern_Lat": lat,
+            "Modern_Lon": lon,
+        }
+    )
+    path = tmp_path / "toy.xlsx"
+    df.to_excel(path, index=False)
+    res = run_experiment(
+        {"toy": str(path)},
+        models=["polynomial1"],
+        n_folds=4,
+        n_repeats=1,
+        post=["coast", "prior"],
+        geo=geo,
+        output_dir=None,
+        verbose=False,
+    )
+    s = res["summary"].set_index(["model", "post"])
+    assert {("1st Degree Polynomial", p) for p in ("none", "coast", "prior")} <= set(s.index)
+    assert (ORIGINAL, "prior") not in s.index  # raw coordinates are never post-processed
+    for col in ("p90_km", "r80_km", "cov80", "r90_km", "cov90", "wilcoxon_p"):
+        assert col in s.columns
+    assert np.isnan(s.loc[("1st Degree Polynomial", "none"), "wilcoxon_p"])
+    assert 0 <= s.loc[("1st Degree Polynomial", "prior"), "wilcoxon_p"] <= 1
