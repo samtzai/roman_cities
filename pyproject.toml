@@ -50,7 +50,6 @@ select = [
 ]
 ignore = [
     "C901",  # Too complex
-    "PD901", # Avoid using df for DataFrames
 ]
 
 [tool.pytest.ini_options]

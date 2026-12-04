@@ -14,16 +14,17 @@ The file keeps every row with its metadata (``place_type``, ``confidence``, ``is
 Islands (Baliares, Pityusae) and new rows duplicating an original city are always excluded.
 """
 
-import os
+from pathlib import Path
 
 import pandas as pd
 
-from .config import EXPANDED_HISPANIA, EXPANDED_VARIANTS
+EXPANDED_HISPANIA = "data/roman_places_hispania_expanded.xlsx"
+EXPANDED_VARIANTS = ("hispania_expanded", "hispania_expanded_certain", "hispania_expanded_xi")
 
 
 def read_expanded(path: str = EXPANDED_HISPANIA) -> pd.DataFrame:
     """All rows of the expanded file (no filtering)."""
-    if not os.path.exists(path):
+    if not Path(path).exists():
         raise FileNotFoundError(
             f"{path} not found (build it with `python scripts/build_expanded_hispania.py`)"
         )
