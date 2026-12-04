@@ -179,3 +179,6 @@ uv.lock
 *.pkl
 
 outs/
+
+# External geodata cache (python -m src.site_prior download)
+data/external/
