@@ -1,0 +1,4777 @@
+schema: '2.0'
+stages:
+  download_geodata:
+    cmd: python3 -m src.site_prior download --cache-dir data/geodata
+    deps:
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    outs:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+  prepare_data:
+    cmd: python3 -m src.prepare_data --output-dir outputs/data
+    deps:
+    - path: data/roman_places_hispania_expanded.xlsx
+      hash: md5
+      md5: e303dedafd222fccce945a6c8a00e7e4
+      size: 37546
+    - path: src/places.py
+      hash: md5
+      md5: 5816c27018653c493ffb897f9511396a
+      size: 2382
+    - path: src/prepare_data.py
+      hash: md5
+      md5: 145084a56cb94b3260c33fab84f5ccc6
+      size: 2660
+    params:
+      params.yaml:
+        dataset:
+          path: data/roman_places_hispania_expanded.xlsx
+          variant: hispania_expanded
+    outs:
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+  make_splits:
+    cmd: python3 -m src.splits --data outputs/data/places.csv --output-dir 
+      outputs/splits
+    deps:
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: src/splits.py
+      hash: md5
+      md5: ed2b24167fab51e5f101df2c3f25ece4
+      size: 3583
+    params:
+      params.yaml:
+        cv.n_folds: 5
+        cv.n_repeats: 5
+        cv.spatial_blocks: 15
+        random_seed: 42
+    outs:
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+  suspects:
+    cmd: python3 -m src.suspects --data outputs/data/places.csv --output 
+      outputs/reports/suspect_places.csv
+    deps:
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/suspects.py
+      hash: md5
+      md5: 77b1da700a44bfed6617bb5e36ff9dc0
+      size: 2611
+    params:
+      params.yaml:
+        models.linear:
+          kind: linear
+        random_seed: 42
+        suspects:
+          model: linear
+          tau: 3.0
+          inner_folds: 5
+          repeats: 5
+    outs:
+    - path: outputs/reports/suspect_places.csv
+      hash: md5
+      md5: b5d9e8be14473937557b151bd04b35de
+      size: 22462
+  cv_raw@random:
+    cmd: python3 -m src.run_cv --raw --split random --data 
+      outputs/data/places.csv --splits outputs/splits/splits.json --output-dir 
+      outputs/cv/random/raw
+    deps:
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    params:
+      params.yaml:
+        random_seed: 42
+    outs:
+    - path: outputs/cv/random/raw/metrics.json
+      hash: md5
+      md5: b0eee2d31c64fda8b8cb8877b994a965
+      size: 1352
+    - path: outputs/cv/random/raw/predictions.csv
+      hash: md5
+      md5: 3a9028edb569ad1a48655c6c00ca4086
+      size: 166087
+  cv_raw@spatial:
+    cmd: python3 -m src.run_cv --raw --split spatial --data 
+      outputs/data/places.csv --splits outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/raw
+    deps:
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    params:
+      params.yaml:
+        random_seed: 42
+    outs:
+    - path: outputs/cv/spatial/raw/metrics.json
+      hash: md5
+      md5: 732047a7ef65ba34839d50e408d965ad
+      size: 1351
+    - path: outputs/cv/spatial/raw/predictions.csv
+      hash: md5
+      md5: 82719fb8b7880ad6cc19edbe0e80fb4c
+      size: 167292
+  cv@d0_98-linear-none-random:
+    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model linear 
+      --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d0_98/linear/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d0_98/linear/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/random/d0_98/linear/none/metrics.json
+      hash: md5
+      md5: c6f337b267d1c8f33bc1f17e5ac792ed
+      size: 4268
+    - path: outputs/cv/random/d0_98/linear/none/predictions.csv
+      hash: md5
+      md5: 0490bf56fc3bd03a9219cf0b08dde186
+      size: 708581
+  cv@d0_98-linear-none-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model linear
+      --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d0_98/linear/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d0_98/linear/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/spatial/d0_98/linear/none/metrics.json
+      hash: md5
+      md5: 09d026b690c0e5d64c24e9edcdbbf71d
+      size: 4260
+    - path: outputs/cv/spatial/d0_98/linear/none/predictions.csv
+      hash: md5
+      md5: 8934401a301693f7fa71b13e486c4723
+      size: 711298
+  cv@d0_98-linear-robust_z-random:
+    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model linear 
+      --cleaning robust_z --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d0_98/linear/robust_z
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d0_98/linear/robust_z/cleaning_log.csv
+      hash: md5
+      md5: 87f3e1feae33054f4c80661650871ca7
+      size: 4742
+    - path: outputs/cv/random/d0_98/linear/robust_z/metrics.json
+      hash: md5
+      md5: 5f29483a81f0ed7261d4796369e63efc
+      size: 4305
+    - path: outputs/cv/random/d0_98/linear/robust_z/predictions.csv
+      hash: md5
+      md5: ec7cd1fee89d9956b2b00c58ef4bf5f5
+      size: 718260
+  cv@d0_98-linear-robust_z-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model linear
+      --cleaning robust_z --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d0_98/linear/robust_z
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d0_98/linear/robust_z/cleaning_log.csv
+      hash: md5
+      md5: 8542cfb5ebffd901a83feec817b3ece0
+      size: 4317
+    - path: outputs/cv/spatial/d0_98/linear/robust_z/metrics.json
+      hash: md5
+      md5: a3d42859272dc8724bc1e1ef32384f13
+      size: 4305
+    - path: outputs/cv/spatial/d0_98/linear/robust_z/predictions.csv
+      hash: md5
+      md5: 11ede89cbaf133cb983db0c57fabf169
+      size: 721079
+  cv@d0_98-province-none-random:
+    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model 
+      province --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d0_98/province/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province:
+          kind: province_linear
+          alpha: 0.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d0_98/province/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/random/d0_98/province/none/metrics.json
+      hash: md5
+      md5: 167ca9ca467850682098959fefeb626f
+      size: 4265
+    - path: outputs/cv/random/d0_98/province/none/predictions.csv
+      hash: md5
+      md5: 0cf76a99936833048161dd311aac15ac
+      size: 712707
+  cv@d0_98-province-none-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model 
+      province --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d0_98/province/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province:
+          kind: province_linear
+          alpha: 0.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d0_98/province/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/spatial/d0_98/province/none/metrics.json
+      hash: md5
+      md5: e0bd94dd0ab576c97ad77342f0bffb30
+      size: 4269
+    - path: outputs/cv/spatial/d0_98/province/none/predictions.csv
+      hash: md5
+      md5: 2ead3aa65f26be5a19c77e6ae3c56003
+      size: 716248
+  cv@d0_98-province-robust_z-random:
+    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model 
+      province --cleaning robust_z --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d0_98/province/robust_z
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province:
+          kind: province_linear
+          alpha: 0.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d0_98/province/robust_z/cleaning_log.csv
+      hash: md5
+      md5: 7dadb02be00a8219df26dc26fbc58e00
+      size: 7880
+    - path: outputs/cv/random/d0_98/province/robust_z/metrics.json
+      hash: md5
+      md5: fb6611d251f1f20a9e7fd1b2901ae1fc
+      size: 4307
+    - path: outputs/cv/random/d0_98/province/robust_z/predictions.csv
+      hash: md5
+      md5: 296e67fff87ca0309f21b477f4a69554
+      size: 722446
+  cv@d0_98-province-robust_z-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model 
+      province --cleaning robust_z --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d0_98/province/robust_z
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province:
+          kind: province_linear
+          alpha: 0.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d0_98/province/robust_z/cleaning_log.csv
+      hash: md5
+      md5: fa2000195ffbe271c33505caffa2abea
+      size: 7372
+    - path: outputs/cv/spatial/d0_98/province/robust_z/metrics.json
+      hash: md5
+      md5: b7e79b5bb8b4b04a81231ba10d39049c
+      size: 4304
+    - path: outputs/cv/spatial/d0_98/province/robust_z/predictions.csv
+      hash: md5
+      md5: ce9af4272baaa1fa4c514d359fea7fe5
+      size: 725793
+  cv@d0_98-province_pooled-none-random:
+    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model 
+      province_pooled --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d0_98/province_pooled/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d0_98/province_pooled/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/random/d0_98/province_pooled/none/metrics.json
+      hash: md5
+      md5: 9d6b6693e4c6ed5d32f724fec59bf357
+      size: 4268
+    - path: outputs/cv/random/d0_98/province_pooled/none/predictions.csv
+      hash: md5
+      md5: eab2e6b7a293ab11d7fcde537a77a5db
+      size: 729059
+  cv@d0_98-province_pooled-none-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model 
+      province_pooled --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d0_98/province_pooled/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d0_98/province_pooled/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/spatial/d0_98/province_pooled/none/metrics.json
+      hash: md5
+      md5: 3b4fb3bd6e1452d51c2f7c1181918a1b
+      size: 4277
+    - path: outputs/cv/spatial/d0_98/province_pooled/none/predictions.csv
+      hash: md5
+      md5: 7a662182dd15918633cf3679e9a09e85
+      size: 732539
+  cv@d0_98-province_pooled-robust_z-random:
+    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model 
+      province_pooled --cleaning robust_z --data outputs/data/places.csv 
+      --splits outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d0_98/province_pooled/robust_z
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d0_98/province_pooled/robust_z/cleaning_log.csv
+      hash: md5
+      md5: 6743e9d2bcdac70caa2bfef8688e14c7
+      size: 7453
+    - path: outputs/cv/random/d0_98/province_pooled/robust_z/metrics.json
+      hash: md5
+      md5: a7cbf1bee595f83561aba44fe8acf2ca
+      size: 4292
+    - path: outputs/cv/random/d0_98/province_pooled/robust_z/predictions.csv
+      hash: md5
+      md5: 76425afde0f3301038060eece86745c1
+      size: 738903
+  cv@d0_98-province_pooled-robust_z-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model 
+      province_pooled --cleaning robust_z --data outputs/data/places.csv 
+      --splits outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d0_98/province_pooled/robust_z
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d0_98/province_pooled/robust_z/cleaning_log.csv
+      hash: md5
+      md5: df8c34c4921c98beb90b420fdc7f7294
+      size: 7247
+    - path: outputs/cv/spatial/d0_98/province_pooled/robust_z/metrics.json
+      hash: md5
+      md5: 20412e21448127f2c231c99f1041a2e9
+      size: 4310
+    - path: outputs/cv/spatial/d0_98/province_pooled/robust_z/predictions.csv
+      hash: md5
+      md5: fa7ef2db29ea01fb562f5a672855c8fd
+      size: 742295
+  cv@d1_241-linear-none-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear
+      --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241/linear/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d1_241/linear/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/random/d1_241/linear/none/metrics.json
+      hash: md5
+      md5: fe21a839a09826eacb82b7deff8f45d6
+      size: 4261
+    - path: outputs/cv/random/d1_241/linear/none/predictions.csv
+      hash: md5
+      md5: 108a3d14fba00c02bbc942c13303caab
+      size: 718217
+  cv@d1_241-linear-none-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
+      linear --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241/linear/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d1_241/linear/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/spatial/d1_241/linear/none/metrics.json
+      hash: md5
+      md5: 120280a2061615d1edf9c95f21252e9d
+      size: 4280
+    - path: outputs/cv/spatial/d1_241/linear/none/predictions.csv
+      hash: md5
+      md5: 243d7e98cfc6ebae864204083b41f8b1
+      size: 721366
+  cv@d1_241-linear-robust_z-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear
+      --cleaning robust_z --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241/linear/robust_z
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d1_241/linear/robust_z/cleaning_log.csv
+      hash: md5
+      md5: 9affdf2ad24ee89d2e175ed2cc2bbfb1
+      size: 15846
+    - path: outputs/cv/random/d1_241/linear/robust_z/metrics.json
+      hash: md5
+      md5: db123d2cc70dcae84f2c1a1c2e637266
+      size: 4292
+    - path: outputs/cv/random/d1_241/linear/robust_z/predictions.csv
+      hash: md5
+      md5: dab51766ffb93c902e3c2a31b4b34ca2
+      size: 728520
+  cv@d1_241-linear-robust_z-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
+      linear --cleaning robust_z --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241/linear/robust_z
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d1_241/linear/robust_z/cleaning_log.csv
+      hash: md5
+      md5: 6b00f401316d4871685b5bf91b97264a
+      size: 15672
+    - path: outputs/cv/spatial/d1_241/linear/robust_z/metrics.json
+      hash: md5
+      md5: 8bb556179e859d4eeeef69dd235a7ae2
+      size: 4310
+    - path: outputs/cv/spatial/d1_241/linear/robust_z/predictions.csv
+      hash: md5
+      md5: 8031acbd264173cec9fb6da6e6a27ffa
+      size: 732078
+  cv@d1_241-province-none-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
+      province --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241/province/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province:
+          kind: province_linear
+          alpha: 0.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d1_241/province/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/random/d1_241/province/none/metrics.json
+      hash: md5
+      md5: ee53f5eab978ff08c91f48ab12e7f4d2
+      size: 4270
+    - path: outputs/cv/random/d1_241/province/none/predictions.csv
+      hash: md5
+      md5: c42d8125e5b07d028ae81ad4a999d9d0
+      size: 723483
+  cv@d1_241-province-none-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
+      province --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241/province/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province:
+          kind: province_linear
+          alpha: 0.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d1_241/province/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/spatial/d1_241/province/none/metrics.json
+      hash: md5
+      md5: a679e8888067a34a811ed3ce30c66015
+      size: 4274
+    - path: outputs/cv/spatial/d1_241/province/none/predictions.csv
+      hash: md5
+      md5: 8bdc41446c73dcbbecb48f3b2a477896
+      size: 726067
+  cv@d1_241-province-robust_z-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
+      province --cleaning robust_z --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241/province/robust_z
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province:
+          kind: province_linear
+          alpha: 0.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d1_241/province/robust_z/cleaning_log.csv
+      hash: md5
+      md5: 2386be4f1624ed71a26c0f7673610e41
+      size: 15985
+    - path: outputs/cv/random/d1_241/province/robust_z/metrics.json
+      hash: md5
+      md5: c19fe7aff8fe8d7c232edc10db79af91
+      size: 4304
+    - path: outputs/cv/random/d1_241/province/robust_z/predictions.csv
+      hash: md5
+      md5: db84de1605dca417ea407ecc44f072fa
+      size: 733724
+  cv@d1_241-province-robust_z-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
+      province --cleaning robust_z --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241/province/robust_z
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province:
+          kind: province_linear
+          alpha: 0.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d1_241/province/robust_z/cleaning_log.csv
+      hash: md5
+      md5: 4a2c2d9aedffbc72067a26a4da2efda7
+      size: 16239
+    - path: outputs/cv/spatial/d1_241/province/robust_z/metrics.json
+      hash: md5
+      md5: e238f704c1997c973cfaa41eb8658ac5
+      size: 4300
+    - path: outputs/cv/spatial/d1_241/province/robust_z/predictions.csv
+      hash: md5
+      md5: feacbd8fc076891494c98f5f09a1d9fa
+      size: 737160
+  cv@d1_241-province_pooled-none-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
+      province_pooled --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241/province_pooled/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d1_241/province_pooled/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/random/d1_241/province_pooled/none/metrics.json
+      hash: md5
+      md5: b151577e167480b425bdfec9f824ed3c
+      size: 4278
+    - path: outputs/cv/random/d1_241/province_pooled/none/predictions.csv
+      hash: md5
+      md5: 8576a084587515741cb0993b708a37a6
+      size: 739744
+  cv@d1_241-province_pooled-none-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
+      province_pooled --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241/province_pooled/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d1_241/province_pooled/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/spatial/d1_241/province_pooled/none/metrics.json
+      hash: md5
+      md5: fcc70bb01a5af0bec49016a06bf1187c
+      size: 4289
+    - path: outputs/cv/spatial/d1_241/province_pooled/none/predictions.csv
+      hash: md5
+      md5: edf10ff2f1589cfafa3e7e87f8f7b235
+      size: 743469
+  cv@d1_241-province_pooled-robust_z-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
+      province_pooled --cleaning robust_z --data outputs/data/places.csv 
+      --splits outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241/province_pooled/robust_z
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d1_241/province_pooled/robust_z/cleaning_log.csv
+      hash: md5
+      md5: b2d7039f72cdfa6e1b663446aa6fec58
+      size: 15407
+    - path: outputs/cv/random/d1_241/province_pooled/robust_z/metrics.json
+      hash: md5
+      md5: 889bd2a5b754f3b6b83ba59394bf28d8
+      size: 4321
+    - path: outputs/cv/random/d1_241/province_pooled/robust_z/predictions.csv
+      hash: md5
+      md5: c0e1aa5d8bcdcf63ba2c15664a642d66
+      size: 750410
+  cv@d1_241-province_pooled-robust_z-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
+      province_pooled --cleaning robust_z --data outputs/data/places.csv 
+      --splits outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241/province_pooled/robust_z
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d1_241/province_pooled/robust_z/cleaning_log.csv
+      hash: md5
+      md5: d268a0f482e62186ee6b2e44acd3f015
+      size: 15344
+    - path: outputs/cv/spatial/d1_241/province_pooled/robust_z/metrics.json
+      hash: md5
+      md5: 58b889744c2be38a0507792e453f27e0
+      size: 4306
+    - path: outputs/cv/spatial/d1_241/province_pooled/robust_z/predictions.csv
+      hash: md5
+      md5: 08edf998a97c70da1b732922958ef8f5
+      size: 754388
+  cv_ablation_cleaning@d1_241-linear-robust_z_t25-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear
+      --cleaning robust_z_t25 --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241/linear/robust_z_t25
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z_t25:
+          method: robust_z
+          tau: 2.5
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d1_241/linear/robust_z_t25/cleaning_log.csv
+      hash: md5
+      md5: 42aa19600a81242b7dff21abe426e336
+      size: 22289
+    - path: outputs/cv/random/d1_241/linear/robust_z_t25/metrics.json
+      hash: md5
+      md5: de82e101a59df2e768eec0619dd67aed
+      size: 4295
+    - path: outputs/cv/random/d1_241/linear/robust_z_t25/predictions.csv
+      hash: md5
+      md5: e144668318b3af9545ed2f3d7e51afc3
+      size: 739343
+  cv_ablation_cleaning@d1_241-linear-robust_z_t25-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
+      linear --cleaning robust_z_t25 --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241/linear/robust_z_t25
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z_t25:
+          method: robust_z
+          tau: 2.5
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d1_241/linear/robust_z_t25/cleaning_log.csv
+      hash: md5
+      md5: 31b1511e511ec2781d19864e66a72d3f
+      size: 23169
+    - path: outputs/cv/spatial/d1_241/linear/robust_z_t25/metrics.json
+      hash: md5
+      md5: 6c5594da9e3f632f79d0032a6e198a71
+      size: 4324
+    - path: outputs/cv/spatial/d1_241/linear/robust_z_t25/predictions.csv
+      hash: md5
+      md5: 4a3ba252c9c697acd09ff9c609368e6c
+      size: 743031
+  cv_ablation_cleaning@d1_241-linear-robust_z_t35-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear
+      --cleaning robust_z_t35 --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241/linear/robust_z_t35
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z_t35:
+          method: robust_z
+          tau: 3.5
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d1_241/linear/robust_z_t35/cleaning_log.csv
+      hash: md5
+      md5: 1f2ce95943391647bd0c1445982efc1f
+      size: 8685
+    - path: outputs/cv/random/d1_241/linear/robust_z_t35/metrics.json
+      hash: md5
+      md5: bdec1f52955c2d929b31c4805eeea1c3
+      size: 4299
+    - path: outputs/cv/random/d1_241/linear/robust_z_t35/predictions.csv
+      hash: md5
+      md5: 270865772f75646df628614ef16c0cd7
+      size: 737414
+  cv_ablation_cleaning@d1_241-linear-robust_z_t35-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
+      linear --cleaning robust_z_t35 --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241/linear/robust_z_t35
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z_t35:
+          method: robust_z
+          tau: 3.5
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d1_241/linear/robust_z_t35/cleaning_log.csv
+      hash: md5
+      md5: 6855e7ed5951a763ea3cadfccac7cfd4
+      size: 9104
+    - path: outputs/cv/spatial/d1_241/linear/robust_z_t35/metrics.json
+      hash: md5
+      md5: 1f16b327a06dfcf7bfece652bbadd57b
+      size: 4313
+    - path: outputs/cv/spatial/d1_241/linear/robust_z_t35/predictions.csv
+      hash: md5
+      md5: c0dc5b8157d04a8f2109fd1f1fd0eb5f
+      size: 740917
+  cv_ablation_cleaning@d1_241-linear-huber-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear
+      --cleaning huber --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241/linear/huber
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.huber:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: downweight
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d1_241/linear/huber/cleaning_log.csv
+      hash: md5
+      md5: c5a33409000239f8192af3fb882bc1db
+      size: 19190
+    - path: outputs/cv/random/d1_241/linear/huber/metrics.json
+      hash: md5
+      md5: fb37ac7a4324c471475aab422850eb0f
+      size: 4294
+    - path: outputs/cv/random/d1_241/linear/huber/predictions.csv
+      hash: md5
+      md5: 42a2c741df29eaab5dffab2bf8c85f6b
+      size: 721303
+  cv_ablation_cleaning@d1_241-linear-huber-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
+      linear --cleaning huber --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241/linear/huber
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.huber:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: downweight
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d1_241/linear/huber/cleaning_log.csv
+      hash: md5
+      md5: 7f6ea38f6bd2d8aec9b8d8e1ca067944
+      size: 18977
+    - path: outputs/cv/spatial/d1_241/linear/huber/metrics.json
+      hash: md5
+      md5: cc50294fb33985058dff4e0fd8c5e8ec
+      size: 4308
+    - path: outputs/cv/spatial/d1_241/linear/huber/predictions.csv
+      hash: md5
+      md5: 15236ba32376d77fbbc50abe439591a1
+      size: 724816
+  cv_ablation_cleaning@d1_241-linear-cleanlab-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear
+      --cleaning cleanlab --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241/linear/cleanlab
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.cleanlab:
+          method: cleanlab
+          inner_folds: 5
+          max_remove_frac: 0.1
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d1_241/linear/cleanlab/cleaning_log.csv
+      hash: md5
+      md5: 4912076b00a09f1854cfec74e96e0b1c
+      size: 33482
+    - path: outputs/cv/random/d1_241/linear/cleanlab/metrics.json
+      hash: md5
+      md5: d1c7472c46b651dd79aa6b6371a540de
+      size: 4298
+    - path: outputs/cv/random/d1_241/linear/cleanlab/predictions.csv
+      hash: md5
+      md5: 268012ba538d0a6dc21c0700597e97a5
+      size: 730195
+  cv_ablation_cleaning@d1_241-linear-cleanlab-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
+      linear --cleaning cleanlab --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241/linear/cleanlab
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.cleanlab:
+          method: cleanlab
+          inner_folds: 5
+          max_remove_frac: 0.1
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d1_241/linear/cleanlab/cleaning_log.csv
+      hash: md5
+      md5: 545be2a225057d830182801ee8f492d9
+      size: 34181
+    - path: outputs/cv/spatial/d1_241/linear/cleanlab/metrics.json
+      hash: md5
+      md5: 58b2ca155eb50f0bdbaf796f542c6c93
+      size: 4313
+    - path: outputs/cv/spatial/d1_241/linear/cleanlab/predictions.csv
+      hash: md5
+      md5: e69fea5388d1c2aeb7ec86dc51ac5a78
+      size: 733445
+  cv_ablation_cleaning@d1_241-province_pooled-robust_z_t25-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
+      province_pooled --cleaning robust_z_t25 --data outputs/data/places.csv 
+      --splits outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241/province_pooled/robust_z_t25
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z_t25:
+          method: robust_z
+          tau: 2.5
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: 
+        outputs/cv/random/d1_241/province_pooled/robust_z_t25/cleaning_log.csv
+      hash: md5
+      md5: 69f65555f6c54daa74727addbcd323b8
+      size: 22874
+    - path: outputs/cv/random/d1_241/province_pooled/robust_z_t25/metrics.json
+      hash: md5
+      md5: 0c4eedb52b080d8d75cb9c598b3a3ac7
+      size: 4318
+    - path: 
+        outputs/cv/random/d1_241/province_pooled/robust_z_t25/predictions.csv
+      hash: md5
+      md5: 93ce117792f7f0584102c24c3a770c74
+      size: 761397
+  cv_ablation_cleaning@d1_241-province_pooled-robust_z_t25-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
+      province_pooled --cleaning robust_z_t25 --data outputs/data/places.csv 
+      --splits outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241/province_pooled/robust_z_t25
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z_t25:
+          method: robust_z
+          tau: 2.5
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: 
+        outputs/cv/spatial/d1_241/province_pooled/robust_z_t25/cleaning_log.csv
+      hash: md5
+      md5: c80b2e54617ab99f24531abcf737ce76
+      size: 23468
+    - path: outputs/cv/spatial/d1_241/province_pooled/robust_z_t25/metrics.json
+      hash: md5
+      md5: 1c0bc844fe3acad0fd0aa814916bd188
+      size: 4292
+    - path: 
+        outputs/cv/spatial/d1_241/province_pooled/robust_z_t25/predictions.csv
+      hash: md5
+      md5: 4de33b924b102659a349035af98236b0
+      size: 764988
+  cv_ablation_cleaning@d1_241-province_pooled-robust_z_t35-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
+      province_pooled --cleaning robust_z_t35 --data outputs/data/places.csv 
+      --splits outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241/province_pooled/robust_z_t35
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z_t35:
+          method: robust_z
+          tau: 3.5
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: 
+        outputs/cv/random/d1_241/province_pooled/robust_z_t35/cleaning_log.csv
+      hash: md5
+      md5: bf9471f0b053556f0e60d82526ee6f3e
+      size: 7523
+    - path: outputs/cv/random/d1_241/province_pooled/robust_z_t35/metrics.json
+      hash: md5
+      md5: 39eab8a3e3afb64527f95729bdaab5a8
+      size: 4325
+    - path: 
+        outputs/cv/random/d1_241/province_pooled/robust_z_t35/predictions.csv
+      hash: md5
+      md5: 7b470986c7c4df15c7ed652fb2ef1838
+      size: 758879
+  cv_ablation_cleaning@d1_241-province_pooled-robust_z_t35-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
+      province_pooled --cleaning robust_z_t35 --data outputs/data/places.csv 
+      --splits outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241/province_pooled/robust_z_t35
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.robust_z_t35:
+          method: robust_z
+          tau: 3.5
+          max_remove_frac: 0.1
+          action: drop
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: 
+        outputs/cv/spatial/d1_241/province_pooled/robust_z_t35/cleaning_log.csv
+      hash: md5
+      md5: 122c315f5f8e40154139758063b798ae
+      size: 8658
+    - path: outputs/cv/spatial/d1_241/province_pooled/robust_z_t35/metrics.json
+      hash: md5
+      md5: d0308156aa211f06fb2fb859924badba
+      size: 4313
+    - path: 
+        outputs/cv/spatial/d1_241/province_pooled/robust_z_t35/predictions.csv
+      hash: md5
+      md5: 35f31eb9075e497f2b9bc56cb3f6e56e
+      size: 763064
+  cv_ablation_cleaning@d1_241-province_pooled-huber-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
+      province_pooled --cleaning huber --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241/province_pooled/huber
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.huber:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: downweight
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d1_241/province_pooled/huber/cleaning_log.csv
+      hash: md5
+      md5: 2281bd59434a3ac7605c622e2d5cbacb
+      size: 18665
+    - path: outputs/cv/random/d1_241/province_pooled/huber/metrics.json
+      hash: md5
+      md5: 492fe922dea9f5d2aae8c6a48a7d1a91
+      size: 4311
+    - path: outputs/cv/random/d1_241/province_pooled/huber/predictions.csv
+      hash: md5
+      md5: 493080dcd3a4d6673ad07fd33a61a6d0
+      size: 742949
+  cv_ablation_cleaning@d1_241-province_pooled-huber-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
+      province_pooled --cleaning huber --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241/province_pooled/huber
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.huber:
+          method: robust_z
+          tau: 3.0
+          max_remove_frac: 0.1
+          action: downweight
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d1_241/province_pooled/huber/cleaning_log.csv
+      hash: md5
+      md5: c61f3c0ee110081150c796cb8254e085
+      size: 18542
+    - path: outputs/cv/spatial/d1_241/province_pooled/huber/metrics.json
+      hash: md5
+      md5: 2158f5a21e16d644b956c9e27c3b9036
+      size: 4303
+    - path: outputs/cv/spatial/d1_241/province_pooled/huber/predictions.csv
+      hash: md5
+      md5: 6d15fb9ae86bffda1ef88020e4a92e83
+      size: 746923
+  cv_ablation_cleaning@d1_241-province_pooled-cleanlab-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
+      province_pooled --cleaning cleanlab --data outputs/data/places.csv 
+      --splits outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241/province_pooled/cleanlab
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.cleanlab:
+          method: cleanlab
+          inner_folds: 5
+          max_remove_frac: 0.1
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d1_241/province_pooled/cleanlab/cleaning_log.csv
+      hash: md5
+      md5: a6680fbc74b9434827dcb9b5c867dc5f
+      size: 33488
+    - path: outputs/cv/random/d1_241/province_pooled/cleanlab/metrics.json
+      hash: md5
+      md5: af7cd7a76acc3bdd6f490ae0723d2a4b
+      size: 4307
+    - path: outputs/cv/random/d1_241/province_pooled/cleanlab/predictions.csv
+      hash: md5
+      md5: 2842babb92069fd0cee47804135c7e81
+      size: 751826
+  cv_ablation_cleaning@d1_241-province_pooled-cleanlab-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
+      province_pooled --cleaning cleanlab --data outputs/data/places.csv 
+      --splits outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241/province_pooled/cleanlab
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.cleanlab:
+          method: cleanlab
+          inner_folds: 5
+          max_remove_frac: 0.1
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+          edition: default
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d1_241/province_pooled/cleanlab/cleaning_log.csv
+      hash: md5
+      md5: c859a4d7ef713cf22d0b6ff39488aa87
+      size: 34194
+    - path: outputs/cv/spatial/d1_241/province_pooled/cleanlab/metrics.json
+      hash: md5
+      md5: 144cda1a5fac8bb02da7d6537ac2269b
+      size: 4319
+    - path: outputs/cv/spatial/d1_241/province_pooled/cleanlab/predictions.csv
+      hash: md5
+      md5: 1e74a5d25fe5bb31fc5ccc80a2553fbe
+      size: 755771
+  cv_ablation_edition@d1_241_xi-linear-none-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241_xi --model 
+      linear --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241_xi/linear/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241_xi:
+          subset: all
+          edition: xi
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d1_241_xi/linear/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/random/d1_241_xi/linear/none/metrics.json
+      hash: md5
+      md5: 25b7bd27f21bd28c55f023031888cb25
+      size: 4261
+    - path: outputs/cv/random/d1_241_xi/linear/none/predictions.csv
+      hash: md5
+      md5: e49d38280820f0df4377186d3e781e55
+      size: 725628
+  cv_ablation_edition@d1_241_xi-linear-none-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241_xi --model 
+      linear --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241_xi/linear/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241_xi:
+          subset: all
+          edition: xi
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d1_241_xi/linear/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/spatial/d1_241_xi/linear/none/metrics.json
+      hash: md5
+      md5: 65f733f8143534bd0eeb73862fac63a2
+      size: 4280
+    - path: outputs/cv/spatial/d1_241_xi/linear/none/predictions.csv
+      hash: md5
+      md5: 16961ff847615ec2270ab7d8aa548a16
+      size: 729291
+  cv_ablation_edition@d1_241_xi-province_pooled-none-random:
+    cmd: python3 -m src.run_cv --split random --train-data d1_241_xi --model 
+      province_pooled --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/random/d1_241_xi/province_pooled/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241_xi:
+          subset: all
+          edition: xi
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/random/d1_241_xi/province_pooled/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/random/d1_241_xi/province_pooled/none/metrics.json
+      hash: md5
+      md5: 15c80342ad019a1fd3ac19ddf4a1697e
+      size: 4281
+    - path: outputs/cv/random/d1_241_xi/province_pooled/none/predictions.csv
+      hash: md5
+      md5: 76b90dec46288242f37f6cf4968fdf43
+      size: 747339
+  cv_ablation_edition@d1_241_xi-province_pooled-none-spatial:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241_xi --model 
+      province_pooled --cleaning none --data outputs/data/places.csv --splits 
+      outputs/splits/splits.json --output-dir 
+      outputs/cv/spatial/d1_241_xi/province_pooled/none
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: 84094fe0a1024dc0c0bb07a90b1a81b5
+      size: 38428
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/run_cv.py
+      hash: md5
+      md5: a24a5640636e0419e4b8638dd6887fed
+      size: 9585
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning.none:
+          method: none
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241_xi:
+          subset: all
+          edition: xi
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv/spatial/d1_241_xi/province_pooled/none/cleaning_log.csv
+      hash: md5
+      md5: 68b329da9893e34099c7d8ad5cb9c940
+      size: 1
+    - path: outputs/cv/spatial/d1_241_xi/province_pooled/none/metrics.json
+      hash: md5
+      md5: 94725d56de3371078e4509b49f9de91f
+      size: 4294
+    - path: outputs/cv/spatial/d1_241_xi/province_pooled/none/predictions.csv
+      hash: md5
+      md5: 65414bf63691aaf5767d36e3a7c347bd
+      size: 750750
+  aggregate:
+    cmd: python3 -m src.aggregate --cv-dir outputs/cv --output-dir 
+      outputs/reports
+    deps:
+    - path: outputs/cv
+      hash: md5
+      md5: 7d55280601bec0b3f6074f6f9d0297f6.dir
+      size: 33352157
+      nfiles: 136
+    - path: src/aggregate.py
+      hash: md5
+      md5: 1d29017df893915cc36be92cea7d55c6
+      size: 10178
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    params:
+      params.yaml:
+        ablation_cleaning:
+          data:
+          - d1_241
+          model:
+          - linear
+          - province_pooled
+          cleaning:
+          - robust_z_t25
+          - robust_z_t35
+          - huber
+          - cleanlab
+          split:
+          - random
+          - spatial
+        ablation_edition:
+          data:
+          - d1_241_xi
+          model:
+          - linear
+          - province_pooled
+          cleaning:
+          - none
+          split:
+          - random
+          - spatial
+        experiments:
+          data:
+          - d0_98
+          - d1_241
+          model:
+          - linear
+          - province
+          - province_pooled
+          cleaning:
+          - none
+          - robust_z
+          split:
+          - random
+          - spatial
+        random_seed: 42
+        selection:
+          split: spatial
+          metric: mae_km
+        stats:
+          baseline:
+            data: d0_98
+            model: linear
+            cleaning: none
+            post: none
+          eval_set: E98
+          alpha: 0.05
+          bootstrap: 5000
+    outs:
+    - path: outputs/reports/best.json
+      hash: md5
+      md5: f7f98a1cac8edcc379bce4a83930f9d5
+      size: 438
+    - path: outputs/reports/cleaning_effect.csv
+      hash: md5
+      md5: f4b70e5f76b54fde4ce6bb32ab38a5d6
+      size: 9743
+    - path: outputs/reports/error_cdf.csv
+      hash: md5
+      md5: 1faa2f9b2876941c907e47791c904cf5
+      size: 43435
+    - path: outputs/reports/metrics.json
+      hash: md5
+      md5: c18cc3fe9b9d54f86960781231af6622
+      size: 841
+    - path: outputs/reports/paired_tests.csv
+      hash: md5
+      md5: 78a2f487ea9a0644688f9389774b9d2c
+      size: 16356
+    - path: outputs/reports/results_E98.md
+      hash: md5
+      md5: 85bd5e45593286b7262f25ac2ec0d6eb
+      size: 5646
+    - path: outputs/reports/summary.csv
+      hash: md5
+      md5: 8421cab157230b08e378895a91dea785
+      size: 93611
+  confidence:
+    cmd: python3 -m src.confidence --cv-dir outputs/cv --reports outputs/reports
+      --output-dir outputs/reports/confidence
+    deps:
+    - path: outputs/cv
+      hash: md5
+      md5: 7d55280601bec0b3f6074f6f9d0297f6.dir
+      size: 33352157
+      nfiles: 136
+    - path: outputs/reports/best.json
+      hash: md5
+      md5: f7f98a1cac8edcc379bce4a83930f9d5
+      size: 438
+    - path: outputs/reports/suspect_places.csv
+      hash: md5
+      md5: b5d9e8be14473937557b151bd04b35de
+      size: 22462
+    - path: src/aggregate.py
+      hash: md5
+      md5: 1d29017df893915cc36be92cea7d55c6
+      size: 10178
+    - path: src/confidence.py
+      hash: md5
+      md5: 3f1fb979bee0fe1ffde09ead2fa87455
+      size: 7226
+    params:
+      params.yaml:
+        figures.confidence_split: spatial
+        uncertainty.levels:
+        - 0.8
+        - 0.9
+    outs:
+    - path: outputs/reports/confidence/calibration.csv
+      hash: md5
+      md5: 5c52f7e21dbf7269fcf41796385f7427
+      size: 61607
+    - path: outputs/reports/confidence/calibration_groups.csv
+      hash: md5
+      md5: f0a5c46a1592716e0b136c424a3fbbcc
+      size: 4632
+    - path: outputs/reports/confidence/city_confidence.csv
+      hash: md5
+      md5: 8f683fbe081123cf289f9bd149dd8bdc
+      size: 48757
+    - path: outputs/reports/confidence/error_vs_radius.csv
+      hash: md5
+      md5: 7871d466832a8ae7a9f35c16c33d6c9e
+      size: 15692
+    - path: outputs/reports/confidence/metrics.json
+      hash: md5
+      md5: 9684434f1fb05528291d0eff9f12371f
+      size: 842
+    - path: outputs/reports/confidence/reliability.csv
+      hash: md5
+      md5: 18ac42c3888e7935c55f4d5dfb4e7e4f
+      size: 2941
+  figures:
+    cmd: python3 -m src.figures --data outputs/data/places.csv --cv-dir 
+      outputs/cv --reports outputs/reports --output-dir outputs/figures
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/cv
+      hash: md5
+      md5: 7d55280601bec0b3f6074f6f9d0297f6.dir
+      size: 33352157
+      nfiles: 136
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/reports/best.json
+      hash: md5
+      md5: f7f98a1cac8edcc379bce4a83930f9d5
+      size: 438
+    - path: outputs/reports/confidence/city_confidence.csv
+      hash: md5
+      md5: 8f683fbe081123cf289f9bd149dd8bdc
+      size: 48757
+    - path: outputs/reports/confidence/metrics.json
+      hash: md5
+      md5: 9684434f1fb05528291d0eff9f12371f
+      size: 842
+    - path: outputs/reports/confidence/reliability.csv
+      hash: md5
+      md5: 18ac42c3888e7935c55f4d5dfb4e7e4f
+      size: 2941
+    - path: outputs/reports/paired_tests.csv
+      hash: md5
+      md5: 78a2f487ea9a0644688f9389774b9d2c
+      size: 16356
+    - path: outputs/reports/summary.csv
+      hash: md5
+      md5: 8421cab157230b08e378895a91dea785
+      size: 93611
+    - path: src/figures
+      hash: md5
+      md5: 21411aa033228232666049c551928fdf.dir
+      size: 126556
+      nfiles: 12
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    params:
+      params.yaml:
+        figures:
+          per_province:
+            data: d1_241
+            model: province_pooled
+            cleaning: none
+          confidence_split: spatial
+        geodata.cache_dir: data/geodata
+    outs:
+    - path: outputs/figures
+      hash: md5
+      md5: 1b40ced0446eeba9c95422275c1fb2c5.dir
+      size: 18321033
+      nfiles: 15
+  fit_final:
+    cmd: python3 -m src.fit_final --data outputs/data/places.csv --reports 
+      outputs/reports --output-dir outputs/final
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: a4a0f42987152eb7845eb9b234a168dc
+      size: 32296
+    - path: outputs/reports/best.json
+      hash: md5
+      md5: f7f98a1cac8edcc379bce4a83930f9d5
+      size: 438
+    - path: outputs/reports/summary.csv
+      hash: md5
+      md5: 8421cab157230b08e378895a91dea785
+      size: 93611
+    - path: src/cleaning.py
+      hash: md5
+      md5: cb655cee052e37e6f747d97c7031e8a0
+      size: 5812
+    - path: src/fit_final.py
+      hash: md5
+      md5: a5b09235e83b95ebaaa9b9e7cdc67027
+      size: 4439
+    - path: src/inference.py
+      hash: md5
+      md5: 11d33cc9bdf00af56f586765a748f4ea
+      size: 3109
+    - path: src/model.py
+      hash: md5
+      md5: 1555109309ff76d272ad8b47b66f4006
+      size: 5310
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/uncertainty.py
+      hash: md5
+      md5: 79f980b101ead5ffb41a50bd9a4df62d
+      size: 8948
+    params:
+      params.yaml:
+        cleaning:
+          none:
+            method: none
+          robust_z:
+            method: robust_z
+            tau: 3.0
+            max_remove_frac: 0.1
+            action: drop
+          robust_z_t25:
+            method: robust_z
+            tau: 2.5
+            max_remove_frac: 0.1
+            action: drop
+          robust_z_t35:
+            method: robust_z
+            tau: 3.5
+            max_remove_frac: 0.1
+            action: drop
+          huber:
+            method: robust_z
+            tau: 3.0
+            max_remove_frac: 0.1
+            action: downweight
+          cleanlab:
+            method: cleanlab
+            inner_folds: 5
+            max_remove_frac: 0.1
+        cv.inner_folds: 5
+        data_variants:
+          d0_98:
+            subset: original
+            edition: default
+          d1_241:
+            subset: all
+            edition: default
+          d1_241_xi:
+            subset: all
+            edition: xi
+        geodata.cache_dir: data/geodata
+        models:
+          linear:
+            kind: linear
+          province:
+            kind: province_linear
+            alpha: 0.0
+            min_places: 6
+          province_pooled:
+            kind: province_linear
+            alpha: 20.0
+            min_places: 6
+        post.prior:
+          lam: 0.5
+          radius_km: 75.0
+          step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/final/metrics.json
+      hash: md5
+      md5: c71d9eb980a6f106ee225e1618b3c3a7
+      size: 528
+    - path: outputs/final/model.json
+      hash: md5
+      md5: 2bdfe18536c9673b2111b77bca0caf30
+      size: 16157
+    - path: outputs/final/predictions.csv
+      hash: md5
+      md5: c9ac9f09cdbfab817c4e7cd9025f1ad9
+      size: 40597
+  test_stage:
+    cmd: python3 -m pytest -q tests/test_pipeline_outputs.py
+    deps:
+    - path: outputs/figures
+      hash: md5
+      md5: 1b40ced0446eeba9c95422275c1fb2c5.dir
+      size: 18321033
+      nfiles: 15
+    - path: outputs/final/model.json
+      hash: md5
+      md5: 2bdfe18536c9673b2111b77bca0caf30
+      size: 16157
+    - path: outputs/reports/best.json
+      hash: md5
+      md5: f7f98a1cac8edcc379bce4a83930f9d5
+      size: 438
+    - path: outputs/reports/confidence/metrics.json
+      hash: md5
+      md5: 9684434f1fb05528291d0eff9f12371f
+      size: 842
+    - path: outputs/reports/summary.csv
+      hash: md5
+      md5: 8421cab157230b08e378895a91dea785
+      size: 93611
+    - path: tests/test_pipeline_outputs.py
+      hash: md5
+      md5: 5bd9b926d55d5a66943b39dfb538e7af
+      size: 2060
