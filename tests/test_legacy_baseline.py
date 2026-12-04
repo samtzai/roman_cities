@@ -1,4 +1,4 @@
-"""Regression test: the new code reproduces the published baseline (old folds on the 98)."""
+"""Regression test: the new code reproduces the published spatial-CV baseline (98 cities)."""
 
 import numpy as np
 import pandas as pd
@@ -9,12 +9,12 @@ from src.model import LinearMap
 from src.splits import make_splits
 
 MULLER98 = "data/roman_cities_98_curated_muller.xlsx"
-# python -m src.experiments -d muller98 -m polynomial1 --repeats 5 --split {random,spatial}
+# python -m src.experiments -d muller98 -m polynomial1 --repeats 5 --split spatial
 # (feat/clear-figures @ 4e74541): MAE of the linear baseline in km
-LEGACY = {"random": 69.146, "spatial": 70.755}
+LEGACY = {"spatial": 70.755}
 
 
-@pytest.mark.parametrize("split", ["random", "spatial"])
+@pytest.mark.parametrize("split", ["spatial"])
 def test_linear_baseline_matches_legacy_numbers(split):
     df = pd.read_excel(MULLER98).reset_index(drop=True)
     maes = {}

@@ -3,11 +3,10 @@ Stage ``suspects``: places whose modern site disagrees strongly with Ptolemy's c
 
 A data-quality list for human review (possible copying errors in the manuscripts or wrong
 identifications). It uses the whole dataset, so it is **never** used to compute any metric:
-the experiments clean only inside each training fold (``src/cleaning.py``).
+no experiment trains on a cleaned set (cleaning gave no robust gain).
 
 For each place: mean out-of-fold error (km) of the global linear map over ``repeats``
-shuffled K-folds, its robust z-score and the flag ``z > tau``; ``cleanlab_flag`` adds the
-cleanlab opinion when the optional dependency is installed.
+shuffled K-folds, its robust z-score and the flag ``z > tau``.
 
     python3 -m src.suspects --data outputs/data/places.csv \\
         --output outputs/reports/suspect_places.csv
@@ -21,8 +20,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.cleaning import CleanlabCleaner, oof_errors, robust_z
 from src.model import build_model
+from src.oof import oof_errors, robust_z
 from src.utils.params import load_params
 
 COLUMNS = ["City", "province", "is_original98", "confidence", "place_type", "recension_gap_deg"]
@@ -42,11 +41,6 @@ def find_suspects(
     out["oof_km"] = err
     out["z"] = robust_z(err)
     out["suspect"] = out.z > tau
-    try:
-        res = CleanlabCleaner(folds, max_remove_frac=1.0, seed=seed).fit_apply(places, err)
-        out["cleanlab_flag"] = res.flagged
-    except ImportError:
-        out["cleanlab_flag"] = np.nan
     return out.sort_values("z", ascending=False).reset_index(drop=True)
 
 

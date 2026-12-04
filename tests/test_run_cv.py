@@ -2,55 +2,48 @@
 
 import numpy as np
 
-from src.run_cv import Cell, run_cell, select_inputs, summarise
+from src.run_cv import run_cell, summarise
 from src.splits import make_splits
-from tests.helpers import synthetic_places
-
-UNC = {"levels": [0.8, 0.9]}
+from tests.helpers import cell, synthetic_places
 
 
-def _cell(df, subset="all", cleaning=None):
-    return Cell(
-        places=df,
-        subset=subset,
-        model_spec={"kind": "province_linear", "alpha": 20.0},
-        cleaning_spec=cleaning or {"method": "robust_z", "tau": 3.0},
-        uncertainty=UNC,
-        inner_folds=5,
-        seed=42,
-        posts=("none",),
-    )
-
-
-def _folds(df):
-    return list(make_splits(df, 5, 2, "random", 42))
+def _folds(df, split="loo"):
+    return list(make_splits(df, 5, 2, split, 42, 10))
 
 
 def test_held_out_labels_never_influence_their_prediction():
-    df = synthetic_places(150, noise_deg=0.2)
+    df = synthetic_places(60, noise_deg=0.2)
     folds = _folds(df)
-    base, _ = run_cell(_cell(df), folds)
-    # corrupt the labels of the places held out in the first fold only
+    base, _ = run_cell(cell(df), folds)
+    # corrupt the label of the place held out in the first fold only
     _, _, _, test = folds[0]
     bad = df.copy()
     bad.loc[test, "Modern_Lat"] += 5.0
-    moved, _ = run_cell(_cell(bad), folds[:1])
-    a = base[(base.repeat == 1) & (base.fold == 1)].reset_index(drop=True)
+    moved, _ = run_cell(cell(bad), folds[:1])
+    a = base[base.fold == 1].reset_index(drop=True)
     b = moved.reset_index(drop=True)
     np.testing.assert_allclose(a.pred_lat, b.pred_lat)
     np.testing.assert_allclose(a.radius_90, b.radius_90)
 
 
 def test_original_subset_trains_on_the_98_only_and_scores_everybody():
-    df = synthetic_places(150, noise_deg=0.2)
-    preds, _ = run_cell(_cell(df, "original", {"method": "none"}), _folds(df))
+    df = synthetic_places(60, noise_deg=0.2)
+    preds, maps = run_cell(cell(df, "original"), _folds(df))
     assert preds.n_train.max() <= df.is_original98.sum()
     assert preds.groupby("repeat").City.nunique().eq(len(df)).all()
+    # only folds that hold out one of the originals are jackknife replicates
+    assert sum(m["in_pool"] for m in maps) == df.is_original98.sum()
+
+
+def test_loo_returns_one_fitted_map_per_fold():
+    df = synthetic_places(45, noise_deg=0.2)
+    _, maps = run_cell(cell(df, model="linear"), _folds(df))
+    assert len(maps) == len(df) and all(m["model"]["kind"] == "linear" for m in maps)
 
 
 def test_metrics_include_r2_and_coverage():
-    df = synthetic_places(150, noise_deg=0.3)
-    preds, log = run_cell(_cell(df), _folds(df))
+    df = synthetic_places(90, noise_deg=0.3)
+    preds, _ = run_cell(cell(df), _folds(df, "spatial"))
     m = summarise(preds)["none"]
     assert set(m) == {"E98", "Enew", "Eall"}
     for key in ("r2_lat", "r2_lon", "r2_km", "coverage_80", "coverage_90", "mae_km_sd"):
@@ -59,10 +52,10 @@ def test_metrics_include_r2_and_coverage():
     assert set(preds.confidence_level) <= {"alta", "media", "baja"}
 
 
-def test_xi_inputs_and_raw_cell():
-    df = synthetic_places(60)
-    df["Ptolemy_Lat_Xi"] = df.Ptolemy_Lat + 1
-    assert (select_inputs(df, "xi").Ptolemy_Lat == df.Ptolemy_Lat_Xi).all()
-    raw = Cell(df, "all", None, {}, {}, 0, 42, ("none",))
-    preds, _ = run_cell(raw, _folds(df))
+def test_raw_cell_returns_ptolemys_coordinates():
+    df = synthetic_places(30)
+    raw = cell(df)
+    raw.model_spec = None
+    preds, maps = run_cell(raw, _folds(df))
+    assert maps == []
     assert (preds.pred_lat == preds.City.map(df.set_index("City").Ptolemy_Lat)).all()

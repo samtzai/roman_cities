@@ -10,49 +10,27 @@ dataset:
   path: data/roman_places_hispania_expanded.xlsx
   variant: hispania_expanded         # 241 usable places (no islands, no duplicates)
 
-cv:
-  n_folds: 5
-  n_repeats: 5
+cv:                                  # outer evaluation (see src/splits.py)
+  # leave-one-out ("loo"): deterministic, every place is held out once; no parameters
+  n_folds: 5                         # spatial CV: GroupKFold over k-means blocks ...
+  n_repeats: 5                       # ... repeated with different block seeds
   spatial_blocks: 15                 # k-means blocks on modern coordinates
-  inner_folds: 5                     # inner K-fold of the training fold (cleaning, radii)
+  inner_folds: 5                     # inner K-fold of a training set (uncertainty radii)
 
-# training data: which places of the training fold are used, and which Ptolemaic edition
+# training data: which places of the training set are used
 data_variants:
-  d0_98: {subset: original, edition: default}     # the 98 curated cities (Müller)
-  d1_241: {subset: all, edition: default}         # + 143 new places (Xi)
-  d1_241_xi: {subset: all, edition: xi}           # ablation: every place in the Xi recension
+  d0_98: {subset: original}          # the 98 curated cities (Müller)
+  d1_241: {subset: all}              # + 143 new places (Xi)
 
-# experiment matrix (core): 2 data x 3 models x 2 cleanings x 2 CV = 24 cells
+# experiment matrix: 2 data x 2 models x 2 CV = 8 cells (x 2 post-processings: none, prior)
 experiments:
   data: [d0_98, d1_241]
-  model: [linear, province, province_pooled]
-  cleaning: [none, robust_z]
-  split: [random, spatial]
-
-# ablations (sensitivity of the cleaning and of the edition)
-ablation_cleaning:
-  data: [d1_241]
   model: [linear, province_pooled]
-  cleaning: [robust_z_t25, robust_z_t35, huber, cleanlab]
-  split: [random, spatial]
-ablation_edition:
-  data: [d1_241_xi]
-  model: [linear, province_pooled]
-  cleaning: [none]
-  split: [random, spatial]
+  split: [loo, spatial]
 
 models:
-  linear: {kind: linear}
-  province: {kind: province_linear, alpha: 0.0, min_places: 6}
-  province_pooled: {kind: province_linear, alpha: 20.0, min_places: 6}
-
-cleaning:
-  none: {method: none}
-  robust_z: {method: robust_z, tau: 3.0, max_remove_frac: 0.10, action: drop}
-  robust_z_t25: {method: robust_z, tau: 2.5, max_remove_frac: 0.10, action: drop}
-  robust_z_t35: {method: robust_z, tau: 3.5, max_remove_frac: 0.10, action: drop}
-  huber: {method: robust_z, tau: 3.0, max_remove_frac: 0.10, action: downweight}
-  cleanlab: {method: cleanlab, inner_folds: 5, max_remove_frac: 0.10}
+  linear: {kind: linear}                                                  # one map for Hispania
+  province_pooled: {kind: province_linear, alpha: 20.0, min_places: 6}    # one map per province
 
 post:
   variants: [none, prior]
@@ -74,7 +52,7 @@ suspects:                            # data-quality review list (not used for me
   repeats: 5
 
 stats:
-  baseline: {data: d0_98, model: linear, cleaning: none, post: none}
+  baseline: {data: d0_98, model: linear, post: none}
   eval_set: E98
   alpha: 0.05
   bootstrap: 5000
@@ -83,6 +61,9 @@ selection:                           # "best" = lowest mean error under this CV 
   split: spatial
   metric: mae_km
 
+# the method we recommend (simple and robust; no method beats the baseline after Holm correction)
+recommended: {data: d1_241, model: linear, post: prior}
+
 figures:
-  per_province: {data: d1_241, model: province_pooled, cleaning: none}
-  confidence_split: spatial
+  per_province: {data: d1_241, model: province_pooled, post: prior}   # the per-province comparison
+  confidence_split: loo

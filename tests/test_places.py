@@ -49,14 +49,6 @@ def test_variants_filter_islands_duplicates_and_confidence(expanded_file):
         load_expanded("nope", expanded_file)
 
 
-def test_xi_variant_uses_xi_with_omega_fallback(expanded_file):
-    xi = load_expanded("hispania_expanded_xi", expanded_file).set_index("City")
-    rest = xi.drop(index="p31")
-    assert np.allclose(rest.Ptolemy_Lon, rest.Ptolemy_Lon_Xi)
-    assert xi.loc["p31", "Ptolemy_Lon"] == pytest.approx(xi.loc["p31", "Ptolemy_Lon_Omega"])
-    assert xi.loc["p31", "Ptolemy_Lat"] == pytest.approx(xi.loc["p31", "Ptolemy_Lat_Omega"])
-
-
 def test_shipped_file_and_prepared_table():
     full = read_expanded(EXPANDED_HISPANIA)
     assert full.catalogue_id.is_unique

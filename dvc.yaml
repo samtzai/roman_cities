@@ -15,7 +15,7 @@ stages:
           cache: false
 
   prepare_data:
-    desc: Clean place table (241 places, both editions, province, source group).
+    desc: Clean place table (241 places, province, source group).
     cmd: python3 -m src.prepare_data --output-dir ${output_path}/data
     deps:
       - ${dataset.path}
@@ -27,7 +27,7 @@ stages:
       - ${output_path}/data/places.csv
 
   make_splits:
-    desc: Shared repeated random and spatial (k-means blocks) outer folds.
+    desc: Leave-one-out folds and repeated spatial (k-means blocks) folds.
     cmd: python3 -m src.splits --data ${output_path}/data/places.csv --output-dir ${output_path}/splits
     deps:
       - ${output_path}/data/places.csv
@@ -41,12 +41,12 @@ stages:
       - ${output_path}/splits/splits.json
 
   suspects:
-    desc: Data-quality review list (robust z of repeated out-of-fold errors).
+    desc: Data-quality review list (robust z of out-of-fold errors).
     cmd: python3 -m src.suspects --data ${output_path}/data/places.csv --output ${output_path}/reports/suspect_places.csv
     deps:
       - ${output_path}/data/places.csv
       - src/suspects.py
-      - src/cleaning.py
+      - src/oof.py
       - src/model.py
     params:
       - random_seed
@@ -56,7 +56,7 @@ stages:
       - ${output_path}/reports/suspect_places.csv
 
   cv_raw:
-    foreach: [random, spatial]
+    foreach: [loo, spatial]
     do:
       desc: Reference - Ptolemy's coordinates scored as they are.
       cmd: >-
@@ -71,85 +71,49 @@ stages:
         - random_seed
       outs:
         - ${output_path}/cv/${item}/raw/predictions.csv
+        - ${output_path}/cv/${item}/raw/maps.json
       metrics:
         - ${output_path}/cv/${item}/raw/metrics.json:
             cache: false
 
   cv:
-    desc: Core experiment matrix (data x model x cleaning x CV split), nested cleaning.
+    desc: Experiment matrix (data x model x CV), each with and without the terrain prior.
     matrix:
       data: ${experiments.data}
       model: ${experiments.model}
-      cleaning: ${experiments.cleaning}
       split: ${experiments.split}
     cmd: >-
       python3 -m src.run_cv --split ${item.split} --train-data ${item.data} --model ${item.model}
-      --cleaning ${item.cleaning} --data ${output_path}/data/places.csv
-      --splits ${output_path}/splits/splits.json
-      --output-dir ${output_path}/cv/${item.split}/${item.data}/${item.model}/${item.cleaning}
-    deps: &cv_deps
+      --data ${output_path}/data/places.csv --splits ${output_path}/splits/splits.json
+      --output-dir ${output_path}/cv/${item.split}/${item.data}/${item.model}
+    deps:
       - ${output_path}/data/places.csv
       - ${output_path}/splits/splits.json
       - ${geodata.cache_dir}
       - src/run_cv.py
       - src/model.py
-      - src/cleaning.py
+      - src/oof.py
       - src/uncertainty.py
       - src/site_prior.py
       - src/metrics.py
-    params: &cv_params
+    params:
       - random_seed
       - computing.cpu_workers
       - cv.inner_folds
       - data_variants.${item.data}
       - models.${item.model}
-      - cleaning.${item.cleaning}
       - post
       - uncertainty
       - geodata.cache_dir
-    outs: &cv_outs
-      - ${output_path}/cv/${item.split}/${item.data}/${item.model}/${item.cleaning}/predictions.csv
-      - ${output_path}/cv/${item.split}/${item.data}/${item.model}/${item.cleaning}/cleaning_log.csv
-    metrics: &cv_metrics
-      - ${output_path}/cv/${item.split}/${item.data}/${item.model}/${item.cleaning}/metrics.json:
+    outs:
+      - ${output_path}/cv/${item.split}/${item.data}/${item.model}/predictions.csv
+      - ${output_path}/cv/${item.split}/${item.data}/${item.model}/maps.json
+    metrics:
+      - ${output_path}/cv/${item.split}/${item.data}/${item.model}/metrics.json:
           cache: false
 
-  cv_ablation_cleaning:
-    desc: Sensitivity of the cleaning (threshold, Huber down-weighting, cleanlab).
-    matrix:
-      data: ${ablation_cleaning.data}
-      model: ${ablation_cleaning.model}
-      cleaning: ${ablation_cleaning.cleaning}
-      split: ${ablation_cleaning.split}
-    cmd: >-
-      python3 -m src.run_cv --split ${item.split} --train-data ${item.data} --model ${item.model}
-      --cleaning ${item.cleaning} --data ${output_path}/data/places.csv
-      --splits ${output_path}/splits/splits.json
-      --output-dir ${output_path}/cv/${item.split}/${item.data}/${item.model}/${item.cleaning}
-    deps: *cv_deps
-    params: *cv_params
-    outs: *cv_outs
-    metrics: *cv_metrics
-
-  cv_ablation_edition:
-    desc: Edition ablation - every place in the Xi recension.
-    matrix:
-      data: ${ablation_edition.data}
-      model: ${ablation_edition.model}
-      cleaning: ${ablation_edition.cleaning}
-      split: ${ablation_edition.split}
-    cmd: >-
-      python3 -m src.run_cv --split ${item.split} --train-data ${item.data} --model ${item.model}
-      --cleaning ${item.cleaning} --data ${output_path}/data/places.csv
-      --splits ${output_path}/splits/splits.json
-      --output-dir ${output_path}/cv/${item.split}/${item.data}/${item.model}/${item.cleaning}
-    deps: *cv_deps
-    params: *cv_params
-    outs: *cv_outs
-    metrics: *cv_metrics
-
   aggregate:
-    desc: Summary per cell, paired per-city Wilcoxon + Holm vs baseline, best method.
+    desc: Summary per cell, paired per-city Wilcoxon + Holm vs baseline, recommended and best method.
     cmd: python3 -m src.aggregate --cv-dir ${output_path}/cv --output-dir ${output_path}/reports
     deps:
       - ${output_path}/cv
@@ -157,15 +121,12 @@ stages:
       - src/metrics.py
     params:
       - random_seed
-      - experiments
-      - ablation_cleaning
-      - ablation_edition
       - stats
       - selection
+      - recommended
     outs:
       - ${output_path}/reports/summary.csv
       - ${output_path}/reports/paired_tests.csv
-      - ${output_path}/reports/cleaning_effect.csv
       - ${output_path}/reports/best.json
       - ${output_path}/reports/results_E98.md
     metrics:
@@ -173,12 +134,13 @@ stages:
           cache: false
     plots:
       - ${output_path}/reports/error_cdf.csv:
+          cache: false
           x: err_km
           y: cdf
           title: Error CDF (E98, selection split)
 
   confidence:
-    desc: Per-city confidence (80/90 % radii, level), calibration and coverage by group.
+    desc: Per-city confidence (80/90 % radii, level) and its calibration against the real sites.
     cmd: >-
       python3 -m src.confidence --cv-dir ${output_path}/cv --reports ${output_path}/reports
       --output-dir ${output_path}/reports/confidence
@@ -194,23 +156,18 @@ stages:
     outs:
       - ${output_path}/reports/confidence/city_confidence.csv
       - ${output_path}/reports/confidence/calibration.csv
-      - ${output_path}/reports/confidence/calibration_groups.csv
     metrics:
       - ${output_path}/reports/confidence/metrics.json:
           cache: false
     plots:
       - ${output_path}/reports/confidence/reliability.csv:
+          cache: false
           x: nominal
           y: empirical
           title: Reliability of the per-city radii
-      - ${output_path}/reports/confidence/error_vs_radius.csv:
-          template: scatter
-          x: radius_90
-          y: err_km
-          title: Error vs predicted 90 % radius
 
   figures:
-    desc: The plain-language figures, experiment matrix, calibration and confidence map.
+    desc: The four figures - problem, correction (grid + jackknife), results, confidence.
     cmd: >-
       python3 -m src.figures --data ${output_path}/data/places.csv --cv-dir ${output_path}/cv
       --reports ${output_path}/reports --output-dir ${output_path}/figures
@@ -220,11 +177,13 @@ stages:
       - ${output_path}/reports/summary.csv
       - ${output_path}/reports/paired_tests.csv
       - ${output_path}/reports/best.json
+      - ${output_path}/reports/suspect_places.csv
       - ${output_path}/reports/confidence/city_confidence.csv
       - ${output_path}/reports/confidence/reliability.csv
       - ${output_path}/reports/confidence/metrics.json
       - ${geodata.cache_dir}
       - src/figures
+      - src/jackknife.py
       - src/model.py
     params:
       - figures
@@ -233,19 +192,21 @@ stages:
       - ${output_path}/figures
 
   fit_final:
-    desc: Train the best method on all places; model.json for src/inference.py.
+    desc: Final model of the recommended method (jackknife mean of the LOO maps) for src/inference.py.
     cmd: >-
-      python3 -m src.fit_final --data ${output_path}/data/places.csv --reports ${output_path}/reports
-      --output-dir ${output_path}/final
+      python3 -m src.fit_final --data ${output_path}/data/places.csv --cv-dir ${output_path}/cv
+      --reports ${output_path}/reports --output-dir ${output_path}/final
     deps:
       - ${output_path}/data/places.csv
+      - ${output_path}/cv
       - ${output_path}/reports/best.json
       - ${output_path}/reports/summary.csv
       - ${geodata.cache_dir}
       - src/fit_final.py
       - src/inference.py
+      - src/jackknife.py
       - src/model.py
-      - src/cleaning.py
+      - src/oof.py
       - src/uncertainty.py
       - src/site_prior.py
     params:
@@ -253,7 +214,6 @@ stages:
       - cv.inner_folds
       - data_variants
       - models
-      - cleaning
       - uncertainty
       - post.prior
       - geodata.cache_dir
