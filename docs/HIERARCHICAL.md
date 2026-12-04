@@ -48,19 +48,11 @@ Outputs of the CLI: `posterior_predictive.csv`, `copy_errors.csv` (per observati
 interval of `A_p` in km per Ptolemaic degree, `b_p`, rotation), `source_noise.csv`,
 `diagnostics.csv` (max R-hat, min ESS, divergences).
 
-## Figures (`python -m src.figures`)
+## Figures
 
-```bash
-python -m src.site_prior download     # land + DEM (once)
-python -m src.figures download        # Natural Earth 10 m rivers (optional, public domain)
-python -m src.figures --hbayes outs/hbayes --bench outs/bench -o figures
-```
-
-ETRS89-LAEA (EPSG:3035), hillshade from the Terrarium DEM, Natural Earth coastline and rivers,
-graticule, scale bar, north arrow, Okabe-Ito / cividis palettes; PNG (300 dpi) + PDF. The
-province outlines are Voronoi regions of the places of each Ptolemaic chapter (no free
-province polygons were used). `figures/` is git-ignored (1.5-2.5 MB per PNG); the script stops
-with a clear message when `data/external` is missing.
+See [FIGURES.md](FIGURES.md). The HBayes-specific figures (posterior ellipses, copying errors,
+model comparison) are among the detailed set: `python -m src.figures --all --hbayes outs/hbayes
+--bench outs/bench`.
 
 ## Results (5-fold CV, held-out error on the original 98 cities, km)
 
