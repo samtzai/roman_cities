@@ -37,6 +37,7 @@ cross-validation. Every experiment is a **DVC pipeline** (`dvc.yaml`) driven by 
 | `src/aggregate.py` | summary, paired per-city Wilcoxon + Holm, recommended and best method |
 | `src/jackknife.py` | mean map and jackknife spread of the leave-one-out maps |
 | `src/confidence.py`, `src/suspects.py` | calibration report, per-city confidence, suspects |
+| `src/residuals.py` | residual analysis: Moran's I / variogram, shift-only and local IDW correction |
 | `src/figures/` | figures (`python3 -m src.figures`) |
 | `src/fit_final.py`, `src/inference.py` | final model and `InferenceModel` |
 
