@@ -29,6 +29,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from .candidates import CandidateTools
+
 CENTER = np.array([40.0, 10.0])  # (lat, lon) centring of Ptolemy's coordinates
 LON_SCALE = math.cos(math.radians(40.0))  # Ptolemy frame metric used for neighbours
 LEVEL_NAMES = ("alta", "media", "baja")
@@ -174,6 +176,21 @@ def haversine_km(lat1, lon1, lat2, lon2) -> np.ndarray:
     return 2 * 6371.0 * np.arcsin(np.sqrt(a))
 
 
+# ----------------------------------------------------------------------------- confidence levels
+def level_grid_quantiles(cal_scores) -> list[float]:
+    """
+    Split-conformal quantiles of normalised calibration scores at the levels 1 %, 2 %, ..., 99 %
+    (``cal_q`` of the bundles; same formula as ``src.uncertainty.conformal_quantile``, so the
+    80 % and 90 % entries equal ``q``). The candidate finder reads from them the smallest
+    confidence level whose circle contains a site.
+    """
+    cal = np.sort(np.asarray(cal_scores, float))
+    n = len(cal)
+    return [
+        float(np.quantile(cal, min(1.0, np.ceil((n + 1) * k / 100.0) / n))) for k in range(1, 100)
+    ]
+
+
 # ----------------------------------------------------------------------------- calculator
 def _ptolemy_xy(lat, lon) -> np.ndarray:
     return np.column_stack([np.asarray(lat, float), np.asarray(lon, float) * LON_SCALE])
@@ -186,8 +203,12 @@ def _knn(xy: np.ndarray, ref_xy: np.ndarray, k: int) -> tuple[np.ndarray, np.nda
     return np.take_along_axis(d, idx, axis=1), idx
 
 
-class Calculator:
-    """Loads ``models.json`` + ``prior_grid.bin`` and converts Ptolemy coordinates."""
+class Calculator(CandidateTools):
+    """
+    Loads ``models.json`` + ``prior_grid.bin`` and converts Ptolemy coordinates; the candidate
+    finder, the literal inverse and the LLM prompt come from ``CandidateTools``
+    (``src/candidates.py``, reads ``candidates.json``).
+    """
 
     def __init__(self, models: dict[str, Any], grid: np.ndarray | None = None) -> None:
         self.models = models
@@ -225,7 +246,9 @@ class Calculator:
         models = json.loads((folder / "models.json").read_text(encoding="utf-8"))
         r = models["raster"]
         raw = np.frombuffer((folder / r["file"]).read_bytes(), np.uint8)
-        return cls(models, raw.reshape(r["nrows"], r["ncols"]))
+        calc = cls(models, raw.reshape(r["nrows"], r["ncols"]))
+        calc.folder = folder
+        return calc
 
     # -- provinces
     def assign_province(self, lat, lon, exclude=None) -> np.ndarray:

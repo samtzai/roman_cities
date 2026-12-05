@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 
 from ..calculator import Calculator, haversine_km, parse_angle
+from ..candidates import modern_vote as candidates_vote
 
 CENTER = np.array([15.0, 38.0])  # (lon, lat) centring of Ptolemy's coordinates (EmpireAffine)
 LON_SCALE = math.cos(math.radians(40.0))
@@ -70,6 +71,8 @@ def _ptolemy_xy(lat, lon) -> np.ndarray:
 
 class EmpireCalculator(Calculator):
     """Loads ``models.json`` + ``prior_grids.bin`` of the empire bundle (see module doc)."""
+
+    empire = True
 
     def __init__(self, models: dict[str, Any], grid: np.ndarray | None = None) -> None:
         self.models = models
@@ -114,7 +117,9 @@ class EmpireCalculator(Calculator):
         folder = Path(folder) if folder else cls.default_dir()
         models = json.loads((folder / "models.json").read_text(encoding="utf-8"))
         raw = np.frombuffer((folder / models["raster"]["file"]).read_bytes(), np.uint8)
-        return cls(models, raw)
+        calc = cls(models, raw)
+        calc.folder = folder
+        return calc
 
     # -- region and province
     def assign(self, lat, lon, region=None, province=None, exclude=None) -> pd.DataFrame:
@@ -334,6 +339,93 @@ class EmpireCalculator(Calculator):
                     out[f"{mid}_{name}"] = np.nan if name != "level" else None
                     out.loc[ok, f"{mid}_{name}"] = p[col].to_numpy()
         return out
+
+    # -- candidate finder, inverse and prompt (``src/candidates.py``): empire hooks
+    def _modern_reference(self) -> dict[str, list]:
+        """Known places with modern coordinates: the modelled ones, then the not modelled."""
+        out = self.catalogue.data["outside"]
+        n = len(self.places)
+        return {
+            "lat": self.places.lat.tolist() + [o[0] for o in out],
+            "lon": self.places.lon.tolist() + [o[1] for o in out],
+            "region": self.places.region.tolist() + [o[2] for o in out],
+            "province": self.places.province.tolist() + [o[3] for o in out],
+            "why": [-1] * n + [int(o[4]) for o in out],
+        }
+
+    def _inverse_assignment(self, lat, lon, province, region) -> dict[str, Any]:
+        if province:
+            r = self.models["province_region"].get(province)
+            return {"region": r, "province": province, "modelled": r in self.regions, "why": -1}
+        if region:
+            ref = self._modern_reference()
+            mask = [r == region and w < 0 for r, w in zip(ref["region"], ref["why"], strict=True)]
+            idx = np.where(mask)[0]
+            j = idx[
+                candidates_vote(
+                    lat, lon, np.asarray(ref["lat"])[idx], np.asarray(ref["lon"])[idx],
+                    [ref["province"][i] for i in idx], int(self.catalogue.data["rule_modern"]["k"]),
+                )
+            ]  # fmt: skip
+            return {"region": region, "province": ref["province"][j], "modelled": True, "why": -1}
+        return self.assign_modern(lat, lon)
+
+    def _affine_parts(self, m: dict[str, Any], lat: float, lon: float, a: dict[str, Any]):
+        r = a["region"]
+        if r not in m["regions"]:
+            b = np.asarray(m["global"], float)
+            sx = 1.0 / (KM_PER_DEG * math.cos(math.radians(lat)))
+            return b[1:].T, b[0], np.array([lon, lat]), tuple(CENTER), (sx, 1.0 / KM_PER_DEG)
+        b = np.asarray(m["provinces"].get(f"{r}|{a['province']}", m["regions"][r]), float)
+        xy = laea_forward(*self.regions[r]["centre"], [lat], [lon])[0] / KM_PER_DEG
+        return b[1:].T, b[0], xy, tuple(CENTER), (1.0 / KM_PER_DEG, 1.0 / KM_PER_DEG)
+
+    def _area_text(self) -> str:
+        return f"Roman Empire ({len(self.regions)} regional maps of the Geography)"
+
+    def _where_text(self, region, province) -> str:
+        return (
+            f"{self.regions[region]['name']} / {province}"
+            if region in self.regions
+            else str(province)
+        )
+
+    def _not_modelled_text(self, a: dict[str, Any]) -> str:
+        why = self.reasons[a["why"]] if 0 <= a["why"] < len(self.reasons) else "not modelled"
+        return f"nearest known places are in {a['region']} ({a['province']}), {why}"
+
+    def _forward_context(self, plon: float, plat: float, ids: list[str], prior: bool) -> dict:
+        res = self.predict_one(plon, plat, ids, prior)
+        r0 = res.iloc[0]
+        fw = {
+            "ptol_lon": plon,
+            "ptol_lat": plat,
+            "province": r0.province,
+            "region_name": self.regions[r0.region]["name"] if r0.region in self.regions else None,
+            "how": "automatic: majority of the 5 nearest known places in Ptolemy's frame",
+            "not_modelled": None,
+            "results": [],
+        }
+        if not bool(r0.modelled):
+            why = self.assign(plat, plon).why.iloc[0]
+            fw["not_modelled"] = self._not_modelled_text(
+                {"region": r0.region, "province": r0.province, "why": int(why)}
+            )
+            return fw
+        for r in res.to_dict("records"):
+            near = self.nearest_known(r["pred_lat"], r["pred_lon"], 1)[0]
+            fw["results"].append(
+                {
+                    "label": self.method_label(r["method"]),
+                    "lat": r["pred_lat"],
+                    "lon": r["pred_lon"],
+                    "r80": r["radius_80"],
+                    "r90": r["radius_90"],
+                    "level": r["confidence_level"],
+                    "nearest": {k: near[k] for k in ("name", "km", "pleiades")},
+                }
+            )
+        return fw
 
 
 def _isnan(x) -> bool:

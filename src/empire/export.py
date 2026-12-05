@@ -35,6 +35,7 @@ import numpy as np
 import pandas as pd
 
 from src import __version__
+from src.calculator import level_grid_quantiles
 from src.empire.calculator import EmpireCalculator, haversine_km
 from src.empire.model import EmpireAffine, average_models, build_model
 from src.empire.projection import region_centres
@@ -93,6 +94,7 @@ def method_record(
             "ref_scale": u["ref_scale"],
             "q": {k: u["q"][k] for k in LEVELS},
             "thresholds": u["thresholds"],
+            "cal_q": level_grid_quantiles(u["cal_scores"]),
         },
         "prior": None,
         "loo_metrics": metrics,
