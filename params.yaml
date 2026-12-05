@@ -146,3 +146,11 @@ calculator:                          # online calculator + Colab bundle (src/exp
     bbox: [-10.0, 35.8, 4.5, 44.2]   # lon_min, lat_min, lon_max, lat_max
     step_deg: 0.01
     t_floor: -6.0                    # lowest log-weight kept (high, steep ground)
+
+ellipses:                            # conformal ellipses next to the circles (src/ellipses.py)
+  variants: [global, province, local]   # covariance of the residual vectors
+  adaptive: [true, false]            # true: scaled by the circles' difficulty scale; false: plain
+  kappa: 10.0                        # shrinkage weight towards the global covariance (in places)
+  k_local: 25                        # nearest training places of the local covariance
+  bootstrap: 2000                    # resamples for the anisotropy intervals
+  decision: {min_area_reduction: 0.10, coverage_tolerance: 0.03}   # ellipses "help" if ...

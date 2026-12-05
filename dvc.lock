@@ -7529,3 +7529,395 @@ stages:
       hash: md5
       md5: c602b91da2432aa80dbdd0348fe2dd72
       size: 1126832
+  ellipses@d0_98-linear:
+    cmd: python3 -m src.run_ellipses --train-data d0_98 --model linear --data 
+      outputs/data/places.csv --splits outputs/splits/splits.json --cv-dir 
+      outputs/cv --output-dir outputs/ellipses/d0_98/linear
+    deps:
+    - path: outputs/cv/loo/d0_98/linear/predictions.csv
+      hash: md5
+      md5: a20e2c6ec111278071dbe05ff3b0e9d9
+      size: 138947
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: 4706ffd00c478adbb52943addc9742d7
+      size: 27024
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: c69b989a0f3331053edc231143dd71fd
+      size: 25325
+    - path: src/ellipses.py
+      hash: md5
+      md5: cf6061bd0b4bde91cba5614f97a6bcd2
+      size: 9253
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 523ac9a86cd1c665b953456c25f89e3d
+      size: 5815
+    - path: src/oof.py
+      hash: md5
+      md5: d16122c30b0a6ba0ebb6f6cf49bae5e1
+      size: 1676
+    - path: src/run_ellipses.py
+      hash: md5
+      md5: 4d0a9467b639ca723f8bf31ac7a6964d
+      size: 7277
+    - path: src/uncertainty.py
+      hash: md5
+      md5: de0dc8fb2b2c15b173bca74baf53c40c
+      size: 8931
+    params:
+      params.yaml:
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+        ellipses.adaptive:
+        - true
+        - false
+        ellipses.k_local: 25
+        ellipses.kappa: 10.0
+        ellipses.variants:
+        - global
+        - province
+        - local
+        models.linear:
+          kind: linear
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/ellipses/d0_98/linear/predictions.csv
+      hash: md5
+      md5: ca6204dba1d5f367eb9fbc8cf6c5fc8f
+      size: 627048
+  ellipses@d0_98-province_pooled:
+    cmd: python3 -m src.run_ellipses --train-data d0_98 --model province_pooled 
+      --data outputs/data/places.csv --splits outputs/splits/splits.json 
+      --cv-dir outputs/cv --output-dir outputs/ellipses/d0_98/province_pooled
+    deps:
+    - path: outputs/cv/loo/d0_98/province_pooled/predictions.csv
+      hash: md5
+      md5: a1d49030156bc1f2ec57fb6386bcd037
+      size: 143176
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: 4706ffd00c478adbb52943addc9742d7
+      size: 27024
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: c69b989a0f3331053edc231143dd71fd
+      size: 25325
+    - path: src/ellipses.py
+      hash: md5
+      md5: cf6061bd0b4bde91cba5614f97a6bcd2
+      size: 9253
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 523ac9a86cd1c665b953456c25f89e3d
+      size: 5815
+    - path: src/oof.py
+      hash: md5
+      md5: d16122c30b0a6ba0ebb6f6cf49bae5e1
+      size: 1676
+    - path: src/run_ellipses.py
+      hash: md5
+      md5: 4d0a9467b639ca723f8bf31ac7a6964d
+      size: 7277
+    - path: src/uncertainty.py
+      hash: md5
+      md5: de0dc8fb2b2c15b173bca74baf53c40c
+      size: 8931
+    params:
+      params.yaml:
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+        ellipses.adaptive:
+        - true
+        - false
+        ellipses.k_local: 25
+        ellipses.kappa: 10.0
+        ellipses.variants:
+        - global
+        - province
+        - local
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/ellipses/d0_98/province_pooled/predictions.csv
+      hash: md5
+      md5: 88159d9ea36d6681560870287cb8438f
+      size: 653420
+  ellipses@d1_241-linear:
+    cmd: python3 -m src.run_ellipses --train-data d1_241 --model linear --data 
+      outputs/data/places.csv --splits outputs/splits/splits.json --cv-dir 
+      outputs/cv --output-dir outputs/ellipses/d1_241/linear
+    deps:
+    - path: outputs/cv/loo/d1_241/linear/predictions.csv
+      hash: md5
+      md5: ee082f9c08e6f416b04a75edef63d22d
+      size: 138100
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: 4706ffd00c478adbb52943addc9742d7
+      size: 27024
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: c69b989a0f3331053edc231143dd71fd
+      size: 25325
+    - path: src/ellipses.py
+      hash: md5
+      md5: cf6061bd0b4bde91cba5614f97a6bcd2
+      size: 9253
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 523ac9a86cd1c665b953456c25f89e3d
+      size: 5815
+    - path: src/oof.py
+      hash: md5
+      md5: d16122c30b0a6ba0ebb6f6cf49bae5e1
+      size: 1676
+    - path: src/run_ellipses.py
+      hash: md5
+      md5: 4d0a9467b639ca723f8bf31ac7a6964d
+      size: 7277
+    - path: src/uncertainty.py
+      hash: md5
+      md5: de0dc8fb2b2c15b173bca74baf53c40c
+      size: 8931
+    params:
+      params.yaml:
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+        ellipses.adaptive:
+        - true
+        - false
+        ellipses.k_local: 25
+        ellipses.kappa: 10.0
+        ellipses.variants:
+        - global
+        - province
+        - local
+        models.linear:
+          kind: linear
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/ellipses/d1_241/linear/predictions.csv
+      hash: md5
+      md5: a333b6e95bb463fb631e49935868dd64
+      size: 627870
+  ellipses@d1_241-province_pooled:
+    cmd: python3 -m src.run_ellipses --train-data d1_241 --model province_pooled
+      --data outputs/data/places.csv --splits outputs/splits/splits.json 
+      --cv-dir outputs/cv --output-dir outputs/ellipses/d1_241/province_pooled
+    deps:
+    - path: outputs/cv/loo/d1_241/province_pooled/predictions.csv
+      hash: md5
+      md5: a1c2129cfcc1015f68d6ce4657edfa95
+      size: 142458
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: 4706ffd00c478adbb52943addc9742d7
+      size: 27024
+    - path: outputs/splits/splits.json
+      hash: md5
+      md5: c69b989a0f3331053edc231143dd71fd
+      size: 25325
+    - path: src/ellipses.py
+      hash: md5
+      md5: cf6061bd0b4bde91cba5614f97a6bcd2
+      size: 9253
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 523ac9a86cd1c665b953456c25f89e3d
+      size: 5815
+    - path: src/oof.py
+      hash: md5
+      md5: d16122c30b0a6ba0ebb6f6cf49bae5e1
+      size: 1676
+    - path: src/run_ellipses.py
+      hash: md5
+      md5: 4d0a9467b639ca723f8bf31ac7a6964d
+      size: 7277
+    - path: src/uncertainty.py
+      hash: md5
+      md5: de0dc8fb2b2c15b173bca74baf53c40c
+      size: 8931
+    params:
+      params.yaml:
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+        ellipses.adaptive:
+        - true
+        - false
+        ellipses.k_local: 25
+        ellipses.kappa: 10.0
+        ellipses.variants:
+        - global
+        - province
+        - local
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/ellipses/d1_241/province_pooled/predictions.csv
+      hash: md5
+      md5: 8b8c483be16f4acbf29db55cfa8e2d83
+      size: 656022
+  ellipse_report:
+    cmd: python3 -m src.ellipse_report --ellipses-dir outputs/ellipses --cv-dir 
+      outputs/cv --best outputs/reports/best.json --output-dir 
+      outputs/reports/ellipses
+    deps:
+    - path: outputs/cv/loo
+      hash: md5
+      md5: 75f5ea34ae5c332f98dfbb8937709afc.dir
+      size: 1483163
+      nfiles: 19
+    - path: outputs/ellipses
+      hash: md5
+      md5: 649e30e2b2e1e67753296bf3efae1664.dir
+      size: 2564428
+      nfiles: 8
+    - path: outputs/reports/best.json
+      hash: md5
+      md5: e1d2a547db16a841dde02e66eb0f3a9f
+      size: 508
+    - path: src/ellipse_report.py
+      hash: md5
+      md5: 0cc7f03a9ef65bcc65513774b7038c29
+      size: 12394
+    - path: src/ellipses.py
+      hash: md5
+      md5: cf6061bd0b4bde91cba5614f97a6bcd2
+      size: 9253
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    params:
+      params.yaml:
+        ellipses:
+          variants:
+          - global
+          - province
+          - local
+          adaptive:
+          - true
+          - false
+          kappa: 10.0
+          k_local: 25
+          bootstrap: 2000
+          decision:
+            min_area_reduction: 0.1
+            coverage_tolerance: 0.03
+        random_seed: 42
+        uncertainty.levels:
+        - 0.8
+        - 0.9
+    outs:
+    - path: outputs/reports/ellipses/anisotropy.csv
+      hash: md5
+      md5: adb7eedbab8f03de75aa43283d7d9ae1
+      size: 8181
+    - path: outputs/reports/ellipses/by_province.csv
+      hash: md5
+      md5: a6546bde6e238ca0b0e2c14896d5e4c6
+      size: 13722
+    - path: outputs/reports/ellipses/comparison.csv
+      hash: md5
+      md5: 3c3e59a1d49634dd4e901e91da18a208
+      size: 67588
+    - path: outputs/reports/ellipses/metrics.json
+      hash: md5
+      md5: cd414c05d0c520d808d0ed19eec33699
+      size: 4794
