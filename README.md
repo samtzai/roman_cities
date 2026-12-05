@@ -62,8 +62,32 @@ over the baseline (73.3 -> 70.0 km), but with nine of them the difference is noi
 The confidence radii are calibrated: the real site falls inside the 80 % circle for 82 % and
 inside the 90 % circle for 92 % of the 241 places. The circle size ranks the errors only weakly
 (Spearman 0.32), so use the level as a rough guide. Confident-learning style cleaning, Huber
-weights, cleanlab, other thresholds, the all-Xi edition and spatial-block CV were tried earlier
-and are not in the pipeline (history: `feat/clear-figures`, earlier `clean/dev` commits).
+weights, cleanlab, other thresholds and the all-Xi edition were tried earlier and are not in the
+pipeline (history: `feat/clear-figures`, earlier `clean/dev` commits).
+
+## Robustness: a region with no known places (stages `cv_spatial`, `robustness_spatial`)
+
+Leave-one-out stays the headline evaluation. As a robustness check only, the same eight methods
+are re-run with **spatial-block CV**: 25 k-means blocks of the real sites (~150 km, 5-23 places),
+each held out as a whole, so the nearest place a map may train on is a median 67 km away from a
+curated city (26 km under leave-one-out). Original 98 cities, error in km
+(`outputs/reports/spatial/results_spatial_E98.md`):
+
+| Method | LOO MAE | spatial MAE | Δ vs baseline [95 % CI] | Holm p |
+|---|---:|---:|---:|---:|
+| **Baseline**: one linear map, 98 cities | 68.1 | 70.0 | | |
+| one linear map, 98 cities + terrain prior | 65.6 | 67.4 | -2.6 [-4.6, -0.7] | 0.119 |
+| per province, 98 cities | 64.5 | 69.6 | -0.4 [-4.6, +4.0] | 0.587 |
+| per province, 98 cities + terrain prior | 62.4 | 67.0 | -2.9 [-7.6, +1.7] | 0.122 |
+| one linear map, 241 places | 67.0 | 69.2 | -0.7 [-1.7, +0.2] | 0.587 |
+| **Reference**: one linear map, 241 places + terrain prior | 64.7 | 67.1 | -2.9 [-5.0, -0.9] | 0.116 |
+| per province, 241 places | 62.2 | 69.1 | -0.9 [-5.6, +4.1] | 0.493 |
+| **Best** (LOO): per province, 241 places + terrain prior | 59.7 | 67.4 | -2.6 [-7.4, +2.5] | 0.124 |
+
+In an empty region every method is 2-8 km worse than under leave-one-out, no variant is
+significantly better than the baseline after Holm correction, the terrain prior keeps a small
+gain (-2.6 to -2.9 km, unadjusted p 0.02-0.03) and the advantage of the per-province maps
+disappears. The 90 % radii still cover 89-93 % of the curated cities.
 
 ## Is ~60 km near the floor? (stage `residuals`, figure `5_residuals`)
 
