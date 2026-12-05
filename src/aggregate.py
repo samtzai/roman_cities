@@ -3,7 +3,8 @@ Stage ``aggregate``: collect every experiment cell, compare against the baseline
 best method.
 
 Inputs: ``<cv-dir>/loo/<data>/<model>/predictions.csv`` (and ``loo/raw``); leave-one-out is the
-only evaluation (a new city in an area with known cities).
+headline evaluation (a new city in an area with known cities). The spatial-block robustness
+check reuses these functions in ``src/robustness.py``.
 Outputs in ``--output-dir``:
 
 * ``summary.csv``         - one row per cell x post-processing x evaluation set: MAE / median /
