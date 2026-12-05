@@ -155,14 +155,23 @@ class Terrain:
     """
     Elevation raster in Web-Mercator tile pixels (Terrarium layout) plus derived layers:
     mean slope (degrees) and ruggedness (std of elevation, m) in a ``window_km`` window.
+    ``lat_ref`` is the latitude at which a pixel size is computed (40 N for Iberia).
     """
 
-    def __init__(self, elev: np.ndarray, zoom: int, x0: int, y0: int, window_km: float = 5.0):
+    def __init__(
+        self,
+        elev: np.ndarray,
+        zoom: int,
+        x0: int,
+        y0: int,
+        window_km: float = 5.0,
+        lat_ref: float = 40.0,
+    ):
         from scipy.ndimage import uniform_filter
 
         self.zoom, self.x0, self.y0 = zoom, x0, y0
         e = np.where(elev < 0, 0, elev).astype(np.float64)  # sea / bathymetry -> 0 m
-        pix_km = 40075.017 * math.cos(math.radians(40)) / (2**zoom * 256)
+        pix_km = 40075.017 * math.cos(math.radians(lat_ref)) / (2**zoom * 256)
         gy, gx = np.gradient(e, pix_km * 1000)
         slope = np.degrees(np.arctan(np.hypot(gx, gy)))
         k = max(1, int(round(window_km / pix_km))) | 1
