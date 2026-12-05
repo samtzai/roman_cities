@@ -157,6 +157,31 @@ wheel ships `calculator/models.json` and `prior_grid.bin`), lets you enter coord
 plots them on a folium map, compares with a known place and batch-converts a CSV. To try another branch
 set `BRANCH` in its first code cell and replace `main` in the badge link.
 
+## How to cite
+
+If you use the code, the data of the 241 places or the online calculator, please cite the paper
+(in preparation, *Journal of Archaeological Science*) and the software. GitHub's *Cite this
+repository* button reads [`CITATION.cff`](CITATION.cff).
+
+```bibtex
+@article{romera2026ptolemy,
+  author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
+  title   = {From Ptolemy's coordinates to modern sites in {Roman Hispania}: a cross-validated correction with calibrated uncertainty, an open pipeline and an online calculator},
+  journal = {Journal of Archaeological Science},
+  year    = {2026},
+  note    = {Manuscript in preparation}
+}
+
+@software{romera2026romancities,
+  author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
+  title   = {roman\_cities: from {Ptolemy's} coordinates to modern {Hispania} (pipeline and online calculator)},
+  year    = {2026},
+  version = {0.1.0},
+  license = {MIT},
+  url     = {https://github.com/samtzai/roman_cities}
+}
+```
+
 ## Run
 
 ```bash
