@@ -97,7 +97,7 @@ graticule warped by the best map, drawn where there are data, with true-size 2 S
 ## Stages
 
 `empire_download_geodata` → `empire_prepare` → `empire_splits` → `empire_cv@{global,region,province_pooled}`
-→ `empire_aggregate` → `empire_figures` / `empire_export` → `empire_test`. `dvc repro empire_test` runs
+→ `empire_aggregate` → `empire_figures` / `empire_export` → `empire_export_candidates` → `empire_test`. `dvc repro empire_test` runs
 all of them (about 10 minutes on 8 cores; the geodata download is the only network step).
 
 ## Calculator (`calculator/empire/`)
@@ -124,6 +124,42 @@ Approximations in the browser: the prior uses a 5 km raster per region (mean dif
 full-resolution prior ≈ 1.2 km, median 0.6 km; a few places on narrow coasts differ by tens of km,
 as in Hispania); radii differ for places with ties in the 5-nearest-neighbour query (Ptolemy's
 coordinates are on a grid), which affects 36–38 radii by more than 0.01 km.
+
+### Candidate finder, literal inverse and Ask an LLM (stage `empire_export_candidates`)
+
+The finder, the inverse and the prompt of the Hispania page (see the README) work in empire mode:
+
+- **Catalogue:** the 4,081 point entries of the 45 modelled provinces (settlements, ports, capes, river
+  mouths…; islands left out, they are areas), 1,894 of them without an identification, converted with
+  each method (`calculator/empire/candidates.json`, 675 kB, 218 kB gzipped). Default search space:
+  settlements and ports (3,395 entries).
+- **Region / province of a modern site:** majority of its 5 nearest identified places in the modern frame,
+  including the 241 identified places of regions that are not modelled; right for 91.0 % of the 2,187
+  places left out. A site that falls among not modelled places gets no candidates and no inverse
+  (e.g. northern India), with the reason.
+- **Inverse:** the global map in degrees, or the region / province map in the region's equal-area (LAEA)
+  frame, solved for Ptolemy's coordinates; the 90 % circle carried back gives the ellipse. No prior.
+
+Leave-one-site-out validation (`outputs/empire/calculator/candidates/metrics.json`, `ranks.csv`; the true
+entry at its LOO position, other listings of the same site dropped):
+
+| Method | Space | Rank 1 | Top 5 | Top 10 | Median rank | True entry in 80 / 90 % |
+|---|---|---|---|---|---|---|
+| One map for the empire | settlements, ports (1,927 places, 3,395 entries) | 1.0 % | 9.0 % | 17.6 % | 34 | 83.3 / 91.7 % |
+| One map + prior | settlements, ports | 1.1 % | 8.8 % | 18.0 % | 33 | 81.6 / 91.0 % |
+| Per province, pooled + prior | settlements, ports | **10.7 %** | **41.1 %** | **64.0 %** | 7 | 83.2 / 92.5 % |
+| Per province, pooled + prior | all point features (2,187 places, 4,081 entries) | 9.6 % | 37.0 % | 59.4 % | 8 | 83.2 / 92.7 % |
+
+Chance would give about 0.3 % in the top 10 (10 / 3,395). By region (best method, settlements and ports,
+top 10): Dacia–Moesia–Thrace 84 %, Cyrenaica and Egypt 81 %, Cyprus–Syria–Mesopotamia 77 %, Sardinia and Sicily
+77 %, Gaul 74 %, Mauretania 73 %, Greece 70 %, Alps and Danube 68 %, British Isles 62 %, Iberia 61 %,
+Asia Minor 60 %, Italy and Corsica 41 % (dense: many entries within one radius), Roman Africa 36 %.
+The single global map ranks far worse (its errors are about 2.5 times larger: 156 vs 64 km), which is why
+the finder defaults to the best method.
+
+`tests/test_candidates.py` (run by `empire_test`) requires JavaScript to reproduce the stored predictions
+(99.5 % of entries within 0.02 km; the rest are prior raster edges and 5-NN ties), the same ranking, the same
+inverse and identical prompts, and inverse(forward(x)) == x.
 
 ## Citation
 
