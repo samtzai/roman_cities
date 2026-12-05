@@ -3,10 +3,11 @@ message: >-
   If you use this software, the data of the 241 places or the online calculator, please cite the
   software and, when it is available, the paper (preferred citation).
 type: software
-title: "roman_cities: from Ptolemy's coordinates to modern Hispania (pipeline and online calculator)"
+title: "roman_cities: from Ptolemy's coordinates to modern sites in Hispania and the Roman Empire (pipeline and online calculator)"
 abstract: >-
   Reproducible DVC pipeline, leave-one-out evaluation and a static online calculator that convert
-  Ptolemy's coordinates of Roman Hispania into modern coordinates with calibrated confidence circles.
+  Ptolemy's coordinates of Roman Hispania, and of 13 regions of the Roman Empire, into modern
+  coordinates with calibrated confidence circles.
 authors:
   - family-names: Romera
     given-names: Jesús M.
@@ -26,6 +27,7 @@ keywords:
   - Ptolemy
   - Geography
   - Roman Hispania
+  - Roman Empire
   - historical geography
   - coordinate correction
   - uncertainty quantification
