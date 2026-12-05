@@ -77,6 +77,34 @@
       <div class="examples" id="examples"></div>
       <p id="msg" class="msg" role="alert" hidden></p>
     </form>
+
+    <form id="finderForm" autocomplete="off" novalidate>
+      <h2>3. Or start from a modern site <span class="opt">(candidate finder)</span></h2>
+      <p class="hint">Which Ptolemy entries could be this site? Type a modern position or <b>click on the map</b>.</p>
+      <div class="row2">
+        <label>Latitude <input id="mlat" type="text" inputmode="decimal" placeholder="e.g. 37.716"></label>
+        <label>Longitude <input id="mlon" type="text" inputmode="decimal" placeholder="e.g. -5.743"></label>
+      </div>
+      <label>Method for the forward map
+        <select id="finderMethod"></select>
+      </label>
+      <div class="row2">
+        <label>Show the top
+          <select id="finderN"><option>5</option><option selected>10</option><option>20</option><option>50</option></select>
+        </label>
+        <label>Search among
+          <select id="finderSpace"><option value="sites" selected>Settlements and ports</option><option value="all">All point features</option></select>
+        </label>
+      </div>
+      <label>Province for the literal inverse
+        <select id="invProvince"><option value="">Automatic (nearest known sites)</option></select>
+      </label>
+      <div class="actions">
+        <button type="submit" class="primary">Find candidates</button>
+        <button type="button" id="clearFinder">Clear</button>
+      </div>
+      <p id="fmsg" class="msg" role="alert" hidden></p>
+    </form>
   </section>
 
   <section class="mapcol" aria-label="Map">
@@ -90,6 +118,47 @@
   <div class="tablewrap"><table id="table"><thead></thead><tbody></tbody></table></div>
   <p id="knownNote" class="hint" hidden></p>
   <div class="actions"><button type="button" id="copy" hidden>Copy table (TSV)</button> <span id="copied" class="hint"></span></div>
+</section>
+
+<section class="results" id="candRes" aria-live="polite" hidden>
+  <h2>Candidate Ptolemy entries <span id="candTitle" class="opt"></span></h2>
+  <p class="hint">Every entry of Ptolemy's catalogue (also the unidentified ones) is mapped forward with the chosen method,
+    and the entries are ranked by the <b>smallest calibrated level</b> whose circle contains the site (equivalently, distance
+    divided by the entry's radius). These are <b>model suggestions</b>, not identifications.</p>
+  <div class="tablewrap"><table id="candTable"><thead></thead><tbody></tbody></table></div>
+  <div class="actions"><button type="button" id="copyCand">Copy table (TSV)</button> <span id="candCopied" class="hint"></span></div>
+
+  <h2>Literal inverse <span class="opt">(where Ptolemy would have written this site)</span></h2>
+  <div class="tablewrap"><table id="invTable"><thead></thead><tbody></tbody></table></div>
+  <p id="invNote" class="hint"></p>
+  <details>
+    <summary>Why the inverse has no terrain prior</summary>
+    <p class="hint">The forward map is an affine map (invertible) followed by the terrain prior, which moves the estimate to the
+      most city-like ground nearby. That second step is many-to-one: many Ptolemy positions end up on the same town, so it
+      cannot be undone. The inverse therefore undoes only the affine part of each method (its global map, or the map of the
+      province/region chosen by the 5 nearest known sites in the modern frame). The uncertainty is the method's 90&nbsp;%
+      circle carried back through the inverse map, which turns it into an ellipse in Ptolemy's degrees (± columns: half-widths
+      in longitude and latitude). Fractions are rounded to Ptolemy's 1/12 of a degree.</p>
+  </details>
+</section>
+
+<section class="results" id="llm">
+  <h2>Ask an LLM <span class="opt">(builds a prompt, nothing is sent)</span></h2>
+  <p class="hint">Writes a self-contained prompt with the current results (conversion, candidates and inverse), the model's
+    honest errors and the sources, and asks the assistant not to invent identifications. Nothing leaves this page:
+    copy it or open it in a chat yourself.</p>
+  <label>Your question <span class="opt">(optional)</span>
+    <textarea id="llmQuestion" rows="2" placeholder="e.g. Could the Roman site at Munigua be one of these entries?"></textarea>
+  </label>
+  <div class="actions llm-actions">
+    <button type="button" id="llmCopy" class="primary">Copy prompt</button>
+    <a id="llmChatgpt" class="btn" target="_blank" rel="noopener" hidden>Open in ChatGPT</a>
+    <a id="llmClaude" class="btn" target="_blank" rel="noopener" hidden>Open in Claude</a>
+    <span id="llmStatus" class="hint"></span>
+  </div>
+  <details id="llmDetails"><summary>Preview the prompt <span id="llmSize" class="opt"></span></summary>
+    <pre id="llmPreview" class="prompt"></pre>
+  </details>
 </section>
 
 <section class="about only-hispania">
@@ -113,6 +182,15 @@
     that about 80&nbsp;% / 90&nbsp;% of real sites fall inside (79–86&nbsp;% and 90–94&nbsp;% depending on the method, in leave-one-out on the 98 curated cities). They grow
     where the places around are badly placed. Confidence is <i>alta</i> / <i>media</i> / <i>baja</i> by the tertiles of the
     radius.</p>
+  <p><b>Candidate finder.</b> From a modern position to Ptolemy: the <span id="hNCand">–</span> entries of Book II chapters 4–6 (Hispania,
+    also the <span id="hNUnid">–</span> without an identification) are mapped forward with every method, and ranked by the smallest
+    calibrated level whose circle contains the site. In leave-one-out on the 241 known places the true entry is first for
+    <b id="hTop1">–</b>, in the top 5 for <b id="hTop5">–</b> and in the top 10 for <b id="hTop10">–</b> (best method,
+    settlements and ports). Chance alone would give about 2&nbsp;% in the top 10.</p>
+  <p><b>Literal inverse.</b> The affine map of each method is inverted exactly (global, or the province chosen by the 5
+    nearest known sites in the modern frame); the terrain prior is many-to-one, so it is left out. The 90&nbsp;% circle,
+    carried back through the inverse, gives an ellipse in Ptolemy's degrees.</p>
+  <p><b>Ask an LLM.</b> Builds a self-contained prompt from the results on screen; nothing is sent anywhere.</p>
   <details>
     <summary>Limitations</summary>
     <ul>
@@ -162,6 +240,12 @@
     <p class="hint">Not modelled = outside the Roman Empire c. AD 150 (India, Central Asia, Sarmatia, inner Libya…) or fewer than
       40 identified places (Germany, Caucasus and Armenia). The map would not be reliable there.</p>
   </details>
+  <p><b>Candidate finder.</b> The <span id="eNCand">–</span> point entries of the modelled provinces (settlements, ports,
+    capes, river mouths…; islands left out), <span id="eNUnid">–</span> of them without an identification, are mapped forward and ranked by the smallest calibrated
+    level whose circle contains the modern site. In leave-one-site-out the true entry is first for <b id="eTop1">–</b>, in the
+    top 5 for <b id="eTop5">–</b> and in the top 10 for <b id="eTop10">–</b> (best method, settlements and ports).
+    The literal inverse and the <i>Ask an LLM</i> prompt work as in Hispania; a site whose nearest known places lie in a
+    region that is not modelled gets no candidates.</p>
   <details>
     <summary>Limitations</summary>
     <ul>

@@ -10,8 +10,8 @@
   let calc = null, map = null, layers = {}, state = { known: null }, knownLayer = null;
   // Hispania (the paper) and the Roman Empire (13 regions) share this page; each mode has its own bundle.
   const MODES = {
-    hispania: { files: ["models.json", "prior_grid.bin"], home: [40.0, -4.0, 6], n: 241, data: null },
-    empire: { files: ["empire/models.json", "empire/prior_grids.bin"], home: [38.0, 15.0, 4], n: 2187, data: null },
+    hispania: { files: ["models.json", "prior_grid.bin", "candidates.json"], home: [40.0, -4.0, 6], n: 241, data: null },
+    empire: { files: ["empire/models.json", "empire/prior_grids.bin", "empire/candidates.json"], home: [38.0, 15.0, 4], n: 2187, data: null },
   };
   let mode = "hispania";
   const EMP_NAME = { global: "One map for the empire", region: "One map per region", province_pooled: "Per province, pooled" };
@@ -31,10 +31,12 @@
   async function loadBundle(key) {
     const M = MODES[key];
     if (M.data) return M.data;
-    const [rm, rg] = await Promise.all(M.files.map((f) => fetch(f)));
-    if (!rm.ok || !rg.ok) throw new Error("HTTP " + rm.status + "/" + rg.status);
-    const models = await rm.json(), grid = new Uint8Array(await rg.arrayBuffer());
-    M.data = { models, calc: key === "empire" ? new PtolemyCalc.EmpireCalculator(models, grid) : new PtolemyCalc.Calculator(models, grid) };
+    const [rm, rg, rc] = await Promise.all(M.files.map((f) => fetch(f)));
+    if (!rm.ok || !rg.ok || !rc.ok) throw new Error("HTTP " + rm.status + "/" + rg.status + "/" + rc.status);
+    const models = await rm.json(), grid = new Uint8Array(await rg.arrayBuffer()), cands = await rc.json();
+    const c = key === "empire" ? new PtolemyCalc.EmpireCalculator(models, grid) : new PtolemyCalc.Calculator(models, grid);
+    c.setCatalogue(cands);
+    M.data = { models, calc: c, cands };
     return M.data;
   }
 
@@ -52,6 +54,17 @@
     $("usePrior").addEventListener("change", () => $("lon").value && run());
     $("region").addEventListener("change", () => { fillProvinces(); detect(); $("lon").value && run(); });
     $("eprovince").addEventListener("change", () => { detect(); $("lon").value && run(); });
+    $("finderForm").addEventListener("submit", (e) => { e.preventDefault(); runFinder(); });
+    $("clearFinder").addEventListener("click", () => clearFinder());
+    ["finderMethod", "finderN", "finderSpace", "invProvince"].forEach((id) => $(id).addEventListener("change", () => state.modern && runFinder()));
+    $("copyCand").addEventListener("click", () => copyTsv("candTable", "candCopied"));
+    $("llmCopy").addEventListener("click", copyPrompt);
+    $("llmQuestion").addEventListener("input", updatePrompt);
+    $("llmDetails").addEventListener("toggle", updatePrompt);
+    map.on("click", (e) => {
+      $("mlat").value = e.latlng.lat.toFixed(4); $("mlon").value = L.Util.wrapNum(e.latlng.lng, [-180, 180], true).toFixed(4);
+      runFinder();
+    });
     const want = new URLSearchParams(location.hash.slice(1)).get("mode");
     await switchMode(want === "empire" ? "empire" : "hispania", true);
     fromHash();
@@ -82,12 +95,14 @@
     document.querySelectorAll("[data-ex]").forEach((a) =>
       a.addEventListener("click", (e) => { e.preventDefault(); loadKnown(a.dataset.ex); }));
     if (key === "empire") { buildRegionSelect(data.models); fillAbout(data.models); }
+    buildFinderControls(data); fillFinderAbout(data);
     layers.known.clearLayers(); layers.regions.clearLayers();
     $("showKnown").checked = false; map.removeLayer(layers.known);
     drawRegions();
-    if (!first) { clearAll(true); const h = MODES[key].home; map.setView([h[0], h[1]], h[2]); }
-    else { const h = MODES[key].home; map.setView([h[0], h[1]], h[2]); }
+    if (!first) { clearAll(true); const h = MODES[key].home; map.setView([h[0], h[1]], h[2], { animate: false }); }
+    else { const h = MODES[key].home; map.setView([h[0], h[1]], h[2], { animate: false }); }
     if (!first) history.replaceState(null, "", key === "empire" ? "#mode=empire" : location.pathname);
+    updatePrompt();
   }
 
   function buildMethods(models) {
@@ -193,6 +208,7 @@
     layers.out = L.layerGroup().addTo(map);
     layers.known = L.layerGroup();
     layers.regions = L.layerGroup();
+    layers.cand = L.layerGroup().addTo(map);
   }
 
   function drawKnownSites() {
@@ -255,6 +271,7 @@
       layers.out.clearLayers(); $("legend").style.display = "none";
       $("table").tHead.innerHTML = ""; $("table").tBodies[0].innerHTML = ""; $("copy").hidden = true; $("resTitle").textContent = "";
       showMsg(`Not modelled: the nearest known places are in ${res[0].region} (${res[0].province}), ${calc.models.reasons[res[0].why] || "not modelled"}. Choose a region by hand to extrapolate, or see the list of regions below.`);
+      state.last = { lon, lat, res, known, name: $("name").value.trim(), opts, ids }; updatePrompt();
       return;
     }
     res.forEach((r) => {
@@ -270,8 +287,8 @@
         r.loo = known.loo[r.id] ? known.loo[r.id][2] : null;
       }
     });
-    state.last = { lon, lat, res, known, name: $("name").value.trim() };
-    draw(); renderTable(); writeHash(lon, lat, ids);
+    state.last = { lon, lat, res, known, name: $("name").value.trim(), opts, ids };
+    draw(); renderTable(); writeHash(); updatePrompt();
   }
 
   function draw() {
@@ -298,6 +315,7 @@
         .bindTooltip(`Real site: ${esc(known.name)}<br>${fmt(known.lat, 4)}, ${fmt(known.lon, 4)}`, { permanent: false }).addTo(layers.out);
       pts.push([known.lat, known.lon]);
     }
+    if (state.modern) pts.push([state.modern.lat, state.modern.lon]);
     const b = L.latLngBounds(pts);
     res.forEach((r) => {
       const dLat = r.radius_80 / 111.32, dLon = dLat / Math.cos((r.lat * Math.PI) / 180);
@@ -337,11 +355,12 @@
     $("copy").hidden = false;
   }
 
-  function copyTable() {
-    const rows = Array.from($("table").rows).map((r) => Array.from(r.cells).map((c) => c.textContent.trim()).join("\t")).join("\n");
+  function copyTable() { copyTsv("table", "copied"); }
+  function copyTsv(table, status) {
+    const rows = Array.from($(table).rows).map((r) => Array.from(r.cells).map((c) => c.textContent.trim()).join("\t")).join("\n");
     (navigator.clipboard ? navigator.clipboard.writeText(rows) : Promise.reject()).then(
-      () => ($("copied").textContent = "Copied."), () => ($("copied").textContent = "Copy not available in this browser."));
-    setTimeout(() => ($("copied").textContent = ""), 2500);
+      () => ($(status).textContent = "Copied."), () => ($(status).textContent = "Copy not available in this browser."));
+    setTimeout(() => ($(status).textContent = ""), 2500);
   }
 
   function copyBib(e) {
@@ -358,27 +377,205 @@
     $("detected").textContent = ""; state.known = null; state.last = null;
     layers.out.clearLayers(); $("legend").style.display = "none"; showMsg("");
     $("table").tHead.innerHTML = ""; $("table").tBodies[0].innerHTML = ""; $("resTitle").textContent = "";
-    $("knownNote").hidden = true; $("copy").hidden = true; history.replaceState(null, "", location.pathname);
-    if (keepView !== true) { const h = MODES[mode].home; map.setView([h[0], h[1]], h[2]); }
+    $("knownNote").hidden = true; $("copy").hidden = true;
+    clearFinder(true);
+    history.replaceState(null, "", location.pathname);
+    if (keepView !== true) { const h = MODES[mode].home; map.setView([h[0], h[1]], h[2], { animate: false }); }
+  }
+
+  // ---------------------------------------------------------------- candidate finder and inverse
+  const pct = (x) => (x === null || x === undefined || Number.isNaN(x) ? "–" : (100 * x).toFixed(0) + " %");
+  function buildFinderControls(data) {
+    $("finderMethod").innerHTML = data.models.methods.map((m) =>
+      `<option value="${m.id}" ${m.id === "best" ? "selected" : ""}>${esc(calc.methodLabel(m.id))}</option>`).join("");
+    const provs = isEmpire()
+      ? Object.entries(calc.models.province_region).filter(([, r]) => calc.regions[r]).map(([pr, r]) => [pr, `${regionName(r)} · ${pr}`])
+      : ["Baetica", "Lusitania", "Tarraconensis"].map((pr) => [pr, pr]);
+    provs.sort((a, b) => a[1].localeCompare(b[1]));
+    $("invProvince").innerHTML = '<option value="">Automatic (nearest known sites)</option>' +
+      provs.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
+  }
+  function fillFinderAbout(data) {
+    const v = data.cands.validation.best.sites, e = data.cands.entries;
+    const unid = e.ident.filter((k) => k < 0).length;
+    const ids = isEmpire() ? ["eTop1", "eTop5", "eTop10", "eNCand", "eNUnid"] : ["hTop1", "hTop5", "hTop10", "hNCand", "hNUnid"];
+    [pct(v.top1), pct(v.top5), pct(v.top10), thousands(e.id.length), thousands(unid)].forEach((t, i) => ($(ids[i]).textContent = t));
+  }
+  function showFmsg(text) { const el = $("fmsg"); el.textContent = text || ""; el.hidden = !text; }
+
+  function runFinder(noFit) {
+    showFmsg("");
+    ["mlat", "mlon"].forEach((id) => $(id).classList.remove("bad"));
+    const lat = Number($("mlat").value.replace(",", ".")), lon = Number($("mlon").value.replace(",", "."));
+    if (!$("mlat").value.trim() || !Number.isFinite(lat) || Math.abs(lat) > 90) { $("mlat").classList.add("bad"); showFmsg("Latitude: a decimal number between -90 and 90."); return; }
+    if (!$("mlon").value.trim() || !Number.isFinite(lon) || Math.abs(lon) > 180) { $("mlon").classList.add("bad"); showFmsg("Longitude: a decimal number between -180 and 180."); return; }
+    const method = $("finderMethod").value || "best", n = Number($("finderN").value), types = $("finderSpace").value;
+    const a = calc.assignModern(lat, lon);
+    state.modern = { lat, lon, method, n, types, modelled: a.modelled, rows: [], inv: [] };
+    $("candRes").hidden = false;
+    $("candTitle").textContent = `${fmt(lat, 4)}, ${fmt(lon, 4)} · ${calc.methodLabel(method)}`;
+    if (!a.modelled) {
+      showFmsg(`Not modelled: ${calc.notModelledText(a)}. No candidates or inverse.`);
+      $("candTable").tHead.innerHTML = ""; $("candTable").tBodies[0].innerHTML = "";
+      $("invTable").tHead.innerHTML = ""; $("invTable").tBodies[0].innerHTML = ""; $("invNote").textContent = "";
+    } else {
+      if (!isEmpire() && (lat < 35.5 || lat > 44.5 || lon < -10 || lon > 4.5))
+        showFmsg("Heads up: this point is outside Hispania; the ranking is an extrapolation.");
+      state.modern.rows = calc.findCandidates(lat, lon, method, n, types);
+      const io = $("invProvince").value ? { province: $("invProvince").value } : undefined;
+      state.modern.inv = calc.inverse(lat, lon, selectedMethods().length ? selectedMethods() : Object.keys(calc.methods), io);
+      state.modern.inverseOpts = io;
+      renderCandidates(); renderInverse();
+    }
+    drawCandidates(noFit === true);
+    writeHash(); updatePrompt();
+  }
+
+  function renderCandidates() {
+    const rows = state.modern.rows;
+    const head = ["#", "Ptolemy entry", isEmpire() ? "Region · province" : "Province", "Type", "Ptolemy lon", "Ptolemy lat",
+      "Predicted lat, lon", "Distance", "Distance / r90", "Level", "In 80 %", "In 90 %", "Identified as", "Pleiades"];
+    $("candTable").tHead.innerHTML = "<tr>" + head.map((h) => `<th>${h}</th>`).join("") + "</tr>";
+    $("candTable").tBodies[0].innerHTML = rows.map((r) => {
+      const where = isEmpire() ? `${esc(regionName(r.region))} · ${esc(r.province)}` : esc(r.province);
+      const ident = r.identified ? `${esc(r.identification)}${r.ident_confidence ? ` <small class="opt">(${esc(r.ident_confidence)})</small>` : ""}` : '<span class="no">not identified</span>';
+      const ple = r.pleiades_url ? `<a href="${esc(r.pleiades_url)}" target="_blank" rel="noopener">${esc(r.pleiades)}</a>` : "–";
+      return `<tr><td class="num">${r.rank}</td><td>${esc(r.name)} <small class="opt">${esc(r.catalogue_id)}</small></td><td>${where}</td><td>${esc(r.feature_type)}</td>` +
+        `<td class="num">${esc(r.ptol_lon_text)}°</td><td class="num">${esc(r.ptol_lat_text)}°</td>` +
+        `<td class="num">${fmt(r.pred_lat, 3)}, ${fmt(r.pred_lon, 3)}</td><td class="num">${fmt(r.distance_km, 1)} km</td>` +
+        `<td class="num">${fmt(r.d_over_r90, 2)}</td><td class="num">${Number.isNaN(r.level) ? "&gt; 99 %" : pct(r.level)}</td>` +
+        `<td class="${r.in80 ? "yes" : "no"}">${r.in80 ? "yes" : "no"}</td><td class="${r.in90 ? "yes" : "no"}">${r.in90 ? "yes" : "no"}</td>` +
+        `<td class="wrap">${ident}</td><td>${ple}</td></tr>`;
+    }).join("");
+  }
+
+  function renderInverse() {
+    const inv = state.modern.inv;
+    const head = ["Method (affine part)", isEmpire() ? "Region · province" : "Province", "Ptolemy lon", "Ptolemy lat", "Decimal", "± lon (90 %)", "± lat (90 %)", "Ellipse semi-axes", "Tilt"];
+    $("invTable").tHead.innerHTML = "<tr>" + head.map((h) => `<th>${h}</th>`).join("") + "</tr>";
+    $("invTable").tBodies[0].innerHTML = inv.map((r) => {
+      const c = colorOf(r.method, calc.models.methods.findIndex((x) => x.id === r.method));
+      const lbl = calc.methodLabel(r.method).replace(/ \+ terrain prior$/, "");
+      return `<tr><td><span class="dot" style="background:${c}"></span>${esc(lbl)}</td><td>${esc(calc.whereText(r.region, r.province))}</td>` +
+        `<td class="num">${esc(r.ptol_lon_text)}°</td><td class="num">${esc(r.ptol_lat_text)}°</td>` +
+        `<td class="num">${fmt(r.ptol_lon, 3)}, ${fmt(r.ptol_lat, 3)}</td><td class="num">±${fmt(r.pm_lon, 2)}°</td><td class="num">±${fmt(r.pm_lat, 2)}°</td>` +
+        `<td class="num">${fmt(r.semi_major, 2)}° × ${fmt(r.semi_minor, 2)}°</td><td class="num">${fmt(r.angle, 0)}°</td></tr>`;
+    }).join("");
+    $("invNote").textContent = ($("invProvince").value ? "Province chosen by hand. " : "Province by the 5 nearest known sites (modern frame). ") +
+      "No terrain prior (see why below). Methods = those ticked in step 2.";
+  }
+
+  function drawCandidates(noFit) {
+    layers.cand.clearLayers();
+    const m = state.modern;
+    if (!m) return;
+    L.marker([m.lat, m.lon], { icon: L.divIcon({ className: "", html: '<div class="star">★</div>', iconSize: [22, 22], iconAnchor: [11, 11] }), zIndexOffset: 1000 })
+      .bindTooltip(`Modern site<br>${fmt(m.lat, 4)}, ${fmt(m.lon, 4)}`).addTo(layers.cand);
+    const pts = [[m.lat, m.lon]];
+    m.rows.slice(0, 5).forEach((r) => {
+      L.circle([r.pred_lat, r.pred_lon], { radius: r.radius_90 * 1000, color: "#5b2c83", weight: 1, opacity: 0.55, fillOpacity: 0.015 }).addTo(layers.cand);
+    });
+    m.rows.slice().reverse().forEach((r) => {
+      L.polyline([[r.pred_lat, r.pred_lon], [m.lat, m.lon]], { color: "#5b2c83", weight: 1, opacity: r.rank <= 5 ? 0.5 : 0.2, dashArray: "3 3" }).addTo(layers.cand);
+      L.marker([r.pred_lat, r.pred_lon], { icon: L.divIcon({ className: "", html: `<div class="rank${r.identified ? " ident" : ""}">${r.rank}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] }) })
+        .bindTooltip(`<b>${r.rank}. ${esc(r.name)}</b> (${esc(r.catalogue_id)})<br>Ptolemy ${esc(r.ptol_lon_text)}°, ${esc(r.ptol_lat_text)}°<br>` +
+          `${fmt(r.distance_km, 0)} km · level ${Number.isNaN(r.level) ? "> 99 %" : pct(r.level)}<br>${r.identified ? "identified as " + esc(r.identification) : "not identified"}`, { className: "tip" })
+        .addTo(layers.cand);
+      if (r.rank <= 5) pts.push([r.pred_lat, r.pred_lon]);
+    });
+    if (!noFit || pts.length > 1) {
+      const b = L.latLngBounds(pts);
+      map.fitBounds(b.pad(0.25), { maxZoom: 9, animate: false });
+    }
+    const el = $("legend");
+    if (!state.last) {
+      el.style.display = "block";
+      el.innerHTML = '<div>★ modern site</div><div><i style="background:#5b2c83"></i>candidate, not identified</div>' +
+        '<div><i style="background:#6b7a89"></i>candidate, identified</div><div>circles = 90 % of the top 5</div>';
+    }
+  }
+
+  function clearFinder(silent) {
+    state.modern = null; layers.cand.clearLayers(); $("candRes").hidden = true;
+    ["mlat", "mlon"].forEach((id) => { $(id).value = ""; $(id).classList.remove("bad"); });
+    showFmsg("");
+    if (silent !== true) { writeHash(); updatePrompt(); if (!state.last) $("legend").style.display = "none"; }
+  }
+
+  // ---------------------------------------------------------------- ask an LLM
+  function promptQuery() {
+    const q = { question: $("llmQuestion").value.trim() };
+    const L0 = state.last, M = state.modern;
+    if (L0) {
+      Object.assign(q, { ptolemy: [L0.lon, L0.lat], methods: L0.ids, prior: $("usePrior").checked, name: L0.name, forwardOpts: L0.opts, forwardResults: L0.res });
+      if (L0.known) q.skipKnown = state.known;
+      const hand = isEmpire() ? L0.opts.region || L0.opts.province : L0.opts.province && !L0.known;
+      if (L0.known) q.how = "given: the known place's own " + (isEmpire() ? "region and province" : "province");
+      else if (hand) q.how = "chosen by hand";
+    }
+    if (M) Object.assign(q, { modern: [M.lat, M.lon], candidateMethod: M.method, n: M.n, types: M.types, inverseOpts: M.inverseOpts },
+      L0 ? {} : { methods: selectedMethods().length ? selectedMethods() : undefined });
+    return q;
+  }
+  function currentPrompt() {
+    const q = promptQuery();
+    if (!q.ptolemy && !q.modern) return "";
+    return calc.llmPrompt(q);
+  }
+  function updatePrompt() {
+    if (!calc || !calc.catalogue) return;
+    const text = currentPrompt(), links = text ? PtolemyCalc.promptLinks(text) : {};
+    $("llmCopy").disabled = !text;
+    $("llmPreview").textContent = text || "Convert Ptolemy coordinates (steps 1–2) or find candidates for a modern site (step 3) first.";
+    $("llmSize").textContent = text ? `(${thousands(text.length)} characters)` : "";
+    [["llmChatgpt", links.chatgpt], ["llmClaude", links.claude]].forEach(([id, url]) => {
+      $(id).hidden = !url; if (url) $(id).href = url; else $(id).removeAttribute("href");
+    });
+    $("llmStatus").textContent = text && !links.chatgpt
+      ? "Too long for a prefilled link: copy it and paste it in the chat." : "";
+  }
+  function copyPrompt() {
+    const text = currentPrompt();
+    if (!text) return;
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
+      () => ($("llmStatus").textContent = "Prompt copied: paste it in any chat assistant."),
+      () => { $("llmDetails").open = true; $("llmStatus").textContent = "Copy not available; select the preview below and copy by hand."; });
+    setTimeout(updatePrompt, 3500);
   }
 
   // ---------------------------------------------------------------- shareable link
-  function writeHash(lon, lat, ids) {
-    const p = new URLSearchParams({ lon: $("lon").value, lat: $("lat").value, m: ids.join(",") });
+  function writeHash() {
+    const p = new URLSearchParams();
+    if (state.last) { p.set("lon", $("lon").value); p.set("lat", $("lat").value); p.set("m", state.last.ids.join(",")); }
+    if (state.modern) {
+      p.set("mlat", $("mlat").value); p.set("mlon", $("mlon").value);
+      if ($("finderMethod").value !== "best") p.set("fm", $("finderMethod").value);
+      if ($("finderN").value !== "10") p.set("n", $("finderN").value);
+      if ($("finderSpace").value !== "sites") p.set("space", $("finderSpace").value);
+      if ($("invProvince").value) p.set("iprov", $("invProvince").value);
+    }
     if (isEmpire()) {
       p.set("mode", "empire");
       if ($("region").value) p.set("region", $("region").value);
       if ($("eprovince").value) p.set("province", $("eprovince").value);
     }
-    if (state.known !== null) p.set("place", calc.places[state.known].name);
-    else if ($("name").value.trim()) p.set("name", $("name").value.trim());
-    history.replaceState(null, "", "#" + p.toString());
+    if (state.last && state.known !== null) p.set("place", calc.places[state.known].name);
+    else if (state.last && $("name").value.trim()) p.set("name", $("name").value.trim());
+    history.replaceState(null, "", [...p.keys()].some((k) => k !== "mode") || isEmpire() ? "#" + p.toString() : location.pathname);
   }
   function fromHash() {
     const p = new URLSearchParams(location.hash.slice(1));
     if (p.has("m")) {
       const want = p.get("m").split(",");
       document.querySelectorAll("input[name=method]").forEach((x) => (x.checked = want.includes(x.value)));
+    }
+    if (p.has("mlat") && p.has("mlon")) {
+      $("mlat").value = p.get("mlat"); $("mlon").value = p.get("mlon");
+      if (p.get("fm")) $("finderMethod").value = p.get("fm");
+      if (p.get("n")) $("finderN").value = p.get("n");
+      if (p.get("space")) $("finderSpace").value = p.get("space");
+      if (p.get("iprov")) $("invProvince").value = p.get("iprov");
+      runFinder(true);
     }
     if (p.has("place")) return loadKnown(p.get("place"));
     if (p.has("lon") && p.has("lat")) {
