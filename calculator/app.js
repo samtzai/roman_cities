@@ -77,7 +77,7 @@
     while ($("known").options.length > 1) $("known").remove(1);
     buildKnown(data.models);
     $("examples").innerHTML = key === "empire"
-      ? 'Examples: <a href="#" data-ex="ROMA">Roma</a> · <a href="#" data-ex="ALEXANDREIA">Alexandria</a> · <a href="#" data-ex="LUGDUNUM">Lugdunum</a> · <a href="#" data-ex="ATHENAI">Athens</a>'
+      ? 'Examples: <a href="#" data-ex="Roma">Roma</a> · <a href="#" data-ex="Alexandreia [4.05.09.03]">Alexandria</a> · <a href="#" data-ex="Lugdunum Metropolis">Lugdunum (Lyon)</a> · <a href="#" data-ex="Athenai">Athens</a> · <a href="#" data-ex="Carthago Nova">Carthago Nova</a>'
       : 'Examples: <a href="#" data-ex="TOLETUM">Toletum</a> · <a href="#" data-ex="CORDUBA">Corduba</a> · <a href="#" data-ex="EMERITA AUGUSTA">Emerita</a> · <a href="#" data-ex="TARRACO">Tarraco</a>';
     document.querySelectorAll("[data-ex]").forEach((a) =>
       a.addEventListener("click", (e) => { e.preventDefault(); loadKnown(a.dataset.ex); }));
@@ -116,7 +116,7 @@
       byGroup[grp].sort((a, b) => a[0].localeCompare(b[0])).forEach(([name, i, p]) => {
         const o = document.createElement("option");
         o.value = String(i);
-        o.textContent = name + (p.type !== "city" ? ` (${p.type.replace("_", " ")})` : "");
+        o.textContent = isEmpire() ? name : name + (p.type !== "city" ? ` (${p.type.replace("_", " ")})` : "");
         g.appendChild(o);
       });
       sel.appendChild(g);
@@ -132,6 +132,7 @@
   }
 
   function fillProvinces() {
+    if (!isEmpire()) return;
     const reg = $("region").value, sel = $("eprovince");
     const prov = Object.entries(calc.models.province_region).filter(([, r]) => !reg || r === reg).map(([p]) => p).sort();
     sel.innerHTML = '<option value="">Automatic (nearest known places)</option>' + prov.map((p) => `<option>${esc(p)}</option>`).join("");
@@ -302,7 +303,7 @@
       const dLat = r.radius_80 / 111.32, dLon = dLat / Math.cos((r.lat * Math.PI) / 180);
       b.extend([r.lat - dLat, r.lon - dLon]); b.extend([r.lat + dLat, r.lon + dLon]);
     });
-    map.fitBounds(b.pad(0.12), { maxZoom: 9 });
+    map.fitBounds(b.pad(0.12), { maxZoom: 9, animate: false });
     legend(res, known);
   }
 

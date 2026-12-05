@@ -60,3 +60,11 @@ td .dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%
 .cite .ref { margin: .4rem 0; font-size: .9rem; }
 .cite .actions { align-items: center; flex-wrap: wrap; }
 .cite pre { background: #f3f5f7; border: 1px solid var(--line); border-radius: 6px; padding: .6rem .8rem; font-size: .78rem; overflow-x: auto; white-space: pre-wrap; }
+[hidden] { display: none !important; }
+
+.switch { display: flex; gap: .4rem; }
+.switch button { border-radius: 999px; padding: .35rem .9rem; font-weight: 600; }
+.switch button small { font-weight: 400; color: var(--muted); margin-left: .3rem; }
+.switch button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.switch button[aria-pressed="true"] small { color: #dbe9f4; }
+.hint.ok { color: #1e8449; } .hint.warn { color: #a93226; }
