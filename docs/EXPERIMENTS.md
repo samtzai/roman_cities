@@ -10,6 +10,8 @@ download_geodata  prepare_data  make_splits  suspects
            aggregate -> confidence -> residuals -> figures
                                  |
                               fit_final -> test_stage
+
+robustness only:  make_spatial_splits -> cv_spatial (data x model) -> robustness_spatial
 ```
 
 ## Design
@@ -29,8 +31,8 @@ paired Wilcoxon test per city, Holm-corrected over the seven comparisons, with a
 of the difference.
 
 * Leave-one-out measures how well a **new city in an area with known cities** is placed. It does
-  not measure a region with no known places (spatial-block CV was tried and dropped; per-province
-  maps were not better there).
+  not measure a region with no known places: that is the robustness check below (spatial-block
+  CV), which never feeds the best method, the figures or the final model.
 * The **best** method is the cell with the lowest leave-one-out MAE on E98 (`selection`): per-
   province maps, 241 places + terrain prior. The **reference** (`reference`) is the simple
   alternative shown next to it: one linear map, 241 places + terrain prior.
@@ -38,6 +40,21 @@ of the difference.
 * Anything fitted inside a fold (the map, the inner out-of-fold errors behind the radii, the
   terrain prior) uses only that fold's training places. The only randomness left is the shuffle
   of the inner 5-fold (fixed seed).
+
+## Robustness: spatial-block CV
+
+`make_spatial_splits` clusters the real sites (ETRS89 / UTM 30N km) into `cv.spatial.n_blocks` =
+25 k-means blocks (`random_seed`; ~150 km across, 5-23 places); `cv_spatial` runs the same 4
+cells x 2 post-processings with every block held out once (`outputs/cv_spatial/<data>/<model>/`);
+`robustness_spatial` compares every cell with the baseline exactly like `aggregate` (paired
+Wilcoxon per city on E98, Holm over the seven comparisons, bootstrap 95 % CI) and writes
+`outputs/reports/spatial/{summary.csv, paired_tests.csv, metrics.json, results_spatial_E98.md}`
+with the leave-one-out MAE alongside. The inner 5-fold behind the radii stays random.
+
+Result: baseline 70.0 km (leave-one-out 68.1), best-under-LOO 67.4 km (59.7), reference 67.1 km
+(64.7); lowest spatial MAE 67.0 km (per province, 98 cities + prior). No cell is significant
+after Holm (all Holm p >= 0.116); the terrain prior gains 2.6-2.9 km (unadjusted p 0.02-0.03),
+the per-province maps alone 0.4-0.9 km. 90 % coverage 0.89-0.93.
 
 ## Final map and jackknife
 
@@ -90,7 +107,7 @@ cleaning inside each training set (robust z of out-of-fold errors, dropping or H
 down-weighting, other thresholds, cleanlab) - gains between -4 and +3 km, significant only in one
 or two of 56 comparisons, so no robust gain; maps without pooling (they overfit under spatial
 CV: +10 to +15 km); the all-Xi edition as input; random repeated 5-fold CV (replaced by
-leave-one-out); spatial-block CV (dropped: leave-one-out only); the hierarchical Bayesian model (`feat/hierarchical-bayes`: best on random CV, worse
+leave-one-out; spatial-block CV is now a robustness-only stage, see above); the hierarchical Bayesian model (`feat/hierarchical-bayes`: best on random CV, worse
 on spatial). Polynomials, random forests and neural networks of the original paper overfit under
 spatial CV and are not part of this pipeline (branch `feat/clear-figures`).
 

@@ -39,8 +39,7 @@ stages:
       md5: 4706ffd00c478adbb52943addc9742d7
       size: 27024
   make_splits:
-    cmd: python3 -m src.splits --data outputs/data/places.csv --output-dir 
-      outputs/splits
+    cmd: python3 -m src.splits --data outputs/data/places.csv --output-dir outputs/splits
     deps:
     - path: outputs/data/places.csv
       hash: md5
@@ -48,16 +47,15 @@ stages:
       size: 27024
     - path: src/splits.py
       hash: md5
-      md5: 6279626150bdc6163bc1c67cda26bb89
-      size: 2249
+      md5: a9d2eddf2338ef55ee8e9945115f84e9
+      size: 4304
     outs:
     - path: outputs/splits/splits.json
       hash: md5
       md5: c69b989a0f3331053edc231143dd71fd
       size: 25325
   suspects:
-    cmd: python3 -m src.suspects --data outputs/data/places.csv --output 
-      outputs/reports/suspect_places.csv
+    cmd: python3 -m src.suspects --data outputs/data/places.csv --output outputs/reports/suspect_places.csv
     deps:
     - path: outputs/data/places.csv
       hash: md5
@@ -91,9 +89,7 @@ stages:
       md5: b71c2ca45b27818d7c7199cce038a671
       size: 22232
   cv_raw@random:
-    cmd: python3 -m src.run_cv --raw --split random --data 
-      outputs/data/places.csv --splits outputs/splits/splits.json --output-dir 
-      outputs/cv/random/raw
+    cmd: python3 -m src.run_cv --raw --split random --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/raw
     deps:
     - path: outputs/data/places.csv
       hash: md5
@@ -124,9 +120,7 @@ stages:
       md5: 3a9028edb569ad1a48655c6c00ca4086
       size: 166087
   cv_raw@spatial:
-    cmd: python3 -m src.run_cv --raw --split spatial --data 
-      outputs/data/places.csv --splits outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/raw
+    cmd: python3 -m src.run_cv --raw --split spatial --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/raw
     deps:
     - path: outputs/data/places.csv
       hash: md5
@@ -161,10 +155,7 @@ stages:
       md5: c02babeee59b6014e6c1178f8f47d0f0
       size: 161258
   cv@d0_98-linear-none-random:
-    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model linear 
-      --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d0_98/linear/none
+    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model linear --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d0_98/linear/none
     deps:
     - path: data/geodata
       hash: md5
@@ -254,10 +245,7 @@ stages:
       md5: 0490bf56fc3bd03a9219cf0b08dde186
       size: 708581
   cv@d0_98-linear-none-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model linear
-      --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d0_98/linear/none
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model linear --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d0_98/linear/none
     deps:
     - path: data/geodata
       hash: md5
@@ -347,10 +335,7 @@ stages:
       md5: 8934401a301693f7fa71b13e486c4723
       size: 711298
   cv@d0_98-linear-robust_z-random:
-    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model linear 
-      --cleaning robust_z --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d0_98/linear/robust_z
+    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model linear --cleaning robust_z --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d0_98/linear/robust_z
     deps:
     - path: data/geodata
       hash: md5
@@ -443,10 +428,7 @@ stages:
       md5: ec7cd1fee89d9956b2b00c58ef4bf5f5
       size: 718260
   cv@d0_98-linear-robust_z-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model linear
-      --cleaning robust_z --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d0_98/linear/robust_z
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model linear --cleaning robust_z --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d0_98/linear/robust_z
     deps:
     - path: data/geodata
       hash: md5
@@ -539,10 +521,7 @@ stages:
       md5: 11ede89cbaf133cb983db0c57fabf169
       size: 721079
   cv@d0_98-province-none-random:
-    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model 
-      province --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d0_98/province/none
+    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model province --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d0_98/province/none
     deps:
     - path: data/geodata
       hash: md5
@@ -634,10 +613,7 @@ stages:
       md5: 0cf76a99936833048161dd311aac15ac
       size: 712707
   cv@d0_98-province-none-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model 
-      province --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d0_98/province/none
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model province --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d0_98/province/none
     deps:
     - path: data/geodata
       hash: md5
@@ -729,10 +705,7 @@ stages:
       md5: 2ead3aa65f26be5a19c77e6ae3c56003
       size: 716248
   cv@d0_98-province-robust_z-random:
-    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model 
-      province --cleaning robust_z --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d0_98/province/robust_z
+    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model province --cleaning robust_z --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d0_98/province/robust_z
     deps:
     - path: data/geodata
       hash: md5
@@ -827,10 +800,7 @@ stages:
       md5: 296e67fff87ca0309f21b477f4a69554
       size: 722446
   cv@d0_98-province-robust_z-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model 
-      province --cleaning robust_z --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d0_98/province/robust_z
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model province --cleaning robust_z --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d0_98/province/robust_z
     deps:
     - path: data/geodata
       hash: md5
@@ -925,10 +895,7 @@ stages:
       md5: ce9af4272baaa1fa4c514d359fea7fe5
       size: 725793
   cv@d0_98-province_pooled-none-random:
-    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model 
-      province_pooled --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d0_98/province_pooled/none
+    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model province_pooled --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d0_98/province_pooled/none
     deps:
     - path: data/geodata
       hash: md5
@@ -1020,10 +987,7 @@ stages:
       md5: eab2e6b7a293ab11d7fcde537a77a5db
       size: 729059
   cv@d0_98-province_pooled-none-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model 
-      province_pooled --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d0_98/province_pooled/none
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model province_pooled --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d0_98/province_pooled/none
     deps:
     - path: data/geodata
       hash: md5
@@ -1115,10 +1079,7 @@ stages:
       md5: 7a662182dd15918633cf3679e9a09e85
       size: 732539
   cv@d0_98-province_pooled-robust_z-random:
-    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model 
-      province_pooled --cleaning robust_z --data outputs/data/places.csv 
-      --splits outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d0_98/province_pooled/robust_z
+    cmd: python3 -m src.run_cv --split random --train-data d0_98 --model province_pooled --cleaning robust_z --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d0_98/province_pooled/robust_z
     deps:
     - path: data/geodata
       hash: md5
@@ -1213,10 +1174,7 @@ stages:
       md5: 76425afde0f3301038060eece86745c1
       size: 738903
   cv@d0_98-province_pooled-robust_z-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model 
-      province_pooled --cleaning robust_z --data outputs/data/places.csv 
-      --splits outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d0_98/province_pooled/robust_z
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model province_pooled --cleaning robust_z --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d0_98/province_pooled/robust_z
     deps:
     - path: data/geodata
       hash: md5
@@ -1311,10 +1269,7 @@ stages:
       md5: fa7ef2db29ea01fb562f5a672855c8fd
       size: 742295
   cv@d1_241-linear-none-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear
-      --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241/linear/none
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241/linear/none
     deps:
     - path: data/geodata
       hash: md5
@@ -1404,10 +1359,7 @@ stages:
       md5: 108a3d14fba00c02bbc942c13303caab
       size: 718217
   cv@d1_241-linear-none-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      linear --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/linear/none
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model linear --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/linear/none
     deps:
     - path: data/geodata
       hash: md5
@@ -1497,10 +1449,7 @@ stages:
       md5: 243d7e98cfc6ebae864204083b41f8b1
       size: 721366
   cv@d1_241-linear-robust_z-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear
-      --cleaning robust_z --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241/linear/robust_z
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear --cleaning robust_z --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241/linear/robust_z
     deps:
     - path: data/geodata
       hash: md5
@@ -1593,10 +1542,7 @@ stages:
       md5: dab51766ffb93c902e3c2a31b4b34ca2
       size: 728520
   cv@d1_241-linear-robust_z-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      linear --cleaning robust_z --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/linear/robust_z
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model linear --cleaning robust_z --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/linear/robust_z
     deps:
     - path: data/geodata
       hash: md5
@@ -1689,10 +1635,7 @@ stages:
       md5: 8031acbd264173cec9fb6da6e6a27ffa
       size: 732078
   cv@d1_241-province-none-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
-      province --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241/province/none
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model province --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241/province/none
     deps:
     - path: data/geodata
       hash: md5
@@ -1784,10 +1727,7 @@ stages:
       md5: c42d8125e5b07d028ae81ad4a999d9d0
       size: 723483
   cv@d1_241-province-none-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      province --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/province/none
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model province --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/province/none
     deps:
     - path: data/geodata
       hash: md5
@@ -1879,10 +1819,7 @@ stages:
       md5: 8bdc41446c73dcbbecb48f3b2a477896
       size: 726067
   cv@d1_241-province-robust_z-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
-      province --cleaning robust_z --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241/province/robust_z
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model province --cleaning robust_z --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241/province/robust_z
     deps:
     - path: data/geodata
       hash: md5
@@ -1977,10 +1914,7 @@ stages:
       md5: db84de1605dca417ea407ecc44f072fa
       size: 733724
   cv@d1_241-province-robust_z-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      province --cleaning robust_z --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/province/robust_z
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model province --cleaning robust_z --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/province/robust_z
     deps:
     - path: data/geodata
       hash: md5
@@ -2075,10 +2009,7 @@ stages:
       md5: feacbd8fc076891494c98f5f09a1d9fa
       size: 737160
   cv@d1_241-province_pooled-none-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
-      province_pooled --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241/province_pooled/none
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model province_pooled --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241/province_pooled/none
     deps:
     - path: data/geodata
       hash: md5
@@ -2170,10 +2101,7 @@ stages:
       md5: 8576a084587515741cb0993b708a37a6
       size: 739744
   cv@d1_241-province_pooled-none-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      province_pooled --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/province_pooled/none
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model province_pooled --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/province_pooled/none
     deps:
     - path: data/geodata
       hash: md5
@@ -2265,10 +2193,7 @@ stages:
       md5: edf10ff2f1589cfafa3e7e87f8f7b235
       size: 743469
   cv@d1_241-province_pooled-robust_z-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
-      province_pooled --cleaning robust_z --data outputs/data/places.csv 
-      --splits outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241/province_pooled/robust_z
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model province_pooled --cleaning robust_z --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241/province_pooled/robust_z
     deps:
     - path: data/geodata
       hash: md5
@@ -2363,10 +2288,7 @@ stages:
       md5: c0e1aa5d8bcdcf63ba2c15664a642d66
       size: 750410
   cv@d1_241-province_pooled-robust_z-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      province_pooled --cleaning robust_z --data outputs/data/places.csv 
-      --splits outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/province_pooled/robust_z
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model province_pooled --cleaning robust_z --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/province_pooled/robust_z
     deps:
     - path: data/geodata
       hash: md5
@@ -2461,10 +2383,7 @@ stages:
       md5: 08edf998a97c70da1b732922958ef8f5
       size: 754388
   cv_ablation_cleaning@d1_241-linear-robust_z_t25-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear
-      --cleaning robust_z_t25 --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241/linear/robust_z_t25
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear --cleaning robust_z_t25 --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241/linear/robust_z_t25
     deps:
     - path: data/geodata
       hash: md5
@@ -2557,10 +2476,7 @@ stages:
       md5: e144668318b3af9545ed2f3d7e51afc3
       size: 739343
   cv_ablation_cleaning@d1_241-linear-robust_z_t25-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      linear --cleaning robust_z_t25 --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/linear/robust_z_t25
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model linear --cleaning robust_z_t25 --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/linear/robust_z_t25
     deps:
     - path: data/geodata
       hash: md5
@@ -2653,10 +2569,7 @@ stages:
       md5: 4a3ba252c9c697acd09ff9c609368e6c
       size: 743031
   cv_ablation_cleaning@d1_241-linear-robust_z_t35-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear
-      --cleaning robust_z_t35 --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241/linear/robust_z_t35
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear --cleaning robust_z_t35 --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241/linear/robust_z_t35
     deps:
     - path: data/geodata
       hash: md5
@@ -2749,10 +2662,7 @@ stages:
       md5: 270865772f75646df628614ef16c0cd7
       size: 737414
   cv_ablation_cleaning@d1_241-linear-robust_z_t35-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      linear --cleaning robust_z_t35 --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/linear/robust_z_t35
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model linear --cleaning robust_z_t35 --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/linear/robust_z_t35
     deps:
     - path: data/geodata
       hash: md5
@@ -2845,10 +2755,7 @@ stages:
       md5: c0dc5b8157d04a8f2109fd1f1fd0eb5f
       size: 740917
   cv_ablation_cleaning@d1_241-linear-huber-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear
-      --cleaning huber --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241/linear/huber
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear --cleaning huber --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241/linear/huber
     deps:
     - path: data/geodata
       hash: md5
@@ -2941,10 +2848,7 @@ stages:
       md5: 42a2c741df29eaab5dffab2bf8c85f6b
       size: 721303
   cv_ablation_cleaning@d1_241-linear-huber-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      linear --cleaning huber --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/linear/huber
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model linear --cleaning huber --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/linear/huber
     deps:
     - path: data/geodata
       hash: md5
@@ -3037,10 +2941,7 @@ stages:
       md5: 15236ba32376d77fbbc50abe439591a1
       size: 724816
   cv_ablation_cleaning@d1_241-linear-cleanlab-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear
-      --cleaning cleanlab --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241/linear/cleanlab
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model linear --cleaning cleanlab --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241/linear/cleanlab
     deps:
     - path: data/geodata
       hash: md5
@@ -3132,10 +3033,7 @@ stages:
       md5: 268012ba538d0a6dc21c0700597e97a5
       size: 730195
   cv_ablation_cleaning@d1_241-linear-cleanlab-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      linear --cleaning cleanlab --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/linear/cleanlab
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model linear --cleaning cleanlab --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/linear/cleanlab
     deps:
     - path: data/geodata
       hash: md5
@@ -3227,10 +3125,7 @@ stages:
       md5: e69fea5388d1c2aeb7ec86dc51ac5a78
       size: 733445
   cv_ablation_cleaning@d1_241-province_pooled-robust_z_t25-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
-      province_pooled --cleaning robust_z_t25 --data outputs/data/places.csv 
-      --splits outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241/province_pooled/robust_z_t25
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model province_pooled --cleaning robust_z_t25 --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241/province_pooled/robust_z_t25
     deps:
     - path: data/geodata
       hash: md5
@@ -3312,8 +3207,7 @@ stages:
           - is_new
           - low_conf
     outs:
-    - path: 
-        outputs/cv/random/d1_241/province_pooled/robust_z_t25/cleaning_log.csv
+    - path: outputs/cv/random/d1_241/province_pooled/robust_z_t25/cleaning_log.csv
       hash: md5
       md5: 69f65555f6c54daa74727addbcd323b8
       size: 22874
@@ -3321,16 +3215,12 @@ stages:
       hash: md5
       md5: 0c4eedb52b080d8d75cb9c598b3a3ac7
       size: 4318
-    - path: 
-        outputs/cv/random/d1_241/province_pooled/robust_z_t25/predictions.csv
+    - path: outputs/cv/random/d1_241/province_pooled/robust_z_t25/predictions.csv
       hash: md5
       md5: 93ce117792f7f0584102c24c3a770c74
       size: 761397
   cv_ablation_cleaning@d1_241-province_pooled-robust_z_t25-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      province_pooled --cleaning robust_z_t25 --data outputs/data/places.csv 
-      --splits outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/province_pooled/robust_z_t25
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model province_pooled --cleaning robust_z_t25 --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/province_pooled/robust_z_t25
     deps:
     - path: data/geodata
       hash: md5
@@ -3412,8 +3302,7 @@ stages:
           - is_new
           - low_conf
     outs:
-    - path: 
-        outputs/cv/spatial/d1_241/province_pooled/robust_z_t25/cleaning_log.csv
+    - path: outputs/cv/spatial/d1_241/province_pooled/robust_z_t25/cleaning_log.csv
       hash: md5
       md5: c80b2e54617ab99f24531abcf737ce76
       size: 23468
@@ -3421,16 +3310,12 @@ stages:
       hash: md5
       md5: 1c0bc844fe3acad0fd0aa814916bd188
       size: 4292
-    - path: 
-        outputs/cv/spatial/d1_241/province_pooled/robust_z_t25/predictions.csv
+    - path: outputs/cv/spatial/d1_241/province_pooled/robust_z_t25/predictions.csv
       hash: md5
       md5: 4de33b924b102659a349035af98236b0
       size: 764988
   cv_ablation_cleaning@d1_241-province_pooled-robust_z_t35-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
-      province_pooled --cleaning robust_z_t35 --data outputs/data/places.csv 
-      --splits outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241/province_pooled/robust_z_t35
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model province_pooled --cleaning robust_z_t35 --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241/province_pooled/robust_z_t35
     deps:
     - path: data/geodata
       hash: md5
@@ -3512,8 +3397,7 @@ stages:
           - is_new
           - low_conf
     outs:
-    - path: 
-        outputs/cv/random/d1_241/province_pooled/robust_z_t35/cleaning_log.csv
+    - path: outputs/cv/random/d1_241/province_pooled/robust_z_t35/cleaning_log.csv
       hash: md5
       md5: bf9471f0b053556f0e60d82526ee6f3e
       size: 7523
@@ -3521,16 +3405,12 @@ stages:
       hash: md5
       md5: 39eab8a3e3afb64527f95729bdaab5a8
       size: 4325
-    - path: 
-        outputs/cv/random/d1_241/province_pooled/robust_z_t35/predictions.csv
+    - path: outputs/cv/random/d1_241/province_pooled/robust_z_t35/predictions.csv
       hash: md5
       md5: 7b470986c7c4df15c7ed652fb2ef1838
       size: 758879
   cv_ablation_cleaning@d1_241-province_pooled-robust_z_t35-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      province_pooled --cleaning robust_z_t35 --data outputs/data/places.csv 
-      --splits outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/province_pooled/robust_z_t35
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model province_pooled --cleaning robust_z_t35 --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/province_pooled/robust_z_t35
     deps:
     - path: data/geodata
       hash: md5
@@ -3612,8 +3492,7 @@ stages:
           - is_new
           - low_conf
     outs:
-    - path: 
-        outputs/cv/spatial/d1_241/province_pooled/robust_z_t35/cleaning_log.csv
+    - path: outputs/cv/spatial/d1_241/province_pooled/robust_z_t35/cleaning_log.csv
       hash: md5
       md5: 122c315f5f8e40154139758063b798ae
       size: 8658
@@ -3621,16 +3500,12 @@ stages:
       hash: md5
       md5: d0308156aa211f06fb2fb859924badba
       size: 4313
-    - path: 
-        outputs/cv/spatial/d1_241/province_pooled/robust_z_t35/predictions.csv
+    - path: outputs/cv/spatial/d1_241/province_pooled/robust_z_t35/predictions.csv
       hash: md5
       md5: 35f31eb9075e497f2b9bc56cb3f6e56e
       size: 763064
   cv_ablation_cleaning@d1_241-province_pooled-huber-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
-      province_pooled --cleaning huber --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241/province_pooled/huber
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model province_pooled --cleaning huber --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241/province_pooled/huber
     deps:
     - path: data/geodata
       hash: md5
@@ -3725,10 +3600,7 @@ stages:
       md5: 493080dcd3a4d6673ad07fd33a61a6d0
       size: 742949
   cv_ablation_cleaning@d1_241-province_pooled-huber-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      province_pooled --cleaning huber --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/province_pooled/huber
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model province_pooled --cleaning huber --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/province_pooled/huber
     deps:
     - path: data/geodata
       hash: md5
@@ -3823,10 +3695,7 @@ stages:
       md5: 6d15fb9ae86bffda1ef88020e4a92e83
       size: 746923
   cv_ablation_cleaning@d1_241-province_pooled-cleanlab-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model 
-      province_pooled --cleaning cleanlab --data outputs/data/places.csv 
-      --splits outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241/province_pooled/cleanlab
+    cmd: python3 -m src.run_cv --split random --train-data d1_241 --model province_pooled --cleaning cleanlab --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241/province_pooled/cleanlab
     deps:
     - path: data/geodata
       hash: md5
@@ -3920,10 +3789,7 @@ stages:
       md5: 2842babb92069fd0cee47804135c7e81
       size: 751826
   cv_ablation_cleaning@d1_241-province_pooled-cleanlab-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      province_pooled --cleaning cleanlab --data outputs/data/places.csv 
-      --splits outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/province_pooled/cleanlab
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model province_pooled --cleaning cleanlab --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/province_pooled/cleanlab
     deps:
     - path: data/geodata
       hash: md5
@@ -4017,10 +3883,7 @@ stages:
       md5: 1e74a5d25fe5bb31fc5ccc80a2553fbe
       size: 755771
   cv_ablation_edition@d1_241_xi-linear-none-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241_xi --model 
-      linear --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241_xi/linear/none
+    cmd: python3 -m src.run_cv --split random --train-data d1_241_xi --model linear --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241_xi/linear/none
     deps:
     - path: data/geodata
       hash: md5
@@ -4110,10 +3973,7 @@ stages:
       md5: e49d38280820f0df4377186d3e781e55
       size: 725628
   cv_ablation_edition@d1_241_xi-linear-none-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241_xi --model 
-      linear --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241_xi/linear/none
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241_xi --model linear --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241_xi/linear/none
     deps:
     - path: data/geodata
       hash: md5
@@ -4203,10 +4063,7 @@ stages:
       md5: 16961ff847615ec2270ab7d8aa548a16
       size: 729291
   cv_ablation_edition@d1_241_xi-province_pooled-none-random:
-    cmd: python3 -m src.run_cv --split random --train-data d1_241_xi --model 
-      province_pooled --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/random/d1_241_xi/province_pooled/none
+    cmd: python3 -m src.run_cv --split random --train-data d1_241_xi --model province_pooled --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/random/d1_241_xi/province_pooled/none
     deps:
     - path: data/geodata
       hash: md5
@@ -4298,10 +4155,7 @@ stages:
       md5: 76b90dec46288242f37f6cf4968fdf43
       size: 747339
   cv_ablation_edition@d1_241_xi-province_pooled-none-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241_xi --model 
-      province_pooled --cleaning none --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241_xi/province_pooled/none
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241_xi --model province_pooled --cleaning none --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241_xi/province_pooled/none
     deps:
     - path: data/geodata
       hash: md5
@@ -4393,8 +4247,7 @@ stages:
       md5: 65414bf63691aaf5767d36e3a7c347bd
       size: 750750
   aggregate:
-    cmd: python3 -m src.aggregate --cv-dir outputs/cv --output-dir 
-      outputs/reports --data outputs/data/places.csv
+    cmd: python3 -m src.aggregate --cv-dir outputs/cv --output-dir outputs/reports --data outputs/data/places.csv
     deps:
     - path: outputs/cv
       hash: md5
@@ -4407,8 +4260,8 @@ stages:
       size: 27024
     - path: src/aggregate.py
       hash: md5
-      md5: 7c8f5b063be38f1624e8b22c4275723e
-      size: 11217
+      md5: d920bcb3e7a40dc306a7ecf31c8935fc
+      size: 11305
     - path: src/metrics.py
       hash: md5
       md5: 98cce1cb24fb4c0764531850e9998db9
@@ -4461,8 +4314,7 @@ stages:
       md5: 787ef48fa4dee578e6ef0e02ad3ad387
       size: 8043
   confidence:
-    cmd: python3 -m src.confidence --cv-dir outputs/cv --reports outputs/reports
-      --output-dir outputs/reports/confidence
+    cmd: python3 -m src.confidence --cv-dir outputs/cv --reports outputs/reports --output-dir outputs/reports/confidence
     deps:
     - path: outputs/cv
       hash: md5
@@ -4479,8 +4331,8 @@ stages:
       size: 22232
     - path: src/aggregate.py
       hash: md5
-      md5: 7c8f5b063be38f1624e8b22c4275723e
-      size: 11217
+      md5: d920bcb3e7a40dc306a7ecf31c8935fc
+      size: 11305
     - path: src/confidence.py
       hash: md5
       md5: 57b0b4b6999a7ccd04cb00701e982b49
@@ -4508,8 +4360,7 @@ stages:
       md5: 76f13b8cdfac921aacdcb2242a31d187
       size: 1352
   figures:
-    cmd: python3 -m src.figures --data outputs/data/places.csv --cv-dir 
-      outputs/cv --reports outputs/reports --output-dir outputs/figures
+    cmd: python3 -m src.figures --data outputs/data/places.csv --cv-dir outputs/cv --reports outputs/reports --output-dir outputs/figures
     deps:
     - path: data/geodata
       hash: md5
@@ -4567,9 +4418,9 @@ stages:
       size: 22232
     - path: src/figures
       hash: md5
-      md5: ee6dfa6e437f0769cae5b72f75fb2e3e.dir
-      size: 158886
-      nfiles: 19
+      md5: 2ce304caed062df280b8f389b9df70ac.dir
+      size: 151074
+      nfiles: 18
     - path: src/jackknife.py
       hash: md5
       md5: 98cfab1410ae6f0b36c924ca40b82efa
@@ -4587,12 +4438,11 @@ stages:
     outs:
     - path: outputs/figures
       hash: md5
-      md5: 13487858b3e23a8c248968b3ccf554bb.dir
+      md5: b67ebfd6e0e112b809444e258165eebb.dir
       size: 28624331
       nfiles: 14
   fit_final:
-    cmd: python3 -m src.fit_final --data outputs/data/places.csv --cv-dir 
-      outputs/cv --reports outputs/reports --output-dir outputs/final
+    cmd: python3 -m src.fit_final --data outputs/data/places.csv --cv-dir outputs/cv --reports outputs/reports --output-dir outputs/final
     deps:
     - path: data/geodata
       hash: md5
@@ -4699,7 +4549,7 @@ stages:
     deps:
     - path: outputs/figures
       hash: md5
-      md5: 13487858b3e23a8c248968b3ccf554bb.dir
+      md5: b67ebfd6e0e112b809444e258165eebb.dir
       size: 28624331
       nfiles: 14
     - path: outputs/final/model.json
@@ -4727,8 +4577,7 @@ stages:
       md5: 5f4b21dc78a937d6aba317879e275d5d
       size: 2697
   cv_raw@loo:
-    cmd: python3 -m src.run_cv --raw --split loo --data outputs/data/places.csv 
-      --splits outputs/splits/splits.json --output-dir outputs/cv/loo/raw
+    cmd: python3 -m src.run_cv --raw --split loo --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/loo/raw
     deps:
     - path: outputs/data/places.csv
       hash: md5
@@ -4763,9 +4612,7 @@ stages:
       md5: 4e698c9b658498cd2310fa5441eb5d59
       size: 31768
   cv@d0_98-linear-loo:
-    cmd: python3 -m src.run_cv --split loo --train-data d0_98 --model linear 
-      --data outputs/data/places.csv --splits outputs/splits/splits.json 
-      --output-dir outputs/cv/loo/d0_98/linear
+    cmd: python3 -m src.run_cv --split loo --train-data d0_98 --model linear --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/loo/d0_98/linear
     deps:
     - path: data/geodata
       hash: md5
@@ -4852,9 +4699,7 @@ stages:
       md5: a20e2c6ec111278071dbe05ff3b0e9d9
       size: 138947
   cv@d0_98-linear-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model linear
-      --data outputs/data/places.csv --splits outputs/splits/splits.json 
-      --output-dir outputs/cv/spatial/d0_98/linear
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model linear --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d0_98/linear
     deps:
     - path: data/geodata
       hash: md5
@@ -4941,10 +4786,7 @@ stages:
       md5: dd279f9dfcfd23c32c724dca3b4194c4
       size: 694358
   cv@d0_98-province_pooled-loo:
-    cmd: python3 -m src.run_cv --split loo --train-data d0_98 --model 
-      province_pooled --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/loo/d0_98/province_pooled
+    cmd: python3 -m src.run_cv --split loo --train-data d0_98 --model province_pooled --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/loo/d0_98/province_pooled
     deps:
     - path: data/geodata
       hash: md5
@@ -5033,10 +4875,7 @@ stages:
       md5: a1d49030156bc1f2ec57fb6386bcd037
       size: 143176
   cv@d0_98-province_pooled-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model 
-      province_pooled --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d0_98/province_pooled
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model province_pooled --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d0_98/province_pooled
     deps:
     - path: data/geodata
       hash: md5
@@ -5125,9 +4964,7 @@ stages:
       md5: cd4665636763c7756d304132cbc4b452
       size: 715883
   cv@d1_241-linear-loo:
-    cmd: python3 -m src.run_cv --split loo --train-data d1_241 --model linear 
-      --data outputs/data/places.csv --splits outputs/splits/splits.json 
-      --output-dir outputs/cv/loo/d1_241/linear
+    cmd: python3 -m src.run_cv --split loo --train-data d1_241 --model linear --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/loo/d1_241/linear
     deps:
     - path: data/geodata
       hash: md5
@@ -5214,9 +5051,7 @@ stages:
       md5: ee082f9c08e6f416b04a75edef63d22d
       size: 138100
   cv@d1_241-linear-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      linear --data outputs/data/places.csv --splits outputs/splits/splits.json 
-      --output-dir outputs/cv/spatial/d1_241/linear
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model linear --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/linear
     deps:
     - path: data/geodata
       hash: md5
@@ -5303,10 +5138,7 @@ stages:
       md5: ea0bc3d21702e18de40836292c598fec
       size: 705147
   cv@d1_241-province_pooled-loo:
-    cmd: python3 -m src.run_cv --split loo --train-data d1_241 --model 
-      province_pooled --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/loo/d1_241/province_pooled
+    cmd: python3 -m src.run_cv --split loo --train-data d1_241 --model province_pooled --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/loo/d1_241/province_pooled
     deps:
     - path: data/geodata
       hash: md5
@@ -5395,10 +5227,7 @@ stages:
       md5: a1c2129cfcc1015f68d6ce4657edfa95
       size: 142458
   cv@d1_241-province_pooled-spatial:
-    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
-      province_pooled --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/spatial/d1_241/province_pooled
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model province_pooled --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/spatial/d1_241/province_pooled
     deps:
     - path: data/geodata
       hash: md5
@@ -5487,9 +5316,7 @@ stages:
       md5: b8737691ddbc3b0fa058ba72a51759fc
       size: 726247
   residuals:
-    cmd: python3 -m src.residuals --data outputs/data/places.csv --cv-dir 
-      outputs/cv --reports outputs/reports --output-dir 
-      outputs/reports/residuals
+    cmd: python3 -m src.residuals --data outputs/data/places.csv --cv-dir outputs/cv --reports outputs/reports --output-dir outputs/reports/residuals
     deps:
     - path: outputs/cv
       hash: md5
@@ -5569,8 +5396,7 @@ stages:
       md5: 71e09603cb2bb657df2a016c18d8200a
       size: 2142
   cv_raw:
-    cmd: python3 -m src.run_cv --raw --split loo --data outputs/data/places.csv 
-      --splits outputs/splits/splits.json --output-dir outputs/cv/loo/raw
+    cmd: python3 -m src.run_cv --raw --split loo --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/loo/raw
     deps:
     - path: outputs/data/places.csv
       hash: md5
@@ -5586,8 +5412,8 @@ stages:
       size: 3861
     - path: src/run_cv.py
       hash: md5
-      md5: eb549b5a91ddbe23c250d71c532eba09
-      size: 8640
+      md5: d936cb052a6ddb16807617d2a4b9bfcb
+      size: 8816
     params:
       params.yaml:
         random_seed: 42
@@ -5605,9 +5431,7 @@ stages:
       md5: 4e698c9b658498cd2310fa5441eb5d59
       size: 31768
   cv@d0_98-linear:
-    cmd: python3 -m src.run_cv --split loo --train-data d0_98 --model linear 
-      --data outputs/data/places.csv --splits outputs/splits/splits.json 
-      --output-dir outputs/cv/loo/d0_98/linear
+    cmd: python3 -m src.run_cv --split loo --train-data d0_98 --model linear --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/loo/d0_98/linear
     deps:
     - path: data/geodata
       hash: md5
@@ -5636,8 +5460,8 @@ stages:
       size: 1676
     - path: src/run_cv.py
       hash: md5
-      md5: eb549b5a91ddbe23c250d71c532eba09
-      size: 8640
+      md5: d936cb052a6ddb16807617d2a4b9bfcb
+      size: 8816
     - path: src/site_prior.py
       hash: md5
       md5: 7f5ac3dbb550ca6c7dae17eba759c73a
@@ -5694,10 +5518,7 @@ stages:
       md5: a20e2c6ec111278071dbe05ff3b0e9d9
       size: 138947
   cv@d0_98-province_pooled:
-    cmd: python3 -m src.run_cv --split loo --train-data d0_98 --model 
-      province_pooled --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/loo/d0_98/province_pooled
+    cmd: python3 -m src.run_cv --split loo --train-data d0_98 --model province_pooled --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/loo/d0_98/province_pooled
     deps:
     - path: data/geodata
       hash: md5
@@ -5726,8 +5547,8 @@ stages:
       size: 1676
     - path: src/run_cv.py
       hash: md5
-      md5: eb549b5a91ddbe23c250d71c532eba09
-      size: 8640
+      md5: d936cb052a6ddb16807617d2a4b9bfcb
+      size: 8816
     - path: src/site_prior.py
       hash: md5
       md5: 7f5ac3dbb550ca6c7dae17eba759c73a
@@ -5786,9 +5607,7 @@ stages:
       md5: a1d49030156bc1f2ec57fb6386bcd037
       size: 143176
   cv@d1_241-linear:
-    cmd: python3 -m src.run_cv --split loo --train-data d1_241 --model linear 
-      --data outputs/data/places.csv --splits outputs/splits/splits.json 
-      --output-dir outputs/cv/loo/d1_241/linear
+    cmd: python3 -m src.run_cv --split loo --train-data d1_241 --model linear --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/loo/d1_241/linear
     deps:
     - path: data/geodata
       hash: md5
@@ -5817,8 +5636,8 @@ stages:
       size: 1676
     - path: src/run_cv.py
       hash: md5
-      md5: eb549b5a91ddbe23c250d71c532eba09
-      size: 8640
+      md5: d936cb052a6ddb16807617d2a4b9bfcb
+      size: 8816
     - path: src/site_prior.py
       hash: md5
       md5: 7f5ac3dbb550ca6c7dae17eba759c73a
@@ -5875,10 +5694,7 @@ stages:
       md5: ee082f9c08e6f416b04a75edef63d22d
       size: 138100
   cv@d1_241-province_pooled:
-    cmd: python3 -m src.run_cv --split loo --train-data d1_241 --model 
-      province_pooled --data outputs/data/places.csv --splits 
-      outputs/splits/splits.json --output-dir 
-      outputs/cv/loo/d1_241/province_pooled
+    cmd: python3 -m src.run_cv --split loo --train-data d1_241 --model province_pooled --data outputs/data/places.csv --splits outputs/splits/splits.json --output-dir outputs/cv/loo/d1_241/province_pooled
     deps:
     - path: data/geodata
       hash: md5
@@ -5907,8 +5723,8 @@ stages:
       size: 1676
     - path: src/run_cv.py
       hash: md5
-      md5: eb549b5a91ddbe23c250d71c532eba09
-      size: 8640
+      md5: d936cb052a6ddb16807617d2a4b9bfcb
+      size: 8816
     - path: src/site_prior.py
       hash: md5
       md5: 7f5ac3dbb550ca6c7dae17eba759c73a
@@ -5967,9 +5783,7 @@ stages:
       md5: a1c2129cfcc1015f68d6ce4657edfa95
       size: 142458
   export_calculator:
-    cmd: python3 -m src.export_calculator --data outputs/data/places.csv 
-      --cv-dir outputs/cv --reports outputs/reports --output-dir calculator 
-      --metrics outputs/calculator/metrics.json
+    cmd: python3 -m src.export_calculator --data outputs/data/places.csv --cv-dir outputs/cv --reports outputs/reports --output-dir calculator --metrics outputs/calculator/metrics.json
     deps:
     - path: data/geodata
       hash: md5
@@ -6098,6 +5912,466 @@ stages:
       hash: md5
       md5: 10a3ec193b1fb126d55aa33eac7bb6aa
       size: 1041
+  make_spatial_splits:
+    cmd: python3 -m src.splits --kind spatial --data outputs/data/places.csv --output-dir outputs/splits
+    deps:
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: 4706ffd00c478adbb52943addc9742d7
+      size: 27024
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/splits.py
+      hash: md5
+      md5: a9d2eddf2338ef55ee8e9945115f84e9
+      size: 4304
+    params:
+      params.yaml:
+        cv.spatial:
+          n_blocks: 25
+        random_seed: 42
+    outs:
+    - path: outputs/splits/spatial.json
+      hash: md5
+      md5: 2381af2279b5117e2aeba4692aeb1cd0
+      size: 11250
+  cv_spatial@d0_98-linear:
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model linear --data outputs/data/places.csv --splits outputs/splits/spatial.json --output-dir outputs/cv_spatial/d0_98/linear
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: 4706ffd00c478adbb52943addc9742d7
+      size: 27024
+    - path: outputs/splits/spatial.json
+      hash: md5
+      md5: 2381af2279b5117e2aeba4692aeb1cd0
+      size: 11250
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 523ac9a86cd1c665b953456c25f89e3d
+      size: 5815
+    - path: src/oof.py
+      hash: md5
+      md5: d16122c30b0a6ba0ebb6f6cf49bae5e1
+      size: 1676
+    - path: src/run_cv.py
+      hash: md5
+      md5: d936cb052a6ddb16807617d2a4b9bfcb
+      size: 8816
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/splits.py
+      hash: md5
+      md5: a9d2eddf2338ef55ee8e9945115f84e9
+      size: 4304
+    - path: src/uncertainty.py
+      hash: md5
+      md5: de0dc8fb2b2c15b173bca74baf53c40c
+      size: 8931
+    params:
+      params.yaml:
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv_spatial/d0_98/linear/maps.json
+      hash: md5
+      md5: 1975550bf7d8951ace245f6354a545a3
+      size: 14828
+    - path: outputs/cv_spatial/d0_98/linear/metrics.json
+      hash: md5
+      md5: 5fb0eb953cc014eae49b3dc6b2152647
+      size: 4163
+    - path: outputs/cv_spatial/d0_98/linear/predictions.csv
+      hash: md5
+      md5: b209c457d7809e00c6f641c25acae6fa
+      size: 139685
+  cv_spatial@d0_98-province_pooled:
+    cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model province_pooled --data outputs/data/places.csv --splits outputs/splits/spatial.json --output-dir outputs/cv_spatial/d0_98/province_pooled
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: 4706ffd00c478adbb52943addc9742d7
+      size: 27024
+    - path: outputs/splits/spatial.json
+      hash: md5
+      md5: 2381af2279b5117e2aeba4692aeb1cd0
+      size: 11250
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 523ac9a86cd1c665b953456c25f89e3d
+      size: 5815
+    - path: src/oof.py
+      hash: md5
+      md5: d16122c30b0a6ba0ebb6f6cf49bae5e1
+      size: 1676
+    - path: src/run_cv.py
+      hash: md5
+      md5: d936cb052a6ddb16807617d2a4b9bfcb
+      size: 8816
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/splits.py
+      hash: md5
+      md5: a9d2eddf2338ef55ee8e9945115f84e9
+      size: 4304
+    - path: src/uncertainty.py
+      hash: md5
+      md5: de0dc8fb2b2c15b173bca74baf53c40c
+      size: 8931
+    params:
+      params.yaml:
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d0_98:
+          subset: original
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv_spatial/d0_98/province_pooled/maps.json
+      hash: md5
+      md5: 5699f1d34b273331ffa36172714fe3c1
+      size: 39338
+    - path: outputs/cv_spatial/d0_98/province_pooled/metrics.json
+      hash: md5
+      md5: 8f29c0da735ab9e4c7c11853e52ce654
+      size: 4164
+    - path: outputs/cv_spatial/d0_98/province_pooled/predictions.csv
+      hash: md5
+      md5: 26de03b89e2381e5343b89dc02ac4ac9
+      size: 144240
+  cv_spatial@d1_241-linear:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model linear --data outputs/data/places.csv --splits outputs/splits/spatial.json --output-dir outputs/cv_spatial/d1_241/linear
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: 4706ffd00c478adbb52943addc9742d7
+      size: 27024
+    - path: outputs/splits/spatial.json
+      hash: md5
+      md5: 2381af2279b5117e2aeba4692aeb1cd0
+      size: 11250
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 523ac9a86cd1c665b953456c25f89e3d
+      size: 5815
+    - path: src/oof.py
+      hash: md5
+      md5: d16122c30b0a6ba0ebb6f6cf49bae5e1
+      size: 1676
+    - path: src/run_cv.py
+      hash: md5
+      md5: d936cb052a6ddb16807617d2a4b9bfcb
+      size: 8816
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/splits.py
+      hash: md5
+      md5: a9d2eddf2338ef55ee8e9945115f84e9
+      size: 4304
+    - path: src/uncertainty.py
+      hash: md5
+      md5: de0dc8fb2b2c15b173bca74baf53c40c
+      size: 8931
+    params:
+      params.yaml:
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+        geodata.cache_dir: data/geodata
+        models.linear:
+          kind: linear
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv_spatial/d1_241/linear/maps.json
+      hash: md5
+      md5: 5ca9c452c0fdb0751d55994a59ec56fc
+      size: 14809
+    - path: outputs/cv_spatial/d1_241/linear/metrics.json
+      hash: md5
+      md5: 2d80b8ae0265e33f407eb914274714a1
+      size: 4167
+    - path: outputs/cv_spatial/d1_241/linear/predictions.csv
+      hash: md5
+      md5: d71b574bd16d5e7f580e3f85c361d4f8
+      size: 141589
+  cv_spatial@d1_241-province_pooled:
+    cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model province_pooled --data outputs/data/places.csv --splits outputs/splits/spatial.json --output-dir outputs/cv_spatial/d1_241/province_pooled
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: 4706ffd00c478adbb52943addc9742d7
+      size: 27024
+    - path: outputs/splits/spatial.json
+      hash: md5
+      md5: 2381af2279b5117e2aeba4692aeb1cd0
+      size: 11250
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/model.py
+      hash: md5
+      md5: 523ac9a86cd1c665b953456c25f89e3d
+      size: 5815
+    - path: src/oof.py
+      hash: md5
+      md5: d16122c30b0a6ba0ebb6f6cf49bae5e1
+      size: 1676
+    - path: src/run_cv.py
+      hash: md5
+      md5: d936cb052a6ddb16807617d2a4b9bfcb
+      size: 8816
+    - path: src/site_prior.py
+      hash: md5
+      md5: 7f5ac3dbb550ca6c7dae17eba759c73a
+      size: 15057
+    - path: src/splits.py
+      hash: md5
+      md5: a9d2eddf2338ef55ee8e9945115f84e9
+      size: 4304
+    - path: src/uncertainty.py
+      hash: md5
+      md5: de0dc8fb2b2c15b173bca74baf53c40c
+      size: 8931
+    params:
+      params.yaml:
+        computing.cpu_workers: 6
+        cv.inner_folds: 5
+        data_variants.d1_241:
+          subset: all
+        geodata.cache_dir: data/geodata
+        models.province_pooled:
+          kind: province_linear
+          alpha: 20.0
+          min_places: 6
+        post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 2.5
+        random_seed: 42
+        uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - is_new
+          - low_conf
+    outs:
+    - path: outputs/cv_spatial/d1_241/province_pooled/maps.json
+      hash: md5
+      md5: 84569be1ae57ce61946a37bccfb7543c
+      size: 39358
+    - path: outputs/cv_spatial/d1_241/province_pooled/metrics.json
+      hash: md5
+      md5: 6e4e591c6db1ddcddc162ac996164a9b
+      size: 4179
+    - path: outputs/cv_spatial/d1_241/province_pooled/predictions.csv
+      hash: md5
+      md5: 0f745dd78895f37d856851c74b7676e9
+      size: 145777
+  robustness_spatial:
+    cmd: python3 -m src.robustness --cv-dir outputs/cv_spatial --splits outputs/splits/spatial.json --loo-summary outputs/reports/summary.csv --data outputs/data/places.csv --output-dir outputs/reports/spatial
+    deps:
+    - path: outputs/cv_spatial
+      hash: md5
+      md5: ca4c43bd148b6c9f359274429a4174c4.dir
+      size: 696409
+      nfiles: 16
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: 4706ffd00c478adbb52943addc9742d7
+      size: 27024
+    - path: outputs/reports/summary.csv
+      hash: md5
+      md5: 787ef48fa4dee578e6ef0e02ad3ad387
+      size: 8043
+    - path: outputs/splits/spatial.json
+      hash: md5
+      md5: 2381af2279b5117e2aeba4692aeb1cd0
+      size: 11250
+    - path: src/aggregate.py
+      hash: md5
+      md5: d920bcb3e7a40dc306a7ecf31c8935fc
+      size: 11305
+    - path: src/metrics.py
+      hash: md5
+      md5: 98cce1cb24fb4c0764531850e9998db9
+      size: 3861
+    - path: src/robustness.py
+      hash: md5
+      md5: 716da76f4f6cd57013420b03640e8498
+      size: 7229
+    params:
+      params.yaml:
+        random_seed: 42
+        reference:
+          data: d1_241
+          model: linear
+          post: prior
+        selection:
+          split: loo
+          metric: mae_km
+        stats:
+          baseline:
+            data: d0_98
+            model: linear
+            post: none
+          eval_set: E98
+          alpha: 0.05
+          bootstrap: 5000
+    outs:
+    - path: outputs/reports/spatial/metrics.json
+      hash: md5
+      md5: a1a8e01364985e5413a958c632696dc3
+      size: 2602
+    - path: outputs/reports/spatial/paired_tests.csv
+      hash: md5
+      md5: 25ac7a3ae118f05cf18d8f8898aa663e
+      size: 1343
+    - path: outputs/reports/spatial/results_spatial_E98.md
+      hash: md5
+      md5: 8883fc638a7a4458cacf978c360bf1c3
+      size: 1422
+    - path: outputs/reports/spatial/summary.csv
+      hash: md5
+      md5: 9e5cb73fa6107dbaadfeb6487cdfa0ca
+      size: 7602
   empire_download_geodata:
     cmd: python3 -m src.empire.geo download --cache-dir data/geodata_empire
     deps:
@@ -6162,8 +6436,7 @@ stages:
       md5: 19101ae546333b53df1600e2f9d62ee2
       size: 1085
   empire_splits:
-    cmd: python3 -m src.empire.splits --data outputs/empire/data/places.csv 
-      --output-dir outputs/empire/splits
+    cmd: python3 -m src.empire.splits --data outputs/empire/data/places.csv --output-dir outputs/empire/splits
     deps:
     - path: outputs/empire/data/places.csv
       hash: md5
@@ -6179,10 +6452,7 @@ stages:
       md5: 53bf00f6310a423cba6a21f6e919c87e
       size: 228440
   empire_cv@region:
-    cmd: python3 -m src.empire.run_cv --model region --data 
-      outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv 
-      --splits outputs/empire/splits/splits.json --output-dir 
-      outputs/empire/cv/region
+    cmd: python3 -m src.empire.run_cv --model region --data outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv --splits outputs/empire/splits/splits.json --output-dir outputs/empire/cv/region
     deps:
     - path: data/geodata_empire
       hash: md5
@@ -6294,10 +6564,7 @@ stages:
       md5: 44267619f160f99122ce69566dcc4db2
       size: 1269516
   empire_cv@global:
-    cmd: python3 -m src.empire.run_cv --model global --data 
-      outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv 
-      --splits outputs/empire/splits/splits.json --output-dir 
-      outputs/empire/cv/global
+    cmd: python3 -m src.empire.run_cv --model global --data outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv --splits outputs/empire/splits/splits.json --output-dir outputs/empire/cv/global
     deps:
     - path: data/geodata_empire
       hash: md5
@@ -6406,10 +6673,7 @@ stages:
       md5: 68e8760d3563ec94d0abd8362f80e92b
       size: 1264095
   empire_cv@province_pooled:
-    cmd: python3 -m src.empire.run_cv --model province_pooled --data 
-      outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv 
-      --splits outputs/empire/splits/splits.json --output-dir 
-      outputs/empire/cv/province_pooled
+    cmd: python3 -m src.empire.run_cv --model province_pooled --data outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv --splits outputs/empire/splits/splits.json --output-dir outputs/empire/cv/province_pooled
     deps:
     - path: data/geodata_empire
       hash: md5
@@ -6524,9 +6788,7 @@ stages:
       md5: d767e76aaaedbbe1be272b9add9dbc50
       size: 1301221
   empire_aggregate:
-    cmd: python3 -m src.empire.aggregate --cv-dir outputs/empire/cv --output-dir
-      outputs/empire/reports --data outputs/empire/data/places.csv --regions 
-      outputs/empire/data/regions.csv
+    cmd: python3 -m src.empire.aggregate --cv-dir outputs/empire/cv --output-dir outputs/empire/reports --data outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv
     deps:
     - path: outputs/empire/cv
       hash: md5
@@ -6600,9 +6862,7 @@ stages:
       md5: da84607449e39c37e51765995ddc99f9
       size: 1447
   empire_figures:
-    cmd: python3 -m src.empire.figures --data outputs/empire/data/places.csv 
-      --regions outputs/empire/data/regions.csv --cv-dir outputs/empire/cv 
-      --reports outputs/empire/reports --output-dir outputs/empire/figures
+    cmd: python3 -m src.empire.figures --data outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv --cv-dir outputs/empire/cv --reports outputs/empire/reports --output-dir outputs/empire/figures
     deps:
     - path: data/geodata_empire
       hash: md5
