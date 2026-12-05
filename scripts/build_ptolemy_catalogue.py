@@ -132,9 +132,7 @@ def build() -> pd.DataFrame:
         rows.append(rec)
     df = pd.DataFrame(rows).sort_values("catalogue_id").reset_index(drop=True)
     df["recension_gap_deg"] = (
-        np.hypot(
-            df.Ptolemy_Lon_Xi - df.Ptolemy_Lon_Omega, df.Ptolemy_Lat_Xi - df.Ptolemy_Lat_Omega
-        )
+        np.hypot(df.Ptolemy_Lon_Xi - df.Ptolemy_Lon_Omega, df.Ptolemy_Lat_Xi - df.Ptolemy_Lat_Omega)
         .fillna(0.0)
         .round(3)
     )
