@@ -21,7 +21,6 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib.patheffects as pe
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
@@ -32,8 +31,11 @@ from src.figures.basemap import (
     OI,
     _save,
     draw_basemap,
+    legend_below,
+    new_figure,
     project,
 )
+from src.figures.style import current
 from src.splits import SPLITS
 
 FAMOUS = {
@@ -52,6 +54,18 @@ ERR_CMAP = LinearSegmentedColormap.from_list(
     "err", ["#2166ac", "#4393c3", "#f4a582", "#d6604d", "#8e0b21"]
 )
 HALO = [pe.withStroke(linewidth=2.0, foreground="white")]
+HALO_PAPER = [pe.withStroke(linewidth=1.2, foreground="white")]
+
+
+def halo():
+    return HALO_PAPER if current().paper else HALO
+
+
+def short_name(city: str) -> str:
+    """Latin name only (paper look), e.g. 'Emerita Augusta'."""
+    return FAMOUS[city][0].split("\n")[0].split(" (")[0]
+
+
 METHOD_COLORS = {
     "raw": "#bdbdbd",
     "baseline": "#8c8c8c",
@@ -132,34 +146,42 @@ def method_scores(summary: pd.DataFrame, meth: dict[str, tuple[dict, str]]) -> p
 
 # ----------------------------------------------------------------------------- figure 1
 def fig_problem(bm, places, out_dir):
-    fig = plt.figure(figsize=(11.0, 4.4))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1, 1.15], wspace=0.12)
+    st = current()
+    fig = new_figure("1_the_problem")
+    gs = fig.add_gridspec(1, 2, width_ratios=[1, 1.15], wspace=0.04 if st.paper else 0.12)
     a1, a2 = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
     fam = places[places.City.isin(FAMOUS)]
     pcol = OI["vermillion"]
+    k = 0.45 if st.paper else 1.0
 
     # (a) Ptolemy's own frame
-    a1.scatter(places.Ptolemy_Lon, places.Ptolemy_Lat, s=6, c="#c9c9c9", lw=0, zorder=2)
-    a1.scatter(fam.Ptolemy_Lon, fam.Ptolemy_Lat, s=26, c=pcol, ec="white", lw=0.6, zorder=3)
+    a1.scatter(places.Ptolemy_Lon, places.Ptolemy_Lat, s=6 * k, c="#c9c9c9", lw=0, zorder=2)
+    a1.scatter(fam.Ptolemy_Lon, fam.Ptolemy_Lat, s=26 * k, c=pcol, ec="white", lw=0.6 * k,
+               zorder=3)  # fmt: skip
     for _, r in fam.iterrows():
-        lab, off, ha = FAMOUS[r.City]
+        _, off, ha = FAMOUS[r.City]
         a1.annotate(
-            lab.split("\n")[0].split(" (")[0],
+            short_name(r.City),
             (r.Ptolemy_Lon, r.Ptolemy_Lat),
-            xytext=(off[0], off[1]),
+            xytext=(off[0] * (0.6 if st.paper else 1), off[1] * (0.6 if st.paper else 1)),
             textcoords="offset points",
             ha=ha,
             va="center",
-            fontsize=6.5,
-            path_effects=HALO,
+            fontsize=st.font_pt if st.paper else 6.5,
+            path_effects=halo(),
             zorder=4,
         )
     a1.set_aspect(1 / np.cos(np.radians(40)))
-    a1.set_xlabel("Ptolemy's longitude (degrees east of the Canary Islands)")
-    a1.set_ylabel("Ptolemy's latitude (degrees north)")
-    a1.grid(color="#dddddd", lw=0.5)
+    if st.paper:
+        a1.set_xlabel("Ptolemy's longitude (°)")
+        a1.set_ylabel("Ptolemy's latitude (°)")
+        a1.grid(color="#e6e6e6", lw=0.25)
+    else:
+        a1.set_xlabel("Ptolemy's longitude (degrees east of the Canary Islands)")
+        a1.set_ylabel("Ptolemy's latitude (degrees north)")
+        a1.grid(color="#dddddd", lw=0.5)
     a1.spines[["top", "right"]].set_visible(False)
-    a1.set_title("(a) What Ptolemy wrote (c. 150 AD)", loc="left")
+    st.panel(a1, "a", "(a) What Ptolemy wrote (c. 150 AD)")
 
     # (b) modern map, Ptolemy shifted by the average offset only
     shift_lon = float((places.Modern_Lon - places.Ptolemy_Lon).mean())
@@ -175,12 +197,13 @@ def fig_problem(bm, places, out_dir):
         pred_label="Ptolemy's position",
         arrow_label="the mistake to correct",
     )
-    a2.set_title(
+    st.panel(
+        a2,
+        "b",
         f"(b) Same coordinates on a modern map, only shifted by {abs(shift_lon):.0f}° W "
         f"and {abs(shift_lat):.1f}° S",
-        loc="left",
     )
-    _frame(
+    st.frame(
         fig,
         "The problem: Ptolemy's map of Hispania is shifted, stretched and tilted",
         "Read literally, his numbers put Spain about 1,200 km too far east. Even after a shift, "
@@ -207,6 +230,7 @@ def error_panel(
     legend=True,
     labels=True,
     under=None,
+    city_labels=True,
 ):
     """
     The style of figure 1b: shaded-relief map, all places as light dots (hollow orange = predicted,
@@ -214,6 +238,8 @@ def error_panel(
     real) with an arrow predicted -> real at true scale, 200 km bar. ``under(ax)`` draws extra
     faint layers (e.g. a warped grid) below the dots.
     """
+    st = current()
+    k = 0.45 if st.paper else 1.0
     pcol, tcol = OI["vermillion"], INK
     draw_basemap(ax, bm, rivers=False, labels=labels, north=north)
     if under is not None:
@@ -221,8 +247,9 @@ def error_panel(
     city = pd.Series(np.asarray(city))
     px, py = project(np.asarray(pred_lon, float), np.asarray(pred_lat, float))
     tx, ty = project(np.asarray(true_lon, float), np.asarray(true_lat, float))
-    ax.scatter(px, py, s=5, fc="none", ec=pcol, lw=0.4, alpha=0.6, zorder=3)
-    ax.scatter(tx, ty, s=4, c="#555555", lw=0, alpha=0.6, zorder=3)
+    ax.scatter(px, py, s=5 * k, fc="none", ec=pcol, lw=0.4 * (0.75 if st.paper else 1),
+               alpha=0.6, zorder=3)  # fmt: skip
+    ax.scatter(tx, ty, s=4 * k, c="#555555", lw=0, alpha=0.6, zorder=3)
     fam = np.flatnonzero(city.isin(FAMOUS).to_numpy())
     for i in fam:
         ax.annotate(
@@ -232,33 +259,39 @@ def error_panel(
             arrowprops={
                 "arrowstyle": "-|>,head_width=0.2,head_length=0.4",
                 "color": INK,
-                "lw": 0.8,
+                "lw": 0.5 if st.paper else 0.8,
                 "shrinkA": 0,
-                "shrinkB": 2,
+                "shrinkB": 1 if st.paper else 2,
             },
             zorder=4,
         )
-    ax.scatter(px[fam], py[fam], s=24, c=pcol, ec="white", lw=0.6, zorder=5)
-    ax.scatter(tx[fam], ty[fam], s=24, c=tcol, ec="white", lw=0.6, zorder=5)
-    for i in fam:
-        lab, off, ha = FAMOUS[city.iloc[i]]
-        ax.annotate(
-            lab.replace("\n", " ") if len(lab) < 22 else lab,
-            (tx[i], ty[i]),
-            xytext=off,
-            textcoords="offset points",
-            ha=ha,
-            va="center",
-            fontsize=6,
-            path_effects=HALO,
-            zorder=6,
-        )
+    ax.scatter(px[fam], py[fam], s=24 * k, c=pcol, ec="white", lw=0.6 * k, zorder=5)
+    ax.scatter(tx[fam], ty[fam], s=24 * k, c=tcol, ec="white", lw=0.6 * k, zorder=5)
+    if city_labels:
+        for i in fam:
+            lab, off, ha = FAMOUS[city.iloc[i]]
+            ax.annotate(
+                short_name(city.iloc[i])
+                if st.paper
+                else (lab.replace("\n", " ") if len(lab) < 22 else lab),
+                (tx[i], ty[i]),
+                xytext=(off[0] * 0.6, off[1] * 0.6) if st.paper else off,
+                textcoords="offset points",
+                ha=ha,
+                va="center",
+                fontsize=st.font_pt if st.paper else 6,
+                path_effects=halo(),
+                zorder=6,
+            )
     if legend:
-        ax.legend(
-            handles=[
-                Line2D([], [], ls="", marker="o", ms=5, mfc=pcol, mec="white", label=pred_label),
-                Line2D([], [], ls="", marker="o", ms=5, mfc=tcol, mec="white", label="real site"),
-                Line2D([], [], color=INK, lw=0.8, label=arrow_label),
+        ms = 3.5 if st.paper else 5
+        legend_below(
+            ax.figure,
+            ax,
+            [
+                Line2D([], [], ls="", marker="o", ms=ms, mfc=pcol, mec="white", label=pred_label),
+                Line2D([], [], ls="", marker="o", ms=ms, mfc=tcol, mec="white", label="real site"),
+                Line2D([], [], color=INK, lw=0.5 if st.paper else 0.8, label=arrow_label),
             ],
             loc="lower right",
             fontsize=7,

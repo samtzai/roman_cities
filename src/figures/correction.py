@@ -30,12 +30,15 @@ from src.figures.basemap import (
     _draw_geom,
     _save,
     draw_basemap,
+    legend_below,
+    new_figure,
     project,
     provinces_overlay,
     regions_union,
     utm_to_map,
 )
-from src.figures.clear import ERR_CMAP, HALO, _frame, cell_predictions, error_panel, method_scores
+from src.figures.clear import ERR_CMAP, cell_predictions, error_panel, halo, method_scores
+from src.figures.style import current
 from src.jackknife import load_loo_maps, mean_map, node_spread
 from src.model import CENTER
 from src.site_prior import to_km
@@ -66,6 +69,9 @@ def _groups(model_key, maps, regions, iberia):
 
 
 def _draw_grid(ax, groups, mean, lw_scale=1.0, alpha_scale=1.0, label=False, outline_alpha=1.0):
+    st = current()
+    outline_lw = 0.5 if st.paper else 0.9
+    lw_scale *= 0.6 if st.paper else 1.0
     for prov, _, region, col in groups:
         for lon, lat, val, kind in _lines():
             y = mean.predict(_frame_df(lon, lat, prov))
@@ -91,14 +97,15 @@ def _draw_grid(ax, groups, mean, lw_scale=1.0, alpha_scale=1.0, label=False, out
                     textcoords="offset points",
                     ha="right" if kind == "lat" else "center",
                     va="center" if kind == "lat" else "top",
-                    fontsize=6.5,
+                    fontsize=st.font_pt if st.paper else 6.5,
                     color=col,
-                    fontweight="bold",
-                    path_effects=HALO,
+                    fontweight="normal" if st.paper else "bold",
+                    path_effects=halo(),
                     zorder=5,
                 )
         if prov != "Unknown":
-            _draw_geom(ax, region, fc="none", ec=col, lw=0.9, zorder=2.9, alpha=outline_alpha)
+            _draw_geom(ax, region, fc="none", ec=col, lw=outline_lw, zorder=2.9,
+                       alpha=outline_alpha)  # fmt: skip
 
 
 def _ellipse_patch(centre_utm, cov, **kw):
@@ -156,11 +163,12 @@ def _panels(places, cv_dir, meth, keys, bm):
     return out
 
 
-def _title(ax, meth, key, s):
+def _title(ax, meth, key, s, letter=None):
     name, method = meth[key][1].split(": ", 1)
-    ax.set_title(
+    current().panel(
+        ax,
+        letter,
         f"{name}: {method}\nleave-one-out error {s.mae_km:.1f} km (98 cities)",
-        loc="left",
         fontsize=8.5,
         color=OI["blue"] if key == "best" else INK,
         fontweight="bold" if key == "best" else "normal",
@@ -176,9 +184,11 @@ KEYS = ["baseline", "reference", "best"]
 
 
 def fig_correction(bm, places, cv_dir, summary, meth, out_dir):
+    st = current()
     panels = _panels(places, cv_dir, meth, KEYS, bm)
     scores = _scores(summary, meth)
-    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.4), gridspec_kw={"wspace": 0.03})
+    fig = new_figure("2_the_correction")
+    axes = fig.subplots(1, 3, gridspec_kw={"wspace": 0.0 if st.paper else 0.03})
     for k, (key, cell, groups, mean) in enumerate(panels):
         g = cell_predictions(cv_dir, "loo", cell).set_index("City").loc[places.City].reset_index()
 
@@ -194,14 +204,15 @@ def fig_correction(bm, places, cv_dir, summary, meth, out_dir):
             g.true_lon,
             g.true_lat,
             pred_label="predicted (leave-one-out)",
-            arrow_label="remaining error (true scale)",
+            arrow_label="remaining error" if st.paper else "remaining error (true scale)",
             north=k == 2,
             legend=k == 0,
             labels=k == 0,
             under=under,
+            city_labels=not st.paper,  # paper: the cities are named in figure 1
         )
-        _title(axes[k], meth, key, scores[key])
-    _frame(
+        _title(axes[k], meth, key, scores[key], "abc"[k])
+    st.frame(
         fig,
         "The correction: where each method puts the cities it has not seen",
         "Each place is predicted by a map fitted on all the other places (leave-one-out); arrows "
@@ -217,11 +228,13 @@ def fig_correction(bm, places, cv_dir, summary, meth, out_dir):
 
 
 def fig_grid(bm, places, cv_dir, summary, meth, out_dir):
+    st = current()
     panels = _panels(places, cv_dir, meth, KEYS, bm)
     scores = _scores(summary, meth)
     spreads = [_node_spreads(p[2]) for p in panels]
     se_norm = Normalize(0, max(s[2] for sp in spreads for s in sp))
-    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.4), gridspec_kw={"wspace": 0.03})
+    fig = new_figure("2b_the_grid")
+    axes = fig.subplots(1, 3, gridspec_kw={"wspace": 0.0 if st.paper else 0.03})
     lin = None
     for k, ((key, cell, groups, mean), sp) in enumerate(zip(panels, spreads, strict=True)):
         ax = axes[k]
@@ -230,32 +243,46 @@ def fig_grid(bm, places, cv_dir, summary, meth, out_dir):
         for centre, cov, se in sp:
             ax.add_patch(
                 _ellipse_patch(
-                    centre, cov, fc=SE_CMAP(se_norm(se)), ec="#333333", lw=0.4, alpha=0.7,
-                    zorder=3.6,
+                    centre, cov, fc=SE_CMAP(se_norm(se)), ec="#333333",
+                    lw=0.3 if st.paper else 0.4, alpha=0.7, zorder=3.6,
                 )
             )  # fmt: skip
         if cell["model"] == "province_pooled":
             for prov, _, region, col in groups:
                 c = region.representative_point()
                 ax.text(
-                    c.x, c.y, prov, ha="center", va="center", fontsize=8, fontweight="bold",
+                    c.x, c.y, prov, ha="center", va="center",
+                    fontsize=st.font_pt if st.paper else 8,
+                    fontweight="normal" if st.paper else "bold",
                     color=col, style="italic", zorder=6,
-                    path_effects=[pe.withStroke(linewidth=2.5, foreground="white")],
+                    path_effects=[pe.withStroke(linewidth=1.2 if st.paper else 2.5,
+                                                foreground="white")],
                 )  # fmt: skip
         elif lin is None:
             lin = mean
-        _title(ax, meth, key, scores[key])
-    cb = fig.colorbar(
-        plt.cm.ScalarMappable(norm=se_norm, cmap=SE_CMAP), ax=axes, fraction=0.012, pad=0.01
-    )
-    cb.set_label("jackknife s.e. of the corrected position (km)", fontsize=7)
-    axes[0].legend(
-        handles=[
-            Line2D([], [], color=OI["blue"], lw=1.1, label="every 5° of Ptolemy's grid"),
-            Line2D([], [], color=OI["blue"], lw=0.45, label="every 1°"),
+        _title(ax, meth, key, scores[key], "abc"[k])
+    if st.paper:
+        cb = fig.colorbar(plt.cm.ScalarMappable(norm=se_norm, cmap=SE_CMAP), ax=axes,
+                          fraction=0.015, pad=0.005, aspect=25, shrink=0.8)  # fmt: skip
+        cb.outline.set_linewidth(0.4)
+        cb.ax.tick_params(width=0.4, length=2)
+        cb.set_label("Jackknife s.e. (km)")
+    else:
+        cb = fig.colorbar(
+            plt.cm.ScalarMappable(norm=se_norm, cmap=SE_CMAP), ax=axes, fraction=0.012, pad=0.01
+        )
+        cb.set_label("jackknife s.e. of the corrected position (km)", fontsize=7)
+    major_lw, minor_lw = (0.66, 0.27) if st.paper else (1.1, 0.45)
+    legend_below(
+        fig,
+        axes[0],
+        [
+            Line2D([], [], color=OI["blue"], lw=major_lw, label="every 5° of Ptolemy's grid"),
+            Line2D([], [], color=OI["blue"], lw=minor_lw, label="every 1°"),
             MplPolygon(
                 [[0, 0]], fc=SE_CMAP(0.5), ec="#333333", lw=0.4, alpha=0.7,
-                label="jackknife ~95 % region,\ndrawn at true scale",
+                label="jackknife 95 % region" if st.paper
+                else "jackknife ~95 % region,\ndrawn at true scale",
             ),
         ],
         loc="lower right",
@@ -269,7 +296,7 @@ def fig_grid(bm, places, cv_dir, summary, meth, out_dir):
             f"With one map, a degree of Ptolemy's longitude covers {100 * g[2, 1]:.0f} % of a "
             f"real one and his grid is tilted by about {abs(tilt):.0f}°. "
         )
-    _frame(
+    st.frame(
         fig,
         "Ptolemy's grid on the modern map, and how stable it is",
         "Each line is one of Ptolemy's latitudes or longitudes where the method puts it; "

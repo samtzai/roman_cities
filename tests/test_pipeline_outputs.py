@@ -61,7 +61,11 @@ def test_final_model_is_the_jackknife_mean():
 def test_figures_exist():
     names = ("0_the_data", "1_the_problem", "2_the_correction", "2b_the_grid", "3_how_good")
     for n in (*names, "4_confidence", "5_residuals"):
-        assert (OUT / "figures" / f"{n}.png").stat().st_size > 10_000
+        assert (OUT / "figures" / "slides" / f"{n}.png").stat().st_size > 10_000
+    for n in (*names, "4_confidence"):  # the paper set has no residuals figure
+        for ext in ("png", "pdf"):
+            assert (OUT / "figures" / "paper" / f"{n}.{ext}").stat().st_size > 10_000
+    assert not (OUT / "figures" / "paper" / "5_residuals.png").exists()
 
 
 def test_residual_analysis():

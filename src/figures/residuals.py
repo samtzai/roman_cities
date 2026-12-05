@@ -10,14 +10,13 @@ neighbours found around the predicted position (usable) and around the real site
 
 from __future__ import annotations
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.colors import Normalize
 
-from src.figures.basemap import INK, OI, _save, draw_basemap
-from src.figures.clear import _frame
+from src.figures.basemap import INK, OI, _save, draw_basemap, new_figure
 from src.figures.correction import _arrows
+from src.figures.style import current
 
 LABEL = {
     "baseline": "baseline (linear, 98 cities)",
@@ -73,7 +72,8 @@ def _bars(ax, metrics: dict, radius: int):
 
 
 def fig_residuals(bm, vario, residuals_metrics, pred_best, radius, out_dir):
-    fig = plt.figure(figsize=(13.5, 5.6))
+    st = current()
+    fig = new_figure("5_residuals")
     gs = fig.add_gridspec(1, 3, width_ratios=[0.9, 1.5, 0.9], wspace=0.12)
     a, b, c = (fig.add_subplot(gs[0, i]) for i in range(3))
     _moran(a, vario)
@@ -84,7 +84,7 @@ def fig_residuals(bm, vario, residuals_metrics, pred_best, radius, out_dir):
     b.set_title("(b) best method: leave-one-out residuals (true scale)", loc="left", fontsize=9)
     _bars(c, residuals_metrics, radius)
     m = residuals_metrics["best"]
-    _frame(
+    st.frame(
         fig,
         f"Is the remaining ~{m['map_mae_km']:.0f} km error near the floor?",
         "Neighbouring places share part of their error only below ~50 km; a local correction "
