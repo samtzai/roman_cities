@@ -110,12 +110,26 @@ empire:
   figures:
     grid_step_deg: 1.0                           # Ptolemy graticule of the warped-grid figure
     ellipse_sigma: 2.0                           # 2 jackknife standard errors (~95 %)
+  candidates:                                    # candidate finder (src/empire/export_candidates.py)
+    exclude_types: [island]
+    site_km: 3.0                                 # identified entries closer than this = one site
+    rule_modern: {k: 5}                          # region / province of a modern point (inverse)
+    validation: {top: [1, 5, 10]}
   calculator:                                    # empire bundle of the online calculator (export)
     methods: [baseline, reference, best]         # cells of reports/best.json offered to the user
     rule: {k: 5}                                 # region / province of a new point: k nearest places
     raster:                                      # terrain prior precomputed for the browser
       step_deg: 0.05                             # ~5 km cells, one raster per region
       t_floor: -6.0                              # lowest log-weight kept (high, steep ground)
+
+candidates:                          # candidate finder of the calculator (src/export_candidates.py)
+  catalogue: data/ptolemy_catalogue_points.csv   # every point entry with coordinates (scripts/)
+  chapters: ["2.04", "2.05", "2.06"]             # Baetica, Lusitania, Tarraconensis
+  exclude_sections: ["2.06.77", "2.06.78"]       # Pityusae and Baliares (not modelled)
+  exclude_types: [island]
+  site_km: 3.0                       # identified entries closer than this = the same site
+  rule_modern: {k: 5}                # province of a modern point (inverse): k nearest known places
+  validation: {top: [1, 5, 10]}      # rank-1 / top-5 / top-10 of the true entry, leave-one-out
 
 calculator:                          # online calculator + Colab bundle (src/export_calculator.py)
   methods: [baseline, reference, best]   # cells of reports/best.json offered to the user

@@ -1,0 +1,952 @@
+{
+  "methods": {
+    "baseline": {
+      "sites": {
+        "n": 1927,
+        "pool_median": 3395.0,
+        "top1": 0.0104,
+        "top5": 0.0898,
+        "top10": 0.1759,
+        "median_rank": 34.0,
+        "mrr": 0.0705,
+        "true_entry_in80": 0.8334,
+        "true_entry_in90": 0.9165,
+        "by_region": {
+          "Alps and Danube": {
+            "n": 101,
+            "pool_median": 3395.0,
+            "top1": 0.0,
+            "top5": 0.0297,
+            "top10": 0.1386,
+            "median_rank": 31.0,
+            "mrr": 0.0545,
+            "true_entry_in80": 0.7822,
+            "true_entry_in90": 0.9208
+          },
+          "Asia Minor": {
+            "n": 352,
+            "pool_median": 3395.0,
+            "top1": 0.0028,
+            "top5": 0.0994,
+            "top10": 0.1932,
+            "median_rank": 31.0,
+            "mrr": 0.0694,
+            "true_entry_in80": 0.8523,
+            "true_entry_in90": 0.9176
+          },
+          "British Isles": {
+            "n": 42,
+            "pool_median": 3395.0,
+            "top1": 0.0238,
+            "top5": 0.1667,
+            "top10": 0.4524,
+            "median_rank": 12.0,
+            "mrr": 0.1276,
+            "true_entry_in80": 0.7381,
+            "true_entry_in90": 0.8095
+          },
+          "Cyprus, Syria, Mesopotamia": {
+            "n": 182,
+            "pool_median": 3395.0,
+            "top1": 0.033,
+            "top5": 0.2473,
+            "top10": 0.478,
+            "median_rank": 11.0,
+            "mrr": 0.149,
+            "true_entry_in80": 0.8846,
+            "true_entry_in90": 0.9286
+          },
+          "Cyrenaica and Egypt": {
+            "n": 128,
+            "pool_median": 3395.0,
+            "top1": 0.0156,
+            "top5": 0.0547,
+            "top10": 0.0781,
+            "median_rank": 35.0,
+            "mrr": 0.0635,
+            "true_entry_in80": 0.8516,
+            "true_entry_in90": 0.9375
+          },
+          "Dacia, Moesia, Thrace": {
+            "n": 75,
+            "pool_median": 3395.0,
+            "top1": 0.0267,
+            "top5": 0.0533,
+            "top10": 0.08,
+            "median_rank": 46.0,
+            "mrr": 0.0629,
+            "true_entry_in80": 0.84,
+            "true_entry_in90": 0.9733
+          },
+          "Gaul": {
+            "n": 108,
+            "pool_median": 3395.0,
+            "top1": 0.037,
+            "top5": 0.2778,
+            "top10": 0.4815,
+            "median_rank": 12.0,
+            "mrr": 0.1585,
+            "true_entry_in80": 0.787,
+            "true_entry_in90": 0.9167
+          },
+          "Greece": {
+            "n": 264,
+            "pool_median": 3395.0,
+            "top1": 0.0,
+            "top5": 0.0455,
+            "top10": 0.0795,
+            "median_rank": 39.5,
+            "mrr": 0.0449,
+            "true_entry_in80": 0.9394,
+            "true_entry_in90": 0.9659
+          },
+          "Iberia": {
+            "n": 209,
+            "pool_median": 3395.0,
+            "top1": 0.0048,
+            "top5": 0.0239,
+            "top10": 0.0718,
+            "median_rank": 63.0,
+            "mrr": 0.0354,
+            "true_entry_in80": 0.7895,
+            "true_entry_in90": 0.9139
+          },
+          "Italy and Corsica": {
+            "n": 259,
+            "pool_median": 3395.0,
+            "top1": 0.0039,
+            "top5": 0.0502,
+            "top10": 0.0927,
+            "median_rank": 42.0,
+            "mrr": 0.0481,
+            "true_entry_in80": 0.9266,
+            "true_entry_in90": 0.9653
+          },
+          "Mauretania": {
+            "n": 44,
+            "pool_median": 3395.0,
+            "top1": 0.0,
+            "top5": 0.1136,
+            "top10": 0.2273,
+            "median_rank": 25.0,
+            "mrr": 0.0758,
+            "true_entry_in80": 0.7273,
+            "true_entry_in90": 0.8409
+          },
+          "Roman Africa": {
+            "n": 86,
+            "pool_median": 3395.0,
+            "top1": 0.0,
+            "top5": 0.0233,
+            "top10": 0.0581,
+            "median_rank": 72.0,
+            "mrr": 0.0287,
+            "true_entry_in80": 0.2442,
+            "true_entry_in90": 0.5349
+          },
+          "Sardinia and Sicily": {
+            "n": 77,
+            "pool_median": 3395.0,
+            "top1": 0.026,
+            "top5": 0.0649,
+            "top10": 0.1039,
+            "median_rank": 38.0,
+            "mrr": 0.0763,
+            "true_entry_in80": 0.9351,
+            "true_entry_in90": 0.987
+          }
+        }
+      },
+      "all": {
+        "n": 2187,
+        "pool_median": 4081.0,
+        "top1": 0.0101,
+        "top5": 0.0668,
+        "top10": 0.1495,
+        "median_rank": 40.0,
+        "mrr": 0.0609,
+        "true_entry_in80": 0.8349,
+        "true_entry_in90": 0.9186,
+        "by_region": {
+          "Alps and Danube": {
+            "n": 104,
+            "pool_median": 4081.0,
+            "top1": 0.0,
+            "top5": 0.0288,
+            "top10": 0.125,
+            "median_rank": 34.0,
+            "mrr": 0.0482,
+            "true_entry_in80": 0.7788,
+            "true_entry_in90": 0.9231
+          },
+          "Asia Minor": {
+            "n": 372,
+            "pool_median": 4081.0,
+            "top1": 0.0027,
+            "top5": 0.0645,
+            "top10": 0.1532,
+            "median_rank": 35.0,
+            "mrr": 0.0575,
+            "true_entry_in80": 0.8575,
+            "true_entry_in90": 0.922
+          },
+          "British Isles": {
+            "n": 82,
+            "pool_median": 4081.0,
+            "top1": 0.0244,
+            "top5": 0.0732,
+            "top10": 0.2317,
+            "median_rank": 19.5,
+            "mrr": 0.098,
+            "true_entry_in80": 0.6707,
+            "true_entry_in90": 0.7439
+          },
+          "Cyprus, Syria, Mesopotamia": {
+            "n": 193,
+            "pool_median": 4081.0,
+            "top1": 0.0311,
+            "top5": 0.2021,
+            "top10": 0.4301,
+            "median_rank": 13.0,
+            "mrr": 0.1383,
+            "true_entry_in80": 0.886,
+            "true_entry_in90": 0.9326
+          },
+          "Cyrenaica and Egypt": {
+            "n": 129,
+            "pool_median": 4081.0,
+            "top1": 0.0078,
+            "top5": 0.0388,
+            "top10": 0.0775,
+            "median_rank": 40.0,
+            "mrr": 0.0443,
+            "true_entry_in80": 0.8527,
+            "true_entry_in90": 0.938
+          },
+          "Dacia, Moesia, Thrace": {
+            "n": 84,
+            "pool_median": 4081.0,
+            "top1": 0.0238,
+            "top5": 0.0714,
+            "top10": 0.1071,
+            "median_rank": 60.5,
+            "mrr": 0.0622,
+            "true_entry_in80": 0.8214,
+            "true_entry_in90": 0.9762
+          },
+          "Gaul": {
+            "n": 134,
+            "pool_median": 4081.0,
+            "top1": 0.0373,
+            "top5": 0.194,
+            "top10": 0.4104,
+            "median_rank": 13.0,
+            "mrr": 0.1338,
+            "true_entry_in80": 0.8209,
+            "true_entry_in90": 0.9328
+          },
+          "Greece": {
+            "n": 296,
+            "pool_median": 4081.0,
+            "top1": 0.0034,
+            "top5": 0.0338,
+            "top10": 0.0709,
+            "median_rank": 48.0,
+            "mrr": 0.0395,
+            "true_entry_in80": 0.9426,
+            "true_entry_in90": 0.9696
+          },
+          "Iberia": {
+            "n": 249,
+            "pool_median": 4081.0,
+            "top1": 0.004,
+            "top5": 0.0201,
+            "top10": 0.0482,
+            "median_rank": 72.0,
+            "mrr": 0.0306,
+            "true_entry_in80": 0.8072,
+            "true_entry_in90": 0.9277
+          },
+          "Italy and Corsica": {
+            "n": 296,
+            "pool_median": 4081.0,
+            "top1": 0.0034,
+            "top5": 0.0338,
+            "top10": 0.0811,
+            "median_rank": 47.5,
+            "mrr": 0.0418,
+            "true_entry_in80": 0.9257,
+            "true_entry_in90": 0.9662
+          },
+          "Mauretania": {
+            "n": 56,
+            "pool_median": 4081.0,
+            "top1": 0.0,
+            "top5": 0.0714,
+            "top10": 0.2143,
+            "median_rank": 30.5,
+            "mrr": 0.0556,
+            "true_entry_in80": 0.7321,
+            "true_entry_in90": 0.8571
+          },
+          "Roman Africa": {
+            "n": 91,
+            "pool_median": 4081.0,
+            "top1": 0.0,
+            "top5": 0.022,
+            "top10": 0.0549,
+            "median_rank": 86.0,
+            "mrr": 0.0252,
+            "true_entry_in80": 0.2418,
+            "true_entry_in90": 0.5385
+          },
+          "Sardinia and Sicily": {
+            "n": 101,
+            "pool_median": 4081.0,
+            "top1": 0.0198,
+            "top5": 0.0594,
+            "top10": 0.0693,
+            "median_rank": 51.0,
+            "mrr": 0.0608,
+            "true_entry_in80": 0.9307,
+            "true_entry_in90": 0.9901
+          }
+        }
+      }
+    },
+    "reference": {
+      "sites": {
+        "n": 1927,
+        "pool_median": 3395.0,
+        "top1": 0.0114,
+        "top5": 0.0882,
+        "top10": 0.1796,
+        "median_rank": 33.0,
+        "mrr": 0.0731,
+        "true_entry_in80": 0.8163,
+        "true_entry_in90": 0.9097,
+        "by_region": {
+          "Alps and Danube": {
+            "n": 101,
+            "pool_median": 3395.0,
+            "top1": 0.0,
+            "top5": 0.0297,
+            "top10": 0.1683,
+            "median_rank": 28.0,
+            "mrr": 0.0532,
+            "true_entry_in80": 0.7525,
+            "true_entry_in90": 0.9208
+          },
+          "Asia Minor": {
+            "n": 352,
+            "pool_median": 3395.0,
+            "top1": 0.0028,
+            "top5": 0.0824,
+            "top10": 0.1705,
+            "median_rank": 32.0,
+            "mrr": 0.0639,
+            "true_entry_in80": 0.8466,
+            "true_entry_in90": 0.9176
+          },
+          "British Isles": {
+            "n": 42,
+            "pool_median": 3395.0,
+            "top1": 0.0476,
+            "top5": 0.119,
+            "top10": 0.5238,
+            "median_rank": 10.0,
+            "mrr": 0.1392,
+            "true_entry_in80": 0.7381,
+            "true_entry_in90": 0.8095
+          },
+          "Cyprus, Syria, Mesopotamia": {
+            "n": 182,
+            "pool_median": 3395.0,
+            "top1": 0.044,
+            "top5": 0.2527,
+            "top10": 0.4725,
+            "median_rank": 11.0,
+            "mrr": 0.167,
+            "true_entry_in80": 0.9011,
+            "true_entry_in90": 0.9231
+          },
+          "Cyrenaica and Egypt": {
+            "n": 128,
+            "pool_median": 3395.0,
+            "top1": 0.0156,
+            "top5": 0.0625,
+            "top10": 0.0781,
+            "median_rank": 31.5,
+            "mrr": 0.0669,
+            "true_entry_in80": 0.8594,
+            "true_entry_in90": 0.9375
+          },
+          "Dacia, Moesia, Thrace": {
+            "n": 75,
+            "pool_median": 3395.0,
+            "top1": 0.0267,
+            "top5": 0.0667,
+            "top10": 0.1067,
+            "median_rank": 45.0,
+            "mrr": 0.0692,
+            "true_entry_in80": 0.8667,
+            "true_entry_in90": 0.96
+          },
+          "Gaul": {
+            "n": 108,
+            "pool_median": 3395.0,
+            "top1": 0.0185,
+            "top5": 0.2685,
+            "top10": 0.463,
+            "median_rank": 12.0,
+            "mrr": 0.1481,
+            "true_entry_in80": 0.787,
+            "true_entry_in90": 0.8981
+          },
+          "Greece": {
+            "n": 264,
+            "pool_median": 3395.0,
+            "top1": 0.0038,
+            "top5": 0.0417,
+            "top10": 0.0947,
+            "median_rank": 37.0,
+            "mrr": 0.0479,
+            "true_entry_in80": 0.8864,
+            "true_entry_in90": 0.9659
+          },
+          "Iberia": {
+            "n": 209,
+            "pool_median": 3395.0,
+            "top1": 0.0048,
+            "top5": 0.0191,
+            "top10": 0.0574,
+            "median_rank": 57.0,
+            "mrr": 0.0364,
+            "true_entry_in80": 0.8182,
+            "true_entry_in90": 0.9139
+          },
+          "Italy and Corsica": {
+            "n": 259,
+            "pool_median": 3395.0,
+            "top1": 0.0,
+            "top5": 0.0425,
+            "top10": 0.0888,
+            "median_rank": 43.0,
+            "mrr": 0.0439,
+            "true_entry_in80": 0.8494,
+            "true_entry_in90": 0.9382
+          },
+          "Mauretania": {
+            "n": 44,
+            "pool_median": 3395.0,
+            "top1": 0.0,
+            "top5": 0.1136,
+            "top10": 0.2273,
+            "median_rank": 25.5,
+            "mrr": 0.079,
+            "true_entry_in80": 0.6591,
+            "true_entry_in90": 0.8409
+          },
+          "Roman Africa": {
+            "n": 86,
+            "pool_median": 3395.0,
+            "top1": 0.0,
+            "top5": 0.0233,
+            "top10": 0.0465,
+            "median_rank": 73.0,
+            "mrr": 0.0303,
+            "true_entry_in80": 0.2558,
+            "true_entry_in90": 0.5349
+          },
+          "Sardinia and Sicily": {
+            "n": 77,
+            "pool_median": 3395.0,
+            "top1": 0.039,
+            "top5": 0.1558,
+            "top10": 0.2468,
+            "median_rank": 27.0,
+            "mrr": 0.1194,
+            "true_entry_in80": 0.8831,
+            "true_entry_in90": 0.961
+          }
+        }
+      },
+      "all": {
+        "n": 2187,
+        "pool_median": 4081.0,
+        "top1": 0.0096,
+        "top5": 0.0732,
+        "top10": 0.1468,
+        "median_rank": 39.0,
+        "mrr": 0.0629,
+        "true_entry_in80": 0.818,
+        "true_entry_in90": 0.9122,
+        "by_region": {
+          "Alps and Danube": {
+            "n": 104,
+            "pool_median": 4081.0,
+            "top1": 0.0,
+            "top5": 0.0192,
+            "top10": 0.125,
+            "median_rank": 31.0,
+            "mrr": 0.0465,
+            "true_entry_in80": 0.75,
+            "true_entry_in90": 0.9231
+          },
+          "Asia Minor": {
+            "n": 372,
+            "pool_median": 4081.0,
+            "top1": 0.0027,
+            "top5": 0.0618,
+            "top10": 0.1237,
+            "median_rank": 36.0,
+            "mrr": 0.0545,
+            "true_entry_in80": 0.8468,
+            "true_entry_in90": 0.922
+          },
+          "British Isles": {
+            "n": 82,
+            "pool_median": 4081.0,
+            "top1": 0.0244,
+            "top5": 0.0854,
+            "top10": 0.2439,
+            "median_rank": 18.5,
+            "mrr": 0.0977,
+            "true_entry_in80": 0.6707,
+            "true_entry_in90": 0.7439
+          },
+          "Cyprus, Syria, Mesopotamia": {
+            "n": 193,
+            "pool_median": 4081.0,
+            "top1": 0.0415,
+            "top5": 0.2228,
+            "top10": 0.4249,
+            "median_rank": 12.0,
+            "mrr": 0.1563,
+            "true_entry_in80": 0.8964,
+            "true_entry_in90": 0.9275
+          },
+          "Cyrenaica and Egypt": {
+            "n": 129,
+            "pool_median": 4081.0,
+            "top1": 0.0,
+            "top5": 0.0465,
+            "top10": 0.062,
+            "median_rank": 37.0,
+            "mrr": 0.0425,
+            "true_entry_in80": 0.8605,
+            "true_entry_in90": 0.938
+          },
+          "Dacia, Moesia, Thrace": {
+            "n": 84,
+            "pool_median": 4081.0,
+            "top1": 0.0238,
+            "top5": 0.0833,
+            "top10": 0.1071,
+            "median_rank": 59.0,
+            "mrr": 0.0682,
+            "true_entry_in80": 0.8571,
+            "true_entry_in90": 0.9643
+          },
+          "Gaul": {
+            "n": 134,
+            "pool_median": 4081.0,
+            "top1": 0.0224,
+            "top5": 0.209,
+            "top10": 0.4104,
+            "median_rank": 14.5,
+            "mrr": 0.1259,
+            "true_entry_in80": 0.8209,
+            "true_entry_in90": 0.9179
+          },
+          "Greece": {
+            "n": 296,
+            "pool_median": 4081.0,
+            "top1": 0.0068,
+            "top5": 0.027,
+            "top10": 0.0743,
+            "median_rank": 45.0,
+            "mrr": 0.0419,
+            "true_entry_in80": 0.8885,
+            "true_entry_in90": 0.9696
+          },
+          "Iberia": {
+            "n": 249,
+            "pool_median": 4081.0,
+            "top1": 0.004,
+            "top5": 0.0201,
+            "top10": 0.0442,
+            "median_rank": 69.0,
+            "mrr": 0.0317,
+            "true_entry_in80": 0.8313,
+            "true_entry_in90": 0.9277
+          },
+          "Italy and Corsica": {
+            "n": 296,
+            "pool_median": 4081.0,
+            "top1": 0.0,
+            "top5": 0.0405,
+            "top10": 0.0743,
+            "median_rank": 49.0,
+            "mrr": 0.039,
+            "true_entry_in80": 0.8615,
+            "true_entry_in90": 0.9426
+          },
+          "Mauretania": {
+            "n": 56,
+            "pool_median": 4081.0,
+            "top1": 0.0,
+            "top5": 0.0536,
+            "top10": 0.1964,
+            "median_rank": 32.0,
+            "mrr": 0.0531,
+            "true_entry_in80": 0.6786,
+            "true_entry_in90": 0.8393
+          },
+          "Roman Africa": {
+            "n": 91,
+            "pool_median": 4081.0,
+            "top1": 0.0,
+            "top5": 0.022,
+            "top10": 0.044,
+            "median_rank": 86.0,
+            "mrr": 0.0266,
+            "true_entry_in80": 0.2527,
+            "true_entry_in90": 0.5385
+          },
+          "Sardinia and Sicily": {
+            "n": 101,
+            "pool_median": 4081.0,
+            "top1": 0.0198,
+            "top5": 0.1386,
+            "top10": 0.1782,
+            "median_rank": 43.0,
+            "mrr": 0.0898,
+            "true_entry_in80": 0.8812,
+            "true_entry_in90": 0.9703
+          }
+        }
+      }
+    },
+    "best": {
+      "sites": {
+        "n": 1927,
+        "pool_median": 3395.0,
+        "top1": 0.1074,
+        "top5": 0.411,
+        "top10": 0.6399,
+        "median_rank": 7.0,
+        "mrr": 0.2593,
+        "true_entry_in80": 0.8324,
+        "true_entry_in90": 0.9253,
+        "by_region": {
+          "Alps and Danube": {
+            "n": 101,
+            "pool_median": 3395.0,
+            "top1": 0.1584,
+            "top5": 0.4851,
+            "top10": 0.6832,
+            "median_rank": 6.0,
+            "mrr": 0.3186,
+            "true_entry_in80": 0.8218,
+            "true_entry_in90": 0.9307
+          },
+          "Asia Minor": {
+            "n": 352,
+            "pool_median": 3395.0,
+            "top1": 0.0994,
+            "top5": 0.4006,
+            "top10": 0.6023,
+            "median_rank": 8.0,
+            "mrr": 0.2497,
+            "true_entry_in80": 0.8352,
+            "true_entry_in90": 0.9062
+          },
+          "British Isles": {
+            "n": 42,
+            "pool_median": 3395.0,
+            "top1": 0.0476,
+            "top5": 0.2619,
+            "top10": 0.619,
+            "median_rank": 9.5,
+            "mrr": 0.184,
+            "true_entry_in80": 0.6429,
+            "true_entry_in90": 0.8333
+          },
+          "Cyprus, Syria, Mesopotamia": {
+            "n": 182,
+            "pool_median": 3395.0,
+            "top1": 0.1923,
+            "top5": 0.5275,
+            "top10": 0.7747,
+            "median_rank": 5.0,
+            "mrr": 0.364,
+            "true_entry_in80": 0.8352,
+            "true_entry_in90": 0.9286
+          },
+          "Cyrenaica and Egypt": {
+            "n": 128,
+            "pool_median": 3395.0,
+            "top1": 0.1094,
+            "top5": 0.6016,
+            "top10": 0.8125,
+            "median_rank": 5.0,
+            "mrr": 0.3106,
+            "true_entry_in80": 0.8516,
+            "true_entry_in90": 0.9141
+          },
+          "Dacia, Moesia, Thrace": {
+            "n": 75,
+            "pool_median": 3395.0,
+            "top1": 0.1733,
+            "top5": 0.6,
+            "top10": 0.84,
+            "median_rank": 4.0,
+            "mrr": 0.3739,
+            "true_entry_in80": 0.88,
+            "true_entry_in90": 0.9467
+          },
+          "Gaul": {
+            "n": 108,
+            "pool_median": 3395.0,
+            "top1": 0.0926,
+            "top5": 0.5,
+            "top10": 0.7407,
+            "median_rank": 5.5,
+            "mrr": 0.2632,
+            "true_entry_in80": 0.7593,
+            "true_entry_in90": 0.9074
+          },
+          "Greece": {
+            "n": 264,
+            "pool_median": 3395.0,
+            "top1": 0.125,
+            "top5": 0.428,
+            "top10": 0.697,
+            "median_rank": 7.0,
+            "mrr": 0.2779,
+            "true_entry_in80": 0.9129,
+            "true_entry_in90": 0.9697
+          },
+          "Iberia": {
+            "n": 209,
+            "pool_median": 3395.0,
+            "top1": 0.11,
+            "top5": 0.4019,
+            "top10": 0.6077,
+            "median_rank": 7.0,
+            "mrr": 0.2538,
+            "true_entry_in80": 0.7847,
+            "true_entry_in90": 0.9139
+          },
+          "Italy and Corsica": {
+            "n": 259,
+            "pool_median": 3395.0,
+            "top1": 0.0579,
+            "top5": 0.2239,
+            "top10": 0.4054,
+            "median_rank": 13.0,
+            "mrr": 0.1677,
+            "true_entry_in80": 0.8494,
+            "true_entry_in90": 0.9498
+          },
+          "Mauretania": {
+            "n": 44,
+            "pool_median": 3395.0,
+            "top1": 0.0455,
+            "top5": 0.4545,
+            "top10": 0.7273,
+            "median_rank": 6.0,
+            "mrr": 0.2366,
+            "true_entry_in80": 0.8409,
+            "true_entry_in90": 0.9091
+          },
+          "Roman Africa": {
+            "n": 86,
+            "pool_median": 3395.0,
+            "top1": 0.0581,
+            "top5": 0.1512,
+            "top10": 0.3605,
+            "median_rank": 19.0,
+            "mrr": 0.1408,
+            "true_entry_in80": 0.6512,
+            "true_entry_in90": 0.8256
+          },
+          "Sardinia and Sicily": {
+            "n": 77,
+            "pool_median": 3395.0,
+            "top1": 0.0519,
+            "top5": 0.4026,
+            "top10": 0.7662,
+            "median_rank": 7.0,
+            "mrr": 0.2217,
+            "true_entry_in80": 0.9481,
+            "true_entry_in90": 0.987
+          }
+        }
+      },
+      "all": {
+        "n": 2187,
+        "pool_median": 4081.0,
+        "top1": 0.0965,
+        "top5": 0.3699,
+        "top10": 0.5944,
+        "median_rank": 8.0,
+        "mrr": 0.2388,
+        "true_entry_in80": 0.8322,
+        "true_entry_in90": 0.9268,
+        "by_region": {
+          "Alps and Danube": {
+            "n": 104,
+            "pool_median": 4081.0,
+            "top1": 0.1346,
+            "top5": 0.4519,
+            "top10": 0.6731,
+            "median_rank": 6.0,
+            "mrr": 0.2954,
+            "true_entry_in80": 0.8269,
+            "true_entry_in90": 0.9327
+          },
+          "Asia Minor": {
+            "n": 372,
+            "pool_median": 4081.0,
+            "top1": 0.0914,
+            "top5": 0.3602,
+            "top10": 0.5618,
+            "median_rank": 9.0,
+            "mrr": 0.229,
+            "true_entry_in80": 0.8387,
+            "true_entry_in90": 0.9086
+          },
+          "British Isles": {
+            "n": 82,
+            "pool_median": 4081.0,
+            "top1": 0.0244,
+            "top5": 0.1463,
+            "top10": 0.3659,
+            "median_rank": 13.0,
+            "mrr": 0.1243,
+            "true_entry_in80": 0.6098,
+            "true_entry_in90": 0.7927
+          },
+          "Cyprus, Syria, Mesopotamia": {
+            "n": 193,
+            "pool_median": 4081.0,
+            "top1": 0.171,
+            "top5": 0.5492,
+            "top10": 0.7824,
+            "median_rank": 5.0,
+            "mrr": 0.3445,
+            "true_entry_in80": 0.8342,
+            "true_entry_in90": 0.9326
+          },
+          "Cyrenaica and Egypt": {
+            "n": 129,
+            "pool_median": 4081.0,
+            "top1": 0.0775,
+            "top5": 0.4806,
+            "top10": 0.7519,
+            "median_rank": 6.0,
+            "mrr": 0.2596,
+            "true_entry_in80": 0.8527,
+            "true_entry_in90": 0.9147
+          },
+          "Dacia, Moesia, Thrace": {
+            "n": 84,
+            "pool_median": 4081.0,
+            "top1": 0.1667,
+            "top5": 0.5714,
+            "top10": 0.7857,
+            "median_rank": 4.0,
+            "mrr": 0.3585,
+            "true_entry_in80": 0.8929,
+            "true_entry_in90": 0.9524
+          },
+          "Gaul": {
+            "n": 134,
+            "pool_median": 4081.0,
+            "top1": 0.097,
+            "top5": 0.3881,
+            "top10": 0.7164,
+            "median_rank": 7.0,
+            "mrr": 0.2532,
+            "true_entry_in80": 0.7836,
+            "true_entry_in90": 0.9254
+          },
+          "Greece": {
+            "n": 296,
+            "pool_median": 4081.0,
+            "top1": 0.1081,
+            "top5": 0.3885,
+            "top10": 0.6318,
+            "median_rank": 8.0,
+            "mrr": 0.2513,
+            "true_entry_in80": 0.9155,
+            "true_entry_in90": 0.973
+          },
+          "Iberia": {
+            "n": 249,
+            "pool_median": 4081.0,
+            "top1": 0.1245,
+            "top5": 0.3815,
+            "top10": 0.5783,
+            "median_rank": 8.0,
+            "mrr": 0.2568,
+            "true_entry_in80": 0.7912,
+            "true_entry_in90": 0.9157
+          },
+          "Italy and Corsica": {
+            "n": 296,
+            "pool_median": 4081.0,
+            "top1": 0.0473,
+            "top5": 0.2196,
+            "top10": 0.3953,
+            "median_rank": 15.0,
+            "mrr": 0.1594,
+            "true_entry_in80": 0.848,
+            "true_entry_in90": 0.9561
+          },
+          "Mauretania": {
+            "n": 56,
+            "pool_median": 4081.0,
+            "top1": 0.0357,
+            "top5": 0.3571,
+            "top10": 0.6786,
+            "median_rank": 7.0,
+            "mrr": 0.2015,
+            "true_entry_in80": 0.8393,
+            "true_entry_in90": 0.8929
+          },
+          "Roman Africa": {
+            "n": 91,
+            "pool_median": 4081.0,
+            "top1": 0.0659,
+            "top5": 0.1538,
+            "top10": 0.3407,
+            "median_rank": 21.0,
+            "mrr": 0.141,
+            "true_entry_in80": 0.6593,
+            "true_entry_in90": 0.8352
+          },
+          "Sardinia and Sicily": {
+            "n": 101,
+            "pool_median": 4081.0,
+            "top1": 0.0594,
+            "top5": 0.3861,
+            "top10": 0.6337,
+            "median_rank": 7.0,
+            "mrr": 0.2228,
+            "true_entry_in80": 0.9406,
+            "true_entry_in90": 0.9901
+          }
+        }
+      }
+    }
+  },
+  "n_entries": 4081,
+  "n_identified": 2187,
+  "n_unidentified": 1894,
+  "n_site_entries": 3395,
+  "rule_modern_loo_accuracy": 0.9103795153177869,
+  "bundle_bytes": 674923
+}
