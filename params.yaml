@@ -78,6 +78,67 @@ figures:
     dpi: 600                        # PNG resolution (the PDF is vector)
     font_pt: 7
 
+# ---------------------------------------------------------------------------------------------
+# Empire-wide extension (feat/empire): Ptolemy's oikoumene, Roman provinces only (src/empire/)
+# ---------------------------------------------------------------------------------------------
+empire:
+  dataset: data/ptolemy_oikoumene_places.csv    # scripts/build_empire_places.py
+  geodata:
+    cache_dir: data/geodata_empire               # land mask + DEM tiles of the whole Mediterranean
+    zoom: 7                                      # Terrarium zoom (~1 km pixels at 45 N; 400 tiles)
+    bbox: [-12.0, 26.0, 50.0, 61.0]              # lon_min, lat_min, lon_max, lat_max
+  viability:                                     # which provinces / regions are modelled
+    empire_status: [inside, partial]             # province in the Roman Empire c. AD 150
+    min_region_places: 40                        # identified places a region needs to be modelled
+  experiments: {model: [global, region, province_pooled]}   # cells of the matrix, x post
+  models:                                        # alphas on slopes, in degrees of the target
+    global: {levels: []}                         # one affine map for the whole modelled empire
+    region: {levels: [region], alpha_region: 10.0, min_region: 15}
+    province_pooled:
+      levels: [region, province]                 # empire -> region -> province partial pooling
+      alpha_region: 10.0
+      alpha_province: 10.0
+      min_region: 15
+      min_province: 8
+  post:
+    variants: [none, prior]
+    prior: {lam: 0.5, radius_km: 75.0, step_km: 5.0, n_land: 3000, min_places: 15}
+  uncertainty:                                   # per-place conformal radii (src/uncertainty.py)
+    levels: [0.8, 0.9]
+    adaptive: true
+    ridge: 0.1
+    k_neighbors: 5
+    clip: [0.5, 2.0]
+    offset_km: 5.0
+    features: [log_gap, log_nbr_err, low_conf]
+    inner_folds: 5
+  stats: {baseline: {model: global, post: none}, alpha: 0.05, min_region_test: 20}
+  selection: {metric: mae_km}                    # best = lowest leave-one-out MAE overall
+  reference: {model: global, post: prior}
+  figures:
+    grid_step_deg: 1.0                           # Ptolemy graticule of the warped-grid figure
+    ellipse_sigma: 2.0                           # 2 jackknife standard errors (~95 %)
+  candidates:                                    # candidate finder (src/empire/export_candidates.py)
+    exclude_types: [island]
+    site_km: 3.0                                 # identified entries closer than this = one site
+    rule_modern: {k: 5}                          # region / province of a modern point (inverse)
+    validation: {top: [1, 5, 10]}
+  calculator:                                    # empire bundle of the online calculator (export)
+    methods: [baseline, reference, best]         # cells of reports/best.json offered to the user
+    rule: {k: 5}                                 # region / province of a new point: k nearest places
+    raster:                                      # terrain prior precomputed for the browser
+      step_deg: 0.05                             # ~5 km cells, one raster per region
+      t_floor: -6.0                              # lowest log-weight kept (high, steep ground)
+
+candidates:                          # candidate finder of the calculator (src/export_candidates.py)
+  catalogue: data/ptolemy_catalogue_points.csv   # every point entry with coordinates (scripts/)
+  chapters: ["2.04", "2.05", "2.06"]             # Baetica, Lusitania, Tarraconensis
+  exclude_sections: ["2.06.77", "2.06.78"]       # Pityusae and Baliares (not modelled)
+  exclude_types: [island]
+  site_km: 3.0                       # identified entries closer than this = the same site
+  rule_modern: {k: 5}                # province of a modern point (inverse): k nearest known places
+  validation: {top: [1, 5, 10]}      # rank-1 / top-5 / top-10 of the true entry, leave-one-out
+
 calculator:                          # online calculator + Colab bundle (src/export_calculator.py)
   methods: [baseline, reference, best]   # cells of reports/best.json offered to the user
   province_rule: {k: 5}              # a new point gets the province of its k nearest known places

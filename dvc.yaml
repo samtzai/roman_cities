@@ -350,6 +350,7 @@ stages:
       - ${geodata.cache_dir}
       - src/export_calculator.py
       - src/calculator.py
+      - src/candidates.py
       - src/fit_final.py
       - src/inference.py
       - src/jackknife.py
@@ -377,6 +378,36 @@ stages:
       - ${output_path}/calculator/metrics.json:
           cache: false
 
+  export_candidates:
+    desc: >-
+      Candidate finder (modern site -> Ptolemy entries) - every catalogue entry of Hispania with
+      coordinates, identified or not, converted with each calculator method; leave-one-out
+      rank-1 / top-5 / top-10 of the true entry of the 241 known places.
+    cmd: >-
+      python3 -m src.export_candidates --catalogue ${candidates.catalogue}
+      --data ${output_path}/data/places.csv --bundle calculator
+      --metrics ${output_path}/calculator/candidates/metrics.json
+      --ranks ${output_path}/calculator/candidates/ranks.csv
+    deps:
+      - ${candidates.catalogue}
+      - ${output_path}/data/places.csv
+      - calculator/models.json
+      - calculator/prior_grid.bin
+      - src/export_candidates.py
+      - src/candidates.py
+      - src/calculator.py
+    params:
+      - candidates
+    outs:
+      - calculator/candidates.json:
+          cache: false
+    metrics:
+      - ${output_path}/calculator/candidates/metrics.json:
+          cache: false
+    plots:
+      - ${output_path}/calculator/candidates/ranks.csv:
+          cache: false
+
   test_stage:
     desc: Sanity checks of the pipeline outputs.
     cmd: python3 -m pytest -q tests/test_pipeline_outputs.py
@@ -388,3 +419,247 @@ stages:
       - ${output_path}/reports/residuals/metrics.json
       - ${output_path}/figures
       - ${output_path}/final/model.json
+
+  # ------------------------------------------------------------------------------------------
+  # Empire-wide extension (src/empire, docs/EMPIRE.md); Hispania stages above are unchanged.
+  # ------------------------------------------------------------------------------------------
+  empire_download_geodata:
+    desc: Land mask and DEM tiles (zoom ${empire.geodata.zoom}) of the whole Mediterranean.
+    cmd: python3 -m src.empire.geo download --cache-dir ${empire.geodata.cache_dir}
+    deps:
+      - src/empire/geo.py
+      - src/site_prior.py
+    params:
+      - empire.geodata
+    outs:
+      - ${empire.geodata.cache_dir}:
+          persist: true
+          cache: false
+
+  empire_prepare:
+    desc: Places of the Roman provinces in viable regions, region table (centres) and excluded list.
+    cmd: python3 -m src.empire.prepare --output-dir ${output_path}/empire/data
+    deps:
+      - ${empire.dataset}
+      - src/empire/prepare.py
+      - src/empire/projection.py
+    params:
+      - empire.dataset
+      - empire.viability
+    outs:
+      - ${output_path}/empire/data/places.csv
+      - ${output_path}/empire/data/regions.csv
+      - ${output_path}/empire/data/excluded.csv
+
+  empire_splits:
+    desc: Leave-one-site-out folds (entries at the same modern site are held out together).
+    cmd: >-
+      python3 -m src.empire.splits --data ${output_path}/empire/data/places.csv
+      --output-dir ${output_path}/empire/splits
+    deps:
+      - ${output_path}/empire/data/places.csv
+      - src/empire/splits.py
+    outs:
+      - ${output_path}/empire/splits/splits.json
+
+  empire_cv:
+    desc: Experiment matrix (global / region / province_pooled) x (no prior / regional prior), LOO.
+    matrix:
+      model: ${empire.experiments.model}
+    cmd: >-
+      python3 -m src.empire.run_cv --model ${item.model}
+      --data ${output_path}/empire/data/places.csv --regions ${output_path}/empire/data/regions.csv
+      --splits ${output_path}/empire/splits/splits.json
+      --output-dir ${output_path}/empire/cv/${item.model}
+    deps:
+      - ${output_path}/empire/data/places.csv
+      - ${output_path}/empire/data/regions.csv
+      - ${output_path}/empire/splits/splits.json
+      - ${empire.geodata.cache_dir}
+      - src/empire/run_cv.py
+      - src/empire/model.py
+      - src/empire/metrics.py
+      - src/empire/prior.py
+      - src/empire/geo.py
+      - src/empire/projection.py
+      - src/oof.py
+      - src/uncertainty.py
+      - src/site_prior.py
+    params:
+      - random_seed
+      - computing.cpu_workers
+      - empire.models.${item.model}
+      - empire.post
+      - empire.uncertainty
+      - empire.geodata
+    outs:
+      - ${output_path}/empire/cv/${item.model}/predictions.csv
+      - ${output_path}/empire/cv/${item.model}/maps.json
+    metrics:
+      - ${output_path}/empire/cv/${item.model}/metrics.json:
+          cache: false
+
+  empire_aggregate:
+    desc: Summary, per region / province, paired Wilcoxon + Holm vs baseline, reference and best.
+    cmd: >-
+      python3 -m src.empire.aggregate --cv-dir ${output_path}/empire/cv
+      --output-dir ${output_path}/empire/reports --data ${output_path}/empire/data/places.csv
+      --regions ${output_path}/empire/data/regions.csv
+    deps:
+      - ${output_path}/empire/cv
+      - ${output_path}/empire/data/places.csv
+      - ${output_path}/empire/data/regions.csv
+      - src/empire/aggregate.py
+      - src/empire/metrics.py
+    params:
+      - empire.stats
+      - empire.selection
+      - empire.reference
+    outs:
+      - ${output_path}/empire/reports/summary.csv
+      - ${output_path}/empire/reports/by_region.csv
+      - ${output_path}/empire/reports/by_province.csv
+      - ${output_path}/empire/reports/paired_tests.csv
+      - ${output_path}/empire/reports/best.json
+      - ${output_path}/empire/reports/error_by_type.csv
+      - ${output_path}/empire/reports/results_empire.md
+    metrics:
+      - ${output_path}/empire/reports/metrics.json:
+          cache: false
+    plots:
+      - ${output_path}/empire/reports/error_cdf.csv:
+          cache: false
+          x: err_km
+          y: cdf
+          title: Error CDF (leave-one-site-out, whole empire)
+
+  empire_figures:
+    desc: Empire figures (data, coverage, correction maps, error map, warped grids, results, confidence).
+    cmd: >-
+      python3 -m src.empire.figures --data ${output_path}/empire/data/places.csv
+      --regions ${output_path}/empire/data/regions.csv --cv-dir ${output_path}/empire/cv
+      --reports ${output_path}/empire/reports --output-dir ${output_path}/empire/figures
+    deps:
+      - ${output_path}/empire/data/places.csv
+      - ${output_path}/empire/data/regions.csv
+      - ${output_path}/empire/cv
+      - ${output_path}/empire/reports
+      - ${empire.dataset}
+      - ${empire.geodata.cache_dir}
+      - src/empire/figures.py
+      - src/empire/model.py
+      - src/empire/projection.py
+      - src/figures/basemap.py
+    params:
+      - empire.dataset
+      - empire.figures
+    outs:
+      - ${output_path}/empire/figures
+
+  empire_export:
+    desc: >-
+      Empire bundle of the online calculator and the Colab notebook - final maps of the baseline,
+      the reference and the best method, radii, 2,187 places, the region rule and one terrain
+      raster per region (calculator/empire).
+    cmd: >-
+      python3 -m src.empire.export --data ${output_path}/empire/data/places.csv
+      --regions ${output_path}/empire/data/regions.csv --cv-dir ${output_path}/empire/cv
+      --reports ${output_path}/empire/reports --output-dir calculator/empire
+      --metrics ${output_path}/empire/calculator/metrics.json
+    deps:
+      - ${output_path}/empire/data/places.csv
+      - ${output_path}/empire/data/regions.csv
+      - ${output_path}/empire/cv
+      - ${output_path}/empire/reports/best.json
+      - ${output_path}/empire/reports/summary.csv
+      - ${output_path}/empire/reports/by_region.csv
+      - ${empire.dataset}
+      - ${empire.geodata.cache_dir}
+      - src/empire/export.py
+      - src/empire/calculator.py
+      - src/candidates.py
+      - src/empire/model.py
+      - src/empire/prior.py
+      - src/empire/geo.py
+      - src/empire/projection.py
+      - src/calculator.py
+      - src/oof.py
+      - src/uncertainty.py
+      - src/site_prior.py
+    params:
+      - random_seed
+      - empire.dataset
+      - empire.geodata
+      - empire.models
+      - empire.post
+      - empire.uncertainty
+      - empire.calculator
+    outs:
+      - calculator/empire/models.json:
+          cache: false
+      - calculator/empire/prior_grids.bin:
+          cache: false
+      - calculator/empire/reference_predictions.json:
+          cache: false
+    metrics:
+      - ${output_path}/empire/calculator/metrics.json:
+          cache: false
+
+  empire_export_candidates:
+    desc: >-
+      Candidate finder in empire mode - every catalogue entry of the 45 modelled provinces,
+      identified or not, converted with each method; identified places that are not modelled
+      (for the modern-frame rule); leave-one-site-out rank of the true entry of the 2,187 places.
+    cmd: >-
+      python3 -m src.empire.export_candidates --catalogue ${candidates.catalogue}
+      --data ${output_path}/empire/data/places.csv --bundle calculator/empire
+      --metrics ${output_path}/empire/calculator/candidates/metrics.json
+      --ranks ${output_path}/empire/calculator/candidates/ranks.csv
+    deps:
+      - ${candidates.catalogue}
+      - ${empire.dataset}
+      - ${output_path}/empire/data/places.csv
+      - calculator/empire/models.json
+      - calculator/empire/prior_grids.bin
+      - src/empire/export_candidates.py
+      - src/export_candidates.py
+      - src/empire/calculator.py
+      - src/candidates.py
+      - src/calculator.py
+    params:
+      - candidates.catalogue
+      - empire.dataset
+      - empire.viability
+      - empire.candidates
+    outs:
+      - calculator/empire/candidates.json:
+          cache: false
+    metrics:
+      - ${output_path}/empire/calculator/candidates/metrics.json:
+          cache: false
+    plots:
+      - ${output_path}/empire/calculator/candidates/ranks.csv:
+          cache: false
+
+  empire_test:
+    desc: Sanity checks of the empire pipeline outputs.
+    cmd: >-
+      python3 -m pytest -q tests/test_empire_outputs.py tests/test_empire_calculator.py
+      tests/test_candidates.py
+    deps:
+      - tests/test_empire_outputs.py
+      - tests/test_empire_calculator.py
+      - tests/test_candidates.py
+      - calculator/empire/candidates.json
+      - calculator/candidates.json
+      - calculator/check_candidates.js
+      - calculator/empire/models.json
+      - calculator/empire/prior_grids.bin
+      - calculator/empire/reference_predictions.json
+      - calculator/check_empire.js
+      - ${output_path}/empire/calculator/metrics.json
+      - ${output_path}/empire/reports/summary.csv
+      - ${output_path}/empire/reports/best.json
+      - ${output_path}/empire/reports/paired_tests.csv
+      - ${output_path}/empire/data/places.csv
+      - ${output_path}/empire/figures
