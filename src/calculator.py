@@ -29,6 +29,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from . import grid as grid_lib
 from .candidates import CandidateTools
 
 CENTER = np.array([40.0, 10.0])  # (lat, lon) centring of Ptolemy's coordinates
@@ -283,6 +284,66 @@ class Calculator(CandidateTools):
             s = province == p
             if s.any():
                 out[s] = x[s] @ np.asarray(coef, float)
+        return out
+
+    # -- Ptolemy's graticule on the modern map
+    def _is_land(self, lat, lon) -> np.ndarray:
+        """Land cells of the terrain-prior raster (``True`` everywhere if there is no raster)."""
+        r, lat, lon = self.raster, np.asarray(lat, float), np.asarray(lon, float)
+        if self.grid is None:
+            return np.ones(lat.shape, bool)
+        with np.errstate(invalid="ignore"):
+            row = np.floor((r["lat_max"] - lat) / r["d_lat"])
+            col = np.floor((lon - r["lon_min"]) / r["d_lon"])
+        ok = (row >= 0) & (row < r["nrows"]) & (col >= 0) & (col < r["ncols"])
+        out = np.zeros(lat.shape, bool)
+        out[ok] = self.grid[row[ok].astype(int), col[ok].astype(int)] > 0
+        return out
+
+    def ptolemy_grid(
+        self, method: str, step: float = 1.0, dense: float = grid_lib.DENSE_DEG
+    ) -> list[dict[str, Any]]:
+        """
+        Ptolemy's meridians and parallels (every ``step`` degrees) as warped by ``method``:
+        a list of ``{"kind": "lon" | "lat", "value", "province", "lat", "lon"}`` polylines in
+        modern degrees, ``NaN`` where the line is outside the region of its map (see
+        ``src/grid.py``). A single linear map has one entry per line; a per-province method one
+        per province, kept inside the cell of that province (nearest known site, on land, inside
+        the outline of the peninsula).
+        """
+        m = self.methods[method]
+        provs = sorted(set(self._pl_prov)) if m["provinces"] else [None]
+        sites = to_km(self.places.lat, self.places.lon)
+        lines = grid_lib.graticule(
+            grid_lib.degrees(*grid_lib.HISPANIA_LONS, step),
+            grid_lib.degrees(*grid_lib.HISPANIA_LATS, step),
+            grid_lib.HISPANIA_LON_SPAN,
+            grid_lib.HISPANIA_LAT_SPAN,
+            dense,
+        )
+        out = []
+        for kind, value, plon, plat in lines:
+            for prov in provs:
+                pred = self._map(m, plat, plon, np.full(len(plat), prov, dtype=object))
+                lat, lon = pred[:, 0], pred[:, 1]
+                keep = self._is_land(lat, lon) & grid_lib.in_polygon(
+                    lon, lat, grid_lib.IBERIA_LONLAT
+                )
+                if prov is not None:
+                    xy = to_km(lat, lon)
+                    near = np.argmin(((xy[:, None, :] - sites[None, :, :]) ** 2).sum(2), axis=1)
+                    keep &= self._pl_prov[near] == prov
+                if not keep.any():
+                    continue
+                out.append(
+                    {
+                        "kind": kind,
+                        "value": value,
+                        "province": prov or "all",
+                        "lat": np.where(keep, lat, np.nan),
+                        "lon": np.where(keep, lon, np.nan),
+                    }
+                )
         return out
 
     def _radii(self, m: dict[str, Any], lat, lon, gap, is_new, low_conf) -> pd.DataFrame:
