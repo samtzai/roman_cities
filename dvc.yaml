@@ -666,3 +666,65 @@ stages:
       - ${output_path}/empire/reports/paired_tests.csv
       - ${output_path}/empire/data/places.csv
       - ${output_path}/empire/figures
+
+  ellipses:
+    desc: >-
+      Conformal ellipses (Mahalanobis score, leave-one-out covariance) next to the circles, one
+      cell of the experiment matrix, same folds and inner errors as cv.
+    matrix:
+      data: ${experiments.data}
+      model: ${experiments.model}
+    cmd: >-
+      python3 -m src.run_ellipses --train-data ${item.data} --model ${item.model}
+      --data ${output_path}/data/places.csv --splits ${output_path}/splits/splits.json
+      --cv-dir ${output_path}/cv --output-dir ${output_path}/ellipses/${item.data}/${item.model}
+    deps:
+      - ${output_path}/data/places.csv
+      - ${output_path}/splits/splits.json
+      - ${output_path}/cv/loo/${item.data}/${item.model}/predictions.csv
+      - src/run_ellipses.py
+      - src/ellipses.py
+      - src/model.py
+      - src/oof.py
+      - src/uncertainty.py
+      - src/metrics.py
+    params:
+      - random_seed
+      - computing.cpu_workers
+      - cv.inner_folds
+      - data_variants.${item.data}
+      - models.${item.model}
+      - uncertainty
+      - ellipses.variants
+      - ellipses.adaptive
+      - ellipses.kappa
+      - ellipses.k_local
+    outs:
+      - ${output_path}/ellipses/${item.data}/${item.model}/predictions.csv
+
+  ellipse_report:
+    desc: >-
+      Circles against ellipses (coverage, area, by province) and anisotropy of the leave-one-out
+      residuals, raw Ptolemy errors included; decision rule for the calculator.
+    cmd: >-
+      python3 -m src.ellipse_report --ellipses-dir ${output_path}/ellipses
+      --cv-dir ${output_path}/cv --best ${output_path}/reports/best.json
+      --output-dir ${output_path}/reports/ellipses
+    deps:
+      - ${output_path}/ellipses
+      - ${output_path}/cv/loo
+      - ${output_path}/reports/best.json
+      - src/ellipse_report.py
+      - src/ellipses.py
+      - src/metrics.py
+    params:
+      - random_seed
+      - uncertainty.levels
+      - ellipses
+    outs:
+      - ${output_path}/reports/ellipses/comparison.csv
+      - ${output_path}/reports/ellipses/by_province.csv
+      - ${output_path}/reports/ellipses/anisotropy.csv
+    metrics:
+      - ${output_path}/reports/ellipses/metrics.json:
+          cache: false
