@@ -79,3 +79,28 @@ pre.prompt { background: #f3f5f7; border: 1px solid var(--line); border-radius: 
 .yes { color: #1e8449; font-weight: 600; } .no { color: var(--muted); }
 td.wrap { white-space: normal; min-width: 12rem; }
 #map.picking { cursor: crosshair; }
+
+/* ---- tabs, one-line answer, advanced options (UI by question) */
+.tabs { display: flex; gap: .4rem; flex-wrap: wrap; max-width: 1280px; margin: 0 auto; padding: 0 1rem .6rem; }
+.tabs button { border-radius: 8px 8px 0 0; border-bottom: 2px solid transparent; padding: .5rem 1rem; font-weight: 600; background: var(--card); color: var(--muted); }
+.tabs button[aria-selected="true"] { color: var(--accent); border-color: var(--accent); background: #f2f8fc; }
+.hint.first { margin: 0 0 .5rem; font-size: .85rem; }
+.answer { margin-top: 1rem; padding: .8rem .9rem; background: #f2f8fc; border: 1px solid #b9d6ea; border-radius: 8px; }
+.answer-text { margin: 0; font-size: 1.02rem; line-height: 1.45; }
+.small-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .6rem; }
+.small-actions button { padding: .2rem .6rem; font-size: .8rem; }
+.advanced { margin-top: 1rem; border: 1px solid var(--line); border-radius: 8px; padding: .5rem .8rem; }
+.advanced summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+.advanced h3 { font-size: .85rem; margin: .8rem 0 .3rem; }
+.results details > summary { cursor: pointer; font-weight: 600; }
+.results details[open] > summary { margin-bottom: .5rem; }
+.results { margin-top: 1rem; margin-bottom: 0; }
+
+/* ---- Ptolemy's grid on the map */
+.gl span { position: absolute; white-space: nowrap; font: 600 11px/1 system-ui, sans-serif; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; pointer-events: none; }
+.gl span.lat { right: 3px; transform: translateY(-50%); }
+.gl span.lon { transform: translate(-50%, 4px); }
+.legend i.ln { width: 1.2rem; height: 3px; border-radius: 0; }
+.legend .note { color: var(--muted); font-size: .72rem; }
+.leaflet-control-layers-list { font-size: .8rem; }
+#map.nolabels .gl { display: none; }
