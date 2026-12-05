@@ -1,0 +1,11 @@
+{
+  "n_places": 2187,
+  "baseline_mae_km": 156.03787098635377,
+  "reference_mae_km": 152.75279637637723,
+  "best_mae_km": 63.888269274596816,
+  "best_median_km": 46.97637874083101,
+  "best_r2_km": 0.937120062722415,
+  "best_gain_pct": 59.05592093076935,
+  "best_coverage_90": 0.9094650205761317,
+  "best": "province_pooled / prior"
+}
