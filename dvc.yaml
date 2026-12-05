@@ -525,11 +525,65 @@ stages:
     outs:
       - ${output_path}/empire/figures
 
+  empire_export:
+    desc: >-
+      Empire bundle of the online calculator and the Colab notebook - final maps of the baseline,
+      the reference and the best method, radii, 2,187 places, the region rule and one terrain
+      raster per region (calculator/empire).
+    cmd: >-
+      python3 -m src.empire.export --data ${output_path}/empire/data/places.csv
+      --regions ${output_path}/empire/data/regions.csv --cv-dir ${output_path}/empire/cv
+      --reports ${output_path}/empire/reports --output-dir calculator/empire
+      --metrics ${output_path}/empire/calculator/metrics.json
+    deps:
+      - ${output_path}/empire/data/places.csv
+      - ${output_path}/empire/data/regions.csv
+      - ${output_path}/empire/cv
+      - ${output_path}/empire/reports/best.json
+      - ${output_path}/empire/reports/summary.csv
+      - ${output_path}/empire/reports/by_region.csv
+      - ${empire.dataset}
+      - ${empire.geodata.cache_dir}
+      - src/empire/export.py
+      - src/empire/calculator.py
+      - src/empire/model.py
+      - src/empire/prior.py
+      - src/empire/geo.py
+      - src/empire/projection.py
+      - src/calculator.py
+      - src/oof.py
+      - src/uncertainty.py
+      - src/site_prior.py
+    params:
+      - random_seed
+      - empire.dataset
+      - empire.geodata
+      - empire.models
+      - empire.post
+      - empire.uncertainty
+      - empire.calculator
+    outs:
+      - calculator/empire/models.json:
+          cache: false
+      - calculator/empire/prior_grids.bin:
+          cache: false
+      - calculator/empire/reference_predictions.json:
+          cache: false
+    metrics:
+      - ${output_path}/empire/calculator/metrics.json:
+          cache: false
+
   empire_test:
     desc: Sanity checks of the empire pipeline outputs.
-    cmd: python3 -m pytest -q tests/test_empire_outputs.py
+    cmd: python3 -m pytest -q tests/test_empire_outputs.py tests/test_empire_calculator.py
     deps:
       - tests/test_empire_outputs.py
+      - tests/test_empire_calculator.py
+      - calculator/empire/models.json
+      - calculator/empire/prior_grids.bin
+      - calculator/empire/reference_predictions.json
+      - calculator/check_empire.js
+      - ${output_path}/empire/calculator/metrics.json
       - ${output_path}/empire/reports/summary.csv
       - ${output_path}/empire/reports/best.json
       - ${output_path}/empire/reports/paired_tests.csv
