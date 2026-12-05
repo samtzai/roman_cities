@@ -1,0 +1,104 @@
+{
+  "blocks": {
+    "n_blocks": 25,
+    "block_size_min": 5,
+    "block_size_median": 9.0,
+    "block_size_max": 23,
+    "nearest_known_km_loo_E98_median": 25.79,
+    "nearest_known_km_spatial_E98_median": 66.57
+  },
+  "cells": {
+    "d0_98/linear/none": {
+      "mae_km": 69.973,
+      "median_km": 64.05,
+      "p90_km": 127.0081,
+      "r2_km": 0.9407,
+      "coverage_90": 0.9286,
+      "loo_mae_km": 68.0777
+    },
+    "d0_98/linear/prior": {
+      "mae_km": 67.4073,
+      "median_km": 62.1764,
+      "p90_km": 119.1459,
+      "r2_km": 0.9435,
+      "coverage_90": 0.9286,
+      "loo_mae_km": 65.5804,
+      "delta_mean_km": -2.5656,
+      "ci95_low": -4.5605,
+      "ci95_high": -0.7408,
+      "holm_p": 0.118882
+    },
+    "d0_98/province_pooled/none": {
+      "mae_km": 69.5947,
+      "median_km": 58.8043,
+      "p90_km": 129.1996,
+      "r2_km": 0.938,
+      "coverage_90": 0.9082,
+      "loo_mae_km": 64.5474,
+      "delta_mean_km": -0.3783,
+      "ci95_low": -4.6096,
+      "ci95_high": 4.0461,
+      "holm_p": 0.58682
+    },
+    "d0_98/province_pooled/prior": {
+      "mae_km": 67.0499,
+      "median_km": 57.8377,
+      "p90_km": 131.0246,
+      "r2_km": 0.9407,
+      "coverage_90": 0.9184,
+      "loo_mae_km": 62.4277,
+      "delta_mean_km": -2.9231,
+      "ci95_low": -7.5776,
+      "ci95_high": 1.7222,
+      "holm_p": 0.121629
+    },
+    "d1_241/linear/none": {
+      "mae_km": 69.2276,
+      "median_km": 62.9819,
+      "p90_km": 122.3886,
+      "r2_km": 0.9423,
+      "coverage_90": 0.9184,
+      "loo_mae_km": 67.0041,
+      "delta_mean_km": -0.7454,
+      "ci95_low": -1.6952,
+      "ci95_high": 0.1896,
+      "holm_p": 0.58682
+    },
+    "d1_241/linear/prior": {
+      "mae_km": 67.0697,
+      "median_km": 61.7532,
+      "p90_km": 120.5386,
+      "r2_km": 0.9443,
+      "coverage_90": 0.9286,
+      "loo_mae_km": 64.6739,
+      "delta_mean_km": -2.9033,
+      "ci95_low": -4.9785,
+      "ci95_high": -0.8511,
+      "holm_p": 0.115637
+    },
+    "d1_241/province_pooled/none": {
+      "mae_km": 69.1095,
+      "median_km": 57.6114,
+      "p90_km": 126.7264,
+      "r2_km": 0.9397,
+      "coverage_90": 0.8878,
+      "loo_mae_km": 62.211,
+      "delta_mean_km": -0.8634,
+      "ci95_low": -5.5553,
+      "ci95_high": 4.0881,
+      "holm_p": 0.492809
+    },
+    "d1_241/province_pooled/prior": {
+      "mae_km": 67.4113,
+      "median_km": 57.0271,
+      "p90_km": 127.3146,
+      "r2_km": 0.9412,
+      "coverage_90": 0.8878,
+      "loo_mae_km": 59.6891,
+      "delta_mean_km": -2.5617,
+      "ci95_low": -7.4282,
+      "ci95_high": 2.5113,
+      "holm_p": 0.124251
+    }
+  }
+}

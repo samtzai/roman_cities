@@ -10,8 +10,10 @@ dataset:
   path: data/roman_places_hispania_expanded.xlsx
   variant: hispania_expanded         # 241 usable places (no islands, no duplicates)
 
-cv:                                  # outer evaluation: leave-one-out only (src/splits.py)
+cv:                                  # outer evaluation: leave-one-out (src/splits.py)
   inner_folds: 5                     # inner K-fold of a training set (uncertainty radii)
+  spatial:                           # robustness only: spatial-block CV (stage cv_spatial)
+    n_blocks: 25                     # k-means blocks of the real sites, ~150 km across
 
 # training data: which places of the training set are used
 data_variants:
