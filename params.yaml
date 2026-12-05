@@ -108,6 +108,12 @@ empire:
   figures:
     grid_step_deg: 1.0                           # Ptolemy graticule of the warped-grid figure
     ellipse_sigma: 2.0                           # 2 jackknife standard errors (~95 %)
+  calculator:                                    # empire bundle of the online calculator (export)
+    methods: [baseline, reference, best]         # cells of reports/best.json offered to the user
+    rule: {k: 5}                                 # region / province of a new point: k nearest places
+    raster:                                      # terrain prior precomputed for the browser
+      step_deg: 0.05                             # ~5 km cells, one raster per region
+      t_floor: -6.0                              # lowest log-weight kept (high, steep ground)
 
 calculator:                          # online calculator + Colab bundle (src/export_calculator.py)
   methods: [baseline, reference, best]   # cells of reports/best.json offered to the user
