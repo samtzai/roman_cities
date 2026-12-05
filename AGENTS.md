@@ -23,7 +23,12 @@ with known cities). Every experiment is a **DVC pipeline** (`dvc.yaml`) driven b
   ruff (line length 100, rules N,E,F,I,C,B,UP,PD,NPY). Tests in `tests/` with pytest.
 - Commits: Conventional Commits (`feat(cv): ...`, `fix: ...`, `docs: ...`), subject ≤ 72 chars.
 - Anything in `calculator/calc.js` must stay numerically identical to `src/calculator.py`
-  (`tests/test_calculator.py` runs `node calculator/check.js`, tolerance 0.01 km).
+  (`tests/test_calculator.py` runs `node calculator/check.js`, tolerance 0.01 km). Likewise the
+  `EmpireCalculator` in `calc.js` must match `src/empire/calculator.py`
+  (`tests/test_empire_calculator.py` runs `node calculator/check_empire.js`).
+- The Roman Empire extension (`src/empire/`, `empire_*` stages, `empire:` block of `params.yaml`) never
+  changes a Hispania module or output; it only reuses their classes by subclassing
+  (e.g. `RegionTerrain`). Docs: `docs/EMPIRE.md`.
 - Never push or open a merge request without the owner's explicit approval.
 
 ## Layout
@@ -44,6 +49,9 @@ with known cities). Every experiment is a **DVC pipeline** (`dvc.yaml`) driven b
 | `src/fit_final.py`, `src/inference.py` | final model and `InferenceModel` |
 | `src/export_calculator.py`, `src/calculator.py` | stage `export_calculator` and the runtime `Calculator` (numpy/pandas only, ships in the wheel) |
 | `calculator/` | static online calculator (Leaflet, `calc.js` = JS twin of `src/calculator.py`); bundle files are DVC outs with `cache: false`, so git versions them |
+| `src/empire/` | Roman Empire extension: `prepare`, `projection` (LAEA per region), `model` (`EmpireAffine`), `geo`/`prior` (per-region terrain prior), `splits` (leave-one-site-out), `run_cv`, `aggregate`, `figures`, `calculator`, `export` |
+| `calculator/empire/` | empire bundle (DVC outs with `cache: false`): `models.json`, `prior_grids.bin`, `reference_predictions.json` |
+| `data/ptolemy_oikoumene_places.csv`, `scripts/build_empire_places.py` | 2,428 places of the whole *Geography* (sources in `data/SOURCES_empire.md`) |
 | `notebooks/` | Colab notebook of the calculator |
 
 ## Rules of the evaluation (do not break them)
