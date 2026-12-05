@@ -80,6 +80,7 @@ empire:
   viability:                                     # which provinces / regions are modelled
     empire_status: [inside, partial]             # province in the Roman Empire c. AD 150
     min_region_places: 40                        # identified places a region needs to be modelled
+  experiments: {model: [global, region, province_pooled]}   # cells of the matrix, x post
   models:                                        # alphas on slopes, in degrees of the target
     global: {levels: []}                         # one affine map for the whole modelled empire
     region: {levels: [region], alpha_region: 10.0, min_region: 15}
