@@ -19,6 +19,16 @@ Differences with the Hispania table (`roman_places_hispania_expanded.csv`): Hisp
 curated Müller cities; here Hispania is rebuilt from the same sources as every other region
 (249 places, Xi recension), so the two Hispania results are comparable but not identical.
 
+**Full point catalogue for the candidate finder.** `ptolemy_catalogue_points.csv` (6,372 rows) = every
+entry of chapters 2.02-7.04 with coordinates, identified (2,439) or not, from the same sources
+(`python scripts/build_ptolemy_catalogue.py`). Columns: `catalogue_id`, `name`, `catalogue_locality`,
+`editors_modern_name`, `chapter`, `province`, `region_id`, `region`, `empire_status`, `feature_type`
+(Hotham's type when matched, else inferred from the catalogue's German locality: mouth, cape, source,
+mountain, port / gulf, island, lake, river, else city), `Ptolemy_Lon` / `Ptolemy_Lat` (Xi, else Omega),
+`ptolemy_edition`, both recensions, `identified`, `identification`, `identification_confidence`,
+`Modern_Lat` / `Modern_Lon`, `pleiades_id`, `identification_source`, `modern_coord_source`,
+`recension_gap_deg`. Same licences as above (DARE coordinates are share-alike).
+
 ## Columns
 
 `City, Ptolemy_Lon, Ptolemy_Lat, Modern_Lon, Modern_Lat` (Xi recension, Omega when Xi has no
