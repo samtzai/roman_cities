@@ -125,6 +125,21 @@ full-resolution prior ≈ 1.2 km, median 0.6 km; a few places on narrow coasts d
 as in Hispania); radii differ for places with ties in the 5-nearest-neighbour query (Ptolemy's
 coordinates are on a grid), which affects 36–38 radii by more than 0.01 km.
 
+### Ptolemy's grid (calculator layer, `src/grid.py`)
+
+The layer **Ptolemy's grid** of the empire mode draws, for the selected method, the graticule of figure
+`2b_the_grid` (`src/empire/figures.py`) region by region, as in the figure: lines every 1 deg (or ½ deg; thick every 10 deg)
+over the extent of the region's places (floor / ceil of their Ptolemy coordinates), sampled every 0.1 deg; the
+province of a node is that of the nearest place of the region in Ptolemy's frame, and the line is kept only within
+`HULL_KM` = 100 km of the convex hull of the region's sites (in the region's LAEA frame). Only the 13 modelled regions are
+drawn: the regions without a modelled province (inner Libya, Asiatic Sarmatia, ...) get no grid, and the partly modelled
+ones (e.g. Cyprus-Syria-Mesopotamia) only their modelled provinces' places. The lines are computed in the browser from
+`models.json` (no new asset) with the final maps (before the terrain prior); `EmpireCalculator.ptolemy_grid` is the Python
+twin and `tests/test_grid.py` checks the nodes against the forward map, the 100 km rule, the modelled regions and JavaScript
+against Python. Labels (Ptolemy's degrees) appear from zoom 5.
+
+![Ptolemy's grid, empire mode, best method](img/calculator_grid_empire.png)
+
 ### Candidate finder, literal inverse and Ask an LLM (stage `empire_export_candidates`)
 
 The finder, the inverse and the prompt of the Hispania page (see the README) work in empire mode:
