@@ -93,6 +93,11 @@ class EmpirePrior:
             self._static[region_id] = RegionPrior(geo, **self.kwargs)
         return self._static[region_id]
 
+    def warm(self) -> None:
+        """Build the static part (terrain, land, land KDE) of every region (before forking)."""
+        for r in self.regions.index:
+            self._prior(r)
+
     def apply(
         self, train: pd.DataFrame, p_train: np.ndarray, test: pd.DataFrame, p_test: np.ndarray
     ) -> np.ndarray:
