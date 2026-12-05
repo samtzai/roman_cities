@@ -80,6 +80,27 @@ identifications) and a level (tertiles of the radius). `src/confidence.py` write
 `inside_90`, level, suspect flag), the coverage of every cell (`calibration.csv`), the reliability
 curve and `metrics.json` (coverage 80 / 90 %, Spearman radius vs error, error per level).
 
+## Conformal ellipses (stages `ellipses`, `ellipse_report`)
+
+The circles score a place by its distance error. `src/ellipses.py` tests the same conformal
+recipe with the Mahalanobis distance `sqrt(r' Sigma^-1 r)` of the residual vector `r = (east,
+north)` in km, which gives the ellipse `r' Sigma^-1 r <= (q s)^2`. `Sigma` is the second-moment
+matrix of the training places' inner out-of-fold residual vectors (the errors the circles use),
+in three variants: `global`, `province` (shrunk to the global one with weight `ellipses.kappa`)
+and `local` (the `ellipses.k_local` nearest training places, shrunk the same way); `s` is the
+circles' difficulty scale (`adaptive: true`) or 1 (plain). `q` is the same finite-sample conformal
+quantile. `Sigma` of a calibration place is estimated without it, and a held-out place never
+enters its own `Sigma` or `q`. `ellipse_report` compares coverage and area with the circles
+(`reports/ellipses/comparison.csv`, `by_province.csv`) and reports the anisotropy of the
+leave-one-out residuals, raw Ptolemy errors included (`anisotropy.csv`).
+
+Result for the best method (all 241 places): the residuals are only mildly anisotropic
+(eigenvalue ratio 1.3, 95 % interval 1.07-2.04, east RMS 62 km, north RMS 54 km), the ellipses
+keep the coverage but do not cut the mean area by the 10 % that the decision rule
+(`ellipses.decision`) asks for (area ratio 0.92-1.10 against the adaptive circles), so the
+calculator keeps circles. `scripts/empire_ellipse_check.py` is a report-only check on the
+Empire residuals.
+
 ## Suspect places
 
 `suspects` lists places whose mean out-of-fold error with the global linear map has a robust
@@ -117,6 +138,7 @@ spatial CV and are not part of this pipeline (branch `feat/clear-figures`).
 |---|---|
 | `outputs/cv/<split>/<data>/<model>/` | `predictions.csv`, `maps.json`, `metrics.json` |
 | `outputs/reports/` | `summary.csv`, `paired_tests.csv`, `best.json`, `results_E98.md`, `error_by_type.csv`, `metrics.json`, `error_cdf.csv`, `suspect_places.csv`, `confidence/` |
+| `outputs/reports/ellipses/` | circles vs ellipses: `comparison.csv`, `by_province.csv`, `anisotropy.csv`, `metrics.json` |
 | `outputs/reports/residuals/` | residual analysis: `metrics.json`, `variogram.csv`, `idw.csv`, `residuals.csv` |
 | `outputs/figures/{paper,slides}/` | the figures in journal and slide style (PNG + PDF) |
 | `outputs/final/` | `model.json` (for `src/inference.py`), `metrics.json`, `predictions.csv` (in-sample) |

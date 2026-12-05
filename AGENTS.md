@@ -45,6 +45,7 @@ with known cities). Every experiment is a **DVC pipeline** (`dvc.yaml`) driven b
 | `src/jackknife.py` | mean map and jackknife spread of the leave-one-out maps |
 | `src/confidence.py`, `src/suspects.py` | calibration report, per-city confidence, suspects |
 | `src/residuals.py` | residual analysis: Moran's I / variogram, shift-only and local IDW correction |
+| `src/ellipses.py`, `src/run_ellipses.py`, `src/ellipse_report.py` | conformal ellipses (Mahalanobis score, leave-one-out covariance) next to the circles; stages `ellipses`, `ellipse_report` |
 | `src/figures/` | figures (`python3 -m src.figures`) |
 | `src/fit_final.py`, `src/inference.py` | final model and `InferenceModel` |
 | `src/export_calculator.py`, `src/calculator.py` | stage `export_calculator` and the runtime `Calculator` (numpy/pandas only, ships in the wheel) |
