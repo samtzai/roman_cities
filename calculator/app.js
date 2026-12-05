@@ -209,6 +209,8 @@
     layers.known = L.layerGroup();
     layers.regions = L.layerGroup();
     layers.cand = L.layerGroup().addTo(map);
+    // the map column follows the height of the input panel (mode switch, finder controls)
+    if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize({ animate: false })).observe($("map"));
   }
 
   function drawKnownSites() {
