@@ -118,7 +118,7 @@ spatial CV and are not part of this pipeline (branch `feat/clear-figures`).
 | `outputs/cv/<split>/<data>/<model>/` | `predictions.csv`, `maps.json`, `metrics.json` |
 | `outputs/reports/` | `summary.csv`, `paired_tests.csv`, `best.json`, `results_E98.md`, `error_by_type.csv`, `metrics.json`, `error_cdf.csv`, `suspect_places.csv`, `confidence/` |
 | `outputs/reports/residuals/` | residual analysis: `metrics.json`, `variogram.csv`, `idw.csv`, `residuals.csv` |
-| `outputs/figures/` | the seven figures (PNG + PDF) |
+| `outputs/figures/{paper,slides}/` | the figures in journal and slide style (PNG + PDF) |
 | `outputs/final/` | `model.json` (for `src/inference.py`), `metrics.json`, `predictions.csv` (in-sample) |
 
 Git versions `dvc.lock` and the small metrics / plot files; cached outputs are ignored.
