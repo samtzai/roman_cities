@@ -233,5 +233,141 @@
     }
   }
 
-  return { Calculator, parseAngle, toKm, fromKm, haversineKm, CENTER, LON_SCALE };
+  // ------------------------------------------------------------------ empire
+  const R_EARTH = 6371.0088;
+  const KM_PER_DEG = (Math.PI / 180) * R_EARTH;
+  const E_CENTER = [15.0, 38.0]; // (lon, lat) centring of EmpireAffine
+
+  /** Spherical Lambert azimuthal equal-area (km), as src/empire/projection.py. */
+  function laeaForward(lat0, lon0, lat, lon) {
+    const phi = lat * DEG, p0 = lat0 * DEG, dl = lon * DEG - lon0 * DEG;
+    const k = Math.sqrt(2 / (1 + Math.sin(p0) * Math.sin(phi) + Math.cos(p0) * Math.cos(phi) * Math.cos(dl)));
+    return [R_EARTH * k * Math.cos(phi) * Math.sin(dl),
+      R_EARTH * k * (Math.cos(p0) * Math.sin(phi) - Math.sin(p0) * Math.cos(phi) * Math.cos(dl))];
+  }
+  function laeaInverse(lat0, lon0, xk, yk) {
+    const x = xk / R_EARTH, y = yk / R_EARTH, rho = Math.hypot(x, y), p0 = lat0 * DEG;
+    const c = 2 * Math.asin(Math.min(Math.max(rho / 2, 0), 1));
+    const safe = rho === 0 ? 1 : rho;
+    const phi = Math.asin(Math.min(Math.max(Math.cos(c) * Math.sin(p0) + (y * Math.sin(c) * Math.cos(p0)) / safe, -1), 1));
+    const lam = lon0 * DEG + Math.atan2(x * Math.sin(c), rho * Math.cos(p0) * Math.cos(c) - y * Math.sin(p0) * Math.sin(c));
+    return [phi / DEG, lam / DEG];
+  }
+
+  class EmpireCalculator {
+    /** models: parsed empire/models.json; grid: Uint8Array of empire/prior_grids.bin. */
+    constructor(models, grid) {
+      this.models = models;
+      this.grid = grid || null;
+      this.methods = {};
+      models.methods.forEach((m) => (this.methods[m.id] = m));
+      this.regions = {};
+      models.regions.forEach((r) => (this.regions[r.id] = r));
+      this.places = models.places;
+      // every known place: modelled first (indices of `places`), then the not modelled ones
+      this.all = this.places.map((p) => ({ xy: pxy(p.ptol_lat, p.ptol_lon), region: p.region, province: p.province, why: -1 }))
+        .concat(models.not_modelled.map((q) => ({ xy: pxy(q[0], q[1]), region: q[2], province: q[3], why: q[4] })));
+      this.allXY = this.all.map((a) => a.xy);
+      this.refs = {};
+      Object.entries(models.refs).forEach(([k, r]) => {
+        this.refs[k] = { xy: r.lat.map((la, i) => pxy(la, r.lon[i])), err: r.err };
+      });
+      this.lut = {};
+      Object.entries(models.raster.regions).forEach(([id, d]) => {
+        const t = new Float64Array(256).fill(NaN);
+        for (let b = 1; b < 256; b++) t[b] = d.t_min + ((b - 1) / 254) * (d.t_max - d.t_min);
+        this.lut[id] = t;
+      });
+    }
+
+    /**
+     * Region and province of a point. opts: {region, province, excludeIndex}.
+     * `province` fixes both; `region` restricts the vote to the modelled places of that region.
+     * Returns {region, province, modelled, why} (why: index of models.reasons, or -1).
+     */
+    assign(lat, lon, opts) {
+      opts = opts || {};
+      if (opts.province) {
+        const r = this.models.province_region[opts.province];
+        return { region: r || null, province: opts.province, modelled: !!r && !!this.regions[r], why: r ? -1 : 0 };
+      }
+      const q = pxy(lat, lon), k = this.models.rule.k, skip = opts.excludeIndex === undefined ? -1 : opts.excludeIndex;
+      const order = [];
+      this.all.forEach((a, i) => {
+        if (i === skip) return;
+        if (opts.region && (a.region !== opts.region || a.why >= 0)) return;
+        order.push([dist(q, a.xy), i]);
+      });
+      order.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+      const near = order.slice(0, k);
+      const votes = {};
+      near.forEach(([, i]) => { votes[this.all[i].province] = (votes[this.all[i].province] || 0) + 1; });
+      const top = Math.max(...Object.values(votes));
+      for (const [, i] of near) {
+        if (votes[this.all[i].province] === top) {
+          const a = this.all[i];
+          return { region: a.region, province: a.province, modelled: a.why < 0 && !!this.regions[a.region], why: a.why };
+        }
+      }
+      return null;
+    }
+
+    /** [lat, lon] of the map of method m in region / province (empire map if neither is fitted). */
+    mapPoint(m, lat, lon, region, province) {
+      const x = [1, lon - E_CENTER[0], lat - E_CENTER[1]];
+      const apply = (b) => [0, 1].map((j) => x[0] * b[0][j] + x[1] * b[1][j] + x[2] * b[2][j]);
+      const rb = region && m.regions[region];
+      if (!rb) { const g = apply(m.global); return [g[1], g[0]]; }
+      const pb = m.provinces[region + "|" + province] || rb;
+      const [bx, by] = apply(pb);
+      const c = this.regions[region].centre;
+      return laeaInverse(c[0], c[1], bx * KM_PER_DEG, by * KM_PER_DEG);
+    }
+
+    /** Terrain prior of the region on its raster (nearest cell; sea / outside = excluded). */
+    applyPrior(m, lat, lon, region) {
+      const p = m.prior, d = this.models.raster.regions[region], sigma = p.sigma_km[region];
+      if (!d || sigma === undefined) return [lat, lon];
+      const c0 = this.regions[region].centre, t = this.lut[region];
+      const c = laeaForward(c0[0], c0[1], lat, lon);
+      const n = Math.floor((2 * p.radius_km) / p.step_km + 1e-9) + 1;
+      const sc = [], pos = [];
+      let best = -Infinity;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const dx = -p.radius_km + j * p.step_km, dy = -p.radius_km + i * p.step_km;
+        if (Math.hypot(dx, dy) > p.radius_km) continue;
+        const [la, lo] = laeaInverse(c0[0], c0[1], c[0] + dx, c[1] + dy);
+        const row = Math.floor((d.lat_max - la) / d.d_lat), col = Math.floor((lo - d.lon_min) / d.d_lon);
+        if (row < 0 || row >= d.nrows || col < 0 || col >= d.ncols) continue;
+        const tv = t[this.grid[d.offset + row * d.ncols + col]];
+        if (Number.isNaN(tv)) continue;
+        const s = -(dx * dx + dy * dy) / (2 * sigma ** 2) + tv;
+        sc.push(s); pos.push([c[0] + dx, c[1] + dy]);
+        if (s > best) best = s;
+      }
+      if (!sc.length) return [lat, lon];
+      let sw = 0, se = 0, sn = 0;
+      sc.forEach((s, i) => { const w = Math.exp(s - best); sw += w; se += pos[i][0] * w; sn += pos[i][1] * w; });
+      return laeaInverse(c0[0], c0[1], se / sw, sn / sw);
+    }
+
+    /**
+     * One method. opts: {region, province, excludeIndex, gap, lowConf, prior (default true)}.
+     * Not modelled points get modelled=false and no position.
+     */
+    predict(id, ptolLat, ptolLon, opts) {
+      opts = opts || {};
+      const m = this.methods[id];
+      const a = this.assign(ptolLat, ptolLon, opts);
+      const out = { id, region: a.region, province: a.province, modelled: a.modelled, why: a.why, has_prior: !!m.prior };
+      if (!a.modelled) return out;
+      const [la, lo] = this.mapPoint(m, ptolLat, ptolLon, a.region, a.province);
+      let [plat, plon] = [la, lo];
+      if (m.prior && opts.prior !== false) [plat, plon] = this.applyPrior(m, la, lo, a.region);
+      return Object.assign(out, { lat: plat, lon: plon, lat_noprior: la, lon_noprior: lo },
+        Calculator.prototype.radii.call(this, m, ptolLat, ptolLon, opts));
+    }
+  }
+
+  return { Calculator, EmpireCalculator, parseAngle, toKm, fromKm, haversineKm, laeaForward, laeaInverse, CENTER, LON_SCALE };
 });
