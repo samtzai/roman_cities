@@ -63,7 +63,7 @@ The confidence radii are calibrated: the real site falls inside the 80 % circle 
 inside the 90 % circle for 92 % of the 241 places. The circle size ranks the errors only weakly
 (Spearman 0.32), so use the level as a rough guide. Confident-learning style cleaning, Huber
 weights, cleanlab, other thresholds, the all-Xi edition and spatial-block CV were tried earlier
-and are not in the pipeline (history: `feat/clear-figures`, earlier `clean/dev` commits).
+and are not in the pipeline (history: `feat/clear-figures`, earlier `feat/hispania` commits).
 
 ## Is ~60 km near the floor? (stage `residuals`, figure `5_residuals`)
 
@@ -94,6 +94,93 @@ baseline, reference and best in the style of figure 1b) - `2b_the_grid` (warped 
 jackknife ~95 % ellipses) - `3_how_good` (leave-one-out error of every method) - `4_confidence`
 (per-city circles, coverage, suspects) - `5_residuals` (is the error near the floor?). Arrows,
 circles and ellipses are all drawn at true scale (equal-area map, 200 km bar on every map).
+
+## Online calculator and Colab notebook (`calculator/`, `notebooks/`)
+
+A static page (Leaflet, no server, no build step, no API keys) converts Ptolemy's coordinates with
+**one or several methods** (baseline, one linear map + prior, per-province maps + prior) and
+draws, per method, the estimated position, the 80 / 90 % circles, the confidence level and the
+nearest known site. A dropdown loads any of the 241 known places and compares each estimate with
+the real site and with its leave-one-out error. Accepted notations: `7.5`, `7½`, `7 1/2`,
+`36 2/3`, `7 30'`, `7°30'`.
+
+Run it locally:
+
+```bash
+python -m http.server 8000 -d calculator      # then open http://localhost:8000
+```
+
+How it is built:
+
+| File | Role |
+|------|------|
+| `calculator/models.json` | final maps (global + per province), radii models, 241 places with their leave-one-out positions |
+| `calculator/prior_grid.bin` | terrain prior as a `uint8` raster (0.01 deg, ~1 km, 0 = sea; 1.2 MB, 0.47 MB gzipped) so it runs in the browser |
+| `calculator/calc.js` | the arithmetic (angles, UTM, maps, radii, prior); same code in the browser and in Node |
+| `calculator/index.html`, `app.js`, `style.css` | the page; Leaflet is bundled in `vendor/` |
+| `calculator/reference_predictions.json` | Python predictions that JavaScript must reproduce |
+| `src/calculator.py`, `src/export_calculator.py` | Python twin of `calc.js`; DVC stage `export_calculator` writes the bundle |
+
+All the files above are versioned in git (about 0.7 MB) and rebuilt by `dvc repro export_calculator`.
+`tests/test_calculator.py` runs `node calculator/check.js` and requires that JavaScript matches
+Python on all 241 places within 0.01 km (map, radii, confidence level and prior, with the known
+province and with the province assigned by the rule). The test is skipped when Node is not installed.
+
+**Province of a new point.** The maps per province need a province. A point gets the province of the
+majority of its 5 nearest known places in Ptolemy's frame (longitude scaled by cos 40 deg; ties go
+to the closest). Left out one at a time, the rule recovers the province of 93 % of the 241 places. The
+user can also choose the province by hand.
+
+**Approximations in the browser.**
+- The terrain prior uses a precomputed 0.01 deg (~1 km) raster (nearest cell) instead of the 230 m DEM:
+  over the 241 places the estimate differs from the full-resolution prior by 0.07 km (median) and
+  0.5 km (best method) to 0.9 km (reference) on average. About 8 places differ by more than 5 km, all
+  predicted on the Strait of Gibraltar, the Cantabrian coast or similar narrow coasts (up to 19 km for
+  the best method and 39 km for the reference). That is not a resolution effect (the 2 km raster gave the
+  same figures): the posterior mean of a bimodal land distribution (Spain / Morocco) moves a lot for
+  a small change of weights. The in-sample error is the same within 0.12 km
+  (`outputs/calculator/metrics.json`).
+- Radii use the nearest 5 training places; where several are at exactly the same distance (Ptolemy's
+  coordinates are on a grid of twelfths of a degree) the lowest index is taken, while the pipeline's
+  k-d tree picks any: 2 of 241 places differ by up to 13 km in their radius.
+- A free point is treated as a curated place without recension gap.
+
+**Publishing it with GitHub Pages.** `.github/workflows/pages.yml` deploys `calculator/` on every push
+to `main` that touches it. Enable it once: repository **Settings -> Pages -> Build and deployment ->
+Source = GitHub Actions** (free for public repositories). The page is then at
+`https://samtzai.github.io/roman_cities/`.
+
+**Colab.** `notebooks/ptolemy_calculator_colab.ipynb`
+([open in Colab](https://colab.research.google.com/github/samtzai/roman_cities/blob/main/notebooks/ptolemy_calculator_colab.ipynb))
+installs the package from GitHub (`pip install git+https://github.com/samtzai/roman_cities.git@<branch>`; the
+wheel ships `calculator/models.json` and `prior_grid.bin`), lets you enter coordinates and tick methods,
+plots them on a folium map, compares with a known place and batch-converts a CSV. To try another branch
+set `BRANCH` in its first code cell and replace `main` in the badge link.
+
+## How to cite
+
+If you use the code, the data of the 241 places or the online calculator, please cite the paper
+(in preparation, *Journal of Archaeological Science*) and the software. GitHub's *Cite this
+repository* button reads [`CITATION.cff`](CITATION.cff).
+
+```bibtex
+@article{romera2026ptolemy,
+  author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
+  title   = {From Ptolemy's coordinates to modern sites in {Roman Hispania}: a cross-validated correction with calibrated uncertainty, an open pipeline and an online calculator},
+  journal = {Journal of Archaeological Science},
+  year    = {2026},
+  note    = {Manuscript in preparation}
+}
+
+@software{romera2026romancities,
+  author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
+  title   = {roman\_cities: from {Ptolemy's} coordinates to modern {Hispania} (pipeline and online calculator)},
+  year    = {2026},
+  version = {0.1.0},
+  license = {MIT},
+  url     = {https://github.com/samtzai/roman_cities}
+}
+```
 
 ## Run
 

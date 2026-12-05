@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ptolemy calculator - Roman Hispania</title>
+  <meta name="description" content="Convert Ptolemy's coordinates of Roman Hispania into modern latitude and longitude, with several methods and calibrated confidence circles.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Ptolemy calculator <span class="sub">Roman Hispania</span></h1>
+    <p class="lead">Enter the coordinates Ptolemy gives for a place, choose one or several correction methods,
+      and see where it most plausibly lay today, with calibrated 80&nbsp;% and 90&nbsp;% circles.</p>
+  </div>
+  <nav class="links">
+    <a href="https://github.com/samtzai/roman_cities" target="_blank" rel="noopener">Code &amp; data</a>
+    <a href="https://colab.research.google.com/github/samtzai/roman_cities/blob/main/notebooks/ptolemy_calculator_colab.ipynb" target="_blank" rel="noopener">Colab notebook</a>
+    <a href="https://github.com/samtzai/roman_cities#readme" target="_blank" rel="noopener">Paper / README</a>
+  </nav>
+</header>
+
+<main class="layout">
+  <section class="panel" aria-label="Input">
+    <form id="form" autocomplete="off" novalidate>
+      <h2>1. Ptolemy's coordinates</h2>
+      <div class="row2">
+        <label>Longitude
+          <input id="lon" type="text" inputmode="text" placeholder="e.g. 7½ or 7 30'" aria-describedby="fmt">
+        </label>
+        <label>Latitude
+          <input id="lat" type="text" inputmode="text" placeholder="e.g. 40 1/3" aria-describedby="fmt">
+        </label>
+      </div>
+      <p id="fmt" class="hint">Degrees from the Fortunate Isles meridian and from the equator, as in the
+        <i>Geography</i>: <code>7.5</code> · <code>7½</code> · <code>7 1/2</code> · <code>7 30'</code> · <code>7°30'</code>
+        · <code>36 2/3</code>.</p>
+      <label>Place name <span class="opt">(optional)</span>
+        <input id="name" type="text" placeholder="e.g. my unidentified site">
+      </label>
+      <label>Province
+        <select id="province">
+          <option value="">Automatic (nearest known places)</option>
+          <option>Baetica</option><option>Lusitania</option><option>Tarraconensis</option>
+        </select>
+      </label>
+
+      <h2>2. Methods <span class="opt">(one or several)</span></h2>
+      <div id="methods" class="methods"></div>
+      <label class="check"><input id="usePrior" type="checkbox" checked> <span>Apply the terrain prior (methods marked <b>+ prior</b>)</span></label>
+      <label class="check"><input id="showKnown" type="checkbox"> <span>Show the 241 known sites on the map</span></label>
+
+      <div class="actions">
+        <button type="submit" class="primary">Convert</button>
+        <button type="button" id="clear">Clear</button>
+      </div>
+
+      <h2>Or compare with a known place</h2>
+      <select id="known" aria-label="Known place"><option value="">Load one of the 241 known places…</option></select>
+      <div class="examples">Examples:
+        <a href="#" data-ex="TOLETUM">Toletum</a> ·
+        <a href="#" data-ex="CORDUBA">Corduba</a> ·
+        <a href="#" data-ex="EMERITA AUGUSTA">Emerita</a> ·
+        <a href="#" data-ex="TARRACO">Tarraco</a>
+      </div>
+      <p id="msg" class="msg" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <section class="mapcol" aria-label="Map">
+    <div id="map"></div>
+    <div id="legend" class="legend"></div>
+  </section>
+</main>
+
+<section class="results" aria-live="polite">
+  <h2>Results <span id="resTitle" class="opt"></span></h2>
+  <div class="tablewrap"><table id="table"><thead></thead><tbody></tbody></table></div>
+  <p id="knownNote" class="hint" hidden></p>
+  <div class="actions"><button type="button" id="copy" hidden>Copy table (TSV)</button> <span id="copied" class="hint"></span></div>
+</section>
+
+<section class="about">
+  <h2>How it works</h2>
+  <p>Ptolemy's longitudes and latitudes are distorted in a way that is mostly smooth, so a modern position can be
+    estimated with an <b>affine map</b> fitted on places whose real site is known (the 98 curated cities and 143
+    more places of the <i>Geography</i>). Every method is one of those maps:</p>
+  <ul>
+    <li><b>Baseline</b> – one linear map for all of Hispania fitted on the 98 curated cities.</li>
+    <li><b>Linear + prior</b> – the same kind of map fitted on 241 places, followed by the terrain prior.</li>
+    <li><b>Per province + prior</b> – one map per Ptolemaic province (Baetica, Lusitania, Tarraconensis), partially
+      pooled towards the global map, fitted on 241 places, followed by the terrain prior. It has the lowest
+      leave-one-out error.</li>
+  </ul>
+  <p><b>Terrain prior.</b> The estimated position is replaced by the average of the candidate sites within 75&nbsp;km,
+    weighted by closeness to the estimate and by how <i>city-like</i> the ground is (low and flat); sea has weight zero.
+    In the browser this runs on a precomputed 1&nbsp;km raster of the terrain likelihood.</p>
+  <p><b>Province.</b> A new point gets the province of the majority of its 5 nearest known places in Ptolemy's frame
+    (right for 93&nbsp;% of the 241 places when each is left out); you can also choose it by hand.</p>
+  <p><b>Circles.</b> The 80&nbsp;% and 90&nbsp;% radii come from split-conformal calibration on out-of-fold errors, so
+    that about 80&nbsp;% / 90&nbsp;% of real sites fall inside (79–86&nbsp;% and 90–94&nbsp;% depending on the method, in leave-one-out on the 98 curated cities). They grow
+    where the places around are badly placed. Confidence is <i>alta</i> / <i>media</i> / <i>baja</i> by the tertiles of the
+    radius.</p>
+  <details>
+    <summary>Limitations</summary>
+    <ul>
+      <li>The typical error is about 60–70&nbsp;km: the maps correct Ptolemy's systematic distortion, not the
+        mistakes of each individual place.</li>
+      <li>For a place that is one of the known 241, the maps were fitted with it, so its error here is optimistic;
+        the leave-one-out column shows the honest figure (the place left out of the fit).</li>
+      <li>The terrain prior in the browser uses a 1&nbsp;km raster: it differs from the full-resolution prior by about
+        0.5–0.9&nbsp;km on average (0.07&nbsp;km median) and by up to ~20–40&nbsp;km for a few predictions on narrow
+        coasts such as the Strait of Gibraltar.</li>
+      <li>Radii assume a curated-type place; for free input the recension gap is 0.</li>
+      <li>Only Hispania (Baetica, Lusitania, Tarraconensis) is covered.</li>
+    </ul>
+  </details>
+  <p class="hint">Static page, no server and no tracking. Map tiles: OpenStreetMap, Esri World Shaded Relief, OpenTopoMap.
+    Leaflet is bundled. Code and data: <a href="https://github.com/samtzai/roman_cities">github.com/samtzai/roman_cities</a> · <a href="#cite">How to cite</a>.</p>
+</section>
+
+<section class="about cite" id="cite">
+  <h2>Cite</h2>
+  <p>If you use this calculator, please cite the paper and the software:</p>
+  <p class="ref"><b>Paper.</b> Romera, J. M., Álvarez, I., & Picon, A. (2026). From Ptolemy's coordinates to modern sites in Roman Hispania: a cross-validated correction with calibrated uncertainty, an open pipeline and an online calculator. <i>Journal of Archaeological Science</i> (manuscript in preparation).</p>
+  <p class="ref"><b>Software.</b> Romera, J. M., Álvarez, I., & Picon, A. (2026). <i>roman_cities: from Ptolemy's coordinates to modern Hispania (pipeline and online calculator)</i> (v0.1.0) [Software]. https://github.com/samtzai/roman_cities</p>
+  <div class="actions">
+    <button type="button" data-copy="bib-paper">Copy BibTeX (paper)</button>
+    <button type="button" data-copy="bib-software">Copy BibTeX (software)</button>
+    <a href="https://github.com/samtzai/roman_cities" target="_blank" rel="noopener">github.com/samtzai/roman_cities</a>
+    <span id="citeCopied" class="hint"></span>
+  </div>
+  <details><summary>BibTeX</summary>
+<pre id="bib-paper">@article{romera2026ptolemy,
+  author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
+  title   = {From Ptolemy's coordinates to modern sites in {Roman Hispania}: a cross-validated correction with calibrated uncertainty, an open pipeline and an online calculator},
+  journal = {Journal of Archaeological Science},
+  year    = {2026},
+  note    = {Manuscript in preparation}
+}</pre>
+<pre id="bib-software">@software{romera2026romancities,
+  author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
+  title   = {roman\_cities: from {Ptolemy's} coordinates to modern {Hispania} (pipeline and online calculator)},
+  year    = {2026},
+  version = {0.1.0},
+  license = {MIT},
+  url     = {https://github.com/samtzai/roman_cities}
+}</pre>
+  </details>
+</section>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
