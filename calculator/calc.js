@@ -369,5 +369,345 @@
     }
   }
 
-  return { Calculator, EmpireCalculator, parseAngle, toKm, fromKm, haversineKm, laeaForward, laeaInverse, CENTER, LON_SCALE };
+
+  // ------------------------------------------------------------------ candidates, inverse, prompt
+  // Mirrors src/candidates.py (tests/test_candidates.py runs calculator/check_candidates.js).
+  const PLEIADES_URL = "https://pleiades.stoa.org/places/";
+  const SITE_TYPES = ["city", "port"];
+  const KM_PER_DEG_LAT = (Math.PI / 180) * 6371.0088;
+  const FRACTIONS_12 = ["", "1/12", "⅙", "¼", "⅓", "⅓ 1/12", "½", "½ 1/12", "⅔", "½ ¼", "½ ⅓", "⅔ ¼"];
+  const PROMPT_URL_MAX = 8000;
+  const EMP_LABEL = { global: "One map for the empire", region: "One map per region", province_pooled: "Per province, pooled" };
+
+  /** Degrees to 1/12 (5') in Ptolemy's style: 7.75 -> "7½ ¼". */
+  function ptolemyText(x) {
+    const sign = x < 0 ? "-" : "";
+    const k = Math.floor(Math.abs(x) * 12 + 0.5 + 1e-9);
+    const deg = Math.floor(k / 12), f = FRACTIONS_12[k % 12];
+    if (!f) return sign + deg;
+    return /^\d/.test(f) ? `${sign}${deg} ${f}` : `${sign}${deg}${f}`;
+  }
+  const fixed = (x, d) => (x === null || x === undefined || Number.isNaN(x) ? "-" : x.toFixed(d));
+  const pleiadesUrl = (pid) => (pid === null || pid === undefined || pid === "" || pid === -1 ? "" : PLEIADES_URL + pid);
+
+  /** Smallest conformal level (0.01..0.99) whose circle contains a site at d / s = score; NaN above 99 %. */
+  function smallestLevel(score, calQ) {
+    for (let i = 0; i < calQ.length; i++) if (calQ[i] >= score) return (i + 1) / 100;
+    return NaN;
+  }
+
+  class CandidateCatalogue {
+    /** data: parsed candidates.json. */
+    constructor(data) {
+      this.data = data;
+      const e = data.entries, id = data.idents;
+      this.n = e.id.length;
+      this.entries = e.id.map((cid, i) => {
+        const k = e.ident[i], idn = k >= 0 ? id[k] : null;
+        return {
+          catalogue_id: cid, name: e.name[i], ptol_lon: e.plon[i], ptol_lat: e.plat[i],
+          recension: data.recensions[e.rec[i]], province: data.provinces[e.prov[i]],
+          region: e.reg[i] >= 0 ? data.regions[e.reg[i]] : null, feature_type: data.types[e.type[i]],
+          known: e.known[i], gap: e.gap[i], site: e.site[i], identified: !!idn,
+          identification: idn ? idn[0] : "", ident_lat: idn ? idn[1] : NaN, ident_lon: idn ? idn[2] : NaN,
+          pleiades: idn ? idn[3] : "", ident_confidence: idn ? idn[4] : "",
+        };
+      });
+      this.pred = data.pred;
+      this.knownEntry = {};
+      this.entries.forEach((x, i) => { if (x.known >= 0 && !(x.known in this.knownEntry)) this.knownEntry[x.known] = i; });
+    }
+
+    /** Top n entries for a modern site with method m (record of models.json). types: "sites" | "all". */
+    find(lat, lon, m, n, types, override, drop) {
+      const p = this.pred[m.id], u = m.uncertainty, q80 = u.q["0.8"], q90 = u.q["0.9"];
+      const dropSet = new Set(drop || []);
+      const rows = [];
+      for (let i = 0; i < this.n; i++) {
+        const e = this.entries[i];
+        if ((types || "sites") === "sites" && !SITE_TYPES.includes(e.feature_type)) continue;
+        if (dropSet.has(i)) continue;
+        let la = p.lat[i], lo = p.lon[i];
+        if (override && override[i]) [la, lo] = override[i];
+        const d = haversineKm(lat, lon, la, lo);
+        rows.push({ index: i, d, score: d / p.s[i], la, lo });
+      }
+      rows.sort((a, b) => a.score - b.score || a.index - b.index);
+      return rows.slice(0, n === undefined ? 10 : n).map((r, k) => {
+        const e = this.entries[r.index], s = p.s[r.index], level = smallestLevel(r.score, u.cal_q);
+        return Object.assign({ rank: k + 1, index: r.index }, e, {
+          pred_lat: r.la, pred_lon: r.lo, distance_km: r.d, radius_80: s * q80, radius_90: s * q90,
+          d_over_r90: r.d / (s * q90), level,
+          in80: !Number.isNaN(level) && level <= 0.8 + 1e-9, in90: !Number.isNaN(level) && level <= 0.9 + 1e-9,
+          ptol_lon_text: ptolemyText(e.ptol_lon), ptol_lat_text: ptolemyText(e.ptol_lat), pleiades_url: pleiadesUrl(e.pleiades),
+        });
+      });
+    }
+  }
+
+  /** Image of a circle (semi-axes sx, sy) through the 2x2 inverse map mInv: half-widths, axes, angle. */
+  function ellipse(mInv, sx, sy) {
+    const m = [[mInv[0][0] * sx, mInv[0][1] * sy], [mInv[1][0] * sx, mInv[1][1] * sy]];
+    const c00 = m[0][0] ** 2 + m[0][1] ** 2, c11 = m[1][0] ** 2 + m[1][1] ** 2, c01 = m[0][0] * m[1][0] + m[0][1] * m[1][1];
+    const tr = c00 + c11, det = c00 * c11 - c01 ** 2, disc = Math.sqrt(Math.max((tr * tr) / 4 - det, 0));
+    const l1 = tr / 2 + disc, l2 = Math.max(tr / 2 - disc, 0);
+    return { pm_lon: Math.sqrt(c00), pm_lat: Math.sqrt(c11), semi_major: Math.sqrt(l1), semi_minor: Math.sqrt(l2),
+      angle: (0.5 * Math.atan2(2 * c01, c00 - c11)) / DEG };
+  }
+  function solve2(a, b) {
+    const det = a[0][0] * a[1][1] - a[0][1] * a[1][0];
+    return [(a[1][1] * b[0] - a[0][1] * b[1]) / det, (-a[1][0] * b[0] + a[0][0] * b[1]) / det];
+  }
+  function inv2(a) {
+    const det = a[0][0] * a[1][1] - a[0][1] * a[1][0];
+    return [[a[1][1] / det, -a[0][1] / det], [-a[1][0] / det, a[0][0] / det]];
+  }
+  /** Index carrying the majority of the k nearest reference points (great-circle; ties: closest). */
+  function modernVote(lat, lon, refLat, refLon, labels, k, exclude) {
+    const order = [];
+    for (let i = 0; i < refLat.length; i++) order.push([i === exclude ? Infinity : haversineKm(lat, lon, refLat[i], refLon[i]), i]);
+    order.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    const near = order.slice(0, k), votes = {};
+    near.forEach(([, i]) => { votes[labels[i]] = (votes[labels[i]] || 0) + 1; });
+    const top = Math.max(...Object.values(votes));
+    for (const [, i] of near) if (votes[labels[i]] === top) return i;
+    return -1;
+  }
+
+  const pct = (x) => (x === null || x === undefined ? "-" : `${(100 * x).toFixed(1)} %`);
+  const siteText = (s) => `${s.name} (${fixed(s.km, 0)} km)${s.pleiades ? ` <${s.pleiades}>` : ""}`;
+
+  /** Self-contained prompt for a large language model (same text as src/candidates.py build_prompt). */
+  function buildPrompt(ctx) {
+    const L = [];
+    const add = (s) => L.push(s);
+    add("You are helping a researcher interpret the output of the Ptolemy calculator (roman_cities), a statistical correction of the coordinates in Claudius Ptolemy's Geography (2nd century AD) into modern latitude and longitude.");
+    add("");
+    add("## Rules for your answer");
+    add("1. Rely ONLY on the data in this prompt and on the sources listed under Sources.");
+    add("2. Do not invent identifications, places, coordinates, excavations or bibliographic references. Do not cite any work that is not listed under Sources; if another source could help, say what to look for instead of citing it.");
+    add("3. Model positions are statistical estimates with the uncertainty given (80 % and 90 % radii, calibrated so that about 80 % / 90 % of real sites fall inside). Say explicitly how uncertain each statement is.");
+    add("4. A candidate is a hypothesis, not an identification: being inside a circle means 'compatible with Ptolemy's coordinates', nothing more. Many unidentified entries can be compatible with the same site.");
+    add("5. End with a short list of what the researcher should verify (e.g. the Pleiades pages, the catalogue entry and both recensions, epigraphy, archaeology of the site).");
+    add("");
+    add("## The model");
+    add(`Area: ${ctx.area}. Correction: affine maps fitted on ${ctx.n_known} places whose real site is known; an optional terrain prior moves an estimate towards low, flat land. Errors and coverage below are leave-one-out (each place left out of the fit).`);
+    ctx.methods.forEach((m) => add(`- ${m.label}: mean error ${fixed(m.mae_km, 1)} km, 80 % / 90 % circles cover ${pct(m.cov80)} / ${pct(m.cov90)}.`));
+    add(`Terrain prior applied: ${ctx.prior_on ? "yes" : "no"}.`);
+    add("");
+    add("## Query");
+    if (ctx.name) add(`Place name given by the user: ${ctx.name}`);
+    const fw = ctx.forward, md = ctx.modern;
+    if (fw) {
+      const where = fw.region_name ? `${fw.region_name} / ${fw.province}` : fw.province;
+      add(`Ptolemy's coordinates: longitude ${fixed(fw.ptol_lon, 4)} (${ptolemyText(fw.ptol_lon)}), latitude ${fixed(fw.ptol_lat, 4)} (${ptolemyText(fw.ptol_lat)}).`);
+      add(`Province used by the maps: ${where} (${fw.how}).`);
+    }
+    if (md) add(`Modern position: latitude ${fixed(md.lat, 4)}, longitude ${fixed(md.lon, 4)}.`);
+    if (fw) {
+      add("");
+      add("## Result 1: Ptolemy's coordinates -> modern position");
+      if (fw.not_modelled) add(`Not modelled: ${fw.not_modelled}.`);
+      fw.results.forEach((r) => add(`- ${r.label}: latitude ${fixed(r.lat, 4)}, longitude ${fixed(r.lon, 4)}; 80 % radius ${fixed(r.r80, 0)} km, 90 % radius ${fixed(r.r90, 0)} km, confidence ${r.level}; nearest known site ${siteText(r.nearest)}.`));
+    }
+    if (md) {
+      if (md.not_modelled) { add(""); add(`The modern position is not covered by the model: ${md.not_modelled}.`); }
+      if (md.nearest && md.nearest.length) {
+        add(""); add("## Known sites nearest to the modern position (identified Ptolemy places)");
+        md.nearest.forEach((s) => add(`- ${siteText(s)}`));
+      }
+      const cand = md.candidates;
+      if (cand) {
+        add("");
+        add(`## Result 2: candidate Ptolemy entries for the modern position (method: ${cand.label}; search space: ${cand.space})`);
+        add("Each catalogue entry was converted with the method; entries are ranked by distance to the site divided by the entry's own radius. 'level' = smallest calibrated circle that contains the site (lower = more compatible).");
+        cand.rows.forEach((r) => {
+          const ident = r.identified ? `identified as ${r.identification}` + (r.pleiades_url ? ` <${r.pleiades_url}>` : "") : "not identified";
+          const lvl = r.level === null ? "> 99 %" : `${fixed(100 * r.level, 0)} %`;
+          add(`${r.rank}. ${r.name} [${r.catalogue_id}, ${r.province}, ${r.feature_type.replace(/_/g, " ")}]: Ptolemy ${r.ptol_lon_text} / ${r.ptol_lat_text} (${r.recension}); predicted at ${fixed(r.pred_lat, 4)}, ${fixed(r.pred_lon, 4)}; ${fixed(r.distance_km, 0)} km from the site, ${fixed(r.d_over_r90, 2)} x its 90 % radius (${fixed(r.radius_90, 0)} km), level ${lvl}; ${ident}.`);
+        });
+      }
+      const inv = md.inverse;
+      if (inv && inv.length) {
+        add("");
+        add("## Result 3: literal inverse (where Ptolemy would have put the modern position)");
+        add("Affine map solved for Ptolemy's coordinates, without the terrain prior; the range is the 90 % radius carried back through the map (approximate).");
+        inv.forEach((r) => add(`- ${r.label} (${r.where}): longitude ${fixed(r.ptol_lon, 2)} (${ptolemyText(r.ptol_lon)}) +/- ${fixed(r.pm_lon, 2)}, latitude ${fixed(r.ptol_lat, 2)} (${ptolemyText(r.ptol_lat)}) +/- ${fixed(r.pm_lat, 2)} degrees.`));
+      }
+    }
+    add("");
+    add("## Sources");
+    add("- Ptolemaic coordinates and catalogue numbers (book.chapter.section.entry): Grasshoff, G. & Defaux, O. (2019), Catalog of Ptolemy's Geography, main books, Zenodo, doi:10.5281/zenodo.3585758.");
+    add("- Identifications: Hotham, T. (2026), Ptolemy's world, measured, https://github.com/Tristan-Hotham/ptolemy (doi:10.5281/zenodo.23882603); Pleiades gazetteer, https://pleiades.stoa.org (links above).");
+    add("- Model and calculator: Romera, J. M., Alvarez, I. & Picon, A. (2026), roman_cities (software), https://github.com/samtzai/roman_cities; paper in preparation, Journal of Archaeological Science.");
+    add("");
+    add("## Question");
+    add(ctx.question || defaultQuestion(ctx));
+    return L.join("\n");
+  }
+  function defaultQuestion(ctx) {
+    if (ctx.modern && ctx.modern.candidates)
+      return "Using only the data above, which of these Ptolemy entries could plausibly be the ancient name of the site at the modern position, how strong is each case, and what should I check to confirm or reject them?";
+    return "Using only the data above, where did this place most plausibly lie, how uncertain is that, and what should I check to identify it?";
+  }
+  /** Prefilled chatgpt.com / claude.ai links, only when short enough. */
+  function promptLinks(prompt) {
+    const q = encodeURIComponent(prompt), out = {};
+    [["chatgpt", "https://chatgpt.com/?q="], ["claude", "https://claude.ai/new?q="]].forEach(([k, base]) => {
+      if (base.length + q.length <= PROMPT_URL_MAX) out[k] = base + q;
+    });
+    return out;
+  }
+  function candidateRows(rows) {
+    return rows.map((r) => ({
+      rank: r.rank, catalogue_id: r.catalogue_id, name: r.name, province: r.province, feature_type: r.feature_type,
+      ptol_lon_text: r.ptol_lon_text, ptol_lat_text: r.ptol_lat_text, recension: r.recension, pred_lat: r.pred_lat,
+      pred_lon: r.pred_lon, distance_km: r.distance_km, d_over_r90: r.d_over_r90, radius_90: r.radius_90,
+      identified: r.identified, identification: r.identification, pleiades_url: r.pleiades_url,
+      level: Number.isNaN(r.level) ? null : r.level,
+    }));
+  }
+
+  /** Candidate finder, inverse and prompt on both calculators (src/candidates.py CandidateTools). */
+  const CandidateTools = {
+    setCatalogue(data) { this.catalogue = new CandidateCatalogue(data); return this.catalogue; },
+    isEmpire() { return this instanceof EmpireCalculator; },
+    methodLabel(id) {
+      const m = this.methods[id];
+      if (this.isEmpire()) return (EMP_LABEL[m.cell.model] || m.label) + (m.prior ? " + terrain prior" : "");
+      return m.label[0].toUpperCase() + m.label.slice(1);
+    },
+    knownPleiades(i) {
+      const e = this.catalogue.knownEntry[i];
+      return e === undefined ? "" : pleiadesUrl(this.catalogue.entries[e].pleiades);
+    },
+    nearestKnown(lat, lon, n, skip) {
+      const order = this.places.map((p, i) => [i === skip ? Infinity : haversineKm(lat, lon, p.lat, p.lon), i]);
+      order.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+      return order.slice(0, n || 1).map(([d, i]) => ({ name: this.places[i].name, km: d, pleiades: this.knownPleiades(i), index: i }));
+    },
+    findCandidates(lat, lon, method, n, types) {
+      return this.catalogue.find(lat, lon, this.methods[method || "best"], n === undefined ? 10 : n, types || "sites");
+    },
+    modernReference() {
+      const P = this.places, ref = { lat: P.map((p) => p.lat), lon: P.map((p) => p.lon), province: P.map((p) => p.province),
+        region: P.map((p) => p.region || null), why: P.map(() => -1) };
+      if (this.isEmpire()) (this.catalogue.data.outside || []).forEach((o) => {
+        ref.lat.push(o[0]); ref.lon.push(o[1]); ref.region.push(o[2]); ref.province.push(o[3]); ref.why.push(o[4]);
+      });
+      return ref;
+    },
+    /** Province (and region) of a modern point: majority of its k nearest known places. */
+    assignModern(lat, lon, exclude) {
+      const ref = this.modernReference();
+      const j = modernVote(lat, lon, ref.lat, ref.lon, ref.province, this.catalogue.data.rule_modern.k, exclude === undefined ? -1 : exclude);
+      return { region: ref.region[j], province: ref.province[j], modelled: ref.why[j] < 0, why: ref.why[j] };
+    },
+    inverseAssignment(lat, lon, opts) {
+      opts = opts || {};
+      if (opts.province) {
+        if (!this.isEmpire()) return { region: null, province: opts.province, modelled: true, why: -1 };
+        const r = this.models.province_region[opts.province];
+        return { region: r, province: opts.province, modelled: !!this.regions[r], why: -1 };
+      }
+      if (this.isEmpire() && opts.region) {
+        const ref = this.modernReference(), idx = [];
+        ref.region.forEach((r, i) => { if (r === opts.region && ref.why[i] < 0) idx.push(i); });
+        const k = modernVote(lat, lon, idx.map((i) => ref.lat[i]), idx.map((i) => ref.lon[i]), idx.map((i) => ref.province[i]), this.catalogue.data.rule_modern.k, -1);
+        return { region: opts.region, province: ref.province[idx[k]], modelled: true, why: -1 };
+      }
+      return this.assignModern(lat, lon);
+    },
+    /** [P, offset, target, centre, [sx, sy]] of the forward map: P maps (dlon, dlat) of Ptolemy to the target frame. */
+    affineParts(m, lat, lon, a) {
+      if (!this.isEmpire()) {
+        const c = (a.province && m.provinces[a.province]) || m.global;
+        return [[[c[2][1], c[1][1]], [c[2][0], c[1][0]]], [c[0][1], c[0][0]], [lon, lat], CENTER.slice().reverse(),
+          [1 / (KM_PER_DEG_LAT * Math.cos(lat * DEG)), 1 / KM_PER_DEG_LAT]];
+      }
+      const r = a.region;
+      if (!m.regions[r]) {
+        const b = m.global;
+        return [[[b[1][0], b[2][0]], [b[1][1], b[2][1]]], b[0], [lon, lat], E_CENTER, [1 / (KM_PER_DEG * Math.cos(lat * DEG)), 1 / KM_PER_DEG]];
+      }
+      const b = m.provinces[r + "|" + a.province] || m.regions[r];
+      const c = this.regions[r].centre, xy = laeaForward(c[0], c[1], lat, lon);
+      return [[[b[1][0], b[2][0]], [b[1][1], b[2][1]]], b[0], [xy[0] / KM_PER_DEG, xy[1] / KM_PER_DEG], E_CENTER, [1 / KM_PER_DEG, 1 / KM_PER_DEG]];
+    },
+    /** Literal inverse per method (affine part, no prior). opts: {province, region}. */
+    inverse(lat, lon, ids, opts) {
+      const a = this.inverseAssignment(lat, lon, opts);
+      return (ids || Object.keys(this.methods)).map((id) => {
+        const m = this.methods[id], rec = { method: id, region: a.region, province: a.province, modelled: !!a.modelled };
+        if (!a.modelled) return rec;
+        const [P, off, target, centre, [sx, sy]] = this.affineParts(m, lat, lon, a);
+        const v = solve2(P, [target[0] - off[0], target[1] - off[1]]);
+        const plon = v[0] + centre[0], plat = v[1] + centre[1];
+        const r90 = Calculator.prototype.radii.call(this, m, plat, plon, {}).radius_90;
+        return Object.assign(rec, { ptol_lon: plon, ptol_lat: plat, radius_90: r90, ptol_lon_text: ptolemyText(plon), ptol_lat_text: ptolemyText(plat) },
+          ellipse(inv2(P), r90 * sx, r90 * sy));
+      });
+    },
+    areaText() {
+      return this.isEmpire() ? `Roman Empire (${Object.keys(this.regions).length} regional maps of the Geography)` : "Roman Hispania (Baetica, Lusitania, Tarraconensis)";
+    },
+    whereText(region, province) {
+      return this.isEmpire() && this.regions[region] ? `${this.regions[region].name} / ${province}` : String(province);
+    },
+    notModelledText(a) {
+      if (!this.isEmpire()) return "outside the area of the model";
+      const why = a.why >= 0 && a.why < this.models.reasons.length ? this.models.reasons[a.why] : "not modelled";
+      return `nearest known places are in ${a.region} (${a.province}), ${why}`;
+    },
+    /**
+     * Context of the prompt. q: {ptolemy: [lon, lat], modern: [lat, lon], methods, prior, name, question,
+     * candidateMethod, n, types, forwardOpts, forwardResults, how, skipKnown, inverseOpts}.
+     */
+    promptContext(q) {
+      const ids = q.methods || Object.keys(this.methods), prior = q.prior !== false;
+      const ctx = {
+        area: this.areaText(), n_known: this.places.length,
+        methods: ids.map((id) => { const lm = this.methods[id].loo_metrics || {};
+          return { label: this.methodLabel(id), mae_km: lm.mae_km === undefined ? null : lm.mae_km,
+            cov80: lm.coverage_80 === undefined ? null : lm.coverage_80, cov90: lm.coverage_90 === undefined ? null : lm.coverage_90 }; }),
+        prior_on: prior, name: q.name || "", question: q.question || "", forward: null, modern: null,
+      };
+      if (q.ptolemy) {
+        const [plon, plat] = q.ptolemy, opts = Object.assign({ prior }, q.forwardOpts || {});
+        const res = q.forwardResults || ids.map((id) => ({ id, ...this.predict(id, plat, plon, opts) }));
+        const r0 = res[0];
+        const fw = { ptol_lon: plon, ptol_lat: plat, province: r0.province,
+          region_name: this.isEmpire() && this.regions[r0.region] ? this.regions[r0.region].name : null,
+          how: q.how || "automatic: majority of the 5 nearest known places in Ptolemy's frame", not_modelled: null, results: [] };
+        if (this.isEmpire() && !r0.modelled) fw.not_modelled = this.notModelledText(r0);
+        else res.forEach((r) => {
+          const near = this.nearestKnown(r.lat, r.lon, 1, q.skipKnown)[0];
+          fw.results.push({ label: this.methodLabel(r.id), lat: r.lat, lon: r.lon, r80: r.radius_80, r90: r.radius_90,
+            level: r.confidence_level, nearest: { name: near.name, km: near.km, pleiades: near.pleiades } });
+        });
+        ctx.forward = fw;
+      }
+      if (q.modern) {
+        const [lat, lon] = q.modern, types = q.types || "sites", cm = q.candidateMethod || "best";
+        const md = { lat, lon, not_modelled: null };
+        md.nearest = this.nearestKnown(lat, lon, 3).map((s) => ({ name: s.name, km: s.km, pleiades: s.pleiades }));
+        const a = this.assignModern(lat, lon);
+        if (!a.modelled) md.not_modelled = this.notModelledText(a);
+        else {
+          const rows = this.findCandidates(lat, lon, cm, q.n === undefined ? 10 : q.n, types);
+          md.candidates = { label: this.methodLabel(cm), space: types === "sites" ? "settlements and ports" : "all point features", rows: candidateRows(rows) };
+          md.inverse = this.inverse(lat, lon, ids, q.inverseOpts).map((r) => ({ label: this.methodLabel(r.method), where: this.whereText(r.region, r.province),
+            ptol_lon: r.ptol_lon, ptol_lat: r.ptol_lat, pm_lon: r.pm_lon, pm_lat: r.pm_lat }));
+        }
+        ctx.modern = md;
+      }
+      return ctx;
+    },
+    llmPrompt(q) { return buildPrompt(this.promptContext(q)); },
+  };
+  Object.assign(Calculator.prototype, CandidateTools);
+  Object.assign(EmpireCalculator.prototype, CandidateTools);
+
+  return { Calculator, EmpireCalculator, CandidateCatalogue, parseAngle, toKm, fromKm, haversineKm, laeaForward, laeaInverse,
+    ptolemyText, smallestLevel, buildPrompt, promptLinks, PROMPT_URL_MAX, CENTER, LON_SCALE };
 });
