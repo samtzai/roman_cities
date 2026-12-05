@@ -22,6 +22,8 @@ The held-out places never take part in steps 2-4. Outputs (in ``--output-dir``):
     python3 -m src.run_cv --split loo --train-data d1_241 --model linear \\
         --output-dir outputs/cv/loo/d1_241/linear
     python3 -m src.run_cv --raw --split loo --output-dir outputs/cv/loo/raw
+    python3 -m src.run_cv --split spatial --splits outputs/splits/spatial.json \\
+        --train-data d0_98 --model linear --output-dir outputs/cv_spatial/d0_98/linear
 """
 
 from __future__ import annotations
@@ -39,7 +41,7 @@ import pandas as pd
 from src.metrics import EVAL_SETS, eval_mask, haversine_km, repeat_metrics
 from src.model import build_model
 from src.oof import oof_errors
-from src.splits import load_folds
+from src.splits import SPLITS, load_folds
 from src.uncertainty import CityUncertainty
 from src.utils.io import write_json
 from src.utils.params import load_params
@@ -162,7 +164,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--data", default="outputs/data/places.csv")
     parser.add_argument("--splits", default="outputs/splits/splits.json")
-    parser.add_argument("--split", required=True, choices=["loo"])
+    parser.add_argument("--split", required=True, choices=SPLITS)
     parser.add_argument("--train-data", default="d0_98")
     parser.add_argument("--model", default="linear")
     parser.add_argument("--raw", action="store_true", help="score Ptolemy's raw coordinates")
