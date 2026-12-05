@@ -71,7 +71,7 @@ figures:
   residuals_radius_km: 100          # IDW setting shown in figure 5
   styles: [paper, slides]           # outputs/figures/<style>/ (src/figures/style.py)
   skip:                             # figures not drawn in a style
-    paper: [residuals]              # the residual analysis is not a paper figure
+    paper: [residuals, confidence]  # residual analysis and confidence map: slides only
   paper:                            # journal artwork (Elsevier: 90 / 190 mm max, final size)
     single_mm: 88                   # one column of the final two-column page
     double_mm: 183                  # full text width of the final page
@@ -154,3 +154,6 @@ ellipses:                            # conformal ellipses next to the circles (s
   k_local: 25                        # nearest training places of the local covariance
   bootstrap: 2000                    # resamples for the anisotropy intervals
   decision: {min_area_reduction: 0.10, coverage_tolerance: 0.03}   # ellipses "help" if ...
+
+calibration_curve:                   # reliability curve of the best method (paper figure)
+  levels: [0.50, 0.99, 0.01]         # lowest, highest, step

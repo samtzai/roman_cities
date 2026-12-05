@@ -3,7 +3,8 @@ Stage ``figures``: the figures of the project, in every style of ``figures.style
 
 0 the data (place types); 1 the problem; 2 the correction (leave-one-out predictions in the style
 of 1b); 2b the warped grid with its jackknife stability;
-3 how good (leave-one-out error per method); 4 per-city confidence; 5 residuals (is the error
+3 how good (leave-one-out error per method); 4 per-city confidence (slides) and
+4 calibration (reliability curve of circles and ellipses); 5 residuals (is the error
 near the floor?).
 
 Each style (``src/figures/style.py``) goes to ``<output-dir>/<style>/``: ``slides`` = the
@@ -22,6 +23,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.figures.basemap import Basemap
+from src.figures.calibration import fig_calibration
 from src.figures.clear import cell_predictions, fig_problem, methods
 from src.figures.confidence import fig_confidence
 from src.figures.correction import fig_correction, fig_grid
@@ -60,6 +62,9 @@ def main(argv: list[str] | None = None) -> None:
         "grid": lambda out: fig_grid(bm, places, args.cv_dir, summary, meth, out),
         "how_good": lambda out: fig_results(summary, tests, best, out),
         "confidence": lambda out: fig_confidence(bm, city, conf, out),
+        "calibration": lambda out: fig_calibration(
+            pd.read_csv(rep / "ellipses" / "calibration_curve.csv"), out
+        ),
         "residuals": lambda out: fig_residuals(
             bm,
             pd.read_csv(rep / "residuals" / "variogram.csv"),

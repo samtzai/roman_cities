@@ -117,12 +117,13 @@ Every figure is drawn twice from the same data and code (`figures.styles` in `pa
 `src/figures/style.py`): `slides/` is the informative look described here (titles, captions and
 notes inside the figure, shaded relief); `paper/` is journal artwork at final size (88 / 183 mm,
 7 pt sans-serif, thin lines, panel labels, plain basemap, vector PDF with embedded fonts and
-600 dpi PNG). `5_residuals` exists only in `slides/`.
+600 dpi PNG). `5_residuals` and `4_confidence` exist only in `slides/`.
 
 `0_the_data` (place types) - `1_the_problem` - `2_the_correction` (leave-one-out predictions of
 baseline, reference and best in the style of figure 1b) - `2b_the_grid` (warped grid with the
 jackknife ~95 % ellipses) - `3_how_good` (leave-one-out error of every method) - `4_confidence`
-(per-city circles, coverage, suspects) - `5_residuals` (is the error near the floor?). Arrows,
+(per-city circles, coverage, suspects; slides only) - `4_calibration` (observed against nominal
+coverage, 50-99 %, of the circles and the global-Sigma ellipses; the paper figure) - `5_residuals` (is the error near the floor?). Arrows,
 circles and ellipses are all drawn at true scale (equal-area map, 200 km bar on every map).
 
 ## Extension to the Roman Empire (`src/empire/`, [docs/EMPIRE.md](docs/EMPIRE.md))

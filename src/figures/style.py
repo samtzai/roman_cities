@@ -141,6 +141,7 @@ SLIDES_SIZES = {
     "2b_the_grid": (16.5, 5.4),
     "3_how_good": (10.0, 0.45 * 8 + 1.6),
     "4_confidence": (13.0, 5.6),
+    "4_calibration": (5.5, 5.6),
     "5_residuals": (13.5, 5.6),
 }
 
@@ -161,6 +162,7 @@ def make_style(name: str, paper_params: dict[str, Any] | None = None) -> FigStyl
         "2b_the_grid": (two, two * 0.315),
         "3_how_good": (one, one * 0.62),
         "4_confidence": (two, two * 0.47),
+        "4_calibration": (one, one * 0.72),
         "5_residuals": (two, two * 0.40),
     }
     return FigStyle(
