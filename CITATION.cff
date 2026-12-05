@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, the data of the 241 places or the online calculator, please cite the
+  software and, when it is available, the paper (preferred citation).
+type: software
+title: "roman_cities: from Ptolemy's coordinates to modern Hispania (pipeline and online calculator)"
+abstract: >-
+  Reproducible DVC pipeline, leave-one-out evaluation and a static online calculator that convert
+  Ptolemy's coordinates of Roman Hispania into modern coordinates with calibrated confidence circles.
+authors:
+  - family-names: Romera
+    given-names: Jesús M.
+    affiliation: "University of the Basque Country UPV/EHU, Department of Mechanical Engineering, Bilbao, Spain"
+  - family-names: Álvarez
+    given-names: Irantzu
+    affiliation: "University of the Basque Country UPV/EHU, Department of Graphic Design and Engineering Projects, Bilbao, Spain"
+  - family-names: Picon
+    given-names: Artzai
+    affiliation: "Universidad del País Vasco / Euskal Herriko Unibertsitatea (UPV/EHU)"
+repository-code: "https://github.com/samtzai/roman_cities"
+# TODO: add `url:` with the GitHub Pages address of the calculator once Pages is enabled, and
+# `doi:` with the Zenodo DOI of the software release (and the paper DOI below when published).
+license: MIT
+version: 0.1.0
+keywords:
+  - Ptolemy
+  - Geography
+  - Roman Hispania
+  - historical geography
+  - coordinate correction
+  - uncertainty quantification
+preferred-citation:
+  type: article
+  title: >-
+    From Ptolemy's coordinates to modern sites in Roman Hispania: a cross-validated correction
+    with calibrated uncertainty, an open pipeline and an online calculator
+  authors:
+    - family-names: Romera
+      given-names: Jesús M.
+    - family-names: Álvarez
+      given-names: Irantzu
+    - family-names: Picon
+      given-names: Artzai
+  journal: Journal of Archaeological Science
+  status: in-preparation
+  year: 2026
+  # TODO: add `doi:` (and volume / pages) when the paper is published.

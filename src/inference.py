@@ -27,6 +27,26 @@ from src.utils.io import read_json
 REQUIRED = ["Ptolemy_Lat", "Ptolemy_Lon"]
 
 
+def load_geo_cached(card: dict[str, Any], geo_cache: str | None = None):
+    """Land mask and terrain from the cache folder of the card (or ``geo_cache``)."""
+    from src.site_prior import load_geo
+
+    return load_geo(geo_cache or card["prior"]["cache_dir"])
+
+
+def build_prior(card: dict[str, Any], geo):
+    """The fitted ``SitePrior`` described by a model card (``card["prior"]``)."""
+    from scipy.stats import gaussian_kde
+
+    from src.site_prior import SitePrior
+
+    p = card["prior"]
+    prior = SitePrior(geo, lam=p["lam"], radius_km=p["radius_km"], step_km=p["step_km"])
+    prior.sigma_km = p["sigma_km"]
+    prior.kde_city = gaussian_kde(np.asarray(p["city_features"], float))
+    return prior
+
+
 class InferenceModel:
     def __init__(self, card: dict[str, Any], metrics: dict[str, Any] | None = None) -> None:
         self.card = card
@@ -52,19 +72,7 @@ class InferenceModel:
         pred = self.model.predict(x)
         out = pd.DataFrame({"pred_lat": pred[:, 0], "pred_lon": pred[:, 1]}, index=df.index)
         if apply_prior and self.card.get("prior"):
-            from src.site_prior import SitePrior, load_geo
-
-            p = self.card["prior"]
-            prior = SitePrior(
-                load_geo(geo_cache or p["cache_dir"]),
-                lam=p["lam"],
-                radius_km=p["radius_km"],
-                step_km=p["step_km"],
-            )
-            prior.sigma_km = p["sigma_km"]
-            from scipy.stats import gaussian_kde
-
-            prior.kde_city = gaussian_kde(np.asarray(p["city_features"], float))
+            prior = build_prior(self.card, load_geo_cached(self.card, geo_cache))
             lat, lon = prior.apply(out.pred_lat.to_numpy(), out.pred_lon.to_numpy())
             out["pred_lat"], out["pred_lon"] = lat, lon
         unc = self.uncertainty.predict(x)

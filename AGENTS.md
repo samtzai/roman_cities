@@ -22,6 +22,8 @@ with known cities). Every experiment is a **DVC pipeline** (`dvc.yaml`) driven b
 - Code: pathlib, type hints, fit/predict classes with `to_dict` / `from_dict`,
   ruff (line length 100, rules N,E,F,I,C,B,UP,PD,NPY). Tests in `tests/` with pytest.
 - Commits: Conventional Commits (`feat(cv): ...`, `fix: ...`, `docs: ...`), subject ≤ 72 chars.
+- Anything in `calculator/calc.js` must stay numerically identical to `src/calculator.py`
+  (`tests/test_calculator.py` runs `node calculator/check.js`, tolerance 0.01 km).
 - Never push or open a merge request without the owner's explicit approval.
 
 ## Layout
@@ -40,6 +42,9 @@ with known cities). Every experiment is a **DVC pipeline** (`dvc.yaml`) driven b
 | `src/residuals.py` | residual analysis: Moran's I / variogram, shift-only and local IDW correction |
 | `src/figures/` | figures (`python3 -m src.figures`) |
 | `src/fit_final.py`, `src/inference.py` | final model and `InferenceModel` |
+| `src/export_calculator.py`, `src/calculator.py` | stage `export_calculator` and the runtime `Calculator` (numpy/pandas only, ships in the wheel) |
+| `calculator/` | static online calculator (Leaflet, `calc.js` = JS twin of `src/calculator.py`); bundle files are DVC outs with `cache: false`, so git versions them |
+| `notebooks/` | Colab notebook of the calculator |
 
 ## Rules of the evaluation (do not break them)
 - Anything fitted (map, radii, prior) uses **only the training fold**; test places are never

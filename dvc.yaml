@@ -258,6 +258,49 @@ stages:
       - ${output_path}/final/metrics.json:
           cache: false
 
+  export_calculator:
+    desc: >-
+      Static bundle of the online calculator and the Colab notebook - final maps of the baseline,
+      the reference and the best method, radii, 241 places and the terrain prior as a raster.
+    cmd: >-
+      python3 -m src.export_calculator --data ${output_path}/data/places.csv
+      --cv-dir ${output_path}/cv --reports ${output_path}/reports --output-dir calculator
+      --metrics ${output_path}/calculator/metrics.json
+    deps:
+      - ${output_path}/data/places.csv
+      - ${output_path}/cv
+      - ${output_path}/reports/best.json
+      - ${output_path}/reports/summary.csv
+      - ${geodata.cache_dir}
+      - src/export_calculator.py
+      - src/calculator.py
+      - src/fit_final.py
+      - src/inference.py
+      - src/jackknife.py
+      - src/model.py
+      - src/oof.py
+      - src/uncertainty.py
+      - src/site_prior.py
+    params:
+      - random_seed
+      - cv.inner_folds
+      - data_variants
+      - models
+      - uncertainty
+      - post.prior
+      - geodata.cache_dir
+      - calculator
+    outs:
+      - calculator/models.json:
+          cache: false
+      - calculator/prior_grid.bin:
+          cache: false
+      - calculator/reference_predictions.json:
+          cache: false
+    metrics:
+      - ${output_path}/calculator/metrics.json:
+          cache: false
+
   test_stage:
     desc: Sanity checks of the pipeline outputs.
     cmd: python3 -m pytest -q tests/test_pipeline_outputs.py
