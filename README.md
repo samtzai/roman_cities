@@ -63,7 +63,7 @@ The confidence radii are calibrated: the real site falls inside the 80 % circle 
 inside the 90 % circle for 92 % of the 241 places. The circle size ranks the errors only weakly
 (Spearman 0.32), so use the level as a rough guide. Confident-learning style cleaning, Huber
 weights, cleanlab, other thresholds, the all-Xi edition and spatial-block CV were tried earlier
-and are not in the pipeline (history: `feat/clear-figures`, earlier `clean/dev` commits).
+and are not in the pipeline (history: `feat/clear-figures`, earlier `feat/hispania` commits).
 
 ## Is ~60 km near the floor? (stage `residuals`, figure `5_residuals`)
 
@@ -115,7 +115,7 @@ How it is built:
 | File | Role |
 |------|------|
 | `calculator/models.json` | final maps (global + per province), radii models, 241 places with their leave-one-out positions |
-| `calculator/prior_grid.bin` | terrain prior as a `uint8` raster (0.02 deg, 0 = sea) so it runs in the browser |
+| `calculator/prior_grid.bin` | terrain prior as a `uint8` raster (0.01 deg, ~1 km, 0 = sea; 1.2 MB, 0.47 MB gzipped) so it runs in the browser |
 | `calculator/calc.js` | the arithmetic (angles, UTM, maps, radii, prior); same code in the browser and in Node |
 | `calculator/index.html`, `app.js`, `style.css` | the page; Leaflet is bundled in `vendor/` |
 | `calculator/reference_predictions.json` | Python predictions that JavaScript must reproduce |
@@ -132,10 +132,14 @@ to the closest). Left out one at a time, the rule recovers the province of 93 % 
 user can also choose the province by hand.
 
 **Approximations in the browser.**
-- The terrain prior uses a precomputed 2 km raster (nearest cell) instead of the 230 m DEM: it moves the
-  estimate by 0.1 km (median) to 0.6-0.9 km (mean) from the full-resolution prior; the few places
-  predicted in the Strait of Gibraltar differ by up to 20-40 km. The in-sample error is the same
-  within 0.1 km (`outputs/calculator/metrics.json`).
+- The terrain prior uses a precomputed 0.01 deg (~1 km) raster (nearest cell) instead of the 230 m DEM:
+  over the 241 places the estimate differs from the full-resolution prior by 0.07 km (median) and
+  0.5 km (best method) to 0.9 km (reference) on average. About 8 places differ by more than 5 km, all
+  predicted on the Strait of Gibraltar, the Cantabrian coast or similar narrow coasts (up to 19 km for
+  the best method and 39 km for the reference). That is not a resolution effect (the 2 km raster gave the
+  same figures): the posterior mean of a bimodal land distribution (Spain / Morocco) moves a lot for
+  a small change of weights. The in-sample error is the same within 0.12 km
+  (`outputs/calculator/metrics.json`).
 - Radii use the nearest 5 training places; where several are at exactly the same distance (Ptolemy's
   coordinates are on a grid of twelfths of a degree) the lowest index is taken, while the pipeline's
   k-d tree picks any: 2 of 241 places differ by up to 13 km in their radius.

@@ -73,5 +73,5 @@ calculator:                          # online calculator + Colab bundle (src/exp
   province_rule: {k: 5}              # a new point gets the province of its k nearest known places
   raster:                            # terrain prior precomputed for the browser (~2 km cells)
     bbox: [-10.0, 35.8, 4.5, 44.2]   # lon_min, lat_min, lon_max, lat_max
-    step_deg: 0.02
+    step_deg: 0.01
     t_floor: -6.0                    # lowest log-weight kept (high, steep ground)

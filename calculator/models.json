@@ -9060,14 +9060,14 @@
   ],
   "raster": {
     "file": "prior_grid.bin",
-    "nrows": 420,
-    "ncols": 725,
+    "nrows": 840,
+    "ncols": 1450,
     "lat_max": 44.2,
     "lon_min": -10.0,
-    "d_lat": 0.02,
-    "d_lon": 0.02,
+    "d_lat": 0.01,
+    "d_lon": 0.01,
     "t_min": -6.0,
-    "t_max": 0.760486203121961,
-    "land_cells": 184862
+    "t_max": 0.7604862031219743,
+    "land_cells": 739569
   }
 }
