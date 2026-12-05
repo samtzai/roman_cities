@@ -273,7 +273,7 @@ stages:
           cache: false
 
   figures:
-    desc: The five figures - problem, correction (grid + jackknife), results, confidence, residuals.
+    desc: Figures in every style of figures.styles - paper (journal artwork) and slides (informative).
     cmd: >-
       python3 -m src.figures --data ${output_path}/data/places.csv --cv-dir ${output_path}/cv
       --reports ${output_path}/reports --output-dir ${output_path}/figures

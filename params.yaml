@@ -69,6 +69,14 @@ residuals:                           # is the error near the floor? (src/residua
 
 figures:
   residuals_radius_km: 100          # IDW setting shown in figure 5
+  styles: [paper, slides]           # outputs/figures/<style>/ (src/figures/style.py)
+  skip:                             # figures not drawn in a style
+    paper: [residuals]              # the residual analysis is not a paper figure
+  paper:                            # journal artwork (Elsevier: 90 / 190 mm max, final size)
+    single_mm: 88                   # one column of the final two-column page
+    double_mm: 183                  # full text width of the final page
+    dpi: 600                        # PNG resolution (the PDF is vector)
+    font_pt: 7
 
 calculator:                          # online calculator + Colab bundle (src/export_calculator.py)
   methods: [baseline, reference, best]   # cells of reports/best.json offered to the user

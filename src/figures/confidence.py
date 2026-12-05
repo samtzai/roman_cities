@@ -9,20 +9,22 @@ promise) and the error of the places of each confidence level.
 
 from __future__ import annotations
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
 from matplotlib.patches import Circle
 
-from src.figures.basemap import INK, OI, _save, draw_basemap, project
-from src.figures.clear import FAMOUS, HALO, _frame
+from src.figures.basemap import INK, OI, _save, draw_basemap, new_figure, project
+from src.figures.clear import FAMOUS, halo, short_name
+from src.figures.style import current
 
 INSIDE, OUTSIDE = OI["green"], OI["vermillion"]
 LEVEL_COLORS = {"alta": OI["blue"], "media": OI["orange"], "baja": OI["purple"]}
 
 
 def _map(ax, bm, city):
+    st = current()
+    k = 0.6 if st.paper else 1.0
     draw_basemap(ax, bm, rivers=False, labels=True)
     px, py = project(city.pred_lon.to_numpy(), city.pred_lat.to_numpy())
     tx, ty = project(city.true_lon.to_numpy(), city.true_lat.to_numpy())
@@ -32,24 +34,28 @@ def _map(ax, bm, city):
     for i in np.flatnonzero(show):
         col = INSIDE if ins[i] else OUTSIDE
         r = city.radius_90.iloc[i]
-        ax.add_patch(Circle((px[i], py[i]), r, fc=col, ec=col, alpha=0.08, lw=0))
-        ax.add_patch(Circle((px[i], py[i]), r, fc="none", ec=col, lw=0.9, alpha=0.9))
-        ax.plot([px[i], tx[i]], [py[i], ty[i]], color=col, lw=0.7, zorder=4)
-        ax.scatter(px[i], py[i], s=8, marker="+", c=col, lw=0.8, zorder=5)
-        ax.scatter(tx[i], ty[i], s=14, c=INK, ec="white", lw=0.4, zorder=6)
+        ax.add_patch(Circle((px[i], py[i]), r, fc=col, ec=col, alpha=0.05 if st.paper else 0.08,
+                            lw=0))  # fmt: skip
+        ax.add_patch(Circle((px[i], py[i]), r, fc="none", ec=col, lw=0.9 * k, alpha=0.9))
+        ax.plot([px[i], tx[i]], [py[i], ty[i]], color=col, lw=0.7 * k, zorder=4)
+        ax.scatter(px[i], py[i], s=8 * k, marker="+", c=col, lw=0.8 * k, zorder=5)
+        ax.scatter(tx[i], ty[i], s=14 * k * k, c=INK, ec="white", lw=0.4 * k, zorder=6)
         name = city.City.iloc[i]
         if name in FAMOUS:
             ax.annotate(
-                FAMOUS[name][0].split("\n")[0].split(" (")[0],
+                short_name(name),
                 (tx[i], ty[i]),
-                xytext=(4, 3),
+                xytext=(3, 2) if st.paper else (4, 3),
                 textcoords="offset points",
-                fontsize=5.8,
-                path_effects=HALO,
+                fontsize=st.font_pt - 0.5 if st.paper else 5.8,
+                path_effects=halo(),
                 zorder=7,
             )
-    ax.scatter(tx[sus], ty[sus], s=80, facecolors="none", edgecolors=INK, lw=1.0, zorder=7)
+    ax.scatter(tx[sus], ty[sus], s=80 * k * k, facecolors="none", edgecolors=INK, lw=1.0 * k,
+               zorder=7)  # fmt: skip
     for i in np.flatnonzero(sus):
+        if st.paper:  # the suspect places are listed in a table of the paper
+            break
         ax.annotate(
             city.City.iloc[i].split(" (")[0],
             (tx[i], ty[i]),
@@ -57,30 +63,50 @@ def _map(ax, bm, city):
             textcoords="offset points",
             fontsize=5.5,
             style="italic",
-            path_effects=HALO,
+            path_effects=halo(),
             zorder=8,
         )
-    ax.legend(
-        handles=[
-            Line2D([], [], color=INSIDE, lw=1, label="90 % circle, real site inside"),
-            Line2D([], [], color=OUTSIDE, lw=1, label="90 % circle, real site outside"),
-            Line2D([], [], ls="", marker="+", color=INK, label="prediction"),
-            Line2D([], [], ls="", marker="o", ms=4, mfc=INK, mec="white", label="real site"),
-            Line2D([], [], ls="", marker="o", ms=8, mfc="none", mec=INK, label="suspect place"),
-        ],
-        loc="lower right",
-        fontsize=6.5,
-    )
-    ax.set_title(
+    handles = [
+            Line2D([], [], color=INSIDE, lw=k, label="90 % circle, real site inside"),
+            Line2D([], [], color=OUTSIDE, lw=k, label="90 % circle, real site outside"),
+            Line2D([], [], ls="", marker="+", color=INK, label="prediction",
+                   **({"ms": 3.5, "mew": 0.5} if st.paper else {})),
+            Line2D([], [], ls="", marker="o", ms=4 * k, mfc=INK, mec="white", label="real site"),
+            Line2D([], [], ls="", marker="o", ms=8 * k, mfc="none", mec=INK, mew=k,
+                   label="suspect place"),
+        ]  # fmt: skip
+    if st.paper:
+        ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.07), ncol=3)
+    else:
+        ax.legend(handles=handles, loc="lower right", fontsize=6.5)
+    st.panel(
+        ax,
+        "a",
         f"Ten well-known cities and every miss ({(~ins).sum()} of {len(city)} places), "
         "leave-one-out",
-        loc="left",
     )
 
 
 def _coverage(ax, metrics):
+    st = current()
     levels = (80, 90)
     width = 0.35
+    if st.paper:
+        for j, lv in enumerate(levels):
+            v = 100 * metrics["loo"][f"coverage_{lv}"]
+            ax.bar(j - width / 2, lv, width, color="#d9d9d9", lw=0, zorder=2,
+                   label="nominal" if j == 0 else None)  # fmt: skip
+            ax.bar(j + width / 2, v, width, color=OI["blue"], lw=0, zorder=3,
+                   label="observed" if j == 0 else None)  # fmt: skip
+        ax.set_xticks(range(len(levels)))
+        ax.set_xticklabels([f"{lv} %" for lv in levels])
+        ax.set_xlabel("Radius")
+        ax.set_ylim(0, 100)
+        ax.set_ylabel("Real sites inside (%)")
+        ax.tick_params(axis="x", length=0)
+        ax.legend(loc="lower right", bbox_to_anchor=(1.0, 1.0), ncol=2, borderaxespad=0.1)
+        st.panel(ax, "b", "")
+        return
     for j, lv in enumerate(levels):
         ax.bar(
             j - width / 2, lv, width, color="#d9d9d9", zorder=2,
@@ -114,8 +140,24 @@ def _coverage(ax, metrics):
 
 
 def _levels(ax, city):
+    st = current()
     levels = ["alta", "media", "baja"]
     errs = [city.err_km[city.confidence_level == lv] for lv in levels]
+    if st.paper:
+        lw = {"linewidth": 0.5}
+        bp = ax.boxplot(errs, tick_labels=levels, patch_artist=True, widths=0.5,
+                        showfliers=True, boxprops=lw, whiskerprops=lw, capprops=lw,
+                        medianprops={"linewidth": 0.75, "color": INK},
+                        flierprops={"marker": "o", "markersize": 1.8, "markeredgewidth": 0.4,
+                                    "markerfacecolor": "none"})  # fmt: skip
+        for patch, lv in zip(bp["boxes"], levels, strict=True):
+            patch.set_facecolor(LEVEL_COLORS[lv])
+            patch.set_alpha(0.5)
+        ax.set_ylabel("Leave-one-out error (km)")
+        ax.set_xlabel("Confidence level")
+        ax.tick_params(axis="x", length=0)
+        st.panel(ax, "c", "")
+        return
     bp = ax.boxplot(errs, tick_labels=levels, patch_artist=True, widths=0.55, showfliers=True)
     for patch, lv in zip(bp["boxes"], levels, strict=True):
         patch.set_facecolor(LEVEL_COLORS[lv])
@@ -137,8 +179,12 @@ def _levels(ax, city):
 
 
 def fig_confidence(bm, city: pd.DataFrame, metrics: dict, out_dir):
-    fig = plt.figure(figsize=(13.0, 5.6))
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.7, 1], wspace=0.12, hspace=0.75)
+    st = current()
+    fig = new_figure("4_confidence")
+    if st.paper:
+        gs = fig.add_gridspec(2, 2, width_ratios=[1.75, 1])
+    else:
+        gs = fig.add_gridspec(2, 2, width_ratios=[1.7, 1], wspace=0.12, hspace=0.75)
     amap = fig.add_subplot(gs[:, 0])
     _map(amap, bm, city)
     acov, alev = fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, 1])
@@ -147,7 +193,7 @@ def fig_confidence(bm, city: pd.DataFrame, metrics: dict, out_dir):
     for ax in (acov, alev):
         ax.spines[["top", "right"]].set_visible(False)
     m = metrics["loo"]
-    _frame(
+    st.frame(
         fig,
         "Where can we trust a prediction?",
         f"The real site falls inside the predicted 90 % circle for {100 * m['coverage_90']:.0f} % "

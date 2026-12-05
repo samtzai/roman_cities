@@ -11,16 +11,54 @@ from __future__ import annotations
 
 from typing import Any
 
-import matplotlib.pyplot as plt
 import pandas as pd
 
-from src.figures.basemap import INK, OI, _save
-from src.figures.clear import _frame
+from src.figures.basemap import INK, OI, _save, new_figure
+from src.figures.style import current
 
 MODEL_LABEL = {"linear": "one linear map", "province_pooled": "map per province"}
 DATA_LABEL = {"d0_98": "98 cities", "d1_241": "241 places"}
 TAG_COLORS = {"best": OI["blue"], "reference": OI["orange"], "baseline": INK}
 XMAX = 150
+SHORT_MODEL = {"linear": "Linear", "province_pooled": "Province"}
+SHORT_DATA = {"d0_98": "98", "d1_241": "241"}
+
+
+def _short(r) -> str:
+    return f"{SHORT_MODEL[r.model]}, {SHORT_DATA[r.data]}" + (
+        " + prior" if r.post == "prior" else ""
+    )
+
+
+def _paper(ax, cells, t, tags):
+    """Paper look: mean (filled) and median (open) per method, minimal ink, * = Holm p < alpha."""
+    y = range(len(cells))
+    cols = [TAG_COLORS.get(tags.get((r.data, r.model, r.post)), "#7f7f7f")
+            for _, r in cells.iterrows()]  # fmt: skip
+    ax.hlines(y, cells.median_km, cells.mae_km, color="#c8c8c8", lw=0.5, zorder=1)
+    ax.scatter(cells.mae_km, y, s=12, c=cols, lw=0, zorder=3, label="mean")
+    ax.scatter(cells.median_km, y, s=12, fc="white", ec=cols, lw=0.6, zorder=3, label="median")
+    names = []
+    for _, r in cells.iterrows():
+        key = (r.data, r.model, r.post)
+        star = "*" if key in t.index and bool(t.loc[key, "significant"]) else ""
+        names.append(_short(r) + star)
+    ax.set_yticks(list(y))
+    ax.set_yticklabels(names)
+    ax.tick_params(axis="y", length=0)
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    lo = 5 * (min(cells.median_km.min(), cells.mae_km.min()) // 5)
+    hi = 5 * (max(cells.median_km.max(), cells.mae_km.max()) // 5 + 1)
+    ax.set_xlim(lo - 1, hi + 1)
+    ax.set_ylim(-0.6, len(cells) - 0.4)
+    ax.set_xlabel("Leave-one-out error, 98 curated cities (km)")
+    ax.grid(axis="x", color="#ececec", lw=0.4, zorder=0)
+    leg = ax.legend(loc="lower left", bbox_to_anchor=(1.0, 0.0), handletextpad=0.1,
+                    borderaxespad=0.0)  # fmt: skip
+    for h in leg.legend_handles:
+        h.set_edgecolor("#7f7f7f")
+        if h.get_label() == "mean":
+            h.set_facecolor("#7f7f7f")
 
 
 def _name(r) -> str:
@@ -35,7 +73,12 @@ def fig_results(summary: pd.DataFrame, tests: pd.DataFrame, best: dict[str, Any]
     t = tests.set_index(["data", "model", "post"])
     tags = {tuple(best[n][c] for c in ("data", "model", "post")): n for n in TAG_COLORS}
     raw = s[s.data == "raw"]
-    fig, ax = plt.subplots(figsize=(10.0, 0.45 * len(cells) + 1.6))
+    st = current()
+    fig = new_figure("3_how_good")
+    ax = fig.add_subplot()
+    if st.paper:
+        _paper(ax, cells, t, tags)
+        return _save(fig, out_dir, "3_how_good")
     for y, r in cells.iterrows():
         key = (r.data, r.model, r.post)
         tag = tags.get(key)
@@ -75,7 +118,7 @@ def fig_results(summary: pd.DataFrame, tests: pd.DataFrame, best: dict[str, Any]
     ax.grid(axis="x", color="#e5e5e5", lw=0.6, zorder=0)
     ax.spines[["top", "right"]].set_visible(False)
     b = best["best_label"]
-    _frame(
+    st.frame(
         fig,
         "How much error is left? (a new city in an area with known cities)",
         f"Average distance between the predicted and the real site; Ptolemy's raw numbers are "

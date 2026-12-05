@@ -1,8 +1,10 @@
 """
 Basemap and map furniture shared by the figures.
 
-All maps use ETRS89-LAEA Europe (EPSG:3035) with a hillshade from the cached Terrarium DEM, the
-Natural Earth 10 m coastline, a graticule, a scale bar and a north arrow. Colours are
+All maps use ETRS89-LAEA Europe (EPSG:3035). Slides look: hillshade from the cached Terrarium
+DEM, the Natural Earth 10 m coastline, rivers, a graticule, a scale bar and a north arrow. Paper
+look (``src/figures/style.py``): white sea, very light land, thin coastline, light graticule with
+degree labels and a small scale bar; no relief, rivers or north arrow. Colours are
 colour-blind safe (Okabe-Ito). The cache comes from the ``download_geodata`` stage
 (``python3 -m src.site_prior download --cache-dir data/geodata``).
 """
@@ -21,6 +23,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, Polygon  # noqa: E402
 
+from src.figures.style import SLIDES_RC, current  # noqa: E402
 from src.site_prior import CACHE_DIR, LAND_FILE, SitePriorDataMissing  # noqa: E402
 
 MAP_CRS = 3035  # ETRS89-LAEA Europe
@@ -83,24 +86,9 @@ SOURCE_COLORS = {
     "given": OI["grey"],
 }
 SEA, LAND_BASE, INK = "#dce9f2", np.array([0.96, 0.95, 0.92]), "#222222"
+PAPER_LAND = "#f2f2f2"
 
-STYLE = {
-    "font.family": "DejaVu Sans",
-    "font.size": 8,
-    "axes.titlesize": 9,
-    "axes.labelsize": 8,
-    "axes.titleweight": "bold",
-    "axes.edgecolor": "#444444",
-    "axes.linewidth": 0.6,
-    "legend.fontsize": 7,
-    "legend.frameon": True,
-    "legend.framealpha": 0.9,
-    "legend.edgecolor": "#cccccc",
-    "xtick.labelsize": 7,
-    "ytick.labelsize": 7,
-    "savefig.dpi": 300,
-    "figure.dpi": 100,
-}
+STYLE = SLIDES_RC  # rcParams of the slides look (``src/figures/style.py``)
 
 
 class FiguresDataMissing(SitePriorDataMissing):
@@ -272,11 +260,21 @@ def provinces_overlay(places: pd.DataFrame, basemap: Basemap) -> dict:
 def draw_basemap(
     ax, bm: Basemap, rivers=True, graticule=True, scalebar=True, north=True, labels=True, shade=True
 ):
-    img, ext = bm.shade()
-    ax.set_facecolor(SEA)
-    if shade:
-        ax.imshow(img, extent=ext, origin="upper", interpolation="bilinear", zorder=0)
-    _draw_geom(ax, bm.land, fc="none", ec="#6b6b6b", lw=0.4, zorder=1)
+    st = current()
+    if st.paper:
+        ext = bm.bounds()
+        ax.set_facecolor("white")
+        _draw_geom(ax, bm.land, fc=PAPER_LAND, ec="#7a7a7a", lw=0.35, zorder=0.5)
+        rivers, north = False, False
+        for sp in ax.spines.values():  # a thin neat line around every map
+            sp.set_visible(True)
+            sp.set_linewidth(0.5)
+    else:
+        img, ext = bm.shade()
+        ax.set_facecolor(SEA)
+        if shade:
+            ax.imshow(img, extent=ext, origin="upper", interpolation="bilinear", zorder=0)
+        _draw_geom(ax, bm.land, fc="none", ec="#6b6b6b", lw=0.4, zorder=1)
     if rivers:
         for g, rank in bm.rivers:
             lw = max(0.25, 0.9 - 0.08 * rank)
@@ -306,12 +304,19 @@ def _draw_geom(ax, geom, **kw):
 
 
 def _graticule(ax, ext, labels=True, step=2):
+    st = current()
     lons = np.arange(-10, 6, step)
     lats = np.arange(36, 45, step)
     t = np.linspace(-12, 6, 200)
+    line = (
+        {"color": "#d0d0d0", "lw": 0.25, "ls": "-"}
+        if st.paper
+        else {"color": "#8a8a8a", "lw": 0.3, "ls": (0, (2, 2))}
+    )
+    fs, tc = (st.font_pt, "#333333") if st.paper else (6, "#555555")
     for lon in lons:
         x, y = project(np.full(200, lon), np.linspace(34, 46, 200))
-        ax.plot(x, y, color="#8a8a8a", lw=0.3, ls=(0, (2, 2)), zorder=1.5)
+        ax.plot(x, y, zorder=1.5, **line)
         if labels:
             k = np.argmin(np.abs(y - ext[2]))
             if ext[0] < x[k] < ext[1]:
@@ -322,13 +327,13 @@ def _graticule(ax, ext, labels=True, step=2):
                     textcoords="offset points",
                     ha="center",
                     va="top",
-                    fontsize=6,
-                    color="#555555",
+                    fontsize=fs,
+                    color=tc,
                     annotation_clip=False,
                 )
     for lat in lats:
         x, y = project(t, np.full(200, lat))
-        ax.plot(x, y, color="#8a8a8a", lw=0.3, ls=(0, (2, 2)), zorder=1.5)
+        ax.plot(x, y, zorder=1.5, **line)
         if labels:
             k = np.argmin(np.abs(x - ext[0]))
             if ext[2] < y[k] < ext[3]:
@@ -339,13 +344,25 @@ def _graticule(ax, ext, labels=True, step=2):
                     textcoords="offset points",
                     ha="right",
                     va="center",
-                    fontsize=6,
-                    color="#555555",
+                    fontsize=fs,
+                    color=tc,
                     annotation_clip=False,
                 )
 
 
 def _scalebar(ax, ext, length_km=200):
+    st = current()
+    if st.paper:  # a plain bar with end ticks and one label
+        x0 = ext[0] + 0.05 * (ext[1] - ext[0])
+        y0 = ext[2] + 0.05 * (ext[3] - ext[2])
+        tick = 0.012 * (ext[3] - ext[2])
+        kw = {"color": INK, "lw": 0.6, "solid_capstyle": "butt", "zorder": 5}
+        ax.plot([x0, x0 + length_km], [y0, y0], **kw)
+        for v in (x0, x0 + length_km / 2, x0 + length_km):
+            ax.plot([v, v], [y0, y0 + tick], **kw)
+        ax.text(x0 + length_km / 2, y0 + 1.6 * tick, f"{length_km} km", ha="center",
+                va="bottom", fontsize=st.font_pt, zorder=5)  # fmt: skip
+        return
     x0 = ext[0] + 0.05 * (ext[1] - ext[0])
     y0 = ext[2] + 0.05 * (ext[3] - ext[2])
     h = 0.008 * (ext[3] - ext[2])
@@ -430,15 +447,41 @@ def _province_layer(ax, regions, labels=True, lw=0.9):
             )
 
 
-def _save(fig, out_dir, name, formats=("png", "pdf")):
+def _save(fig, out_dir, name, formats=None):
+    """Slides: tight bounding box, 300 dpi. Paper: the exact figure size (true final size)."""
+    st = current()
     os.makedirs(out_dir, exist_ok=True)
     paths = []
-    for fmt in formats:
+    for fmt in formats or st.formats:
         p = os.path.join(out_dir, f"{name}.{fmt}")
-        fig.savefig(p, dpi=300, bbox_inches="tight", facecolor="white")
+        if st.paper:  # crop only the white margin: the width stays the column / page width
+            fig.savefig(p, dpi=st.dpi, facecolor="white", metadata=_meta(fmt),
+                        bbox_inches="tight", pad_inches=0.01)  # fmt: skip
+        else:
+            fig.savefig(p, dpi=300, bbox_inches="tight", facecolor="white")
         paths.append(p)
     plt.close(fig)
     return paths
+
+
+def _meta(fmt):
+    """No creation date in the PDFs, so the same data give the same file."""
+    return {"CreationDate": None} if fmt == "pdf" else {}
+
+
+def new_figure(name, **kw):
+    """A figure of the active style's size for ``name`` (paper: constrained layout)."""
+    st = current()
+    if st.paper:
+        kw.setdefault("layout", "constrained")
+    return plt.figure(figsize=st.size(name), **kw)
+
+
+def legend_below(fig, ax, handles, ncol=3, **slides_kw):
+    """Slides: the legend inside ``ax`` (``slides_kw``). Paper: one row below the panels."""
+    if current().paper:
+        return fig.legend(handles=handles, loc="outside lower center", ncol=ncol)
+    return ax.legend(handles=handles, **slides_kw)
 
 
 def regions_union(regions):
