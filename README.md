@@ -119,6 +119,16 @@ jackknife ~95 % ellipses) - `3_how_good` (leave-one-out error of every method) -
 (per-city circles, coverage, suspects) - `5_residuals` (is the error near the floor?). Arrows,
 circles and ellipses are all drawn at true scale (equal-area map, 200 km bar on every map).
 
+## Extension to the Roman Empire (`src/empire/`, [docs/EMPIRE.md](docs/EMPIRE.md))
+
+The same question for Ptolemy's whole Roman world: 2,187 identified places in 13 regions (45
+provinces), model `EmpireAffine` (empire -> region -> province pooling) plus a per-region terrain
+prior, leave-one-**site**-out. Pooling per province and region cuts the mean error from 156 km
+(one map for the empire) to **63.9 km** (median 47, p90 135, R2 0.94; Holm p < 0.001, all 13
+regions improve). The 80 / 90 % radii cover 81.6 / 90.9 %. The Hispania pipeline is untouched; run
+`dvc repro empire_test` (or `dvc repro empire_export` for the bundle) to rebuild everything.
+Regions with too few places inside the Empire are not modelled and the page says so.
+
 ## Online calculator and Colab notebook (`calculator/`, `notebooks/`)
 
 A static page (Leaflet, no server, no build step, no API keys) converts Ptolemy's coordinates with
@@ -144,11 +154,18 @@ How it is built:
 | `calculator/index.html`, `app.js`, `style.css` | the page; Leaflet is bundled in `vendor/` |
 | `calculator/reference_predictions.json` | Python predictions that JavaScript must reproduce |
 | `src/calculator.py`, `src/export_calculator.py` | Python twin of `calc.js`; DVC stage `export_calculator` writes the bundle |
+| `calculator/empire/` | Roman Empire bundle, loaded lazily by the page: `models.json` (0.84 MB, per-region pooled maps, radii, region / province rule), `prior_grids.bin` (1.29 MB, one `uint8` raster of 0.05 deg per region), `reference_predictions.json` |
+| `src/empire/calculator.py`, `src/empire/export.py`, `calculator/check_empire.js` | Python twin and JS check of the empire mode; stage `empire_export` |
 
 All the files above are versioned in git (about 0.7 MB) and rebuilt by `dvc repro export_calculator`.
 `tests/test_calculator.py` runs `node calculator/check.js` and requires that JavaScript matches
 Python on all 241 places within 0.01 km (map, radii, confidence level and prior, with the known
 province and with the province assigned by the rule). The test is skipped when Node is not installed.
+The page has a **Hispania / Roman Empire** switch (`#mode=empire`). In empire mode the region and
+province are detected from the 5 nearest known places (98 % / 94 % of the 2,187 places recovered
+leaving each out) and can be chosen by hand; points that fall in a region that is not modelled get
+an explicit message instead of a number. `tests/test_empire_calculator.py` requires JavaScript to match
+Python on all 2,187 places.
 
 **Province of a new point.** The maps per province need a province. A point gets the province of the
 majority of its 5 nearest known places in Ptolemy's frame (longitude scaled by cos 40 deg; ties go
@@ -177,7 +194,7 @@ Source = GitHub Actions** (free for public repositories). The page is then at
 **Colab.** `notebooks/ptolemy_calculator_colab.ipynb`
 ([open in Colab](https://colab.research.google.com/github/samtzai/roman_cities/blob/main/notebooks/ptolemy_calculator_colab.ipynb))
 installs the package from GitHub (`pip install git+https://github.com/samtzai/roman_cities.git@<branch>`; the
-wheel ships `calculator/models.json` and `prior_grid.bin`), lets you enter coordinates and tick methods,
+wheel ships `calculator/models.json`, `prior_grid.bin` and `calculator/empire/`), lets you enter coordinates and tick methods,
 plots them on a folium map, compares with a known place and batch-converts a CSV. To try another branch
 set `BRANCH` in its first code cell and replace `main` in the badge link.
 
@@ -212,6 +229,7 @@ repository* button reads [`CITATION.cff`](CITATION.cff).
 uv sync                   # python 3.12, dvc, ruff, pytest (uv.lock is versioned)
 make repro                # = uv run dvc repro : data, folds, experiments, report, figures, final model
 make test lint
+dvc repro empire_test     # Roman Empire extension (pipeline outputs + calculator, JS vs Python)
 dvc metrics show          # baseline / reference / best, confidence coverage
 ```
 
