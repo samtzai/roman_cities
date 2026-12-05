@@ -289,6 +289,7 @@ stages:
       - ${output_path}/reports/confidence/metrics.json
       - ${output_path}/reports/residuals/metrics.json
       - ${output_path}/reports/residuals/variogram.csv
+      - ${output_path}/reports/ellipses/calibration_curve.csv
       - ${dataset.path}
       - ${geodata.cache_dir}
       - src/figures
@@ -727,4 +728,39 @@ stages:
       - ${output_path}/reports/ellipses/anisotropy.csv
     metrics:
       - ${output_path}/reports/ellipses/metrics.json:
+          cache: false
+
+  calibration_curve:
+    desc: >-
+      Observed against nominal coverage (50-99 %) of the circles and ellipses of the best method,
+      conformal quantile recomputed at every level inside the leave-one-out (paper figure 4).
+    cmd: >-
+      python3 -m src.calibration_curve --data ${output_path}/data/places.csv
+      --splits ${output_path}/splits/splits.json --cv-dir ${output_path}/cv
+      --best ${output_path}/reports/best.json --output-dir ${output_path}/reports/ellipses
+    deps:
+      - ${output_path}/data/places.csv
+      - ${output_path}/splits/splits.json
+      - ${output_path}/cv/loo
+      - ${output_path}/reports/best.json
+      - src/calibration_curve.py
+      - src/run_ellipses.py
+      - src/ellipses.py
+      - src/model.py
+      - src/uncertainty.py
+      - src/metrics.py
+    params:
+      - random_seed
+      - computing.cpu_workers
+      - cv.inner_folds
+      - data_variants
+      - models
+      - uncertainty
+      - ellipses.kappa
+      - ellipses.k_local
+      - calibration_curve
+    outs:
+      - ${output_path}/reports/ellipses/calibration_curve.csv
+    metrics:
+      - ${output_path}/reports/ellipses/calibration_curve.json:
           cache: false

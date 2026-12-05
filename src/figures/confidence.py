@@ -20,6 +20,7 @@ from src.figures.style import current
 
 INSIDE, OUTSIDE = OI["green"], OI["vermillion"]
 LEVEL_COLORS = {"alta": OI["blue"], "media": OI["orange"], "baja": OI["purple"]}
+LEVEL_LABELS = {"alta": "high", "media": "medium", "baja": "low"}  # data keep the Spanish codes
 
 
 def _map(ax, bm, city):
@@ -143,9 +144,10 @@ def _levels(ax, city):
     st = current()
     levels = ["alta", "media", "baja"]
     errs = [city.err_km[city.confidence_level == lv] for lv in levels]
+    ticks = [LEVEL_LABELS[lv] for lv in levels]
     if st.paper:
         lw = {"linewidth": 0.5}
-        bp = ax.boxplot(errs, tick_labels=levels, patch_artist=True, widths=0.5,
+        bp = ax.boxplot(errs, tick_labels=ticks, patch_artist=True, widths=0.5,
                         showfliers=True, boxprops=lw, whiskerprops=lw, capprops=lw,
                         medianprops={"linewidth": 0.75, "color": INK},
                         flierprops={"marker": "o", "markersize": 1.8, "markeredgewidth": 0.4,
@@ -158,7 +160,13 @@ def _levels(ax, city):
         ax.tick_params(axis="x", length=0)
         st.panel(ax, "c", "")
         return
-    bp = ax.boxplot(errs, tick_labels=levels, patch_artist=True, widths=0.55, showfliers=True)
+    bp = ax.boxplot(
+        errs,
+        tick_labels=ticks,
+        patch_artist=True,
+        widths=0.55,
+        showfliers=True,
+    )
     for patch, lv in zip(bp["boxes"], levels, strict=True):
         patch.set_facecolor(LEVEL_COLORS[lv])
         patch.set_alpha(0.55)
@@ -201,8 +209,8 @@ def fig_confidence(bm, city: pd.DataFrame, metrics: dict, out_dir):
         f"{100 * m['coverage_80']:.0f} %.",
         "Best method. Each place gets a radius (split-conformal on the training places "
         "only; larger where the Ptolemaic manuscripts disagree, the nearest training places "
-        "fit badly, the place is new or its identification is uncertain) and a level alta / "
-        "media / baja (tertiles of the radius). Suspect places (ringed) are the ones whose error "
+        "fit badly, the place is new or its identification is uncertain) and a level high / "
+        "medium / low (tertiles of the radius). Suspect places (ringed) are the ones whose error "
         "is far above the rest and deserve a manual check of their identification or coordinates "
         "(src/suspects.py, suspect_places.csv). Circles and prediction-to-site lines are drawn at "
         "true scale (equal-area map, 200 km bar).",
