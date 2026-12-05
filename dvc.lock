@@ -5966,3 +5966,592 @@ stages:
       hash: md5
       md5: a1c2129cfcc1015f68d6ce4657edfa95
       size: 142458
+  empire_prepare:
+    cmd: python3 -m src.empire.prepare --output-dir outputs/empire/data
+    deps:
+    - path: data/ptolemy_oikoumene_places.csv
+      hash: md5
+      md5: c3fc535244633a61a75f65fafd4c254b
+      size: 736393
+    - path: src/empire/prepare.py
+      hash: md5
+      md5: fbbec46abdbcf79922351e065d736ee4
+      size: 4063
+    - path: src/empire/projection.py
+      hash: md5
+      md5: 20cf22fce9bfadaba0e5756d315ae0c4
+      size: 2554
+    params:
+      params.yaml:
+        empire.dataset: data/ptolemy_oikoumene_places.csv
+        empire.viability:
+          empire_status:
+          - inside
+          - partial
+          min_region_places: 40
+    outs:
+    - path: outputs/empire/data/excluded.csv
+      hash: md5
+      md5: a1f11af4e449d377dc81d2bc5b423308
+      size: 2946
+    - path: outputs/empire/data/places.csv
+      hash: md5
+      md5: ccadf3a49eec3facc5b14236ef5d920a
+      size: 661894
+    - path: outputs/empire/data/regions.csv
+      hash: md5
+      md5: 19101ae546333b53df1600e2f9d62ee2
+      size: 1085
+  empire_splits:
+    cmd: python3 -m src.empire.splits --data outputs/empire/data/places.csv 
+      --output-dir outputs/empire/splits
+    deps:
+    - path: outputs/empire/data/places.csv
+      hash: md5
+      md5: ccadf3a49eec3facc5b14236ef5d920a
+      size: 661894
+    - path: src/empire/splits.py
+      hash: md5
+      md5: f8025ba55d37e10d867746e326bf3e23
+      size: 1597
+    outs:
+    - path: outputs/empire/splits/splits.json
+      hash: md5
+      md5: 53bf00f6310a423cba6a21f6e919c87e
+      size: 228440
+  empire_download_geodata:
+    cmd: python3 -m src.empire.geo download --cache-dir data/geodata_empire
+    deps:
+    - path: src/empire/geo.py
+      hash: md5
+      md5: 192c5e0cacd48ee560c6b0bc54528ede
+      size: 4918
+    - path: src/site_prior.py
+      hash: md5
+      md5: ff728a0ecc8409c93df6476e7dee3e23
+      size: 15233
+    params:
+      params.yaml:
+        empire.geodata:
+          cache_dir: data/geodata_empire
+          zoom: 7
+          bbox:
+          - -12.0
+          - 26.0
+          - 50.0
+          - 61.0
+    outs:
+    - path: data/geodata_empire
+      hash: md5
+      md5: 35cb202dfeea010b27c224ab6f39420f.dir
+      size: 37753031
+      nfiles: 438
+  empire_cv@region:
+    cmd: python3 -m src.empire.run_cv --model region --data 
+      outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv 
+      --splits outputs/empire/splits/splits.json --output-dir 
+      outputs/empire/cv/region
+    deps:
+    - path: data/geodata_empire
+      hash: md5
+      md5: 35cb202dfeea010b27c224ab6f39420f.dir
+      size: 37753031
+      nfiles: 438
+    - path: outputs/empire/data/places.csv
+      hash: md5
+      md5: ccadf3a49eec3facc5b14236ef5d920a
+      size: 661894
+    - path: outputs/empire/data/regions.csv
+      hash: md5
+      md5: 19101ae546333b53df1600e2f9d62ee2
+      size: 1085
+    - path: outputs/empire/splits/splits.json
+      hash: md5
+      md5: 53bf00f6310a423cba6a21f6e919c87e
+      size: 228440
+    - path: src/empire/geo.py
+      hash: md5
+      md5: 192c5e0cacd48ee560c6b0bc54528ede
+      size: 4918
+    - path: src/empire/metrics.py
+      hash: md5
+      md5: 6d6c15dbad93faab32b7c0637f7a4cd3
+      size: 2096
+    - path: src/empire/model.py
+      hash: md5
+      md5: f56b9b2e665c13196e37811592f620ac
+      size: 8412
+    - path: src/empire/prior.py
+      hash: md5
+      md5: eda7fe15dd71230d2e154cb587996ede
+      size: 4998
+    - path: src/empire/projection.py
+      hash: md5
+      md5: 20cf22fce9bfadaba0e5756d315ae0c4
+      size: 2554
+    - path: src/empire/run_cv.py
+      hash: md5
+      md5: 34364e90ffc196eb69d083722bb0e719
+      size: 7031
+    - path: src/oof.py
+      hash: md5
+      md5: d16122c30b0a6ba0ebb6f6cf49bae5e1
+      size: 1676
+    - path: src/site_prior.py
+      hash: md5
+      md5: ff728a0ecc8409c93df6476e7dee3e23
+      size: 15233
+    - path: src/uncertainty.py
+      hash: md5
+      md5: de0dc8fb2b2c15b173bca74baf53c40c
+      size: 8931
+    params:
+      params.yaml:
+        computing.cpu_workers: 6
+        empire.geodata:
+          cache_dir: data/geodata_empire
+          zoom: 7
+          bbox:
+          - -12.0
+          - 26.0
+          - 50.0
+          - 61.0
+        empire.models.region:
+          levels:
+          - region
+          alpha_region: 10.0
+          min_region: 15
+        empire.post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 5.0
+            n_land: 3000
+            min_places: 15
+        empire.uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - low_conf
+          inner_folds: 5
+        random_seed: 42
+    outs:
+    - path: outputs/empire/cv/region/maps.json
+      hash: md5
+      md5: eae7d646f1de80634df1602fd6fc0081
+      size: 4261554
+    - path: outputs/empire/cv/region/metrics.json
+      hash: md5
+      md5: 4ece9c7c6d943cc4346a496869cf1d3f
+      size: 948
+    - path: outputs/empire/cv/region/predictions.csv
+      hash: md5
+      md5: 44267619f160f99122ce69566dcc4db2
+      size: 1269516
+  empire_cv@global:
+    cmd: python3 -m src.empire.run_cv --model global --data 
+      outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv 
+      --splits outputs/empire/splits/splits.json --output-dir 
+      outputs/empire/cv/global
+    deps:
+    - path: data/geodata_empire
+      hash: md5
+      md5: 35cb202dfeea010b27c224ab6f39420f.dir
+      size: 37753031
+      nfiles: 438
+    - path: outputs/empire/data/places.csv
+      hash: md5
+      md5: ccadf3a49eec3facc5b14236ef5d920a
+      size: 661894
+    - path: outputs/empire/data/regions.csv
+      hash: md5
+      md5: 19101ae546333b53df1600e2f9d62ee2
+      size: 1085
+    - path: outputs/empire/splits/splits.json
+      hash: md5
+      md5: 53bf00f6310a423cba6a21f6e919c87e
+      size: 228440
+    - path: src/empire/geo.py
+      hash: md5
+      md5: 192c5e0cacd48ee560c6b0bc54528ede
+      size: 4918
+    - path: src/empire/metrics.py
+      hash: md5
+      md5: 6d6c15dbad93faab32b7c0637f7a4cd3
+      size: 2096
+    - path: src/empire/model.py
+      hash: md5
+      md5: f56b9b2e665c13196e37811592f620ac
+      size: 8412
+    - path: src/empire/prior.py
+      hash: md5
+      md5: eda7fe15dd71230d2e154cb587996ede
+      size: 4998
+    - path: src/empire/projection.py
+      hash: md5
+      md5: 20cf22fce9bfadaba0e5756d315ae0c4
+      size: 2554
+    - path: src/empire/run_cv.py
+      hash: md5
+      md5: 34364e90ffc196eb69d083722bb0e719
+      size: 7031
+    - path: src/oof.py
+      hash: md5
+      md5: d16122c30b0a6ba0ebb6f6cf49bae5e1
+      size: 1676
+    - path: src/site_prior.py
+      hash: md5
+      md5: ff728a0ecc8409c93df6476e7dee3e23
+      size: 15233
+    - path: src/uncertainty.py
+      hash: md5
+      md5: de0dc8fb2b2c15b173bca74baf53c40c
+      size: 8931
+    params:
+      params.yaml:
+        computing.cpu_workers: 6
+        empire.geodata:
+          cache_dir: data/geodata_empire
+          zoom: 7
+          bbox:
+          - -12.0
+          - 26.0
+          - 50.0
+          - 61.0
+        empire.models.global:
+          levels: []
+        empire.post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 5.0
+            n_land: 3000
+            min_places: 15
+        empire.uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - low_conf
+          inner_folds: 5
+        random_seed: 42
+    outs:
+    - path: outputs/empire/cv/global/maps.json
+      hash: md5
+      md5: 6b5c0597bce67e3d28d0027133fbf663
+      size: 651637
+    - path: outputs/empire/cv/global/metrics.json
+      hash: md5
+      md5: f4002683e7d6229c38ddfd8ee2d47af6
+      size: 954
+    - path: outputs/empire/cv/global/predictions.csv
+      hash: md5
+      md5: 68e8760d3563ec94d0abd8362f80e92b
+      size: 1264095
+  empire_cv@province_pooled:
+    cmd: python3 -m src.empire.run_cv --model province_pooled --data 
+      outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv 
+      --splits outputs/empire/splits/splits.json --output-dir 
+      outputs/empire/cv/province_pooled
+    deps:
+    - path: data/geodata_empire
+      hash: md5
+      md5: 35cb202dfeea010b27c224ab6f39420f.dir
+      size: 37753031
+      nfiles: 438
+    - path: outputs/empire/data/places.csv
+      hash: md5
+      md5: ccadf3a49eec3facc5b14236ef5d920a
+      size: 661894
+    - path: outputs/empire/data/regions.csv
+      hash: md5
+      md5: 19101ae546333b53df1600e2f9d62ee2
+      size: 1085
+    - path: outputs/empire/splits/splits.json
+      hash: md5
+      md5: 53bf00f6310a423cba6a21f6e919c87e
+      size: 228440
+    - path: src/empire/geo.py
+      hash: md5
+      md5: 192c5e0cacd48ee560c6b0bc54528ede
+      size: 4918
+    - path: src/empire/metrics.py
+      hash: md5
+      md5: 6d6c15dbad93faab32b7c0637f7a4cd3
+      size: 2096
+    - path: src/empire/model.py
+      hash: md5
+      md5: f56b9b2e665c13196e37811592f620ac
+      size: 8412
+    - path: src/empire/prior.py
+      hash: md5
+      md5: eda7fe15dd71230d2e154cb587996ede
+      size: 4998
+    - path: src/empire/projection.py
+      hash: md5
+      md5: 20cf22fce9bfadaba0e5756d315ae0c4
+      size: 2554
+    - path: src/empire/run_cv.py
+      hash: md5
+      md5: 34364e90ffc196eb69d083722bb0e719
+      size: 7031
+    - path: src/oof.py
+      hash: md5
+      md5: d16122c30b0a6ba0ebb6f6cf49bae5e1
+      size: 1676
+    - path: src/site_prior.py
+      hash: md5
+      md5: ff728a0ecc8409c93df6476e7dee3e23
+      size: 15233
+    - path: src/uncertainty.py
+      hash: md5
+      md5: de0dc8fb2b2c15b173bca74baf53c40c
+      size: 8931
+    params:
+      params.yaml:
+        computing.cpu_workers: 6
+        empire.geodata:
+          cache_dir: data/geodata_empire
+          zoom: 7
+          bbox:
+          - -12.0
+          - 26.0
+          - 50.0
+          - 61.0
+        empire.models.province_pooled:
+          levels:
+          - region
+          - province
+          alpha_region: 10.0
+          alpha_province: 10.0
+          min_region: 15
+          min_province: 8
+        empire.post:
+          variants:
+          - none
+          - prior
+          prior:
+            lam: 0.5
+            radius_km: 75.0
+            step_km: 5.0
+            n_land: 3000
+            min_places: 15
+        empire.uncertainty:
+          levels:
+          - 0.8
+          - 0.9
+          adaptive: true
+          ridge: 0.1
+          k_neighbors: 5
+          clip:
+          - 0.5
+          - 2.0
+          offset_km: 5.0
+          features:
+          - log_gap
+          - log_nbr_err
+          - low_conf
+          inner_folds: 5
+        random_seed: 42
+    outs:
+    - path: outputs/empire/cv/province_pooled/maps.json
+      hash: md5
+      md5: 7517e2565ea6d652c886359c3cb0ccd0
+      size: 17182767
+    - path: outputs/empire/cv/province_pooled/metrics.json
+      hash: md5
+      md5: 3e3e6253dc57a663bd880018e87b945a
+      size: 957
+    - path: outputs/empire/cv/province_pooled/predictions.csv
+      hash: md5
+      md5: d767e76aaaedbbe1be272b9add9dbc50
+      size: 1301221
+  empire_aggregate:
+    cmd: python3 -m src.empire.aggregate --cv-dir outputs/empire/cv --output-dir
+      outputs/empire/reports --data outputs/empire/data/places.csv --regions 
+      outputs/empire/data/regions.csv
+    deps:
+    - path: outputs/empire/cv
+      hash: md5
+      md5: 4207b4bb8220b28eb1b77f25c30e9d02.dir
+      size: 25933733
+      nfiles: 12
+    - path: outputs/empire/data/places.csv
+      hash: md5
+      md5: ccadf3a49eec3facc5b14236ef5d920a
+      size: 661894
+    - path: outputs/empire/data/regions.csv
+      hash: md5
+      md5: 19101ae546333b53df1600e2f9d62ee2
+      size: 1085
+    - path: src/empire/aggregate.py
+      hash: md5
+      md5: f9c65ee3ee1eceef5029d644b5ad5a6b
+      size: 10599
+    - path: src/empire/metrics.py
+      hash: md5
+      md5: 6d6c15dbad93faab32b7c0637f7a4cd3
+      size: 2096
+    params:
+      params.yaml:
+        empire.reference:
+          model: global
+          post: prior
+        empire.selection:
+          metric: mae_km
+        empire.stats:
+          baseline:
+            model: global
+            post: none
+          alpha: 0.05
+          min_region_test: 20
+    outs:
+    - path: outputs/empire/reports/best.json
+      hash: md5
+      md5: 30cc69ed1041d9e6cad3dd2038bdf1d5
+      size: 385
+    - path: outputs/empire/reports/by_province.csv
+      hash: md5
+      md5: f30b55856e4a90fd6e25cf0ebbb37604
+      size: 29403
+    - path: outputs/empire/reports/by_region.csv
+      hash: md5
+      md5: a505a66d90bb264dc508cd87ade9dcaf
+      size: 19163
+    - path: outputs/empire/reports/error_by_type.csv
+      hash: md5
+      md5: 8a97d87ba446705b8585b32b2d760aaf
+      size: 1486
+    - path: outputs/empire/reports/error_cdf.csv
+      hash: md5
+      md5: bac4404af3199c73f16d95f2a7fec2e6
+      size: 299629
+    - path: outputs/empire/reports/metrics.json
+      hash: md5
+      md5: 4da067688f2d8c41f06ffb8091466d26
+      size: 334
+    - path: outputs/empire/reports/paired_tests.csv
+      hash: md5
+      md5: 2cb3c6e14929663431b52ac90e16150f
+      size: 9252
+    - path: outputs/empire/reports/results_empire.md
+      hash: md5
+      md5: 15dd2a5a36e8987817941c32720c9f3c
+      size: 1410
+    - path: outputs/empire/reports/summary.csv
+      hash: md5
+      md5: da84607449e39c37e51765995ddc99f9
+      size: 1447
+  empire_figures:
+    cmd: python3 -m src.empire.figures --data outputs/empire/data/places.csv 
+      --regions outputs/empire/data/regions.csv --cv-dir outputs/empire/cv 
+      --reports outputs/empire/reports --output-dir outputs/empire/figures
+    deps:
+    - path: data/geodata_empire
+      hash: md5
+      md5: 35cb202dfeea010b27c224ab6f39420f.dir
+      size: 37753031
+      nfiles: 438
+    - path: data/ptolemy_oikoumene_places.csv
+      hash: md5
+      md5: c3fc535244633a61a75f65fafd4c254b
+      size: 736393
+    - path: outputs/empire/cv
+      hash: md5
+      md5: 4207b4bb8220b28eb1b77f25c30e9d02.dir
+      size: 25933733
+      nfiles: 12
+    - path: outputs/empire/data/places.csv
+      hash: md5
+      md5: ccadf3a49eec3facc5b14236ef5d920a
+      size: 661894
+    - path: outputs/empire/data/regions.csv
+      hash: md5
+      md5: 19101ae546333b53df1600e2f9d62ee2
+      size: 1085
+    - path: outputs/empire/reports
+      hash: md5
+      md5: af0ff7533dac288add86505ac8955970.dir
+      size: 362621
+      nfiles: 10
+    - path: src/empire/figures.py
+      hash: md5
+      md5: 567f6382261e7181c38533988567e16b
+      size: 34621
+    - path: src/empire/model.py
+      hash: md5
+      md5: f56b9b2e665c13196e37811592f620ac
+      size: 8412
+    - path: src/empire/projection.py
+      hash: md5
+      md5: 20cf22fce9bfadaba0e5756d315ae0c4
+      size: 2554
+    - path: src/figures/basemap.py
+      hash: md5
+      md5: c6e0ea7df97b213c7bb9dc72c57424d5
+      size: 15396
+    params:
+      params.yaml:
+        empire.dataset: data/ptolemy_oikoumene_places.csv
+        empire.figures:
+          grid_step_deg: 1.0
+          ellipse_sigma: 2.0
+    outs:
+    - path: outputs/empire/figures
+      hash: md5
+      md5: f446e89eaf115ba7b7dfd2664f0db688.dir
+      size: 24935943
+      nfiles: 16
+  empire_test:
+    cmd: python3 -m pytest -q tests/test_empire_outputs.py
+    deps:
+    - path: outputs/empire/data/places.csv
+      hash: md5
+      md5: ccadf3a49eec3facc5b14236ef5d920a
+      size: 661894
+    - path: outputs/empire/figures
+      hash: md5
+      md5: f446e89eaf115ba7b7dfd2664f0db688.dir
+      size: 24935943
+      nfiles: 16
+    - path: outputs/empire/reports/best.json
+      hash: md5
+      md5: 30cc69ed1041d9e6cad3dd2038bdf1d5
+      size: 385
+    - path: outputs/empire/reports/paired_tests.csv
+      hash: md5
+      md5: 2cb3c6e14929663431b52ac90e16150f
+      size: 9252
+    - path: outputs/empire/reports/summary.csv
+      hash: md5
+      md5: da84607449e39c37e51765995ddc99f9
+      size: 1447
+    - path: tests/test_empire_outputs.py
+      hash: md5
+      md5: 0a03873626cba47cda1bcf2b2a220e52
+      size: 2010
