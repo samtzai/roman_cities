@@ -68,3 +68,14 @@ td .dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%
 .switch button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .switch button[aria-pressed="true"] small { color: #dbe9f4; }
 .hint.ok { color: #1e8449; } .hint.warn { color: #a93226; }
+
+textarea { width: 100%; font: inherit; color: var(--ink); padding: .45rem .55rem; border: 1px solid var(--line); border-radius: 6px; margin-top: .15rem; resize: vertical; }
+a.btn { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: .45rem .9rem; text-decoration: none; color: var(--ink); }
+a.btn:hover { border-color: var(--accent); }
+.llm-actions { align-items: center; flex-wrap: wrap; }
+pre.prompt { background: #f3f5f7; border: 1px solid var(--line); border-radius: 6px; padding: .6rem .8rem; font-size: .76rem; max-height: 26rem; overflow: auto; white-space: pre-wrap; }
+.rank { background: #5b2c83; color: #fff; border-radius: 50%; width: 20px; height: 20px; font: 600 11px/20px system-ui, sans-serif; text-align: center; border: 2px solid #fff; box-shadow: 0 0 2px #0006; }
+.rank.ident { background: #6b7a89; }
+.yes { color: #1e8449; font-weight: 600; } .no { color: var(--muted); }
+td.wrap { white-space: normal; min-width: 12rem; }
+#map.picking { cursor: crosshair; }
