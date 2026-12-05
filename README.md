@@ -111,7 +111,13 @@ Even the oracle gains only 6-9 km. So for a map driven by Ptolemy's coordinates 
 is close to the floor; what remains is mostly place-by-place error in his numbers (copying,
 rounding, wrong identifications).
 
-## Figures (`outputs/figures`, see [docs/FIGURES.md](docs/FIGURES.md))
+## Figures (`outputs/figures/{paper,slides}`, see [docs/FIGURES.md](docs/FIGURES.md))
+
+Every figure is drawn twice from the same data and code (`figures.styles` in `params.yaml`,
+`src/figures/style.py`): `slides/` is the informative look described here (titles, captions and
+notes inside the figure, shaded relief); `paper/` is journal artwork at final size (88 / 183 mm,
+7 pt sans-serif, thin lines, panel labels, plain basemap, vector PDF with embedded fonts and
+600 dpi PNG). `5_residuals` exists only in `slides/`.
 
 `0_the_data` (place types) - `1_the_problem` - `2_the_correction` (leave-one-out predictions of
 baseline, reference and best in the style of figure 1b) - `2b_the_grid` (warped grid with the
