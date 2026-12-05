@@ -1,0 +1,34 @@
+{
+  "best": {
+    "data": "d1_241",
+    "model": "province_pooled",
+    "post": "prior"
+  },
+  "levels": [
+    0.5,
+    0.99
+  ],
+  "worst": {
+    "circle": {
+      "max_abs_deviation": 0.04485477178423236,
+      "at_level": 0.59,
+      "signed": 0.04485477178423236,
+      "mean_deviation": 0.021639004149377594,
+      "share_levels_outside_band": 0.0
+    },
+    "ellipse_global": {
+      "max_abs_deviation": 0.04539419087136931,
+      "at_level": 0.66,
+      "signed": 0.04539419087136931,
+      "mean_deviation": 0.021224066390041495,
+      "share_levels_outside_band": 0.0
+    },
+    "ellipse_province": {
+      "max_abs_deviation": 0.053485477178423224,
+      "at_level": 0.71,
+      "signed": 0.053485477178423224,
+      "mean_deviation": 0.024626556016597516,
+      "share_levels_outside_band": 0.0
+    }
+  }
+}
