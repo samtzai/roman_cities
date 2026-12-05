@@ -137,12 +137,54 @@ Regions with too few places inside the Empire are not modelled and the page says
 
 ## Online calculator and Colab notebook (`calculator/`, `notebooks/`)
 
-A static page (Leaflet, no server, no build step, no API keys) converts Ptolemy's coordinates with
-**one or several methods** (baseline, one linear map + prior, per-province maps + prior) and
-draws, per method, the estimated position, the 80 / 90 % circles, the confidence level and the
-nearest known site. A dropdown loads any of the 241 known places and compares each estimate with
-the real site and with its leave-one-out error. Accepted notations: `7.5`, `7½`, `7 1/2`,
-`36 2/3`, `7 30'`, `7°30'`.
+A static page (Leaflet, no server, no build step, no API keys) answers three questions, one tab each:
+
+| Tab | Question | Answer |
+|-----|----------|--------|
+| **Where is this Ptolemy site?** | Ptolemy's longitude and latitude, in any notation (`7.5`, `7½`, `7 1/2`, `36 2/3`, `7 30'`, `7°30'`) | the modern position and the radius at 90 % confidence, the 80 / 90 % circles, the confidence level and the nearest known site |
+| **Which Ptolemy site is this place?** | a modern position (type it or click on the map) | the candidate Ptolemy entries ranked by calibrated distance (the *candidate finder*; the default is the top 5) |
+| **What would Ptolemy write here?** | a modern position | the *literal inverse*: the coordinates Ptolemy would have given, with the 90 % ellipse in his degrees |
+
+Each tab shows only its own inputs, and the result comes first as **one plain sentence** (for example
+*"Toletum (Ptolemy 10° E, 41° N) most likely lay at 40.191° N, 4.346° W, within about 119 km (90 % confidence)."*),
+then the circle on the map; the detailed tables are collapsed below. The best method is the default;
+the other methods, the terrain prior, the confidence level (80 / 90 %), the top-N and search space of the finder,
+the province / region and the known places to compare with are under **Advanced options**. Under the
+sentence, small buttons **Share** (a link that restores the tab, the inputs and the layers: `#tab=finder&mlat=..&mlon=..`),
+**Ask an LLM** (builds a prompt; nothing is sent) and **Download** (the table as TSV). The map has a layer control
+with the base maps and the overlays **Confidence circles**, **Ptolemy's grid** and **Known sites**, and a
+**Hispania / Roman Empire** switch.
+
+![The calculator: tabs, one-sentence answer, circle, Ptolemy's grid](docs/img/calculator_forward.png)
+
+**Ptolemy's grid.** The layer draws Ptolemy's meridians (2-21 deg) and parallels (35-46 deg) every 1 deg
+(or ½ deg; thick and labelled every 5 deg) where the selected method puts them, for **every method** and in
+both modes; it follows the methods ticked in the advanced options (two methods draw two grids, in their colours)
+or the finder's method. It is the grid of figure `2b_the_grid`, computed in the browser from `models.json` (no
+extra asset): a single linear map gives one grid; a per-province method draws each province's map only inside
+that province's region (the Voronoi cell of its nearest known site, on land, inside the outline of the peninsula),
+so grids break at the borders. In empire mode each **modelled** region is drawn within its own extent (floor / ceil
+of its places' coordinates), with the province map of the nearest place of the region, and only within 100 km of the
+convex hull of its known sites; regions that are not modelled get no grid. The lines are the final maps before
+the terrain prior (the figures draw the mean of the leave-one-out maps, which is practically the same).
+`Calculator.ptolemy_grid(method, step)` and `EmpireCalculator.ptolemy_grid(...)` return the same polylines in
+Python (`src/grid.py`; the Colab notebook draws them with folium), and `tests/test_grid.py` requires that (a) every
+drawn point is the forward map of its Ptolemy node (and, for the best method, the final model of the pipeline), (b) the
+clipping rules hold, (c) the constants are those of the figures, (d) JavaScript (`calculator/check_grid.js`) reproduces
+Python to 1e-6 degrees.
+
+![Ptolemy's grid for the baseline (orange) and the best method (green)](docs/img/calculator_grid.png)
+
+**Base maps** (layer control; the first one is the default; the others stay selectable):
+
+- *Roman Empire (DARE)*: [Digital Atlas of the Roman Empire](https://dh.gu.se/dare/), Johan Åhlfeldt,
+  Centre for Digital Humanities, University of Gothenburg, tiles `https://dh.gu.se/tiles/imperium/{z}/{x}/{y}.png`
+  (zoom 4-11), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- *Ancient world (CAWM / AWMC)*: [Consortium of Ancient World Mappers](https://cawm.lib.uiowa.edu/) tiles
+  `https://cawm.lib.uiowa.edu/tiles/{z}/{x}/{y}.png` (zoom 1-11), the successor of the Ancient World Mapping Center
+  (AWMC) map tiles (the old `awmc.unc.edu` / Mapbox endpoints are gone), hosted by the University of Iowa Libraries,
+  CC BY 4.0. Their TLS certificate chain is incomplete, which is fine in browsers.
+- *OpenStreetMap*, *Esri World Shaded Relief* and *OpenTopoMap* (modern). Every layer shows its attribution on the map and in the page footer.
 
 Run it locally:
 
@@ -157,7 +199,8 @@ How it is built:
 | `calculator/models.json` | final maps (global + per province), radii models, 241 places with their leave-one-out positions |
 | `calculator/prior_grid.bin` | terrain prior as a `uint8` raster (0.01 deg, ~1 km, 0 = sea; 1.2 MB, 0.47 MB gzipped) so it runs in the browser |
 | `calculator/calc.js` | the arithmetic (angles, UTM, maps, radii, prior); same code in the browser and in Node |
-| `calculator/index.html`, `app.js`, `style.css` | the page; Leaflet is bundled in `vendor/` |
+| `calculator/index.html`, `app.js`, `style.css` | the page (tabs, one-sentence answer, layer control); Leaflet is bundled in `vendor/` |
+| `src/grid.py`, `calculator/check_grid.js` | Ptolemy's grid (`Calculator.ptolemy_grid`, `calc.js` `ptolemyGrid`); `tests/test_grid.py` (in stage `empire_test`) |
 | `calculator/reference_predictions.json` | Python predictions that JavaScript must reproduce |
 | `src/calculator.py`, `src/export_calculator.py` | Python twin of `calc.js`; DVC stage `export_calculator` writes the bundle |
 | `calculator/empire/` | Roman Empire bundle, loaded lazily by the page: `models.json` (0.84 MB, per-region pooled maps, radii, region / province rule), `prior_grids.bin` (1.29 MB, one `uint8` raster of 0.05 deg per region), `reference_predictions.json` |
@@ -237,7 +280,7 @@ links and the sources, with rules that ask the assistant to rely only on those d
 identifications or references, to state the uncertainty and to end with what to verify. There is no API
 call, key or backend: *Copy prompt*, a collapsible preview, and *Open in ChatGPT* /
 *Open in Claude* (`https://chatgpt.com/?q=...`, `https://claude.ai/new?q=...`) only when the encoded prompt
-fits in 8,000 characters of URL (a finder-only prompt with the top 5 usually fits; longer ones must be
+fits in 8,000 characters of URL (the finder's default top 5 fits; longer ones, e.g. the top 10, must be
 copied). `Calculator.llm_prompt(...)` in Python and the notebook build the same text; the tests require
 JavaScript and Python prompts to be identical.
 
@@ -261,7 +304,7 @@ Source = GitHub Actions** (free for public repositories). The page is then at
 installs the package from GitHub (`pip install git+https://github.com/samtzai/roman_cities.git@<branch>`; the
 wheel ships `calculator/models.json`, `prior_grid.bin`, `candidates.json` and `calculator/empire/`), lets you enter coordinates and tick methods,
 plots them on a folium map, compares with a known place, batch-converts a CSV, runs the candidate
-finder and the literal inverse for a modern site and builds the *Ask an LLM* prompt (both modes). To try another branch
+finder and the literal inverse for a modern site, draws Ptolemy's grid per method (`calc.ptolemy_grid`) and builds the *Ask an LLM* prompt (both modes). To try another branch
 set `BRANCH` in its first code cell and replace `main` in the badge link.
 
 ## How to cite
