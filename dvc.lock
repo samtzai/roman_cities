@@ -5995,12 +5995,16 @@ stages:
       size: 8043
     - path: src/calculator.py
       hash: md5
-      md5: 68a49372e685ed3ed8c46457d6a8d971
-      size: 17942
+      md5: 204018cf76b0a5138fc260f4309f1e98
+      size: 18892
+    - path: src/candidates.py
+      hash: md5
+      md5: aa781373e6f47750a3e85a8e34f095d8
+      size: 29867
     - path: src/export_calculator.py
       hash: md5
-      md5: dcf0ec64a060e912928a7df81876463e
-      size: 12254
+      md5: 8d539671c3ad1a8f6e10ffdc02ea32a2
+      size: 12336
     - path: src/fit_final.py
       hash: md5
       md5: d7bb2a374c2269a6c30dac8064684a8e
@@ -6084,8 +6088,8 @@ stages:
     outs:
     - path: calculator/models.json
       hash: md5
-      md5: 51c4a707a91ae33c7eb23134242aaab0
-      size: 182161
+      md5: b80899346a90a7bbff4f70df329068a6
+      size: 190954
     - path: calculator/prior_grid.bin
       hash: md5
       md5: 30b1a1494b05d61ab659845c230327ec
@@ -7227,16 +7231,20 @@ stages:
       size: 1447
     - path: src/calculator.py
       hash: md5
-      md5: 68a49372e685ed3ed8c46457d6a8d971
-      size: 17942
+      md5: 204018cf76b0a5138fc260f4309f1e98
+      size: 18892
+    - path: src/candidates.py
+      hash: md5
+      md5: aa781373e6f47750a3e85a8e34f095d8
+      size: 29867
     - path: src/empire/calculator.py
       hash: md5
-      md5: 5cfe74d3182b7da1f0df6ab00764f731
-      size: 15847
+      md5: 69459ba8e46ed2a7e103b6ed1b3564bd
+      size: 20108
     - path: src/empire/export.py
       hash: md5
-      md5: 182dea20f50bb8f443381742b696d16f
-      size: 17693
+      md5: 525c6be85e4730243755b1c74b0567c3
+      size: 17801
     - path: src/empire/geo.py
       hash: md5
       md5: 0179f7a54f535115319afc171a4baace
@@ -7332,8 +7340,8 @@ stages:
     outs:
     - path: calculator/empire/models.json
       hash: md5
-      md5: c8ad4f56628abcbf6f3ead6e7e6bec4f
-      size: 840936
+      md5: af244692cec4015f1cbdc37659374ce7
+      size: 846438
     - path: calculator/empire/prior_grids.bin
       hash: md5
       md5: 502540356aac7da1ab13c9c661a79ae4
@@ -7344,5 +7352,153 @@ stages:
       size: 478164
     - path: outputs/empire/calculator/metrics.json
       hash: md5
-      md5: 15faf333662a14c55e2bd8447db7f10a
+      md5: 649e5f180263480c2891ee00ef25241e
       size: 1340
+  export_candidates:
+    cmd: python3 -m src.export_candidates --catalogue 
+      data/ptolemy_catalogue_points.csv --data outputs/data/places.csv --bundle 
+      calculator --metrics outputs/calculator/candidates/metrics.json --ranks 
+      outputs/calculator/candidates/ranks.csv
+    deps:
+    - path: calculator/models.json
+      hash: md5
+      md5: b80899346a90a7bbff4f70df329068a6
+      size: 190954
+    - path: calculator/prior_grid.bin
+      hash: md5
+      md5: 30b1a1494b05d61ab659845c230327ec
+      size: 1218000
+    - path: data/ptolemy_catalogue_points.csv
+      hash: md5
+      md5: a6a5dfe876262b0baa69a2ba9f2e9878
+      size: 1376780
+    - path: outputs/data/places.csv
+      hash: md5
+      md5: 4706ffd00c478adbb52943addc9742d7
+      size: 27024
+    - path: src/calculator.py
+      hash: md5
+      md5: 204018cf76b0a5138fc260f4309f1e98
+      size: 18892
+    - path: src/candidates.py
+      hash: md5
+      md5: aa781373e6f47750a3e85a8e34f095d8
+      size: 29867
+    - path: src/export_candidates.py
+      hash: md5
+      md5: c27e27f4aa8b97a12a850e3ef1d826c2
+      size: 14325
+    params:
+      params.yaml:
+        candidates:
+          catalogue: data/ptolemy_catalogue_points.csv
+          chapters:
+          - '2.04'
+          - '2.05'
+          - '2.06'
+          exclude_sections:
+          - 2.06.77
+          - 2.06.78
+          exclude_types:
+          - island
+          site_km: 3.0
+          rule_modern:
+            k: 5
+          validation:
+            top:
+            - 1
+            - 5
+            - 10
+    outs:
+    - path: calculator/candidates.json
+      hash: md5
+      md5: e2f2184cd50d81e9ae7627b2eddf354c
+      size: 82241
+    - path: outputs/calculator/candidates/metrics.json
+      hash: md5
+      md5: ee8b7816a646c5260689e87648ecfd68
+      size: 1850
+    - path: outputs/calculator/candidates/ranks.csv
+      hash: md5
+      md5: 3706f04009a4900202759b89cbcb4b37
+      size: 100920
+  empire_export_candidates:
+    cmd: python3 -m src.empire.export_candidates --catalogue 
+      data/ptolemy_catalogue_points.csv --data outputs/empire/data/places.csv 
+      --bundle calculator/empire --metrics 
+      outputs/empire/calculator/candidates/metrics.json --ranks 
+      outputs/empire/calculator/candidates/ranks.csv
+    deps:
+    - path: calculator/empire/models.json
+      hash: md5
+      md5: af244692cec4015f1cbdc37659374ce7
+      size: 846438
+    - path: calculator/empire/prior_grids.bin
+      hash: md5
+      md5: 502540356aac7da1ab13c9c661a79ae4
+      size: 1294800
+    - path: data/ptolemy_catalogue_points.csv
+      hash: md5
+      md5: a6a5dfe876262b0baa69a2ba9f2e9878
+      size: 1376780
+    - path: data/ptolemy_oikoumene_places.csv
+      hash: md5
+      md5: c3fc535244633a61a75f65fafd4c254b
+      size: 736393
+    - path: outputs/empire/data/places.csv
+      hash: md5
+      md5: ccadf3a49eec3facc5b14236ef5d920a
+      size: 661894
+    - path: src/calculator.py
+      hash: md5
+      md5: 204018cf76b0a5138fc260f4309f1e98
+      size: 18892
+    - path: src/candidates.py
+      hash: md5
+      md5: aa781373e6f47750a3e85a8e34f095d8
+      size: 29867
+    - path: src/empire/calculator.py
+      hash: md5
+      md5: 69459ba8e46ed2a7e103b6ed1b3564bd
+      size: 20108
+    - path: src/empire/export_candidates.py
+      hash: md5
+      md5: dbc8f5b4410e350a301e77a1c685f830
+      size: 5590
+    - path: src/export_candidates.py
+      hash: md5
+      md5: c27e27f4aa8b97a12a850e3ef1d826c2
+      size: 14325
+    params:
+      params.yaml:
+        candidates.catalogue: data/ptolemy_catalogue_points.csv
+        empire.candidates:
+          exclude_types:
+          - island
+          site_km: 3.0
+          rule_modern:
+            k: 5
+          validation:
+            top:
+            - 1
+            - 5
+            - 10
+        empire.dataset: data/ptolemy_oikoumene_places.csv
+        empire.viability:
+          empire_status:
+          - inside
+          - partial
+          min_region_places: 40
+    outs:
+    - path: calculator/empire/candidates.json
+      hash: md5
+      md5: 4d5115b4d17800b8925e0a93cf1d9158
+      size: 674923
+    - path: outputs/empire/calculator/candidates/metrics.json
+      hash: md5
+      md5: a948b091d976472fc525369b1c598cac
+      size: 27002
+    - path: outputs/empire/calculator/candidates/ranks.csv
+      hash: md5
+      md5: c602b91da2432aa80dbdd0348fe2dd72
+      size: 1126832
