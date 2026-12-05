@@ -7138,16 +7138,28 @@ stages:
       nfiles: 16
   empire_test:
     cmd: python3 -m pytest -q tests/test_empire_outputs.py 
-      tests/test_empire_calculator.py
+      tests/test_empire_calculator.py tests/test_candidates.py
     deps:
+    - path: calculator/candidates.json
+      hash: md5
+      md5: e2f2184cd50d81e9ae7627b2eddf354c
+      size: 82241
+    - path: calculator/check_candidates.js
+      hash: md5
+      md5: f6e4d97ee724ccddc6f5acadfbccfe2f
+      size: 3832
     - path: calculator/check_empire.js
       hash: md5
       md5: e3e00a23d55ba457348181113ff58b48
       size: 2004
+    - path: calculator/empire/candidates.json
+      hash: md5
+      md5: 4d5115b4d17800b8925e0a93cf1d9158
+      size: 674923
     - path: calculator/empire/models.json
       hash: md5
-      md5: c8ad4f56628abcbf6f3ead6e7e6bec4f
-      size: 840936
+      md5: af244692cec4015f1cbdc37659374ce7
+      size: 846438
     - path: calculator/empire/prior_grids.bin
       hash: md5
       md5: 502540356aac7da1ab13c9c661a79ae4
@@ -7158,7 +7170,7 @@ stages:
       size: 478164
     - path: outputs/empire/calculator/metrics.json
       hash: md5
-      md5: 15faf333662a14c55e2bd8447db7f10a
+      md5: 649e5f180263480c2891ee00ef25241e
       size: 1340
     - path: outputs/empire/data/places.csv
       hash: md5
@@ -7181,6 +7193,10 @@ stages:
       hash: md5
       md5: da84607449e39c37e51765995ddc99f9
       size: 1447
+    - path: tests/test_candidates.py
+      hash: md5
+      md5: 8d7435b0a29a747faf62e21c363b2b6b
+      size: 10612
     - path: tests/test_empire_calculator.py
       hash: md5
       md5: e29264bc10a3d1e33f43299288fd37ee
