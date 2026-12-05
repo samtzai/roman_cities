@@ -27,7 +27,7 @@ stages:
       - ${output_path}/data/places.csv
 
   make_splits:
-    desc: Leave-one-out folds (every place held out once; the only evaluation).
+    desc: Leave-one-out folds (every place held out once; the headline evaluation).
     cmd: python3 -m src.splits --data ${output_path}/data/places.csv --output-dir ${output_path}/splits
     deps:
       - ${output_path}/data/places.csv
@@ -102,6 +102,82 @@ stages:
       - ${output_path}/cv/loo/${item.data}/${item.model}/maps.json
     metrics:
       - ${output_path}/cv/loo/${item.data}/${item.model}/metrics.json:
+          cache: false
+
+  make_spatial_splits:
+    desc: Robustness only - spatial-block folds (k-means blocks of the real sites, ~150 km).
+    cmd: python3 -m src.splits --kind spatial --data ${output_path}/data/places.csv --output-dir ${output_path}/splits
+    deps:
+      - ${output_path}/data/places.csv
+      - src/splits.py
+      - src/site_prior.py
+    params:
+      - random_seed
+      - cv.spatial
+    outs:
+      - ${output_path}/splits/spatial.json
+
+  cv_spatial:
+    desc: Robustness only - the same experiment matrix under spatial-block CV (not used for the best method or the figures).
+    matrix:
+      data: ${experiments.data}
+      model: ${experiments.model}
+    cmd: >-
+      python3 -m src.run_cv --split spatial --train-data ${item.data} --model ${item.model}
+      --data ${output_path}/data/places.csv --splits ${output_path}/splits/spatial.json
+      --output-dir ${output_path}/cv_spatial/${item.data}/${item.model}
+    deps:
+      - ${output_path}/data/places.csv
+      - ${output_path}/splits/spatial.json
+      - ${geodata.cache_dir}
+      - src/run_cv.py
+      - src/splits.py
+      - src/model.py
+      - src/oof.py
+      - src/uncertainty.py
+      - src/site_prior.py
+      - src/metrics.py
+    params:
+      - random_seed
+      - computing.cpu_workers
+      - cv.inner_folds
+      - data_variants.${item.data}
+      - models.${item.model}
+      - post
+      - uncertainty
+      - geodata.cache_dir
+    outs:
+      - ${output_path}/cv_spatial/${item.data}/${item.model}/predictions.csv
+      - ${output_path}/cv_spatial/${item.data}/${item.model}/maps.json
+    metrics:
+      - ${output_path}/cv_spatial/${item.data}/${item.model}/metrics.json:
+          cache: false
+
+  robustness_spatial:
+    desc: Robustness only - spatial-block results vs the baseline (Wilcoxon + Holm), next to leave-one-out.
+    cmd: >-
+      python3 -m src.robustness --cv-dir ${output_path}/cv_spatial
+      --splits ${output_path}/splits/spatial.json --loo-summary ${output_path}/reports/summary.csv
+      --data ${output_path}/data/places.csv --output-dir ${output_path}/reports/spatial
+    deps:
+      - ${output_path}/cv_spatial
+      - ${output_path}/splits/spatial.json
+      - ${output_path}/data/places.csv
+      - ${output_path}/reports/summary.csv
+      - src/robustness.py
+      - src/aggregate.py
+      - src/metrics.py
+    params:
+      - random_seed
+      - stats
+      - reference
+      - selection
+    outs:
+      - ${output_path}/reports/spatial/summary.csv
+      - ${output_path}/reports/spatial/paired_tests.csv
+      - ${output_path}/reports/spatial/results_spatial_E98.md
+    metrics:
+      - ${output_path}/reports/spatial/metrics.json:
           cache: false
 
   aggregate:
