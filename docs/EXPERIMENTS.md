@@ -85,7 +85,7 @@ oracle would gain 6-9 km - the error is close to the floor of a map from Ptolemy
 
 ## Tried and dropped
 
-On the way to this pipeline (see the `clean/dev` history) we evaluated: confident-learning style
+On the way to this pipeline (see the `feat/hispania` history) we evaluated: confident-learning style
 cleaning inside each training set (robust z of out-of-fold errors, dropping or Huber
 down-weighting, other thresholds, cleanlab) - gains between -4 and +3 km, significant only in one
 or two of 56 comparisons, so no robust gain; maps without pooling (they overfit under spatial

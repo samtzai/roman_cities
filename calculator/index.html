@@ -97,7 +97,7 @@
   </ul>
   <p><b>Terrain prior.</b> The estimated position is replaced by the average of the candidate sites within 75&nbsp;km,
     weighted by closeness to the estimate and by how <i>city-like</i> the ground is (low and flat); sea has weight zero.
-    In the browser this runs on a precomputed 2&nbsp;km raster of the terrain likelihood.</p>
+    In the browser this runs on a precomputed 1&nbsp;km raster of the terrain likelihood.</p>
   <p><b>Province.</b> A new point gets the province of the majority of its 5 nearest known places in Ptolemy's frame
     (right for 93&nbsp;% of the 241 places when each is left out); you can also choose it by hand.</p>
   <p><b>Circles.</b> The 80&nbsp;% and 90&nbsp;% radii come from split-conformal calibration on out-of-fold errors, so
@@ -111,8 +111,9 @@
         mistakes of each individual place.</li>
       <li>For a place that is one of the known 241, the maps were fitted with it, so its error here is optimistic;
         the leave-one-out column shows the honest figure (the place left out of the fit).</li>
-      <li>The terrain prior in the browser uses a 2&nbsp;km raster: it differs from the full-resolution prior by about
-        0.5–1&nbsp;km on average and by tens of km for a few predictions that fall in the Strait of Gibraltar.</li>
+      <li>The terrain prior in the browser uses a 1&nbsp;km raster: it differs from the full-resolution prior by about
+        0.5–0.9&nbsp;km on average (0.07&nbsp;km median) and by up to ~20–40&nbsp;km for a few predictions on narrow
+        coasts such as the Strait of Gibraltar.</li>
       <li>Radii assume a curated-type place; for free input the recension gap is 0.</li>
       <li>Only Hispania (Baetica, Lusitania, Tarraconensis) is covered.</li>
     </ul>

@@ -6044,7 +6044,7 @@ stages:
             - 35.8
             - 4.5
             - 44.2
-            step_deg: 0.02
+            step_deg: 0.01
             t_floor: -6.0
         cv.inner_folds: 5
         data_variants:
@@ -6084,17 +6084,17 @@ stages:
     outs:
     - path: calculator/models.json
       hash: md5
-      md5: b9832f2a557235aa8e607c2e434aca7b
-      size: 182159
+      md5: 51c4a707a91ae33c7eb23134242aaab0
+      size: 182161
     - path: calculator/prior_grid.bin
       hash: md5
-      md5: 942dd4813710187b2e749cd34e5f01f0
-      size: 304500
+      md5: 30b1a1494b05d61ab659845c230327ec
+      size: 1218000
     - path: calculator/reference_predictions.json
       hash: md5
-      md5: 4c636feead6c9ed45de4b1a6929458e3
-      size: 95474
+      md5: 99b3a831066fa4b297874776d6bc144e
+      size: 95477
     - path: outputs/calculator/metrics.json
       hash: md5
-      md5: 742ffffa6e1f17d3bc1716ef202b3f9d
-      size: 1044
+      md5: 10a3ec193b1fb126d55aa33eac7bb6aa
+      size: 1041

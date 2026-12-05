@@ -117,7 +117,7 @@ def test_bundle_is_small_and_complete():
     assert sum(f.stat().st_size for f in CALC_DIR.glob("*.json")) < 600_000
     grid = (CALC_DIR / models["raster"]["file"]).read_bytes()
     r = models["raster"]
-    assert len(grid) == r["nrows"] * r["ncols"] < 400_000
+    assert len(grid) == r["nrows"] * r["ncols"] < 2_000_000
     by_id = {m["id"]: m for m in models["methods"]}
     assert by_id["baseline"]["prior"] is None and by_id["best"]["prior"]["lam"] == 0.5
     assert set(by_id["best"]["provinces"]) == {"Baetica", "Lusitania", "Tarraconensis"}
