@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ptolemy calculator - Roman Hispania</title>
-  <meta name="description" content="Convert Ptolemy's coordinates of Roman Hispania into modern latitude and longitude, with several methods and calibrated confidence circles.">
+  <meta name="description" content="Convert Ptolemy's coordinates of Roman Hispania or of 13 regions of the Roman Empire into modern latitude and longitude, with several methods and calibrated confidence circles.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="style.css">
@@ -12,9 +12,13 @@
 <body>
 <header class="top">
   <div>
-    <h1>Ptolemy calculator <span class="sub">Roman Hispania</span></h1>
+    <h1>Ptolemy calculator <span class="sub" id="sub">Roman Hispania</span></h1>
     <p class="lead">Enter the coordinates Ptolemy gives for a place, choose one or several correction methods,
       and see where it most plausibly lay today, with calibrated 80&nbsp;% and 90&nbsp;% circles.</p>
+  </div>
+  <div class="switch" role="group" aria-label="Area">
+    <button type="button" data-mode="hispania" aria-pressed="true">Hispania <small>241 places</small></button>
+    <button type="button" data-mode="empire" aria-pressed="false">Roman Empire <small>13 regions · 2,187 places</small></button>
   </div>
   <nav class="links">
     <a href="https://github.com/samtzai/roman_cities" target="_blank" rel="noopener">Code &amp; data</a>
@@ -41,17 +45,27 @@
       <label>Place name <span class="opt">(optional)</span>
         <input id="name" type="text" placeholder="e.g. my unidentified site">
       </label>
-      <label>Province
+      <label class="only-hispania">Province
         <select id="province">
           <option value="">Automatic (nearest known places)</option>
           <option>Baetica</option><option>Lusitania</option><option>Tarraconensis</option>
         </select>
       </label>
+      <div class="only-empire" hidden>
+        <label>Region <span class="opt">(Ptolemy's regional map)</span>
+          <select id="region"><option value="">Automatic (nearest known places)</option></select>
+        </label>
+        <label>Province <span class="opt">(chapter of the <i>Geography</i>)</span>
+          <select id="eprovince"><option value="">Automatic (nearest known places)</option></select>
+        </label>
+        <p id="detected" class="hint" role="status"></p>
+      </div>
 
       <h2>2. Methods <span class="opt">(one or several)</span></h2>
       <div id="methods" class="methods"></div>
       <label class="check"><input id="usePrior" type="checkbox" checked> <span>Apply the terrain prior (methods marked <b>+ prior</b>)</span></label>
-      <label class="check"><input id="showKnown" type="checkbox"> <span>Show the 241 known sites on the map</span></label>
+      <label class="check"><input id="showKnown" type="checkbox"> <span id="showKnownText">Show the 241 known sites on the map</span></label>
+      <label class="check only-empire" hidden><input id="showRegions" type="checkbox" checked> <span>Outline the 13 modelled regions</span></label>
 
       <div class="actions">
         <button type="submit" class="primary">Convert</button>
@@ -60,12 +74,7 @@
 
       <h2>Or compare with a known place</h2>
       <select id="known" aria-label="Known place"><option value="">Load one of the 241 known places…</option></select>
-      <div class="examples">Examples:
-        <a href="#" data-ex="TOLETUM">Toletum</a> ·
-        <a href="#" data-ex="CORDUBA">Corduba</a> ·
-        <a href="#" data-ex="EMERITA AUGUSTA">Emerita</a> ·
-        <a href="#" data-ex="TARRACO">Tarraco</a>
-      </div>
+      <div class="examples" id="examples"></div>
       <p id="msg" class="msg" role="alert" hidden></p>
     </form>
   </section>
@@ -83,7 +92,7 @@
   <div class="actions"><button type="button" id="copy" hidden>Copy table (TSV)</button> <span id="copied" class="hint"></span></div>
 </section>
 
-<section class="about">
+<section class="about only-hispania">
   <h2>How it works</h2>
   <p>Ptolemy's longitudes and latitudes are distorted in a way that is mostly smooth, so a modern position can be
     estimated with an <b>affine map</b> fitted on places whose real site is known (the 98 curated cities and 143
@@ -122,11 +131,62 @@
     Leaflet is bundled. Code and data: <a href="https://github.com/samtzai/roman_cities">github.com/samtzai/roman_cities</a> · <a href="#cite">How to cite</a>.</p>
 </section>
 
+<section class="about only-empire" hidden>
+  <h2>How it works in the Roman Empire</h2>
+  <p>Same idea as for Hispania, extended to Ptolemy's regional maps of the Roman world. The correction is an affine map
+    fitted on places whose real site is known (2,187 identified places of 13 regions). Every method is one of those
+    maps, evaluated with <b>leave-one-site-out</b> (a place, and any entry of the same site, is left out of the fit):</p>
+  <ul>
+    <li><b>Baseline</b> – one affine map for the whole modelled empire (leave-one-out error <b id="eBase">–</b> km).</li>
+    <li><b>One map per region + prior</b> – one map per regional map of the <i>Geography</i> (Iberia, Gaul, Asia Minor…).</li>
+    <li><b>Per province, pooled + prior</b> – empire → region → province, each level shrunk towards its parent;
+      the lowest error (<b id="eBest">–</b> km). The three methods marked <b>+ prior</b> apply the regional terrain prior below.</li>
+  </ul>
+  <p><b>Region and province.</b> A new point gets the region and province of the majority of its 5 nearest known places in
+    Ptolemy's frame (longitude scaled by cos 40°); you can choose them by hand. Known places of regions that are not
+    modelled take part in that vote, so a point that falls there is reported as <i>not modelled</i> instead of being
+    forced into a wrong region.</p>
+  <p><b>Terrain prior.</b> As for Hispania, but learned per region (a Roman city in the Nile valley is low and flat <i>for
+    Egypt</i>) and run in the browser on a precomputed 5&nbsp;km raster of each region's terrain likelihood.</p>
+  <p><b>Circles.</b> The 80&nbsp;% and 90&nbsp;% radii come from split-conformal calibration on out-of-fold errors; in
+    leave-one-site-out the best method covers <b id="eCov">–</b>. Confidence is <i>alta</i> / <i>media</i> / <i>baja</i> by the
+    tertiles of the radius.</p>
+  <details open>
+    <summary>Modelled regions and their leave-one-out error (best method)</summary>
+    <div class="tablewrap"><table><thead><tr><th>Region</th><th>Places</th><th>Provinces</th><th>Confident identifications</th><th>Mean error</th></tr></thead>
+      <tbody id="eRegions"></tbody></table></div>
+  </details>
+  <details open>
+    <summary>Regions that are not modelled (<span id="eNExcluded">–</span> known places)</summary>
+    <ul id="eExcluded"></ul>
+    <p class="hint">Not modelled = outside the Roman Empire c. AD 150 (India, Central Asia, Sarmatia, inner Libya…) or fewer than
+      40 identified places (Germany, Caucasus and Armenia). The map would not be reliable there.</p>
+  </details>
+  <details>
+    <summary>Limitations</summary>
+    <ul>
+      <li>Identifications are those of Graßhoff &amp; Defaux (2019) and Hotham (2026) and are not all certain: the share
+        of confident ones is in the table. Errors are measured against those identifications.</li>
+      <li>The typical error is 35–130&nbsp;km depending on the region: the maps correct Ptolemy's systematic distortion,
+        not the mistakes of each individual place. Roman Africa, the British Isles and Mauretania are the weakest
+        (thin or tilted data: coast only).</li>
+      <li>For a place that is one of the known ones, the maps were fitted with it, so its error here is optimistic; the
+        leave-one-out column shows the honest figure.</li>
+      <li>Regional maps were fitted separately, so positions near the border between two regions can jump.</li>
+      <li>Radii assume a place with no recension gap and a certain identification, unless the place is a known one.</li>
+    </ul>
+  </details>
+  <p class="hint">Static page, no server and no tracking. Map tiles: OpenStreetMap, Esri World Shaded Relief, OpenTopoMap (world coverage).
+    Code and data: <a href="https://github.com/samtzai/roman_cities">github.com/samtzai/roman_cities</a> · <a href="#cite">How to cite</a>.</p>
+</section>
+
 <section class="about cite" id="cite">
   <h2>Cite</h2>
   <p>If you use this calculator, please cite the paper and the software:</p>
   <p class="ref"><b>Paper.</b> Romera, J. M., Álvarez, I., & Picon, A. (2026). From Ptolemy's coordinates to modern sites in Roman Hispania: a cross-validated correction with calibrated uncertainty, an open pipeline and an online calculator. <i>Journal of Archaeological Science</i> (manuscript in preparation).</p>
-  <p class="ref"><b>Software.</b> Romera, J. M., Álvarez, I., & Picon, A. (2026). <i>roman_cities: from Ptolemy's coordinates to modern Hispania (pipeline and online calculator)</i> (v0.1.0) [Software]. https://github.com/samtzai/roman_cities</p>
+  <p class="ref"><b>Software.</b> Romera, J. M., Álvarez, I., & Picon, A. (2026). <i>roman_cities: from Ptolemy's coordinates to modern sites in Hispania and the Roman Empire (pipeline and online calculator)</i> (v0.1.0) [Software]. https://github.com/samtzai/roman_cities</p>
+  <p class="ref only-empire" hidden><b>Empire mode.</b> The 13-region extension is part of the same software; there is no separate paper yet.
+    Please cite the software and, for the method (affine correction, leave-one-out evaluation, conformal circles), the paper above.</p>
   <div class="actions">
     <button type="button" data-copy="bib-paper">Copy BibTeX (paper)</button>
     <button type="button" data-copy="bib-software">Copy BibTeX (software)</button>
@@ -143,7 +203,7 @@
 }</pre>
 <pre id="bib-software">@software{romera2026romancities,
   author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
-  title   = {roman\_cities: from {Ptolemy's} coordinates to modern {Hispania} (pipeline and online calculator)},
+  title   = {roman\_cities: from {Ptolemy's} coordinates to modern sites in {Hispania} and the {Roman Empire} (pipeline and online calculator)},
   year    = {2026},
   version = {0.1.0},
   license = {MIT},
