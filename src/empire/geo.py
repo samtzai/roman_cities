@@ -27,6 +27,30 @@ from src.utils.params import load_params
 TILE = 256
 
 
+class RegionTerrain(site_prior.Terrain):
+    """``site_prior.Terrain`` with the pixel size taken at the region's own latitude.
+
+    Same layers as the Hispania terrain (which assumes 40 N); the base class is left unchanged so
+    the Hispania stages keep their dvc hashes.
+    """
+
+    def __init__(self, elev, zoom, x0, y0, lat_ref: float, window_km: float = 5.0):
+        from scipy.ndimage import uniform_filter
+
+        self.zoom, self.x0, self.y0 = zoom, x0, y0
+        e = np.where(elev < 0, 0, elev).astype(np.float64)
+        pix_km = 40075.017 * math.cos(math.radians(lat_ref)) / (2**zoom * 256)
+        gy, gx = np.gradient(e, pix_km * 1000)
+        slope = np.degrees(np.arctan(np.hypot(gx, gy)))
+        k = max(1, int(round(window_km / pix_km))) | 1
+        m1, m2 = uniform_filter(e, k), uniform_filter(e**2, k)
+        self.layers = {
+            "elev_m": e,
+            "slope_deg": uniform_filter(slope, k),
+            "rugged_m": np.sqrt(np.maximum(m2 - m1**2, 0)),
+        }
+
+
 class RegionLand:
     """Land polygon of a region in LAEA km (point-in-polygon only)."""
 
@@ -100,8 +124,8 @@ class EmpireGeo:
             bbox = (row.lon_min - m, row.lat_min - m, row.lon_max + m, row.lat_max + m)
             rows, cols, xa, ya = _tile_slice((self.x0, self.y0), self.elev.shape, bbox, self.zoom)
             proj = Laea(row.lat0, row.lon0)
-            terrain = site_prior.Terrain(
-                self.elev[rows, cols], self.zoom, xa, ya, lat_ref=(row.lat_min + row.lat_max) / 2
+            terrain = RegionTerrain(
+                self.elev[rows, cols], self.zoom, xa, ya, (row.lat_min + row.lat_max) / 2
             )
             clip = box(*bbox)
             geoms = [shape(f["geometry"]).intersection(clip) for f in self._land]
