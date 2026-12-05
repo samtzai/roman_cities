@@ -37,6 +37,7 @@
     document.querySelectorAll("[data-ex]").forEach((a) =>
       a.addEventListener("click", (e) => { e.preventDefault(); loadKnown(a.dataset.ex); }));
     $("copy").addEventListener("click", copyTable);
+    document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", copyBib));
     ["lon", "lat"].forEach((id) => $(id).addEventListener("input", () => { state.known = null; $("known").value = ""; }));
     $("usePrior").addEventListener("change", () => $("lon").value && run());
     fromHash();
@@ -223,6 +224,14 @@
     (navigator.clipboard ? navigator.clipboard.writeText(rows) : Promise.reject()).then(
       () => ($("copied").textContent = "Copied."), () => ($("copied").textContent = "Copy not available in this browser."));
     setTimeout(() => ($("copied").textContent = ""), 2500);
+  }
+
+  function copyBib(e) {
+    const text = $(e.currentTarget.dataset.copy).textContent;
+    const ok = () => ($("citeCopied").textContent = "BibTeX copied.");
+    const no = () => ($("citeCopied").textContent = "Copy not available; open the BibTeX box below and copy by hand.");
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(ok, no);
+    setTimeout(() => ($("citeCopied").textContent = ""), 3000);
   }
 
   function clearAll() {
