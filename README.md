@@ -125,6 +125,16 @@ jackknife ~95 % ellipses) - `3_how_good` (leave-one-out error of every method) -
 (per-city circles, coverage, suspects) - `5_residuals` (is the error near the floor?). Arrows,
 circles and ellipses are all drawn at true scale (equal-area map, 200 km bar on every map).
 
+## Extension to the Roman Empire (`src/empire/`, [docs/EMPIRE.md](docs/EMPIRE.md))
+
+The same question for Ptolemy's whole Roman world: 2,187 identified places in 13 regions (45
+provinces), model `EmpireAffine` (empire -> region -> province pooling) plus a per-region terrain
+prior, leave-one-**site**-out. Pooling per province and region cuts the mean error from 156 km
+(one map for the empire) to **63.9 km** (median 47, p90 135, R2 0.94; Holm p < 0.001, all 13
+regions improve). The 80 / 90 % radii cover 81.6 / 90.9 %. The Hispania pipeline is untouched; run
+`dvc repro empire_test` (or `dvc repro empire_export` for the bundle) to rebuild everything.
+Regions with too few places inside the Empire are not modelled and the page says so.
+
 ## Online calculator and Colab notebook (`calculator/`, `notebooks/`)
 
 A static page (Leaflet, no server, no build step, no API keys) converts Ptolemy's coordinates with
@@ -150,11 +160,20 @@ How it is built:
 | `calculator/index.html`, `app.js`, `style.css` | the page; Leaflet is bundled in `vendor/` |
 | `calculator/reference_predictions.json` | Python predictions that JavaScript must reproduce |
 | `src/calculator.py`, `src/export_calculator.py` | Python twin of `calc.js`; DVC stage `export_calculator` writes the bundle |
+| `calculator/empire/` | Roman Empire bundle, loaded lazily by the page: `models.json` (0.84 MB, per-region pooled maps, radii, region / province rule), `prior_grids.bin` (1.29 MB, one `uint8` raster of 0.05 deg per region), `reference_predictions.json` |
+| `src/empire/calculator.py`, `src/empire/export.py`, `calculator/check_empire.js` | Python twin and JS check of the empire mode; stage `empire_export` |
+| `calculator/candidates.json`, `calculator/empire/candidates.json` | candidate finder: compact predictions of every catalogue entry per method (82 kB / 675 kB; 28 / 218 kB gzipped), identifications, LOO validation |
+| `src/candidates.py`, `src/export_candidates.py`, `src/empire/export_candidates.py`, `calculator/check_candidates.js` | finder, literal inverse and LLM prompt (Python twin of the block in `calc.js`); stages `export_candidates`, `empire_export_candidates` |
 
 All the files above are versioned in git (about 0.7 MB) and rebuilt by `dvc repro export_calculator`.
 `tests/test_calculator.py` runs `node calculator/check.js` and requires that JavaScript matches
 Python on all 241 places within 0.01 km (map, radii, confidence level and prior, with the known
 province and with the province assigned by the rule). The test is skipped when Node is not installed.
+The page has a **Hispania / Roman Empire** switch (`#mode=empire`). In empire mode the region and
+province are detected from the 5 nearest known places (98 % / 94 % of the 2,187 places recovered
+leaving each out) and can be chosen by hand; points that fall in a region that is not modelled get
+an explicit message instead of a number. `tests/test_empire_calculator.py` requires JavaScript to match
+Python on all 2,187 places.
 
 **Province of a new point.** The maps per province need a province. A point gets the province of the
 majority of its 5 nearest known places in Ptolemy's frame (longitude scaled by cos 40 deg; ties go
@@ -175,6 +194,63 @@ user can also choose the province by hand.
   k-d tree picks any: 2 of 241 places differ by up to 13 km in their radius.
 - A free point is treated as a curated place without recension gap.
 
+**Candidate finder (modern site -> Ptolemy entries).** Step 3 of the page (or a click on the map) takes
+a modern latitude / longitude and asks the opposite question: *which entries of the Geography could
+this site be?* Every entry of the catalogue with coordinates, identified or not
+(`data/ptolemy_catalogue_points.csv`, built by `scripts/build_ptolemy_catalogue.py` from Graßhoff &
+Defaux, Hotham and Pleiades), is converted with each method (prior included) by the stage
+`export_candidates` (`calculator/candidates.json`, 508 entries of Book II 4-6, 264 of them without an
+identification; 82 kB, 28 kB gzipped). The entries are ranked by the **smallest calibrated level**
+whose circle contains the site (`models.json` now carries the conformal quantile of every level
+1-99 %, `cal_q`; ranking by distance / radius is the same order). The table gives the entry, Ptolemy's
+coordinates in twelfths, the predicted position, the distance, the level, inside 80 / 90 %, the
+current identification and its Pleiades link; the map shows the ranked markers and the 90 % circles of
+the top 5. Search among settlements and ports (default) or all point features.
+
+Leave-one-out validation (`outputs/calculator/candidates/metrics.json`, `ranks.csv`): for each of the
+241 known places the true entry is placed with its leave-one-out position, any other listing of the
+same site is dropped, and its rank among all entries is recorded.
+
+| Method (Hispania) | Space | Rank 1 | Top 5 | Top 10 | Median rank | True entry in 80 / 90 % |
+|---|---|---|---|---|---|---|
+| Baseline | settlements, ports (203 places, 442 entries) | 11.8 % | 38.9 % | 61.1 % | 7 | 78.8 / 89.2 % |
+| Linear + prior | settlements, ports | 11.3 % | 35.0 % | 57.6 % | 9 | 81.3 / 90.6 % |
+| Per province + prior | settlements, ports | **12.8 %** | **39.4 %** | **62.6 %** | 8 | 79.8 / 90.6 % |
+| Per province + prior | all point features (241 places, 508 entries) | 14.9 % | 37.3 % | 61.4 % | 8 | 81.7 / 91.7 % |
+
+Chance alone would put the true entry in the top 10 about 2 % of the time (10 / 442). A rank is a
+*hypothesis*: with 90 % circles of about 100-160 km, ten or more entries are usually compatible with a site, so the
+finder narrows the search, it does not identify. Province of the site for the inverse: majority of
+the 5 nearest known sites in the modern frame (right for 93.4 % of the 241 places left out).
+
+**Literal inverse (modern -> Ptolemy's coordinates).** The affine part of each method is solved for
+Ptolemy's longitude and latitude (global map, or the map of the province chosen by the rule above or by
+hand), in decimals and in fractions rounded to 1/12 degree (`7½ ¼`, `38⅓ 1/12`). **No terrain prior:** the
+prior moves an estimate to the most city-like ground nearby and is many-to-one, so it cannot be undone;
+the page says so. The uncertainty is the method's 90 % circle carried back through the inverse map, an
+ellipse in Ptolemy's degrees (half-widths in longitude and latitude, semi-axes and tilt).
+`tests/test_candidates.py` checks inverse(forward(x)) == x for every known place and method.
+
+**Ask an LLM.** A button builds a self-contained prompt from what is on screen (conversion, candidates,
+inverse), the leave-one-out errors and coverage of the methods, the nearest known sites with Pleiades
+links and the sources, with rules that ask the assistant to rely only on those data, not to invent
+identifications or references, to state the uncertainty and to end with what to verify. There is no API
+call, key or backend: *Copy prompt*, a collapsible preview, and *Open in ChatGPT* /
+*Open in Claude* (`https://chatgpt.com/?q=...`, `https://claude.ai/new?q=...`) only when the encoded prompt
+fits in 8,000 characters of URL (a finder-only prompt with the top 5 usually fits; longer ones must be
+copied). `Calculator.llm_prompt(...)` in Python and the notebook build the same text; the tests require
+JavaScript and Python prompts to be identical.
+
+Python:
+
+```python
+from roman_cities.calculator import Calculator
+calc = Calculator.load()
+calc.find_candidates(37.716, -5.743, "best", n=10)      # ranked DataFrame
+calc.inverse(37.716, -5.743)                             # one row per method
+print(calc.llm_prompt(ptolemy=(7.5, 40.3333), modern=(37.716, -5.743)))
+```
+
 **Publishing it with GitHub Pages.** `.github/workflows/pages.yml` deploys `calculator/` on every push
 to `main` that touches it. Enable it once: repository **Settings -> Pages -> Build and deployment ->
 Source = GitHub Actions** (free for public repositories). The page is then at
@@ -183,8 +259,9 @@ Source = GitHub Actions** (free for public repositories). The page is then at
 **Colab.** `notebooks/ptolemy_calculator_colab.ipynb`
 ([open in Colab](https://colab.research.google.com/github/samtzai/roman_cities/blob/main/notebooks/ptolemy_calculator_colab.ipynb))
 installs the package from GitHub (`pip install git+https://github.com/samtzai/roman_cities.git@<branch>`; the
-wheel ships `calculator/models.json` and `prior_grid.bin`), lets you enter coordinates and tick methods,
-plots them on a folium map, compares with a known place and batch-converts a CSV. To try another branch
+wheel ships `calculator/models.json`, `prior_grid.bin`, `candidates.json` and `calculator/empire/`), lets you enter coordinates and tick methods,
+plots them on a folium map, compares with a known place, batch-converts a CSV, runs the candidate
+finder and the literal inverse for a modern site and builds the *Ask an LLM* prompt (both modes). To try another branch
 set `BRANCH` in its first code cell and replace `main` in the badge link.
 
 ## How to cite
@@ -218,6 +295,7 @@ repository* button reads [`CITATION.cff`](CITATION.cff).
 uv sync                   # python 3.12, dvc, ruff, pytest (uv.lock is versioned)
 make repro                # = uv run dvc repro : data, folds, experiments, report, figures, final model
 make test lint
+dvc repro empire_test     # Roman Empire extension (pipeline outputs + calculator, JS vs Python)
 dvc metrics show          # baseline / reference / best, confidence coverage
 ```
 

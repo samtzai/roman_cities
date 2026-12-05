@@ -32,7 +32,7 @@ import numpy as np
 import pandas as pd
 
 from src import __version__
-from src.calculator import Calculator, haversine_km, to_km
+from src.calculator import Calculator, haversine_km, level_grid_quantiles, to_km
 from src.fit_final import fit_final
 from src.inference import InferenceModel, build_prior
 from src.jackknife import load_loo_maps
@@ -67,6 +67,7 @@ def method_record(mid: str, label: str, cell: dict, card: dict, metrics: dict) -
             "ref_scale": u["ref_scale"],
             "q": {k: u["q"][k] for k in LEVELS},
             "thresholds": u["thresholds"],
+            "cal_q": level_grid_quantiles(u["cal_scores"]),
         },
         "prior": (
             None

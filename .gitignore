@@ -184,6 +184,7 @@ cython_debug/
 # Geodata caches (stage download_geodata; data/external is the old location)
 data/external/
 data/geodata/
+data/geodata_empire/
 
 # Rendered figures (python -m src.figures); 1.5-2.5 MB each at 300 dpi, rebuilt from the cache
 /figures/
