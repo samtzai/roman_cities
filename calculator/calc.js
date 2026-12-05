@@ -705,9 +705,140 @@
     },
     llmPrompt(q) { return buildPrompt(this.promptContext(q)); },
   };
+  // ------------------------------------------------------------------ Ptolemy's graticule
+  // Same lines and clipping as src/grid.py (and the figures 2b_the_grid): see there.
+  const GRID = {
+    hispaniaLons: [2, 21], hispaniaLats: [35, 46], lonSpan: [1, 23], latSpan: [34, 47], dense: 0.1, majorEvery: 5, hullKm: 100,
+    iberia: [[-10.0, 35.95], [-5.0, 35.95], [-2.0, 36.6], [0.5, 37.5], [4.6, 38.5], [4.6, 42.43], [3.17, 42.43], [1.72, 42.5],
+      [0.66, 42.84], [-0.75, 42.95], [-1.45, 43.27], [-1.79, 43.39], [-1.79, 44.5], [-10.0, 44.5]],
+  };
+  const degreeRange = (lo, hi, step) => {
+    const n = Math.round((hi - lo) / step), out = [];
+    for (let i = 0; i <= n; i++) out.push(lo + step * i);
+    return out;
+  };
+  function graticule(lons, lats, lonSpan, latSpan, dense) {
+    const latS = degreeRange(latSpan[0], latSpan[1], dense), lonS = degreeRange(lonSpan[0], lonSpan[1], dense), out = [];
+    lons.forEach((lo) => out.push({ kind: "lon", value: lo, plon: latS.map(() => lo), plat: latS }));
+    lats.forEach((la) => out.push({ kind: "lat", value: la, plon: lonS, plat: lonS.map(() => la) }));
+    return out;
+  }
+  function inPolygon(x, y, poly) {
+    let inside = false;
+    for (let i = 0, n = poly.length; i < n; i++) {
+      const [x0, y0] = poly[i], [x1, y1] = poly[(i + 1) % n];
+      if ((y0 > y) !== (y1 > y) && x < ((x1 - x0) * (y - y0)) / (y1 - y0) + x0) inside = !inside;
+    }
+    return inside;
+  }
+  function convexHull(pts) {
+    const key = new Map();
+    pts.forEach((p) => key.set(p[0] + "," + p[1], p));
+    const s = [...key.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    if (s.length < 3) return s;
+    const half = (list) => {
+      const h = [];
+      for (const p of list) {
+        while (h.length >= 2 && (h[h.length - 1][0] - h[h.length - 2][0]) * (p[1] - h[h.length - 2][1]) -
+          (h[h.length - 1][1] - h[h.length - 2][1]) * (p[0] - h[h.length - 2][0]) <= 0) h.pop();
+        h.push(p);
+      }
+      return h;
+    };
+    const lo = half(s), up = half(s.slice().reverse());
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+  function distToHull(p, hull) {
+    if (hull.length < 3) return Math.min(...hull.map((h) => Math.hypot(p[0] - h[0], p[1] - h[1])));
+    if (inPolygon(p[0], p[1], hull)) return 0;
+    let best = Infinity;
+    for (let i = 0; i < hull.length; i++) {
+      const a = hull[i], b = hull[(i + 1) % hull.length], abx = b[0] - a[0], aby = b[1] - a[1];
+      const t = Math.min(Math.max(((p[0] - a[0]) * abx + (p[1] - a[1]) * aby) / Math.max(abx * abx + aby * aby, 1e-300), 0), 1);
+      best = Math.min(best, Math.hypot(p[0] - a[0] - t * abx, p[1] - a[1] - t * aby));
+    }
+    return best;
+  }
+  /** Runs of consecutive drawn points ([lat, lon] lists) of a grid line (NaN = clipped). */
+  function gridSegments(line) {
+    const segs = [];
+    let cur = [];
+    line.lat.forEach((la, i) => {
+      if (Number.isNaN(la)) { if (cur.length > 1) segs.push(cur); cur = []; } else cur.push([la, line.lon[i]]);
+    });
+    if (cur.length > 1) segs.push(cur);
+    return segs;
+  }
+
+  const GridTools = {
+    /** Hispania: polylines {kind, value, province, lat[], lon[]} (NaN = clipped), as Calculator.ptolemy_grid. */
+    ptolemyGrid(method, step) {
+      step = step || 1;
+      if (this.isEmpire()) return this.ptolemyGridEmpire(method, step);
+      const m = this.methods[method], G = GRID;
+      const provs = Object.keys(m.provinces).length ? [...new Set(this.places.map((p) => p.province))].sort() : [null];
+      if (!this.siteKm) this.siteKm = this.places.map((p) => toKm(p.lat, p.lon));
+      const r = this.models.raster, g = this.grid;
+      const isLand = (la, lo) => {
+        if (!g) return true;
+        const row = Math.floor((r.lat_max - la) / r.d_lat), col = Math.floor((lo - r.lon_min) / r.d_lon);
+        return row >= 0 && row < r.nrows && col >= 0 && col < r.ncols && g[row * r.ncols + col] > 0;
+      };
+      const out = [];
+      graticule(degreeRange(G.hispaniaLons[0], G.hispaniaLons[1], step), degreeRange(G.hispaniaLats[0], G.hispaniaLats[1], step),
+        G.lonSpan, G.latSpan, G.dense).forEach((ln) => {
+        provs.forEach((prov) => {
+          const lat = [], lon = [];
+          let any = false;
+          ln.plat.forEach((pla, i) => {
+            const [la, lo] = this.mapPoint(m, pla, ln.plon[i], prov);
+            let keep = isLand(la, lo) && inPolygon(lo, la, G.iberia);
+            if (keep && prov !== null) {
+              const c = toKm(la, lo);
+              let bi = -1, bd = Infinity;
+              this.siteKm.forEach((s, j) => { const d = (c[0] - s[0]) ** 2 + (c[1] - s[1]) ** 2; if (d < bd) { bd = d; bi = j; } });
+              keep = this.places[bi].province === prov;
+            }
+            any = any || keep;
+            lat.push(keep ? la : NaN); lon.push(keep ? lo : NaN);
+          });
+          if (any) out.push({ kind: ln.kind, value: ln.value, province: prov || "all", lat, lon });
+        });
+      });
+      return out;
+    },
+    /** Empire: per modelled region, as EmpireCalculator.ptolemy_grid ({..., region}). */
+    ptolemyGridEmpire(method, step) {
+      const m = this.methods[method], G = GRID, out = [];
+      Object.keys(this.regions).forEach((rid) => {
+        const c0 = this.regions[rid].centre;
+        const pl = this.places.filter((p) => p.region === rid);
+        const lon0 = Math.floor(Math.min(...pl.map((p) => p.ptol_lon))), lon1 = Math.ceil(Math.max(...pl.map((p) => p.ptol_lon)));
+        const lat0 = Math.floor(Math.min(...pl.map((p) => p.ptol_lat))), lat1 = Math.ceil(Math.max(...pl.map((p) => p.ptol_lat)));
+        const hull = convexHull(pl.map((p) => laeaForward(c0[0], c0[1], p.lat, p.lon)));
+        graticule(degreeRange(lon0, lon1, step), degreeRange(lat0, lat1, step), [lon0, lon1], [lat0, lat1], G.dense).forEach((ln) => {
+          const lat = [], lon = [];
+          let any = false;
+          ln.plat.forEach((pla, i) => {
+            const plo = ln.plon[i];
+            let bj = -1, bd = Infinity;
+            pl.forEach((p, j) => { const d = (plo - p.ptol_lon) ** 2 + (pla - p.ptol_lat) ** 2; if (d < bd) { bd = d; bj = j; } });
+            const [la, lo] = this.mapPoint(m, pla, plo, rid, pl[bj].province);
+            const keep = distToHull(laeaForward(c0[0], c0[1], la, lo), hull) <= G.hullKm;
+            any = any || keep;
+            lat.push(keep ? la : NaN); lon.push(keep ? lo : NaN);
+          });
+          if (any) out.push({ kind: ln.kind, value: ln.value, region: rid, lat, lon });
+        });
+      });
+      return out;
+    },
+  };
   Object.assign(Calculator.prototype, CandidateTools);
+  Object.assign(Calculator.prototype, GridTools);
+  Object.assign(EmpireCalculator.prototype, GridTools);
   Object.assign(EmpireCalculator.prototype, CandidateTools);
 
   return { Calculator, EmpireCalculator, CandidateCatalogue, parseAngle, toKm, fromKm, haversineKm, laeaForward, laeaInverse,
-    ptolemyText, smallestLevel, buildPrompt, promptLinks, PROMPT_URL_MAX, CENTER, LON_SCALE };
+    ptolemyText, smallestLevel, buildPrompt, promptLinks, PROMPT_URL_MAX, CENTER, LON_SCALE, GRID, gridSegments };
 });

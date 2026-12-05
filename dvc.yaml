@@ -645,11 +645,14 @@ stages:
     desc: Sanity checks of the empire pipeline outputs.
     cmd: >-
       python3 -m pytest -q tests/test_empire_outputs.py tests/test_empire_calculator.py
-      tests/test_candidates.py
+      tests/test_candidates.py tests/test_grid.py
     deps:
       - tests/test_empire_outputs.py
       - tests/test_empire_calculator.py
       - tests/test_candidates.py
+      - tests/test_grid.py
+      - calculator/check_grid.js
+      - src/grid.py
       - calculator/empire/candidates.json
       - calculator/candidates.json
       - calculator/check_candidates.js

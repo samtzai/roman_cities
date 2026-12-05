@@ -31,6 +31,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from .. import grid as grid_lib
 from ..calculator import Calculator, haversine_km, parse_angle
 from ..candidates import modern_vote as candidates_vote
 
@@ -181,6 +182,56 @@ class EmpireCalculator(Calculator):
                     xy[ps == p] = (x[s][ps == p] @ np.asarray(coef, float)) * KM_PER_DEG
             la, lo = laea_inverse(*self.regions[r]["centre"], xy)
             out[s] = np.column_stack([la, lo])
+        return out
+
+    # -- Ptolemy's graticule on the modern map
+    def ptolemy_grid(
+        self, method: str, step: float = 1.0, dense: float = grid_lib.DENSE_DEG
+    ) -> list[dict[str, Any]]:
+        """
+        Ptolemy's meridians and parallels as warped by ``method``, region by region (see
+        ``src/grid.py``): over the extent of the region's places, with the province of the nearest
+        place of the region in Ptolemy's frame, drawn within ``HULL_KM`` of the convex hull of the
+        region's sites. Regions that are not modelled are not drawn. Polylines
+        ``{"kind", "value", "region", "lat", "lon"}`` in modern degrees (``NaN`` = outside).
+        """
+        m = self.methods[method]
+        out = []
+        for rid, reg in self.regions.items():
+            g = self.places[self.places.region == rid]
+            ptol = g[["ptol_lon", "ptol_lat"]].to_numpy(float)
+            lon0, lon1 = np.floor(ptol[:, 0].min()), np.ceil(ptol[:, 0].max())
+            lat0, lat1 = np.floor(ptol[:, 1].min()), np.ceil(ptol[:, 1].max())
+            hull = grid_lib.convex_hull(laea_forward(*reg["centre"], g.lat, g.lon))
+            prov_of = g.province.to_numpy(object)
+            lines = grid_lib.graticule(
+                grid_lib.degrees(lon0, lon1, step),
+                grid_lib.degrees(lat0, lat1, step),
+                (lon0, lon1),
+                (lat0, lat1),
+                dense,
+            )
+            for kind, value, plon, plat in lines:
+                d = (np.column_stack([plon, plat])[:, None, :] - ptol[None, :, :]) ** 2
+                prov = prov_of[np.argmin(d.sum(2), axis=1)]
+                pred = self._map(m, plat, plon, np.full(len(plat), rid, dtype=object), prov)
+                keep = (
+                    grid_lib.dist_to_hull(
+                        laea_forward(*reg["centre"], pred[:, 0], pred[:, 1]), hull
+                    )
+                    <= grid_lib.HULL_KM
+                )
+                if not keep.any():
+                    continue
+                out.append(
+                    {
+                        "kind": kind,
+                        "value": value,
+                        "region": rid,
+                        "lat": np.where(keep, pred[:, 0], np.nan),
+                        "lon": np.where(keep, pred[:, 1], np.nan),
+                    }
+                )
         return out
 
     def _prior(self, m: dict[str, Any], lat, lon, region) -> tuple[np.ndarray, np.ndarray]:
