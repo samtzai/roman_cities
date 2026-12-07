@@ -107,3 +107,12 @@ td.wrap { white-space: normal; min-width: 12rem; }
 .legend .note { color: var(--muted); font-size: .72rem; }
 .leaflet-control-layers-list { font-size: .8rem; }
 #map.nolabels .gl { display: none; }
+
+/* validation badge of the mode (green: the fit validated in the paper; amber: an extension) */
+.badge { display: inline-block; margin: .35rem 0 0; padding: .15rem .55rem; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+.badge.ok { background: #e3f4e6; color: #1e6b2f; border: 1px solid #8cc79a; }
+.badge.warn { background: #fdf1dc; color: #8a5a00; border: 1px solid #e0b25c; }
+.methods details.others { margin-top: .35rem; }
+.methods details.others > summary { cursor: pointer; font-size: .9rem; color: #555; }
+.paper-about td.num { white-space: nowrap; }
+th .nc { text-transform: none; }
