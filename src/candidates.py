@@ -366,7 +366,7 @@ def build_prompt(ctx: dict[str, Any]) -> str:
     add(
         "- Model and calculator: Romera, J. M., Alvarez, I. & Picon, A. (2026), roman_cities "
         "(software), https://github.com/samtzai/roman_cities; paper in preparation, Journal "
-        "of Archaeological Science."
+        "of Cultural Heritage."
     )
     add("")
     add("## Question")

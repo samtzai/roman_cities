@@ -34,8 +34,8 @@ keywords:
 preferred-citation:
   type: article
   title: >-
-    From Ptolemy's coordinates to modern sites in Roman Hispania: a cross-validated correction
-    with calibrated uncertainty, an open pipeline and an online calculator
+    Assessing the positional uncertainty of Ptolemy's Hispania: polynomial coordinate
+    transformations, validated regression assumptions and calibrated error ellipses
   authors:
     - family-names: Romera
       given-names: Jesús M.
@@ -43,7 +43,7 @@ preferred-citation:
       given-names: Irantzu
     - family-names: Picon
       given-names: Artzai
-  journal: Journal of Archaeological Science
+  journal: Journal of Cultural Heritage
   status: in-preparation
   year: 2026
   # TODO: add `doi:` (and volume / pages) when the paper is published.
