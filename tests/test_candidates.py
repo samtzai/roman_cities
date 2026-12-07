@@ -246,6 +246,8 @@ def test_js_prompt_is_identical(calcs, js, mode):
             types=q.get("types", "sites"),
         )
         assert py == text
+        assert "Journal of Cultural Heritage" in text  # the citation of the JCH paper
+        assert "Archaeological Science" not in text
 
 
 def test_js_fractions_match_python(js):
