@@ -1,0 +1,55 @@
+{
+  "cutoffs": {
+    "cooks": 0.04081632653061224,
+    "dfbetas": 0.20203050891044214,
+    "leverage": 0.061224489795918366
+  },
+  "n_cooks_gt": {
+    "lat": 6,
+    "lon": 5
+  },
+  "n_dfbetas_gt": {
+    "lat": 12,
+    "lon": 15
+  },
+  "n_leverage_gt": 4,
+  "max_cooks": {
+    "lat": 0.08779349505128162,
+    "lon": 0.08445198590706111
+  },
+  "max_cooks_city": {
+    "lat": "ARUNDA",
+    "lon": "TUDAE"
+  },
+  "influential": [
+    "ARUNDA",
+    "ACINIPPO",
+    "GADIRA",
+    "OSSONOBA",
+    "DIANIUM",
+    "TUDAE",
+    "RAUDA",
+    "SEGOVIA",
+    "DERTOSA",
+    "CELSA",
+    "GERUNDA"
+  ],
+  "loo_mae_km": 68.07772216553201,
+  "loo_mae_km_without_influential_in_training": 67.8896907947472,
+  "coef_without_influential": [
+    [
+      39.453068288737384,
+      -4.209790268150065
+    ],
+    [
+      0.1132701052368089,
+      0.8586147287091577
+    ],
+    [
+      0.8066580745694482,
+      -0.33525141113975526
+    ]
+  ],
+  "max_rel_change_huber": 0.2735885307382258,
+  "max_rel_change_tukey": 0.33772508338250157
+}
