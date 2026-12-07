@@ -153,8 +153,21 @@ the other methods, the terrain prior, the confidence level (80 / 90 %), the top-
 the province / region and the known places to compare with are under **Advanced options**. Under the
 sentence, small buttons **Share** (a link that restores the tab, the inputs and the layers: `#tab=finder&mlat=..&mlon=..`),
 **Ask an LLM** (builds a prompt; nothing is sent) and **Download** (the table as TSV). The map has a layer control
-with the base maps and the overlays **Confidence circles**, **Ptolemy's grid** and **Known sites**, and a
-**Hispania / Roman Empire** switch.
+with the base maps and the overlays **Ellipses and circles**, **Ptolemy's grid**, **Zone ellipses** and **Known sites**.
+
+**Three data modes and the paper's method.** A switch at the top chooses **Hispania · 98** (the 98 curated
+cities: the fit validated in the JCH paper, green badge), **Hispania · 241** (all known places of Hispania) or
+**Roman Empire · 13 regions** (regions automatic from the nearest known places, or chosen by hand); the last two
+are extensions that the paper has not validated (amber badge). In every mode the default is the method of the
+paper: the order-1 affine map, the zone-wise 1σ covariance ellipse (shrunk local covariance of the 25 nearest
+leave-one-out residuals) and the 90 % conformal region, drawn as ellipses; the finder ranks entries by the
+Mahalanobis distance *d* with *P* = exp(−*d*²/2). Orders 2 and 3 and the circle methods of earlier versions
+(per province pooled, terrain prior) are under **Other models** (comparison). An optional **Correct with
+neighbours (kriging)** applies the paper's GLS map plus kriging of residuals at the predicted position, with its
+own leave-one-out error. The stages `export_paper_calculator` and `empire_export_paper_calculator`
+(`src/paper_calculator.py`) write `calculator/paper_models.json` and `calculator/empire/paper_models.json`;
+the refit of the 98 must reproduce the paper's numbers, and `tests/test_paper_calculator.py` requires
+`calculator/check_paper.js` (the JavaScript of the paper method) to match Python and the paper.
 
 ![The calculator: tabs, one-sentence answer, circle, Ptolemy's grid](docs/img/calculator_forward.png)
 
