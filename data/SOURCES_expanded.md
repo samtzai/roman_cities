@@ -72,3 +72,12 @@ the Ptolemaic coordinates of Sisaraca for Pisoraca.
 * Hotham states that the analysis code was prepared with AI (Claude) assistance and that he
   reviewed all results; the Pleiades positions are re-read here from the Pleiades dump.
 * Capes and river mouths have hand-placed coordinates (~5 km) and no gazetteer entry.
+
+## Hotham (2026) per-place errors (paper comparison)
+
+`hotham2026_places_hispania.csv` (240 rows): the Hispania chapters (2.04-2.06) of Hotham's analysis
+set `data/places.csv` (https://github.com/Tristan-Hotham/ptolemy, commit `03f01b6c`, CC BY 4.0;
+paper doi:10.5281/zenodo.23882603), with his Omega/Xi coordinates, modern coordinates and
+per-place great-circle errors of his fits (f0 as written, F1-F3 whole-oikoumene fits, f4 the
+stretch of his Iberian map, shape its Helmert fit). Rebuild with `python scripts/fetch_hotham_places.py`.
+Used only by the `paper_compare` stage, as reported figures (in sample, his modern coordinates).

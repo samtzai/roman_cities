@@ -54,7 +54,7 @@ with known cities). Every experiment is a **DVC pipeline** (`dvc.yaml`) driven b
 | `calculator/empire/` | empire bundle (DVC outs with `cache: false`): `models.json`, `prior_grids.bin`, `reference_predictions.json` |
 | `data/ptolemy_oikoumene_places.csv`, `scripts/build_empire_places.py` | 2,428 places of the whole *Geography* (sources in `data/SOURCES_empire.md`) |
 | `notebooks/` | Colab notebook of the calculator |
-| `src/paper/` | Hispania paper, 98 curated cities only (`paper:` block, `paper_*` stages, `outputs/paper/`): `core` (`PolyMap`, km residuals), `data`, `splits`, `poly_compare`, `assumptions`, `spatial_autocorr`, `influence`, `ellipses_cov`, `regions`, `zones`, `site_probability` (library), `tables` |
+| `src/paper/` | Hispania paper, 98 curated cities only (`paper:` block, `paper_*` stages, `outputs/paper/`): `core` (`PolyMap`, km residuals), `data`, `splits`, `poly_compare`, `assumptions`, `spatial_autocorr`, `influence`, `ellipses_cov`, `regions`, `zones`, `compare_methods`, `knowledge`, `outliers`, `site_probability` (library), `tables` |
 | `src/figures/paper_hispania/` | figures of the Hispania paper (stage `paper_figures`) |
 
 ## Rules of the evaluation (do not break them)
