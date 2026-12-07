@@ -15,6 +15,8 @@
     <h1>Ptolemy calculator <span class="sub" id="sub">Roman Hispania</span></h1>
     <p class="lead">Ptolemy's coordinates are distorted, but in a regular way. Pick a question, answer it in one line,
       and see the answer on the map with a calibrated confidence circle.</p>
+    <p id="validNotice" class="valid-notice" role="note" hidden><b>Validated only on the 98 Hispania cities.</b>
+      <span id="validNoticeText"></span></p>
   </div>
   <div class="switch" role="group" aria-label="Area">
     <button type="button" data-mode="hispania" aria-pressed="true">Hispania <small>241 places</small></button>
@@ -305,7 +307,7 @@
 <section class="about cite" id="cite">
   <h2>Cite</h2>
   <p>If you use this calculator, please cite the paper and the software:</p>
-  <p class="ref"><b>Paper.</b> Romera, J. M., Álvarez, I., & Picon, A. (2026). From Ptolemy's coordinates to modern sites in Roman Hispania: a cross-validated correction with calibrated uncertainty, an open pipeline and an online calculator. <i>Journal of Archaeological Science</i> (manuscript in preparation).</p>
+  <p class="ref"><b>Paper.</b> Romera, J. M., Álvarez, I., & Picon, A. (2026). Assessing the positional uncertainty of Ptolemy's Hispania: polynomial coordinate transformations, validated regression assumptions and calibrated error ellipses. <i>Journal of Cultural Heritage</i> (manuscript in preparation).</p>
   <p class="ref"><b>Software.</b> Romera, J. M., Álvarez, I., & Picon, A. (2026). <i>roman_cities: from Ptolemy's coordinates to modern sites in Hispania and the Roman Empire (pipeline and online calculator)</i> (v0.1.0) [Software]. https://github.com/samtzai/roman_cities</p>
   <p class="ref only-empire" hidden><b>Empire mode.</b> The 13-region extension is part of the same software; there is no separate paper yet.
     Please cite the software and, for the method (affine correction, leave-one-out evaluation, conformal circles), the paper above.</p>
@@ -318,8 +320,8 @@
   <details><summary>BibTeX</summary>
 <pre id="bib-paper">@article{romera2026ptolemy,
   author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
-  title   = {From Ptolemy's coordinates to modern sites in {Roman Hispania}: a cross-validated correction with calibrated uncertainty, an open pipeline and an online calculator},
-  journal = {Journal of Archaeological Science},
+  title   = {Assessing the positional uncertainty of {Ptolemy's} {Hispania}: polynomial coordinate transformations, validated regression assumptions and calibrated error ellipses},
+  journal = {Journal of Cultural Heritage},
   year    = {2026},
   note    = {Manuscript in preparation}
 }</pre>

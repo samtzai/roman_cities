@@ -92,7 +92,7 @@
     $("modernForm").addEventListener("submit", (e) => { e.preventDefault(); runModern(); });
     $("clearFinder").addEventListener("click", () => clearFinder());
     ["finderMethod", "finderN", "finderSpace", "invProvince"].forEach((id) => $(id).addEventListener("change", () => {
-      if (id === "finderMethod") { drawGrid(); renderLegend(); }
+      if (id === "finderMethod") { drawGrid(); renderLegend(); updateNotice(); }
       state.modern && runModern(true);
     }));
     $("shareBtn").addEventListener("click", share);
@@ -169,9 +169,26 @@
     document.querySelectorAll(".only-hispania").forEach((el) => (el.hidden = el.hidden || mode !== "hispania"));
     document.querySelectorAll(".only-empire").forEach((el) => (el.hidden = mode !== "empire" || el.hidden));
     $("map").classList.toggle("picking", tab !== "forward");
-    renderAnswer(); refreshMap(true); drawGrid(); renderLegend(); updatePrompt();
+    renderAnswer(); refreshMap(true); drawGrid(); renderLegend(); updatePrompt(); updateNotice();
     if (!(opts && opts.silent)) writeHash();
   }
+  // The paper validates the correction only on the 98 curated cities of Hispania: say so whenever
+  // the answer comes from a method fitted on the 241 places or from the Empire models.
+  function updateNotice() {
+    const el = $("validNotice");
+    if (!el || !calc) return;
+    const methods = Object.values(calc.methods || {});
+    const ids = state.tab === "finder" ? [$("finderMethod").value || "best"] : selectedMethods();
+    const unvalidated = methods.filter((m) => ids.includes(m.id) && m.trained_on !== 98);
+    const text = isEmpire()
+      ? "The Roman Empire models (13 regions) are an extension that the paper has not validated: use their circles as indicative only."
+      : unvalidated.length
+        ? `The selected method${unvalidated.length > 1 ? "s" : ""} (${unvalidated.map((m) => esc(shortLabel(m))).join("; ")}) ${unvalidated.length > 1 ? "were" : "was"} fitted on the 241 places; only the linear map of the 98 cities is validated in the paper.`
+        : "";
+    $("validNoticeText").innerHTML = text;
+    el.hidden = !text;
+  }
+
   function buildMethods(models) {
     const box = $("methods");
     models.methods.forEach((m, i) => {
@@ -186,7 +203,7 @@
         if (!selectedMethods().length) { lab.querySelector("input").checked = true; return; } // keep at least one
         $("lon").value && run();
         state.modern && runModern(true);
-        drawGrid(); renderLegend(); writeHash();
+        drawGrid(); renderLegend(); writeHash(); updateNotice();
       });
       box.appendChild(lab);
     });
