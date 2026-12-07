@@ -1,0 +1,36 @@
+{
+  "coast_km": 50.0,
+  "towns": {
+    "n_coastal": 34,
+    "n_inland": 64,
+    "median_error_coastal_km": 70.27411449780506,
+    "median_error_inland_km": 58.0744716315415,
+    "mannwhitney_p": 0.011770961547073135,
+    "spearman_rho_coast": -0.11634756995581737,
+    "spearman_p_coast": 0.25391833753423027,
+    "n_northwest": 8,
+    "median_error_northwest_km": 30.6762262631067,
+    "median_error_rest_km": 62.981379304312185,
+    "mannwhitney_p_northwest": 0.08326836123566536,
+    "median_error_by_province_km": {
+      "Baetica": 60.148954490620596,
+      "Lusitania": 84.06690114183527,
+      "Tarraconensis": 61.679108959102614
+    }
+  },
+  "zones": {
+    "n": 22,
+    "n_coastal": 7,
+    "mean_area_coastal_km2": 9406.665927393591,
+    "mean_area_inland_km2": 9248.03876119075,
+    "area_ratio_inland_coastal": 0.9831367279940393,
+    "spearman_rho_coast": -0.15302089215132694,
+    "spearman_p_coast": 0.49659485563508743,
+    "mean_area_northwest_km2": 8513.969345016114,
+    "mean_area_rest_km2": 9335.870169742873,
+    "min_area_km2": 7404.478803721087,
+    "max_area_km2": 12854.507182928777,
+    "spearman_rho_azimuth_lon": -0.8814229249011858,
+    "spearman_p_azimuth_lon": 6.028030755762963e-08
+  }
+}
