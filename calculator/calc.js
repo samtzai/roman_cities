@@ -486,14 +486,24 @@
     add("## Rules for your answer");
     add("1. Rely ONLY on the data in this prompt and on the sources listed under Sources.");
     add("2. Do not invent identifications, places, coordinates, excavations or bibliographic references. Do not cite any work that is not listed under Sources; if another source could help, say what to look for instead of citing it.");
-    add("3. Model positions are statistical estimates with the uncertainty given (80 % and 90 % radii, calibrated so that about 80 % / 90 % of real sites fall inside). Say explicitly how uncertain each statement is.");
-    add("4. A candidate is a hypothesis, not an identification: being inside a circle means 'compatible with Ptolemy's coordinates', nothing more. Many unidentified entries can be compatible with the same site.");
+    const paper = ctx.paper;
+    if (paper) add("3. Model positions are statistical estimates with the uncertainty given (the 1-sigma ellipse, which should contain about 39 % of real sites, and the 90 % conformal region, about 90 %). Say explicitly how uncertain each statement is.");
+    else add("3. Model positions are statistical estimates with the uncertainty given (80 % and 90 % radii, calibrated so that about 80 % / 90 % of real sites fall inside). Say explicitly how uncertain each statement is.");
+    add("4. A candidate is a hypothesis, not an identification: being inside a circle or an ellipse means 'compatible with Ptolemy's coordinates', nothing more. Many unidentified entries can be compatible with the same site.");
     add("5. End with a short list of what the researcher should verify (e.g. the Pleiades pages, the catalogue entry and both recensions, epigraphy, archaeology of the site).");
     add("");
     add("## The model");
-    add(`Area: ${ctx.area}. Correction: affine maps fitted on ${ctx.n_known} places whose real site is known; an optional terrain prior moves an estimate towards low, flat land. Errors and coverage below are leave-one-out (each place left out of the fit).`);
-    ctx.methods.forEach((m) => add(`- ${m.label}: mean error ${fixed(m.mae_km, 1)} km, 80 % / 90 % circles cover ${pct(m.cov80)} / ${pct(m.cov90)}.`));
-    add(`Terrain prior applied: ${ctx.prior_on ? "yes" : "no"}.`);
+    if (paper) {
+      add(`Area: ${ctx.area}. Correction: the method of the paper, a polynomial map of Ptolemy's coordinates fitted on ${ctx.n_known} places whose real site is known. The uncertainty is the 1-sigma covariance ellipse of the residuals of the ${paper.k_local} known places whose predictions are nearest (shrunk towards the global ellipse) and a 90 % conformal region (a radius in sigma units). Errors and coverage below are leave-one-out (each place left out of the fit).`);
+      add(paper.validated ? "Validation: this is the fit validated in the paper (98 curated cities of Hispania)."
+        : "Validation: the paper validated the method only on the 98 curated cities of Hispania; on this area it is an extension, to be used as indicative.");
+      if (paper.kriging) add("Kriging: the order-1 position is corrected with the residuals of nearby known places (GLS map plus simple kriging of its residuals).");
+      ctx.methods.forEach((m) => add(`- ${m.label}: mean error ${fixed(m.mae_km, 1)} km (spatial blocks ${fixed(m.block_mae_km, 1)} km); the 1-sigma ellipse covers ${pct(m.cov1)} (39.3 % expected), the 90 % region ${pct(m.cov90)}.`));
+    } else {
+      add(`Area: ${ctx.area}. Correction: affine maps fitted on ${ctx.n_known} places whose real site is known; an optional terrain prior moves an estimate towards low, flat land. Errors and coverage below are leave-one-out (each place left out of the fit).`);
+      ctx.methods.forEach((m) => add(`- ${m.label}: mean error ${fixed(m.mae_km, 1)} km, 80 % / 90 % circles cover ${pct(m.cov80)} / ${pct(m.cov90)}.`));
+      add(`Terrain prior applied: ${ctx.prior_on ? "yes" : "no"}.`);
+    }
     add("");
     add("## Query");
     if (ctx.name) add(`Place name given by the user: ${ctx.name}`);
@@ -508,7 +518,9 @@
       add("");
       add("## Result 1: Ptolemy's coordinates -> modern position");
       if (fw.not_modelled) add(`Not modelled: ${fw.not_modelled}.`);
-      fw.results.forEach((r) => add(`- ${r.label}: latitude ${fixed(r.lat, 4)}, longitude ${fixed(r.lon, 4)}; 80 % radius ${fixed(r.r80, 0)} km, 90 % radius ${fixed(r.r90, 0)} km, confidence ${r.level}; nearest known site ${siteText(r.nearest)}.`));
+      fw.results.forEach((r) => add(r.paper
+        ? `- ${r.label}: latitude ${fixed(r.lat, 4)}, longitude ${fixed(r.lon, 4)}; 1-sigma ellipse ${fixed(r.a_km, 0)} x ${fixed(r.b_km, 0)} km (major axis ${fixed(r.azimuth_deg, 0)} degrees from north), 90 % region ${fixed(r.q90, 2)} sigma (${fixed(r.q90 * r.a_km, 0)} x ${fixed(r.q90 * r.b_km, 0)} km); nearest known site ${siteText(r.nearest)}.`
+        : `- ${r.label}: latitude ${fixed(r.lat, 4)}, longitude ${fixed(r.lon, 4)}; 80 % radius ${fixed(r.r80, 0)} km, 90 % radius ${fixed(r.r90, 0)} km, confidence ${r.level}; nearest known site ${siteText(r.nearest)}.`));
     }
     if (md) {
       if (md.not_modelled) { add(""); add(`The modern position is not covered by the model: ${md.not_modelled}.`); }
@@ -520,9 +532,14 @@
       if (cand) {
         add("");
         add(`## Result 2: candidate Ptolemy entries for the modern position (method: ${cand.label}; search space: ${cand.space})`);
-        add("Each catalogue entry was converted with the method; entries are ranked by distance to the site divided by the entry's own radius. 'level' = smallest calibrated circle that contains the site (lower = more compatible).");
+        if (paper) add("Each catalogue entry was converted with the method; entries are ranked by the Mahalanobis distance d of the site from the entry's predicted position under its 1-sigma ellipse. P = exp(-d^2/2) is 1 at the prediction, 0.61 on the 1-sigma ellipse and 0.011 at 3 sigma; 'inside its 90 % region' = inside the entry's 90 % conformal region.");
+        else add("Each catalogue entry was converted with the method; entries are ranked by distance to the site divided by the entry's own radius. 'level' = smallest calibrated circle that contains the site (lower = more compatible).");
         cand.rows.forEach((r) => {
           const ident = r.identified ? `identified as ${r.identification}` + (r.pleiades_url ? ` <${r.pleiades_url}>` : "") : "not identified";
+          if (paper) {
+            add(`${r.rank}. ${r.name} [${r.catalogue_id}, ${r.province}, ${r.feature_type.replace(/_/g, " ")}]: Ptolemy ${r.ptol_lon_text} / ${r.ptol_lat_text} (${r.recension}); predicted at ${fixed(r.pred_lat, 4)}, ${fixed(r.pred_lon, 4)}; ${fixed(r.distance_km, 0)} km from the site, d = ${fixed(r.d_sigma, 2)} sigma, P = ${fixed(r.P, 3)}, ${r.in90 ? "inside" : "outside"} its 90 % region; ${ident}.`);
+            return;
+          }
           const lvl = r.level === null ? "> 99 %" : `${fixed(100 * r.level, 0)} %`;
           add(`${r.rank}. ${r.name} [${r.catalogue_id}, ${r.province}, ${r.feature_type.replace(/_/g, " ")}]: Ptolemy ${r.ptol_lon_text} / ${r.ptol_lat_text} (${r.recension}); predicted at ${fixed(r.pred_lat, 4)}, ${fixed(r.pred_lon, 4)}; ${fixed(r.distance_km, 0)} km from the site, ${fixed(r.d_over_r90, 2)} x its 90 % radius (${fixed(r.radius_90, 0)} km), level ${lvl}; ${ident}.`);
         });
@@ -531,7 +548,8 @@
       if (inv && inv.length) {
         add("");
         add("## Result 3: literal inverse (where Ptolemy would have put the modern position)");
-        add("Affine map solved for Ptolemy's coordinates, without the terrain prior; the range is the 90 % radius carried back through the map (approximate).");
+        add(paper ? "Map of the paper solved for Ptolemy's coordinates; the range is the 90 % region carried back through the map (approximate)."
+          : "Affine map solved for Ptolemy's coordinates, without the terrain prior; the range is the 90 % radius carried back through the map (approximate).");
         inv.forEach((r) => add(`- ${r.label} (${r.where}): longitude ${fixed(r.ptol_lon, 2)} (${ptolemyText(r.ptol_lon)}) +/- ${fixed(r.pm_lon, 2)}, latitude ${fixed(r.ptol_lat, 2)} (${ptolemyText(r.ptol_lat)}) +/- ${fixed(r.pm_lat, 2)} degrees.`));
       }
     }
@@ -539,7 +557,7 @@
     add("## Sources");
     add("- Ptolemaic coordinates and catalogue numbers (book.chapter.section.entry): Grasshoff, G. & Defaux, O. (2019), Catalog of Ptolemy's Geography, main books, Zenodo, doi:10.5281/zenodo.3585758.");
     add("- Identifications: Hotham, T. (2026), Ptolemy's world, measured, https://github.com/Tristan-Hotham/ptolemy (doi:10.5281/zenodo.23882603); Pleiades gazetteer, https://pleiades.stoa.org (links above).");
-    add("- Model and calculator: Romera, J. M., Alvarez, I. & Picon, A. (2026), roman_cities (software), https://github.com/samtzai/roman_cities; paper in preparation, Journal of Archaeological Science.");
+    add("- Model and calculator: Romera, J. M., Alvarez, I. & Picon, A. (2026), roman_cities (software), https://github.com/samtzai/roman_cities; paper in preparation, Journal of Cultural Heritage.");
     add("");
     add("## Question");
     add(ctx.question || defaultQuestion(ctx));
@@ -834,11 +852,426 @@
       return out;
     },
   };
+  // ------------------------------------------------------------------ the paper method
+  // Mirrors src/paper_calculator.py (tests/test_paper_calculator.py runs calculator/check_paper.js).
+  // Order-1 affine map of the JCH paper (orders 2-3 as a comparison), zone-wise 1-sigma covariance
+  // ellipse (the 25 leave-one-out residual vectors whose predictions are nearest, shrunk towards
+  // the global ellipse), 90 % conformal region (q90 sigma) and the score P = exp(-d^2/2).
+  const KM_LAT = 110.57, KM_LON_EQ = 111.32;
+  const PAPER_IDS = ["paper1", "paper2", "paper3"];
+  const isPaperId = (id) => typeof id === "string" && /^paper[123]$/.test(id);
+  const paperDegree = (id) => Number(id.slice(5));
+
+  function paperTerms(plon, plat, degree, centre) {
+    const x = plon - centre[0], y = plat - centre[1], out = [1];
+    for (let d = 1; d <= degree; d++) for (let j = 0; j <= d; j++) out.push(x ** (d - j) * y ** j);
+    return out;
+  }
+  const eastNorth = (dlat, dlon, lat) => [dlon * KM_LON_EQ * Math.cos(lat * DEG), dlat * KM_LAT];
+  /** (major, minor) 1-sigma semi-axes and the major-axis azimuth (deg from north, 0-180) of [ee, en, nn]. */
+  function ellipseAxes(s) {
+    const [a, c, d] = s, m = (a + d) / 2, h = Math.sqrt(((a - d) / 2) ** 2 + c * c);
+    const l1 = m + h, l2 = m - h;
+    let ve = c, vn = l1 - a;
+    if (Math.abs(ve) + Math.abs(vn) < 1e-12) { ve = l1 - d; vn = c; }
+    if (Math.abs(ve) + Math.abs(vn) < 1e-12) { ve = a >= d ? 1 : 0; vn = a >= d ? 0 : 1; }
+    const az = ((((Math.atan2(ve, vn) / DEG) % 180) + 180) % 180);
+    return [Math.sqrt(Math.max(l1, 0)), Math.sqrt(Math.max(l2, 0)), az];
+  }
+  function mahal2(r, s) {
+    const det = s[0] * s[2] - s[1] * s[1];
+    return Math.sqrt((s[2] * r[0] * r[0] - 2 * s[1] * r[0] * r[1] + s[0] * r[1] * r[1]) / det);
+  }
+  /** Solves a small dense system a x = b (Gaussian elimination with partial pivoting). */
+  function solveN(a, b) {
+    const n = a.length, m = a.map((row, i) => row.concat([b[i]]));
+    for (let c = 0; c < n; c++) {
+      let p = c;
+      for (let r = c + 1; r < n; r++) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r;
+      [m[c], m[p]] = [m[p], m[c]];
+      for (let r = c + 1; r < n; r++) {
+        const f = m[r][c] / m[c][c];
+        for (let k = c; k <= n; k++) m[r][k] -= f * m[c][k];
+      }
+    }
+    const x = new Array(n).fill(0);
+    for (let r = n - 1; r >= 0; r--) {
+      let s = m[r][n];
+      for (let k = r + 1; k < n; k++) s -= m[r][k] * x[k];
+      x[r] = s / m[r][r];
+    }
+    return x;
+  }
+  /** Least squares coefficients (p x 2: columns lat, lon) of rows x -> [lat, lon] (normal equations). */
+  function lstsq2(xs, ys) {
+    const p = xs[0].length, a = [], b0 = new Array(p).fill(0), b1 = new Array(p).fill(0);
+    for (let i = 0; i < p; i++) a.push(new Array(p).fill(0));
+    xs.forEach((x, r) => {
+      for (let i = 0; i < p; i++) {
+        b0[i] += x[i] * ys[r][0]; b1[i] += x[i] * ys[r][1];
+        for (let j = 0; j < p; j++) a[i][j] += x[i] * x[j];
+      }
+    });
+    const c0 = solveN(a, b0), c1 = solveN(a, b1);
+    return c0.map((v, i) => [v, c1[i]]);
+  }
+  const applyCoef = (x, c) => [0, 1].map((j) => x.reduce((s, v, i) => s + v * c[i][j], 0));
+  function conformalQuantile(scores, level) {
+    const s = scores.slice().sort((a, b) => a - b), k = Math.ceil((s.length + 1) * level);
+    return s[Math.min(k, s.length) - 1];
+  }
+
+  /** One area of paper_models.json (Hispania 98 / 241, or one region of the Empire). */
+  class PaperModel {
+    constructor(rec, method, places) {
+      this.rec = rec; this.frame = rec.frame; this.centre = rec.centre;
+      this.k = method.k_local; this.kappa = method.kappa; this.level = method.conformal_level;
+      this.models = {};
+      Object.entries(rec.models).forEach(([d, m]) => (this.models[Number(d)] = m));
+      this.kr = rec.kriging || null;
+      // the known places of this area (models.json order), for the validation and the grid
+      this.places = places ? rec.place_index.map((i) => places[i]) : null;
+    }
+    km(lat, lon) {
+      return this.frame.kind === "utm30" ? toKm(lat, lon) : laeaForward(this.frame.lat0, this.frame.lon0, lat, lon);
+    }
+    /** Ptolemy terms centred as in src/paper/core.py (centre (10, 40) in Hispania). */
+    terms(plon, plat, degree) { return paperTerms(plon - this.centre[0] + 10, plat - this.centre[1] + 40, degree, [10, 40]); }
+    /** Shrunk local sigma [ee, en, nn] (km^2) at a point (km) from a residual pool. */
+    sigmaAtKm(degree, xy, pool) {
+      const m = pool || this.models[degree], pxy = m.pxy, r = m.resid, sg = m.s_global;
+      const order = pxy.map((p, i) => [Math.hypot(p[0] - xy[0], p[1] - xy[1]), i]);
+      order.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      let ee = 0, en = 0, nn = 0;
+      const k = Math.min(this.k, order.length);
+      for (let j = 0; j < k; j++) { const v = r[order[j][1]]; ee += v[0] * v[0]; en += v[0] * v[1]; nn += v[1] * v[1]; }
+      const w = k + this.kappa;
+      return [(ee + this.kappa * sg[0][0]) / w, (en + this.kappa * sg[0][1]) / w, (nn + this.kappa * sg[1][1]) / w];
+    }
+    sigmaAt(degree, lat, lon) { return this.sigmaAtKm(degree, this.km(lat, lon)); }
+    /** Modern (lat, lon) of a Ptolemy point: the map (and, for order 1, optionally the kriged residual). */
+    mapPoint(degree, plat, plon, kriging) {
+      const x = this.terms(plon, plat, degree);
+      let p = applyCoef(x, this.models[degree].coef);
+      if (kriging && degree === 1 && this.kr) {
+        const loc = this.km(p[0], p[1]), kr = this.kr;
+        p = applyCoef(x, kr.b);
+        kr.xy.forEach((q, j) => {
+          const c = kr.partial_sill_km2 * Math.exp(-Math.hypot(loc[0] - q[0], loc[1] - q[1]) / kr.range_km);
+          p[0] += c * kr.alpha[j][0]; p[1] += c * kr.alpha[j][1];
+        });
+      }
+      return p;
+    }
+    /** {lat, lon, sigma, a_km, b_km, azimuth_deg, q90} of a Ptolemy point. */
+    predict(degree, plat, plon, kriging) {
+      const [lat, lon] = this.mapPoint(degree, plat, plon, kriging);
+      const sigma = this.sigmaAt(degree, lat, lon), [a, b, az] = ellipseAxes(sigma);
+      return { lat, lon, sigma, a_km: a, b_km: b, azimuth_deg: az, q90: this.models[degree].q90 };
+    }
+    /** Mahalanobis distance d of a site to a prediction, P = exp(-d^2/2) and inside the 90 % region. */
+    score(pred, lat, lon, degree) {
+      const r = eastNorth(lat - pred.lat, lon - pred.lon, lat), d = mahal2(r, pred.sigma);
+      return { d, P: Math.exp(-0.5 * d * d), inside_90: d <= this.models[degree].q90, dist_km: haversineKm(pred.lat, pred.lon, lat, lon) };
+    }
+    /** Ring [lat, lon] of the k-sigma ellipse around a prediction (as src/figures ellipse_ring). */
+    ring(pred, k, m) {
+      const n = m || 72, [a, b, az] = ellipseAxes(pred.sigma), t0 = az * DEG, out = [];
+      for (let i = 0; i <= n; i++) {
+        const t = (2 * Math.PI * i) / n, u = k * a * Math.cos(t), v = k * b * Math.sin(t);
+        const e = u * Math.sin(t0) + v * Math.cos(t0), no = u * Math.cos(t0) - v * Math.sin(t0);
+        out.push([pred.lat + no / KM_LAT, pred.lon + e / (KM_LON_EQ * Math.cos(pred.lat * DEG))]);
+      }
+      return out;
+    }
+    /** Literal inverse: Ptolemy (lon, lat) of a modern point (Newton on the map) and its 90 % region in degrees. */
+    inverse(degree, lat, lon) {
+      const c1 = this.models[1].coef, c = this.models[degree].coef;
+      // start: the inverse of the order-1 map
+      const P = [[c1[1][1], c1[2][1]], [c1[1][0], c1[2][0]]];
+      let v = solve2(P, [lon - c1[0][1], lat - c1[0][0]]);
+      let plon = v[0] + this.centre[0], plat = v[1] + this.centre[1];
+      const f = (lo, la) => applyCoef(this.terms(lo, la, degree), c);
+      let J = null;
+      const err = (lo, la) => { const q = f(lo, la); return Math.hypot(q[1] - lon, q[0] - lat); };
+      // damped Newton: halve the step while it does not reduce the misfit (orders 2-3 can fold)
+      for (let it = 0; it < 100; it++) {
+        const p0 = f(plon, plat), h = 1e-6;
+        const pl = f(plon + h, plat), pa = f(plon, plat + h);
+        J = [[(pl[1] - p0[1]) / h, (pa[1] - p0[1]) / h], [(pl[0] - p0[0]) / h, (pa[0] - p0[0]) / h]]; // d(lon, lat)/d(plon, plat)
+        const step = solve2(J, [lon - p0[1], lat - p0[0]]), e0 = err(plon, plat);
+        let t = 1;
+        while (t > 1e-6 && !(err(plon + t * step[0], plat + t * step[1]) < e0)) t /= 2;
+        if (t <= 1e-6) break;
+        plon += t * step[0]; plat += t * step[1];
+        if (Math.abs(t * step[0]) + Math.abs(t * step[1]) < 1e-12) break;
+      }
+      const converged = err(plon, plat) < 1e-7;
+      const s = this.sigmaAt(degree, lat, lon), q = this.models[degree].q90;
+      const sx = 1 / (KM_LON_EQ * Math.cos(lat * DEG)), sy = 1 / KM_LAT;
+      // 90 % region in modern degrees, then through the inverse Jacobian
+      const cm = [[q * q * s[0] * sx * sx, q * q * s[1] * sx * sy], [q * q * s[1] * sx * sy, q * q * s[2] * sy * sy]];
+      const Ji = inv2(J);
+      const t = [[0, 0], [0, 0]];
+      for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) for (let k = 0; k < 2; k++) for (let l = 0; l < 2; l++) t[i][j] += Ji[i][k] * cm[k][l] * Ji[j][l];
+      const tr = t[0][0] + t[1][1], det = t[0][0] * t[1][1] - t[0][1] ** 2, disc = Math.sqrt(Math.max((tr * tr) / 4 - det, 0));
+      return { ptol_lon: plon, ptol_lat: plat, pm_lon: Math.sqrt(t[0][0]), pm_lat: Math.sqrt(t[1][1]),
+        semi_major: Math.sqrt(tr / 2 + disc), semi_minor: Math.sqrt(Math.max(tr / 2 - disc, 0)),
+        angle: (0.5 * Math.atan2(2 * t[0][1], t[0][0] - t[1][1])) / DEG, sigma: s, q90: q, converged };
+    }
+    /**
+     * Recomputes the validation of the paper from the known places (needs `places`): leave-one-out
+     * errors, 1-sigma coverage with the training covariance, the conformal radius and (nested) the
+     * out-of-sample coverage of the 90 % region; full-fit coefficients and 1-sigma axes.
+     */
+    validate(degree, nested) {
+      const P = this.places, n = P.length, g = this.rec.groups;
+      const xs = P.map((p) => this.terms(p.ptol_lon, p.ptol_lat, degree)), ys = P.map((p) => [p.lat, p.lon]), pdim = xs[0].length;
+      const fitOn = (idx) => lstsq2(idx.map((i) => xs[i]), idx.map((i) => ys[i]));
+      const res = (i, c) => { const q = applyCoef(xs[i], c); return [eastNorth(ys[i][0] - q[0], ys[i][1] - q[1], ys[i][0]), q]; };
+      const all = [...Array(n).keys()], coef = fitOn(all);
+      const rin = all.map((i) => res(i, coef)[0]);
+      const cov = (rs, den) => { let a = 0, b = 0, c = 0; rs.forEach((r) => { a += r[0] * r[0]; b += r[0] * r[1]; c += r[1] * r[1]; }); return [a / den, b / den, c / den]; };
+      const axes = ellipseAxes(cov(rin, n - pdim));
+      const loo = (idx) => {
+        const out = {};
+        [...new Set(idx.map((i) => g[i]))].forEach((gr) => {
+          const tr = idx.filter((i) => g[i] !== gr), c = fitOn(tr);
+          idx.filter((i) => g[i] === gr).forEach((i) => { out[i] = res(i, c); });
+        });
+        return out;
+      };
+      const L0 = loo(all);
+      let err = 0, in1 = 0;
+      [...new Set(g)].forEach((gr) => {
+        const tr = all.filter((i) => g[i] !== gr), c = fitOn(tr);
+        const s = cov(tr.map((i) => res(i, c)[0]), tr.length - pdim);
+        all.filter((i) => g[i] === gr).forEach((i) => { const [r] = res(i, c); if (mahal2(r, s) <= 1) in1 += 1; });
+      });
+      all.forEach((i) => { err += haversineKm(L0[i][1][0], L0[i][1][1], ys[i][0], ys[i][1]); });
+      const pool = (idx, Lx) => ({ resid: idx.map((i) => Lx[i][0]), pxy: idx.map((i) => this.km(Lx[i][1][0], Lx[i][1][1])),
+        s_global: (() => { const s = cov(idx.map((i) => Lx[i][0]), idx.length); return [[s[0], s[1]], [s[1], s[2]]]; })() });
+      const calScores = (idx, Lx, own) => {
+        const pl = pool(idx, Lx);
+        return idx.map((i, j) => {
+          const keep = idx.map((_, jj) => jj).filter((jj) => g[idx[jj]] !== g[i]);
+          const sub = { resid: keep.map((jj) => pl.resid[jj]), pxy: keep.map((jj) => pl.pxy[jj]),
+            s_global: own ? (() => { const s = cov(keep.map((jj) => pl.resid[jj]), keep.length); return [[s[0], s[1]], [s[1], s[2]]]; })() : pl.s_global };
+          return mahal2(pl.resid[j], this.sigmaAtKm(degree, pl.pxy[j], sub));
+        });
+      };
+      const q90 = conformalQuantile(calScores(all, L0, false), this.level);
+      const out = { coef, loo_mae_km: err / n, cov_1sigma: in1 / n, q90, axes_km: axes };
+      if (nested) {
+        let inside = 0;
+        [...new Set(g)].forEach((gr) => {
+          const tr = all.filter((i) => g[i] !== gr), Lx = loo(tr), q = conformalQuantile(calScores(tr, Lx, true), this.level);
+          const c = fitOn(tr), pl = pool(tr, Lx);
+          all.filter((i) => g[i] === gr).forEach((i) => {
+            const [r, pr] = res(i, c);
+            if (mahal2(r, this.sigmaAtKm(degree, this.km(pr[0], pr[1]), pl)) <= q) inside += 1;
+          });
+        });
+        out.cov_90 = inside / n;
+      }
+      return out;
+    }
+  }
+
+  /**
+   * The paper method on a calculator: areas of paper_models.json (Hispania: one area; Empire:
+   * one per region) and the predictions of every catalogue entry for the finder.
+   */
+  const PaperTools = {
+    attachPaper(bundle, areaKey) {
+      this.paperBundle = bundle;
+      this.paperArea = areaKey || null;
+      this.paperAreas = {};
+      Object.entries(bundle.areas).forEach(([k, rec]) => {
+        if (!this.isEmpire() && k !== areaKey) return;
+        this.paperAreas[k] = new PaperModel(rec, bundle.method, this.places);
+      });
+      this.paperCache = {};
+      return this;
+    },
+    hasPaper() { return !!this.paperBundle; },
+    /** Area (PaperModel) for a region id (Empire) or the Hispania area. */
+    paperModel(region) { return this.isEmpire() ? this.paperAreas[region] || null : this.paperAreas[this.paperArea]; },
+    paperLabel(id) {
+      const d = paperDegree(id);
+      return d === 1 ? "Paper method: order-1 affine map" : `Order-${d} polynomial (comparison, not recommended)`;
+    },
+    /** Paper prediction for the UI and the prompt (same keys as predict(), plus the ellipse). opts: {region, province, kriging}. */
+    paperPredict(id, ptolLat, ptolLon, opts) {
+      opts = opts || {};
+      const degree = paperDegree(id), out = { id, paper: true, degree, kriging: !!(opts.kriging && degree === 1), has_prior: false };
+      if (this.isEmpire()) {
+        const a = this.assign(ptolLat, ptolLon, opts);
+        Object.assign(out, { region: a.region, province: a.province, modelled: a.modelled && !!this.paperAreas[a.region], why: a.why });
+        if (!out.modelled) return out;
+      } else out.province = opts.province || this.assignProvince(ptolLat, ptolLon, opts.excludeIndex);
+      const pm = this.paperModel(out.region);
+      const p = pm.predict(degree, ptolLat, ptolLon, out.kriging);
+      return Object.assign(out, p, { lat_noprior: p.lat, lon_noprior: p.lon, radius_90: p.q90 * Math.sqrt(p.a_km * p.b_km), radius_80: null,
+        confidence_level: "-", modelled: true });
+    },
+    /** Predictions of every catalogue entry (cached): [{lat, lon, sigma, ...} or null]. */
+    paperEntryPredictions(id, kriging) {
+      const key = id + (kriging ? "k" : "");
+      if (this.paperCache[key]) return this.paperCache[key];
+      const degree = paperDegree(id), kr = !!(kriging && degree === 1);
+      const out = this.catalogue.entries.map((e) => {
+        const pm = this.isEmpire() ? this.paperAreas[e.region] : this.paperModel();
+        return pm ? pm.predict(degree, e.ptol_lat, e.ptol_lon, kr) : null;
+      });
+      this.paperCache[key] = out;
+      return out;
+    },
+    /** Finder with the paper score: entries ranked by the Mahalanobis distance d (P = exp(-d^2/2)). */
+    paperFind(lat, lon, id, n, types, kriging) {
+      const degree = paperDegree(id), preds = this.paperEntryPredictions(id, kriging), rows = [];
+      this.catalogue.entries.forEach((e, i) => {
+        if ((types || "sites") === "sites" && !SITE_TYPES.includes(e.feature_type)) return;
+        const p = preds[i];
+        if (!p) return;
+        const pm = this.isEmpire() ? this.paperAreas[e.region] : this.paperModel();
+        rows.push({ i, p, s: pm.score(p, lat, lon, degree) });
+      });
+      rows.sort((a, b) => a.s.d - b.s.d || a.i - b.i);
+      return rows.slice(0, n === undefined ? 10 : n).map((r, k) => Object.assign({ rank: k + 1, index: r.i }, this.catalogue.entries[r.i], {
+        pred_lat: r.p.lat, pred_lon: r.p.lon, distance_km: r.s.dist_km, d_sigma: r.s.d, P: r.s.P, in1: r.s.d <= 1 + 1e-12, in90: r.s.inside_90,
+        a_km: r.p.a_km, b_km: r.p.b_km, azimuth_deg: r.p.azimuth_deg, q90: r.p.q90, sigma: r.p.sigma, paper: true,
+        ptol_lon_text: ptolemyText(this.catalogue.entries[r.i].ptol_lon), ptol_lat_text: ptolemyText(this.catalogue.entries[r.i].ptol_lat),
+        pleiades_url: pleiadesUrl(this.catalogue.entries[r.i].pleiades),
+      }));
+    },
+    /** Literal inverse with the paper map (Newton for orders 2-3). */
+    paperInverse(lat, lon, id, a) {
+      const rec = { method: id, region: a.region, province: a.province, modelled: !!a.modelled, paper: true };
+      const pm = this.paperModel(a.region);
+      if (!a.modelled || !pm) return Object.assign(rec, { modelled: false });
+      const r = pm.inverse(paperDegree(id), lat, lon);
+      // a fold of an order-2/3 map: no single Ptolemy position maps here
+      if (!r.converged) return Object.assign(rec, { modelled: false, why: "not_invertible" });
+      return Object.assign(rec, r, { ptol_lon_text: ptolemyText(r.ptol_lon), ptol_lat_text: ptolemyText(r.ptol_lat) });
+    },
+    /** Zones of Ptolemy's grid (every second node) of the area(s): [{lat, lon, sigma, q90, ...}]. */
+    paperZones(id) {
+      const degree = paperDegree(id), out = [];
+      Object.entries(this.paperAreas).forEach(([k, pm]) => {
+        const m = pm.models[degree];
+        if (!m) return;
+        m.zones.forEach((z) => out.push(Object.assign({ area: k, sigma: z.s, q90: m.q90 }, z)));
+      });
+      return out;
+    },
+    /** Paper metrics of the method (headline numbers shown in the UI and the prompt). */
+    paperMetrics(id, region) {
+      const pm = this.paperModel(region) || Object.values(this.paperAreas)[0];
+      const d = paperDegree(id), m = pm.models[d].metrics, paper = pm.rec.paper && pm.rec.paper[String(d)];
+      return Object.assign({}, m, paper ? { paper } : {}, { validated: !!pm.rec.validated });
+    },
+    /** Ptolemy's graticule drawn with the paper map (clipped as the other methods). */
+    paperGrid(id, step) {
+      const degree = paperDegree(id), G = GRID, out = [];
+      if (!this.isEmpire()) {
+        const pm = this.paperModel(), r = this.models.raster, g = this.grid;
+        const isLand = (la, lo) => {
+          if (!g) return true;
+          const row = Math.floor((r.lat_max - la) / r.d_lat), col = Math.floor((lo - r.lon_min) / r.d_lon);
+          return row >= 0 && row < r.nrows && col >= 0 && col < r.ncols && g[row * r.ncols + col] > 0;
+        };
+        graticule(degreeRange(G.hispaniaLons[0], G.hispaniaLons[1], step), degreeRange(G.hispaniaLats[0], G.hispaniaLats[1], step),
+          G.lonSpan, G.latSpan, G.dense).forEach((ln) => {
+          const lat = [], lon = [];
+          let any = false;
+          ln.plat.forEach((pla, i) => {
+            const [la, lo] = pm.mapPoint(degree, pla, ln.plon[i], false);
+            const keep = isLand(la, lo) && inPolygon(lo, la, G.iberia);
+            any = any || keep; lat.push(keep ? la : NaN); lon.push(keep ? lo : NaN);
+          });
+          if (any) out.push({ kind: ln.kind, value: ln.value, province: "all", lat, lon });
+        });
+        return out;
+      }
+      Object.entries(this.paperAreas).forEach(([rid, pm]) => {
+        const c0 = this.regions[rid].centre, pl = pm.places;
+        const lon0 = Math.floor(Math.min(...pl.map((p) => p.ptol_lon))), lon1 = Math.ceil(Math.max(...pl.map((p) => p.ptol_lon)));
+        const lat0 = Math.floor(Math.min(...pl.map((p) => p.ptol_lat))), lat1 = Math.ceil(Math.max(...pl.map((p) => p.ptol_lat)));
+        const hull = convexHull(pl.map((p) => laeaForward(c0[0], c0[1], p.lat, p.lon)));
+        graticule(degreeRange(lon0, lon1, step), degreeRange(lat0, lat1, step), [lon0, lon1], [lat0, lat1], G.dense).forEach((ln) => {
+          const lat = [], lon = [];
+          let any = false;
+          ln.plat.forEach((pla, i) => {
+            const [la, lo] = pm.mapPoint(degree, pla, ln.plon[i], false);
+            const keep = distToHull(laeaForward(c0[0], c0[1], la, lo), hull) <= G.hullKm;
+            any = any || keep; lat.push(keep ? la : NaN); lon.push(keep ? lo : NaN);
+          });
+          if (any) out.push({ kind: ln.kind, value: ln.value, region: rid, lat, lon });
+        });
+      });
+      return out;
+    },
+    /** Context of the prompt for paper methods (passed to buildPrompt; same keys as src/paper_calculator.py). */
+    paperPromptContext(q) {
+      const ids = q.methods || ["paper1"], kriging = !!q.kriging;
+      const area = this.isEmpire() ? "Roman Empire (13 regional maps of the Geography)" : this.paperModel().rec.label;
+      const ctx = { area, n_known: this.isEmpire() ? this.places.length : this.paperModel().places.length, methods: [], prior_on: false,
+        name: q.name || "", question: q.question || "", forward: null, modern: null, paper: null };
+      const first = this.isEmpire() ? null : this.paperModel();
+      ctx.paper = { validated: !!(first && first.rec.validated), kriging, q90_level: 90,
+        k_local: this.paperBundle.method.k_local, kappa: this.paperBundle.method.kappa };
+      ids.forEach((id) => {
+        const m = this.paperMetrics(id), rec = { label: this.paperLabel(id) + (kriging && id === "paper1" ? " + kriging" : ""),
+          mae_km: m.loo_mae_km, block_mae_km: m.block_mae_km, cov1: m.cov_1sigma, cov90: m.cov_90, paper: true };
+        if (kriging && id === "paper1") { const kr = (this.paperModel() || Object.values(this.paperAreas)[0]).kr.metrics; rec.mae_km = kr.loo_mae_km; }
+        ctx.methods.push(rec);
+      });
+      if (q.ptolemy) {
+        const [plon, plat] = q.ptolemy, opts = Object.assign({ kriging }, q.forwardOpts || {});
+        const res = ids.map((id) => this.paperPredict(id, plat, plon, opts));
+        const r0 = res[0];
+        const fw = { ptol_lon: plon, ptol_lat: plat, province: r0.province,
+          region_name: this.isEmpire() && this.regions[r0.region] ? this.regions[r0.region].name : null,
+          how: q.how || "automatic: majority of the 5 nearest known places in Ptolemy's frame", not_modelled: null, results: [] };
+        if (this.isEmpire() && !r0.modelled) fw.not_modelled = this.notModelledText(r0);
+        else res.forEach((r) => {
+          const near = this.nearestKnown(r.lat, r.lon, 1, q.skipKnown)[0];
+          fw.results.push({ label: this.paperLabel(r.id) + (r.kriging ? " + kriging" : ""), lat: r.lat, lon: r.lon, a_km: r.a_km, b_km: r.b_km,
+            azimuth_deg: r.azimuth_deg, q90: r.q90, nearest: { name: near.name, km: near.km, pleiades: near.pleiades }, paper: true });
+        });
+        ctx.forward = fw;
+      }
+      if (q.modern) {
+        const [lat, lon] = q.modern, types = q.types || "sites", cm = q.candidateMethod || "paper1";
+        const md = { lat, lon, not_modelled: null };
+        md.nearest = this.nearestKnown(lat, lon, 3).map((s) => ({ name: s.name, km: s.km, pleiades: s.pleiades }));
+        const a = this.assignModern(lat, lon);
+        if (!a.modelled) md.not_modelled = this.notModelledText(a);
+        else {
+          const rows = this.paperFind(lat, lon, cm, q.n === undefined ? 10 : q.n, types, kriging);
+          md.candidates = { label: this.paperLabel(cm), space: types === "sites" ? "settlements and ports" : "all point features", paper: true,
+            rows: rows.map((r) => ({ rank: r.rank, catalogue_id: r.catalogue_id, name: r.name, province: r.province, feature_type: r.feature_type,
+              ptol_lon_text: r.ptol_lon_text, ptol_lat_text: r.ptol_lat_text, recension: r.recension, pred_lat: r.pred_lat, pred_lon: r.pred_lon,
+              distance_km: r.distance_km, d_sigma: r.d_sigma, P: r.P, in90: r.in90, identified: r.identified, identification: r.identification,
+              pleiades_url: r.pleiades_url })) };
+          const ia = this.inverseAssignment(lat, lon, q.inverseOpts);
+          md.inverse = ids.map((id) => this.paperInverse(lat, lon, id, ia)).filter((r) => r.modelled).map((r) => ({ label: this.paperLabel(r.method),
+            where: this.whereText(r.region, r.province), ptol_lon: r.ptol_lon, ptol_lat: r.ptol_lat, pm_lon: r.pm_lon, pm_lat: r.pm_lat }));
+        }
+        ctx.modern = md;
+      }
+      return ctx;
+    },
+  };
   Object.assign(Calculator.prototype, CandidateTools);
+  Object.assign(Calculator.prototype, PaperTools);
+  Object.assign(EmpireCalculator.prototype, PaperTools);
   Object.assign(Calculator.prototype, GridTools);
   Object.assign(EmpireCalculator.prototype, GridTools);
   Object.assign(EmpireCalculator.prototype, CandidateTools);
 
   return { Calculator, EmpireCalculator, CandidateCatalogue, parseAngle, toKm, fromKm, haversineKm, laeaForward, laeaInverse,
-    ptolemyText, smallestLevel, buildPrompt, promptLinks, PROMPT_URL_MAX, CENTER, LON_SCALE, GRID, gridSegments };
+    ptolemyText, smallestLevel, buildPrompt, promptLinks, PROMPT_URL_MAX, CENTER, LON_SCALE, GRID, gridSegments,
+    PaperModel, PAPER_IDS, isPaperId, ellipseAxes };
 });

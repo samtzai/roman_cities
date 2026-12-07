@@ -101,6 +101,56 @@ keep the coverage but do not cut the mean area by the 10 % that the decision rul
 calculator keeps circles. `scripts/empire_ellipse_check.py` is a report-only check on the
 Empire residuals.
 
+## Calibration curve (stage `calibration_curve`)
+
+`src/calibration_curve.py` draws the reliability curve of the best method: the same
+leave-one-out folds and the same conformal recipe as the circles (`cv`) and the ellipses
+(`ellipses`), but the conformal quantile of the inner out-of-fold scores is taken at every level
+of `calibration_curve.levels` (0.50-0.99, step 0.01) instead of only 80 / 90 %. A held-out place
+counts as covered at level L when its own score is at most that quantile. Outputs:
+`outputs/reports/ellipses/calibration_curve.csv` (level x region - circle, ellipse_global,
+ellipse_province - with the binomial 95 % band of a calibrated method) and
+`calibration_curve.json` (the worst deviation from nominal per region; the 80 / 90 % values are
+checked against the `cv` stage). It feeds the reliability panel of the paper figure
+`4_calibration`.
+
+## Hispania paper: the 98 curated cities (stages `paper_*`, `src/paper/`)
+
+A self-contained analysis of the classical error ellipse for the paper in *Journal of Cultural
+Heritage*. It uses **only the 98 curated cities** (`paper.data: d0_98`; `paper_data` stops unless
+the set has `paper.expect_n` places) and never the 143 new places, and rebuilds its own folds on
+the 98 (`paper_splits`: leave-one-out, 10-fold x 20 repeats, 10 k-means spatial blocks on UTM km
+plus 15 / 20 as sensitivity). Outputs go to `outputs/paper/<stage>/`.
+
+| Stage | Module | What |
+|---|---|---|
+| `paper_poly_compare` | `poly_compare.py` | polynomial maps of order 1 / 2 / 3 (`PolyMap`, centred `x = lon - 10`, `y = lat - 40`): adj. R2, AIC / BIC per equation and joint (bivariate Gaussian), nested F and joint LRT, MAE under LOO / 10-fold / spatial blocks, Wilcoxon + Holm |
+| `paper_assumptions` | `assumptions.py` | order-1 OLS: Rainbow, Harvey-Collier, RESET; Shapiro-Wilk, Jarque-Bera, Mardia, Henze-Zirkler; Breusch-Pagan, White, Goldfeld-Quandt; Ljung-Box, runs test, Durbin-Watson in catalogue / lon / lat order; VIF, condition number; Holm over the battery |
+| `paper_spatial` | `spatial_autocorr.py` | Moran's I (kNN 4 / 8 / 12, bands 50 / 100 / 150 km, 9999 permutations), LISA + Benjamini-Hochberg, LM error tests (spreg), semivariogram of the residual vectors + exponential fit, LOO of a GLS map + simple kriging with the covariance refitted in every training fold |
+| `paper_influence` | `influence.py` | leverage, Cook, DFBETAS; Huber / Tukey; HC3, pairs bootstrap, jackknife s.e.; LOO without the influential cities in training |
+| `paper_ellipses` | `ellipses_cov.py` | the 1σ ellipse: LOO coverage (expected 39.3 %) per Σ variant (global, global x (1 + h0), province, local, spatial blocks) and order; 3σ only as a tail check; axes / azimuth with bootstrap intervals; Box's M across provinces |
+| `paper_regions` | `regions.py` | nested-LOO conformal 90 % region (global / local Σ, circle), Gaussian and Student ellipses, calibration curve 0.50-0.99, the same under spatial blocks |
+| `paper_ellipse_maps` | `zones.py` | 1σ ellipse + 90 % region at every second node of Ptolemy's grid (zones), clipped to the hull of the 98 (+25 km) on land, orders 1-3 |
+| `paper_figures` | `src/figures/paper_hispania/` | Figure_1-7 (body) and Figure_S1-S4 (supplementary), PDF + 600 dpi PNG |
+| `paper_tables` | `tables.py` | `Table_*.tex` and `numbers.tex` (macros of every number in the text) |
+| `paper_test` | `tests/test_paper*.py` | unit tests and output checks |
+
+`src/paper/site_probability.py` (library, no stage) turns the Mahalanobis distance `d` of any
+candidate site into `P = exp(-d^2 / 2)` (1 at the prediction, 0.61 on the 1σ ellipse, 0.011 at
+3σ), the geographic-fit criterion of a multi-criteria identification matrix.
+
+Results (98 cities): the order-1 map is the BIC choice (joint BIC 363.9 / 385.8 / 399.8) and has
+the lowest spatial-block error (71.5 / 78.5 / 86.3 km); order 3 only wins under LOO (65.7 vs
+68.1 km) and its 1σ ellipse over-covers (48 % vs 39.3 %). Order 1: 1σ coverage 38.8 % (LOO),
+semi-axes 63.2 x 46.9 km, azimuth 79°, Box's M p = 0.35 (one Σ for the three provinces); the
+assumptions hold except RESET³ on latitude (Holm p = 0.024) and Mardia kurtosis (Holm p = 0.010):
+tails heavier than Gaussian (3σ covers 95.9 %, binomial p = 0.024), which is why the 90 % region
+is conformal (radius 2.24σ, 22 zones, 90.8 % nested-LOO coverage, 88.8 % under spatial blocks).
+The residuals keep a weak short-range dependence (Moran lon I = 0.10, p = 0.02; variogram range
+~30 km; no LISA cluster after FDR), and GLS + kriging lowers the LOO error to 61.0 km
+(Wilcoxon p = 0.003) - unlike the IDW correction of the 241-place pipeline (`residuals`), the
+kriging uses an exponential covariance fitted in each training fold.
+
 ## Suspect places
 
 `suspects` lists places whose mean out-of-fold error with the global linear map has a robust
@@ -141,6 +191,7 @@ spatial CV and are not part of this pipeline (branch `feat/clear-figures`).
 | `outputs/reports/ellipses/` | circles vs ellipses: `comparison.csv`, `by_province.csv`, `anisotropy.csv`, `metrics.json` |
 | `outputs/reports/residuals/` | residual analysis: `metrics.json`, `variogram.csv`, `idw.csv`, `residuals.csv` |
 | `outputs/figures/{paper,slides}/` | the figures in journal and slide style (PNG + PDF) |
+| `outputs/paper/<stage>/` | Hispania paper (98 cities): `poly_compare/`, `assumptions/`, `spatial/`, `influence/`, `ellipses/`, `regions/`, `ellipse_maps/`, `figures/`, `tables/` |
 | `outputs/final/` | `model.json` (for `src/inference.py`), `metrics.json`, `predictions.csv` (in-sample) |
 
 Git versions `dvc.lock` and the small metrics / plot files; cached outputs are ignored.
