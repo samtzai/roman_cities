@@ -129,9 +129,12 @@ plus 15 / 20 as sensitivity). Outputs go to `outputs/paper/<stage>/`.
 | `paper_spatial` | `spatial_autocorr.py` | Moran's I (kNN 4 / 8 / 12, bands 50 / 100 / 150 km, 9999 permutations), LISA + Benjamini-Hochberg, LM error tests (spreg), semivariogram of the residual vectors + exponential fit, LOO of a GLS map + simple kriging with the covariance refitted in every training fold |
 | `paper_influence` | `influence.py` | leverage, Cook, DFBETAS; Huber / Tukey; HC3, pairs bootstrap, jackknife s.e.; LOO without the influential cities in training |
 | `paper_ellipses` | `ellipses_cov.py` | the 1σ ellipse: LOO coverage (expected 39.3 %) per Σ variant (global, global x (1 + h0), province, local, spatial blocks) and order; 3σ only as a tail check; axes / azimuth with bootstrap intervals; Box's M across provinces |
-| `paper_regions` | `regions.py` | nested-LOO conformal 90 % region (global / local Σ, circle), Gaussian and Student ellipses, calibration curve 0.50-0.99, the same under spatial blocks |
+| `paper_regions` | `regions.py` | nested-LOO conformal 90 % region (global / local Σ, circle), Gaussian and Student ellipses, calibration curve 0.10-0.99, the same under spatial blocks |
 | `paper_ellipse_maps` | `zones.py` | 1σ ellipse + 90 % region at every second node of Ptolemy's grid (zones), clipped to the hull of the 98 (+25 km) on land, orders 1-3 |
-| `paper_figures` | `src/figures/paper_hispania/` | Figure_1-7 (body) and Figure_S1-S4 (supplementary), PDF + 600 dpi PNG |
+| `paper_compare` | `compare_methods.py` | nine transformation families on the same folds (LOO, 10 spatial blocks) and error: mean shift, Hotham's longitude stretch, Marx's scale-and-shift (global and with one shift per province), Helmert similarity, orders 1-3, order 1 + GLS kriging; BIC, Wilcoxon + Holm against order 1; Hotham's (2026) reported in-sample per-place errors at the same towns (`data/hotham2026_places_hispania.csv`, `scripts/fetch_hotham_places.py`) |
+| `paper_knowledge` | `knowledge.py` | 'what Ptolemy knew': zone 1σ area and town LOO error against distance to the coast (`coast_km`), the north-west box and the provinces; azimuth of the zone ellipses against longitude (hypothesis-generating; no road network offline) |
+| `paper_outliers` | `outliers.py` | towns outside their 90 % region: deviation from the median residual of the 8 nearest towns, Xi / Omega recension and similar-name (homonym / duplicate) checks |
+| `paper_figures` | `src/figures/paper_hispania/` | Figure_1-5 (body: opening, orders, diagnostics, what Ptolemy knew, spatial structure + calibration; Fig. 6, the calculator screenshot, is in the manuscript repo) and Figure_S1-S5 (supplementary), PDF + 600 dpi PNG |
 | `paper_tables` | `tables.py` | `Table_*.tex` and `numbers.tex` (macros of every number in the text) |
 | `paper_test` | `tests/test_paper*.py` | unit tests and output checks |
 
