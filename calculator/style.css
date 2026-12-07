@@ -13,6 +13,9 @@ code { background: #eef1f4; padding: 0 .3em; border-radius: 3px; font-size: .85e
 .top { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
   max-width: 1280px; margin: 0 auto; padding: 1.2rem 1rem .6rem; }
 .lead { margin: .3rem 0 0; color: var(--muted); max-width: 52rem; }
+.valid-notice { margin: .45rem 0 0; max-width: 52rem; padding: .35rem .6rem; border-left: 4px solid #b8860b;
+  background: #fff7e0; color: #4a3b00; font-size: .9rem; border-radius: 3px; }
+.valid-notice[hidden] { display: none; }
 .links { display: flex; gap: .5rem; flex-wrap: wrap; }
 .links a { text-decoration: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: .25rem .8rem; font-size: .9rem; }
 .links a:hover { border-color: var(--accent); }

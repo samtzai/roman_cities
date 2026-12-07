@@ -311,14 +311,14 @@ set `BRANCH` in its first code cell and replace `main` in the badge link.
 ## How to cite
 
 If you use the code, the data of the 241 places or the online calculator, please cite the paper
-(in preparation, *Journal of Archaeological Science*) and the software. GitHub's *Cite this
+(in preparation, *Journal of Cultural Heritage*) and the software. GitHub's *Cite this
 repository* button reads [`CITATION.cff`](CITATION.cff).
 
 ```bibtex
 @article{romera2026ptolemy,
   author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
-  title   = {From Ptolemy's coordinates to modern sites in {Roman Hispania}: a cross-validated correction with calibrated uncertainty, an open pipeline and an online calculator},
-  journal = {Journal of Archaeological Science},
+  title   = {Assessing the positional uncertainty of {Ptolemy's} {Hispania}: polynomial coordinate transformations, validated regression assumptions and calibrated error ellipses},
+  journal = {Journal of Cultural Heritage},
   year    = {2026},
   note    = {Manuscript in preparation}
 }
