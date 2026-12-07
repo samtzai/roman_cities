@@ -1,0 +1,263 @@
+{
+  "by_method": {
+    "shift": {
+      "method": "shift",
+      "n_params": 2,
+      "bic_joint": 548.9474232206682,
+      "loo_mae_km": 121.14763214995376,
+      "loo_median_km": 115.90849006901902,
+      "loo_q90_km": 213.5854996291278,
+      "spatial_mae_km": 129.90877834987992,
+      "spatial_median_km": 122.22499173842169,
+      "spatial_q90_km": 231.94758320884205,
+      "loo_median_km_hotham_towns": 115.90849006901902
+    },
+    "lon_stretch": {
+      "method": "lon_stretch",
+      "n_params": 3,
+      "bic_joint": 475.4441874598474,
+      "loo_mae_km": 102.98621027177965,
+      "loo_median_km": 97.15864784077044,
+      "loo_q90_km": 185.64830745902842,
+      "spatial_mae_km": 116.2516015282932,
+      "spatial_median_km": 108.1257341413461,
+      "spatial_q90_km": 210.3088594618964,
+      "loo_median_km_hotham_towns": 97.15864784077044
+    },
+    "scale_shift": {
+      "method": "scale_shift",
+      "n_params": 4,
+      "bic_joint": 479.86063115801005,
+      "loo_mae_km": 98.80813509760048,
+      "loo_median_km": 96.3913382084452,
+      "loo_q90_km": 166.92960755518166,
+      "spatial_mae_km": 113.06576887862484,
+      "spatial_median_km": 106.94040793264384,
+      "spatial_q90_km": 186.46712670725864,
+      "loo_median_km_hotham_towns": 96.80111317800265
+    },
+    "scale_shift_province": {
+      "method": "scale_shift_province",
+      "n_params": 8,
+      "bic_joint": 458.42564646201663,
+      "loo_mae_km": 89.3810117102722,
+      "loo_median_km": 83.13850248378614,
+      "loo_q90_km": 152.27891362468515,
+      "spatial_mae_km": 108.95260878891976,
+      "spatial_median_km": 103.5613012597153,
+      "spatial_q90_km": 184.6361500089995,
+      "loo_median_km_hotham_towns": 84.07830613088036
+    },
+    "helmert": {
+      "method": "helmert",
+      "n_params": 4,
+      "bic_joint": 375.42708750915506,
+      "loo_mae_km": 70.85665929006448,
+      "loo_median_km": 60.53862390432363,
+      "loo_q90_km": 133.61933175715296,
+      "spatial_mae_km": 74.67913511707046,
+      "spatial_median_km": 65.79076794641327,
+      "spatial_q90_km": 136.81097228654951,
+      "loo_median_km_hotham_towns": 61.34856668390847
+    },
+    "affine": {
+      "method": "affine",
+      "n_params": 6,
+      "bic_joint": 363.8585621864641,
+      "loo_mae_km": 68.07772216553201,
+      "loo_median_km": 62.311899511236604,
+      "loo_q90_km": 124.15937037612579,
+      "spatial_mae_km": 71.52558618599676,
+      "spatial_median_km": 66.20035217220261,
+      "spatial_q90_km": 126.34178194729773,
+      "loo_median_km_hotham_towns": 62.722904817633804
+    },
+    "poly2": {
+      "method": "poly2",
+      "n_params": 12,
+      "bic_joint": 385.7866385749377,
+      "loo_mae_km": 68.40583697647874,
+      "loo_median_km": 58.96476788018249,
+      "loo_q90_km": 125.06475547543751,
+      "spatial_mae_km": 78.45295529511213,
+      "spatial_median_km": 71.26045905077743,
+      "spatial_q90_km": 139.8580555626974,
+      "loo_median_km_hotham_towns": 60.022913535408364
+    },
+    "poly3": {
+      "method": "poly3",
+      "n_params": 20,
+      "bic_joint": 399.82086130376456,
+      "loo_mae_km": 65.74828064958182,
+      "loo_median_km": 54.871800052331764,
+      "loo_q90_km": 142.68299653881385,
+      "spatial_mae_km": 86.34299241481038,
+      "spatial_median_km": 72.00087312061754,
+      "spatial_q90_km": 171.73863144303652,
+      "loo_median_km_hotham_towns": 54.871800052331764
+    },
+    "affine_kriging": {
+      "method": "affine_kriging",
+      "n_params": null,
+      "bic_joint": null,
+      "loo_mae_km": 60.976916680520795,
+      "loo_median_km": 54.713518854543416,
+      "loo_q90_km": 118.31543198146083,
+      "spatial_mae_km": 73.86020784323154,
+      "spatial_median_km": 62.175052989254795,
+      "spatial_q90_km": 143.12018715291507,
+      "loo_median_km_hotham_towns": 56.95840256343945
+    }
+  },
+  "wilcoxon_vs_reference": [
+    {
+      "method": "shift",
+      "split": "loo",
+      "mean_diff_km": 53.069909984421756,
+      "p": 5.415175131064112e-10,
+      "p_holm": 8.66428020970258e-09
+    },
+    {
+      "method": "shift",
+      "split": "spatial",
+      "mean_diff_km": 58.38319216388315,
+      "p": 5.925464826145356e-10,
+      "p_holm": 8.66428020970258e-09
+    },
+    {
+      "method": "lon_stretch",
+      "split": "loo",
+      "mean_diff_km": 34.90848810624764,
+      "p": 4.165553092673122e-08,
+      "p_holm": 4.582108401940434e-07
+    },
+    {
+      "method": "lon_stretch",
+      "split": "spatial",
+      "mean_diff_km": 44.726015342296435,
+      "p": 1.0129580591672138e-09,
+      "p_holm": 1.316845476917378e-08
+    },
+    {
+      "method": "scale_shift",
+      "split": "loo",
+      "mean_diff_km": 30.730412932068464,
+      "p": 6.583469134975897e-08,
+      "p_holm": 6.583469134975898e-07
+    },
+    {
+      "method": "scale_shift",
+      "split": "spatial",
+      "mean_diff_km": 41.540182692628086,
+      "p": 1.8766980189473496e-09,
+      "p_holm": 2.2520376227368194e-08
+    },
+    {
+      "method": "scale_shift_province",
+      "split": "loo",
+      "mean_diff_km": 21.303289544740192,
+      "p": 8.772140953445105e-06,
+      "p_holm": 7.017712762756084e-05
+    },
+    {
+      "method": "scale_shift_province",
+      "split": "spatial",
+      "mean_diff_km": 37.427022602923024,
+      "p": 5.415175131064112e-10,
+      "p_holm": 8.66428020970258e-09
+    },
+    {
+      "method": "helmert",
+      "split": "loo",
+      "mean_diff_km": 2.7789371245324688,
+      "p": 0.09759587274918709,
+      "p_holm": 0.4879793637459354
+    },
+    {
+      "method": "helmert",
+      "split": "spatial",
+      "mean_diff_km": 3.1535489310737077,
+      "p": 0.17528435500154504,
+      "p_holm": 0.563698816187107
+    },
+    {
+      "method": "poly2",
+      "split": "loo",
+      "mean_diff_km": 0.3281148109467128,
+      "p": 0.33246122161598324,
+      "p_holm": 0.6649224432319665
+    },
+    {
+      "method": "poly2",
+      "split": "spatial",
+      "mean_diff_km": 6.927369109115381,
+      "p": 4.0723718699457894e-07,
+      "p_holm": 3.6651346829512105e-06
+    },
+    {
+      "method": "poly3",
+      "split": "loo",
+      "mean_diff_km": -2.3294415159502018,
+      "p": 0.14092470404677676,
+      "p_holm": 0.563698816187107
+    },
+    {
+      "method": "poly3",
+      "split": "spatial",
+      "mean_diff_km": 14.817406228813622,
+      "p": 0.0010396154525047154,
+      "p_holm": 0.007277308167533008
+    },
+    {
+      "method": "affine_kriging",
+      "split": "loo",
+      "mean_diff_km": -7.1008054850112075,
+      "p": 0.0028314882368131234,
+      "p_holm": 0.01698892942087874
+    },
+    {
+      "method": "affine_kriging",
+      "split": "spatial",
+      "mean_diff_km": 2.3346216572347833,
+      "p": 0.47083696836877265,
+      "p_holm": 0.6649224432319665
+    }
+  ],
+  "reference": "affine",
+  "hotham": {
+    "n_towns": 94,
+    "rows": [
+      {
+        "method": "hotham_f1",
+        "n": 94,
+        "median_km": 180.0,
+        "mae_km": 181.06382978723406
+      },
+      {
+        "method": "hotham_f2",
+        "n": 94,
+        "median_km": 226.5,
+        "mae_km": 240.1595744680851
+      },
+      {
+        "method": "hotham_f3",
+        "n": 94,
+        "median_km": 265.5,
+        "mae_km": 274.3829787234043
+      },
+      {
+        "method": "hotham_f4",
+        "n": 94,
+        "median_km": 102.0,
+        "mae_km": 105.94680851063829
+      },
+      {
+        "method": "hotham_shape",
+        "n": 94,
+        "median_km": 64.0,
+        "mae_km": 75.94680851063829
+      }
+    ]
+  },
+  "literal_mae_km": 1224.4272782141015
+}

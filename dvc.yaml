@@ -930,8 +930,78 @@ stages:
       - ${output_path}/paper/ellipse_maps/metrics.json:
           cache: false
 
+  paper_compare:
+    desc: Order-1 map against other transformation families (shift, scale-and-shift, Helmert, orders 2-3, kriging) on the same folds; Hotham (2026) errors at the same towns.
+    cmd: >-
+      python3 -m src.paper.compare_methods --data ${output_path}/paper/data/places98.csv
+      --splits ${output_path}/paper/splits/splits.json --hotham data/hotham2026_places_hispania.csv
+      --output-dir ${output_path}/paper/compare
+    deps:
+      - ${output_path}/paper/data/places98.csv
+      - ${output_path}/paper/splits/splits.json
+      - data/hotham2026_places_hispania.csv
+      - src/paper/compare_methods.py
+      - src/paper/spatial_autocorr.py
+      - src/paper/splits.py
+      - src/paper/core.py
+    params:
+      - paper.compare
+      - paper.spatial_autocorr.bins_km
+    outs:
+      - ${output_path}/paper/compare/table.csv
+      - ${output_path}/paper/compare/wilcoxon.csv
+      - ${output_path}/paper/compare/per_city.csv
+      - ${output_path}/paper/compare/hotham.csv
+    metrics:
+      - ${output_path}/paper/compare/metrics.json:
+          cache: false
+
+  paper_knowledge:
+    desc: What Ptolemy knew - zone ellipse area and town error against distance to the coast, north-west and provinces.
+    cmd: >-
+      python3 -m src.paper.knowledge --data ${output_path}/paper/data/places98.csv
+      --maps ${output_path}/paper/ellipse_maps --geodata ${geodata.cache_dir}
+      --output-dir ${output_path}/paper/knowledge
+    deps:
+      - ${output_path}/paper/data/places98.csv
+      - ${output_path}/paper/ellipse_maps/zones.csv
+      - ${output_path}/paper/ellipse_maps/cities.csv
+      - ${geodata.cache_dir}
+      - src/paper/knowledge.py
+      - src/paper/ellipses_cov.py
+    params:
+      - paper.knowledge
+    outs:
+      - ${output_path}/paper/knowledge/zones.csv
+      - ${output_path}/paper/knowledge/towns.csv
+    metrics:
+      - ${output_path}/paper/knowledge/metrics.json:
+          cache: false
+
+  paper_outliers:
+    desc: Towns outside their 90 % region - neighbour coherence, Xi/Omega recension and similar-name checks.
+    cmd: >-
+      python3 -m src.paper.outliers --data ${output_path}/paper/data/places98.csv
+      --catalogue data/ptolemy_catalogue_points.csv --output-dir ${output_path}/paper/outliers
+    deps:
+      - ${output_path}/paper/data/places98.csv
+      - data/ptolemy_catalogue_points.csv
+      - src/paper/outliers.py
+      - src/paper/zones.py
+      - src/paper/regions.py
+      - src/paper/ellipses_cov.py
+      - src/paper/core.py
+    params:
+      - paper.outliers
+      - paper.ellipse_maps
+    outs:
+      - ${output_path}/paper/outliers/towns.csv
+    metrics:
+      - ${output_path}/paper/outliers/metrics.json:
+          cache: false
+
   paper_figures:
-    desc: Figures of the Hispania paper (body Figure_1-7, supplementary Figure_S1-S4), PDF + PNG.
+    desc: Figures of the Hispania paper (body Figure_1-5, supplementary Figure_S1-S5), PDF + PNG.
     cmd: >-
       python3 -m src.figures.paper_hispania --paper-dir ${output_path}/paper
       --geodata ${geodata.cache_dir} --output-dir ${output_path}/paper/figures
@@ -950,6 +1020,7 @@ stages:
       - ${output_path}/paper/ellipse_maps/cities.csv
       - ${output_path}/paper/regions/coverage.csv
       - ${output_path}/paper/ellipses/per_city.csv
+      - ${output_path}/paper/knowledge/towns.csv
       - src/figures/paper_hispania
       - src/figures/basemap.py
       - src/figures/style.py
@@ -975,6 +1046,13 @@ stages:
       - ${output_path}/paper/ellipses/coverage.csv
       - ${output_path}/paper/ellipses/metrics.json
       - ${output_path}/paper/regions/coverage.csv
+      - ${output_path}/paper/compare/table.csv
+      - ${output_path}/paper/compare/wilcoxon.csv
+      - ${output_path}/paper/compare/hotham.csv
+      - ${output_path}/paper/compare/metrics.json
+      - ${output_path}/paper/knowledge/metrics.json
+      - ${output_path}/paper/outliers/towns.csv
+      - ${output_path}/paper/outliers/metrics.json
       - src/paper/tables.py
     outs:
       - ${output_path}/paper/tables

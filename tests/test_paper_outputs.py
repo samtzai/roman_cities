@@ -46,3 +46,22 @@ def test_zones_and_figures():
     assert m["degree_1"]["n_zones"] > 10
     figs = sorted(p.stem for p in (ROOT / "figures").glob("Figure_[0-9]*.pdf"))
     assert len(figs) <= 10 and figs[0].startswith("Figure_1")
+
+
+def test_compare_knowledge_outliers():
+    t = pd.read_csv(ROOT / "compare/table.csv").set_index("method")
+    assert t.loc["affine", "spatial_mae_km"] == t.spatial_mae_km.min()
+    assert abs(t.loc["affine", "loo_mae_km"] - pd.read_csv(ROOT / "poly_compare/table.csv")
+               .set_index("degree").loc[1, "loo_mae_km"]) < 1e-9  # fmt: skip
+    k = json.loads((ROOT / "knowledge/metrics.json").read_text())
+    assert k["zones"]["n"] == json.loads((ROOT / "ellipse_maps/metrics.json").read_text())[
+        "degree_1"]["n_zones"]  # fmt: skip
+    o = json.loads((ROOT / "outliers/metrics.json").read_text())
+    assert o["outside_90"] == json.loads((ROOT / "ellipse_maps/metrics.json").read_text())[
+        "degree_1"]["outside_90"]  # fmt: skip
+
+
+def test_display_items_within_jch_limit():
+    body = sorted(p.stem for p in (ROOT / "figures").glob("Figure_[0-9]*.pdf"))
+    tables = sorted(p.stem for p in (ROOT / "tables").glob("Table_[0-9]*.tex"))
+    assert len(body) + 1 + len(tables) <= 10  # + the calculator screenshot (manuscript repo)

@@ -194,7 +194,7 @@ paper:                               # Hispania paper: the 98 curated cities onl
   regions:                           # nested leave-one-out conformal region
     degrees: [1, 2, 3]
     level: 0.90
-    curve: [0.50, 1.00, 0.01]        # calibration curve: start, stop (excluded), step
+    curve: [0.10, 1.00, 0.01]        # calibration curve: start, stop (excluded), step
     k_local: 25
     kappa: 10.0
   ellipse_maps:                      # 1σ + 90 % region at the nodes of Ptolemy's grid
@@ -207,3 +207,14 @@ paper:                               # Hispania paper: the 98 curated cities onl
     clip: hull_98
     hull_buffer_km: 25
     degrees: [1, 2, 3]
+  compare:                           # other transformation families on the same folds (paper_compare)
+    methods: [shift, lon_stretch, scale_shift, scale_shift_province, helmert, affine, poly2, poly3, affine_kriging]
+    reference: affine                # Wilcoxon + Holm of every method against this one
+    helmert_aspect_lat: 40.0         # longitude scaled by cos(40°) for the similarity fit
+    hotham_columns: [f1_km, f2_km, f3_km, f4_km, shape_km]   # Hotham (2026) per-place errors
+  knowledge:                         # 'what Ptolemy knew' contrasts (paper_knowledge)
+    coast_km: 50                     # coastal = within this distance of the modern coast
+    northwest: {lon_min: -10.0, lon_max: -6.0, lat_min: 41.5, lat_max: 44.0}   # Gallaecia, Asturia
+  outliers:                          # towns outside their 90 % region (paper_outliers)
+    k_neighbours: 8
+    name_similarity: 0.7

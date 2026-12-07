@@ -121,3 +121,51 @@ def test_residuals_en_units():
     r = residuals_en(df, np.array([[39.0, -4.0]]))
     assert r[0, 1] == pytest.approx(110.57)
     assert r[0, 0] == pytest.approx(111.32 * np.cos(np.radians(40.0)))
+
+
+def test_compare_methods_families():
+    from src.paper.compare_methods import N_PARAMS, fit_predict
+
+    df = synthetic(n=80, seed=3, noise=(1e-6, 1e-6))
+    cfg = {"helmert_aspect_lat": 40.0}
+    tr, te = df.iloc[:60], df.iloc[60:]
+    truth = te[["Modern_Lat", "Modern_Lon"]].to_numpy()
+    # noise-free affine data: the affine map is exact, the simpler families are not
+    np.testing.assert_allclose(fit_predict("affine", tr, te, cfg), truth, atol=1e-4)
+    for m in ("shift", "lon_stretch", "scale_shift", "scale_shift_province", "helmert"):
+        assert np.abs(fit_predict(m, tr, te, cfg) - truth).max() > 0.01, m
+    assert N_PARAMS["affine"] == 6 and N_PARAMS["helmert"] == 4
+
+
+def test_helmert_recovers_a_similarity():
+    from src.paper.compare_methods import fit_predict
+
+    rng = np.random.default_rng(1)
+    c = np.cos(np.radians(40.0))
+    plon, plat = rng.uniform(3, 18, 50), rng.uniform(36, 45, 50)
+    u, v = (plon - 10) * c, plat - 40
+    a, b = 0.8 * np.cos(0.2), 0.8 * np.sin(0.2)
+    lon = (1.0 + a * u - b * v) / c
+    lat = 39.0 + b * u + a * v
+    df = pd.DataFrame({"Ptolemy_Lon": plon, "Ptolemy_Lat": plat, "Modern_Lon": lon,
+                       "Modern_Lat": lat, "province": "X"})  # fmt: skip
+    p = fit_predict("helmert", df, df, {"helmert_aspect_lat": 40.0})
+    np.testing.assert_allclose(p, df[["Modern_Lat", "Modern_Lon"]].to_numpy(), atol=1e-9)
+
+
+def test_outliers_flags_a_planted_copying_error():
+    from src.paper.outliers import run_outliers
+
+    df = synthetic(n=90, seed=5, noise=(0.2, 0.15))
+    df.loc[7, "Ptolemy_Lat"] += 2.5  # a 'copying error' in one entry
+    cat = pd.DataFrame({"catalogue_id": df.catalogue_id, "name": df.City, "chapter": "2.06",
+                        "Ptolemy_Lon": df.Ptolemy_Lon, "Ptolemy_Lat": df.Ptolemy_Lat,
+                        "Ptolemy_Lon_Xi": df.Ptolemy_Lon, "Ptolemy_Lat_Xi": df.Ptolemy_Lat,
+                        "Ptolemy_Lon_Omega": df.Ptolemy_Lon,
+                        "Ptolemy_Lat_Omega": df.Ptolemy_Lat - 2.5 * (df.index == 7)})  # fmt: skip
+    zcfg = {"k_local": 25, "kappa": 10.0, "conformal_level": 0.9}
+    m, t = run_outliers(df, cat, {"k_neighbours": 8, "name_similarity": 0.95}, zcfg)
+    row = t.set_index("City").loc["C7"]
+    assert not row.inside_90 and row.nb_deviation_rank == 1
+    assert row.omega_inside_90  # the other 'recension' repairs it
+    assert "C7" in m["outside_90"]

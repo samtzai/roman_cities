@@ -8323,7 +8323,7 @@ stages:
           - 3
           level: 0.9
           curve:
-          - 0.5
+          - 0.1
           - 1.0
           - 0.01
           k_local: 25
@@ -8331,8 +8331,8 @@ stages:
     outs:
     - path: outputs/paper/regions/coverage.csv
       hash: md5
-      md5: a0efeffd58463d5f29a7431d627a14cc
-      size: 151778
+      md5: 351bf1391a78792c774aa95f0b64e8db
+      size: 275483
     - path: outputs/paper/regions/metrics.json
       hash: md5
       md5: d60c005c401e1f24a267699efbbb55f4
@@ -8452,6 +8452,22 @@ stages:
       hash: md5
       md5: d4daca91045ad8815344f01af8e783ab
       size: 4125
+    - path: outputs/paper/compare/hotham.csv
+      hash: md5
+      md5: 86e3af5c2c4c667d9b0ccc7209b5ff70
+      size: 215
+    - path: outputs/paper/compare/metrics.json
+      hash: md5
+      md5: 79edadcc8719050d9bf3f56c97bc3914
+      size: 7502
+    - path: outputs/paper/compare/table.csv
+      hash: md5
+      md5: 3de0a11dac21e977dbbcb620cdc16563
+      size: 1577
+    - path: outputs/paper/compare/wilcoxon.csv
+      hash: md5
+      md5: afc3a6d4d232dc994640018ca430837a
+      size: 1282
     - path: outputs/paper/ellipse_maps/metrics.json
       hash: md5
       md5: b5fcd286a960211f8e39648ac604e3d5
@@ -8476,6 +8492,18 @@ stages:
       hash: md5
       md5: 7a9fe9eb7e3eefdacc1295ec5eb29faa
       size: 1014
+    - path: outputs/paper/knowledge/metrics.json
+      hash: md5
+      md5: 0e16c8f0a552079674b50080bf64224b
+      size: 1219
+    - path: outputs/paper/outliers/metrics.json
+      hash: md5
+      md5: 8424681093b9bb156186280cd9755c56
+      size: 8387
+    - path: outputs/paper/outliers/towns.csv
+      hash: md5
+      md5: 688a6764302fbd1ee887400eee9cacb2
+      size: 35722
     - path: outputs/paper/poly_compare/nested_tests.csv
       hash: md5
       md5: 5909b57caaa0b023c60200078d2c9daa
@@ -8486,22 +8514,22 @@ stages:
       size: 1625
     - path: outputs/paper/regions/coverage.csv
       hash: md5
-      md5: a0efeffd58463d5f29a7431d627a14cc
-      size: 151778
+      md5: 351bf1391a78792c774aa95f0b64e8db
+      size: 275483
     - path: outputs/paper/spatial/metrics.json
       hash: md5
       md5: bde09b8fd4f6f11cf1a43194e097f429
       size: 3543
     - path: src/paper/tables.py
       hash: md5
-      md5: 45b491708ac8529c8439246b694be2c9
-      size: 15643
+      md5: 2c26b84100fa12703c9878d913669a75
+      size: 25987
     outs:
     - path: outputs/paper/tables
       hash: md5
-      md5: 09a360b64278f77bf3ee0dd07e59aa45.dir
-      size: 14445
-      nfiles: 11
+      md5: f8f8aec200456c641617813df1c522d0.dir
+      size: 21486
+      nfiles: 14
   paper_figures:
     cmd: python3 -m src.figures.paper_hispania --paper-dir outputs/paper 
       --geodata data/geodata --output-dir outputs/paper/figures
@@ -8539,6 +8567,10 @@ stages:
       hash: md5
       md5: eb1dad58d3ed8700cc923bea0814099a
       size: 11715
+    - path: outputs/paper/knowledge/towns.csv
+      hash: md5
+      md5: c630b06ae94da1a295c2b84dc29a1c69
+      size: 9635
     - path: outputs/paper/poly_compare/predictions.csv
       hash: md5
       md5: 8e3528bd88dedc1d3eb9fe0a4e0f05da
@@ -8549,8 +8581,8 @@ stages:
       size: 1625
     - path: outputs/paper/regions/coverage.csv
       hash: md5
-      md5: a0efeffd58463d5f29a7431d627a14cc
-      size: 151778
+      md5: 351bf1391a78792c774aa95f0b64e8db
+      size: 275483
     - path: outputs/paper/spatial/lisa.csv
       hash: md5
       md5: 6fa53a5dbe5c639f44ed5bac255b4d75
@@ -8577,8 +8609,8 @@ stages:
       size: 4518
     - path: src/figures/paper_hispania
       hash: md5
-      md5: 23c1938e7f3c239f29987dea6a66c706.dir
-      size: 55780
+      md5: 648e8dc9771ab9ed0b04d1d73f0edb28.dir
+      size: 73801
       nfiles: 6
     - path: src/figures/style.py
       hash: md5
@@ -8594,32 +8626,230 @@ stages:
     outs:
     - path: outputs/paper/figures
       hash: md5
-      md5: b99f0c56fd2ed541ea20b26455652bda.dir
-      size: 9105690
-      nfiles: 22
+      md5: 1be53dc14bec9fc27781f983d6334133.dir
+      size: 8520794
+      nfiles: 20
   paper_test:
     cmd: python3 -m pytest -q tests/test_paper.py tests/test_paper_outputs.py
     deps:
     - path: outputs/paper/figures
       hash: md5
-      md5: b99f0c56fd2ed541ea20b26455652bda.dir
-      size: 9105690
-      nfiles: 22
+      md5: 1be53dc14bec9fc27781f983d6334133.dir
+      size: 8520794
+      nfiles: 20
     - path: outputs/paper/tables
       hash: md5
-      md5: 09a360b64278f77bf3ee0dd07e59aa45.dir
-      size: 14445
-      nfiles: 11
+      md5: f8f8aec200456c641617813df1c522d0.dir
+      size: 21486
+      nfiles: 14
     - path: src/paper
       hash: md5
-      md5: bd02ff661387a2aa89c2a72296e15f29.dir
-      size: 229287
-      nfiles: 26
+      md5: e4d53e9e66b352dd667b81af75870168.dir
+      size: 344804
+      nfiles: 35
     - path: tests/test_paper.py
       hash: md5
-      md5: 9ef5792f1bd5898faaf25ed5bc6ba532
-      size: 4653
+      md5: 9a7f76baaa3251af3d32dda1d3417c5f
+      size: 7051
     - path: tests/test_paper_outputs.py
       hash: md5
-      md5: b922ba90c86ed241099db8a5c7684b69
-      size: 1551
+      md5: 16019ad132bca6414341e76b835cd1fd
+      size: 2606
+  paper_knowledge:
+    cmd: python3 -m src.paper.knowledge --data outputs/paper/data/places98.csv 
+      --maps outputs/paper/ellipse_maps --geodata data/geodata --output-dir 
+      outputs/paper/knowledge
+    deps:
+    - path: data/geodata
+      hash: md5
+      md5: b4948e1c03e9daa54a3b34e2191746b4.dir
+      size: 58621382
+      nfiles: 375
+    - path: outputs/paper/data/places98.csv
+      hash: md5
+      md5: c8eb47fe302e4febeec93325f0943968
+      size: 8644
+    - path: outputs/paper/ellipse_maps/cities.csv
+      hash: md5
+      md5: f5335d073571fd67d65f22895a1e45b0
+      size: 38084
+    - path: outputs/paper/ellipse_maps/zones.csv
+      hash: md5
+      md5: c784b4f5465f8ae7763a3d8d4fd3b85a
+      size: 32939
+    - path: src/paper/ellipses_cov.py
+      hash: md5
+      md5: 0e53836de6cb184367c46563ab5a3683
+      size: 9853
+    - path: src/paper/knowledge.py
+      hash: md5
+      md5: 8844fd100f2b6a5c0631334697275d9f
+      size: 6247
+    params:
+      params.yaml:
+        paper.knowledge:
+          coast_km: 50
+          northwest:
+            lon_min: -10.0
+            lon_max: -6.0
+            lat_min: 41.5
+            lat_max: 44.0
+    outs:
+    - path: outputs/paper/knowledge/metrics.json
+      hash: md5
+      md5: 0e16c8f0a552079674b50080bf64224b
+      size: 1219
+    - path: outputs/paper/knowledge/towns.csv
+      hash: md5
+      md5: c630b06ae94da1a295c2b84dc29a1c69
+      size: 9635
+    - path: outputs/paper/knowledge/zones.csv
+      hash: md5
+      md5: b6005532fe6cdfdac61e36d22b6ad5ce
+      size: 5185
+  paper_outliers:
+    cmd: python3 -m src.paper.outliers --data outputs/paper/data/places98.csv 
+      --catalogue data/ptolemy_catalogue_points.csv --output-dir 
+      outputs/paper/outliers
+    deps:
+    - path: data/ptolemy_catalogue_points.csv
+      hash: md5
+      md5: a6a5dfe876262b0baa69a2ba9f2e9878
+      size: 1376780
+    - path: outputs/paper/data/places98.csv
+      hash: md5
+      md5: c8eb47fe302e4febeec93325f0943968
+      size: 8644
+    - path: src/paper/core.py
+      hash: md5
+      md5: 7aef18fe44414145522d707ca0318043
+      size: 6819
+    - path: src/paper/ellipses_cov.py
+      hash: md5
+      md5: 0e53836de6cb184367c46563ab5a3683
+      size: 9853
+    - path: src/paper/outliers.py
+      hash: md5
+      md5: 3b8942b6a6818547617c41e7fb9be52c
+      size: 6438
+    - path: src/paper/regions.py
+      hash: md5
+      md5: e266a8b4772456815d35718648e53598
+      size: 7810
+    - path: src/paper/zones.py
+      hash: md5
+      md5: bda777b94d19047758a40687e751e4f3
+      size: 6270
+    params:
+      params.yaml:
+        paper.ellipse_maps:
+          k:
+          - 1
+          conformal_level: 0.9
+          sigma: local
+          k_local: 25
+          kappa: 10.0
+          grid_step: 2
+          clip: hull_98
+          hull_buffer_km: 25
+          degrees:
+          - 1
+          - 2
+          - 3
+        paper.outliers:
+          k_neighbours: 8
+          name_similarity: 0.7
+    outs:
+    - path: outputs/paper/outliers/metrics.json
+      hash: md5
+      md5: 8424681093b9bb156186280cd9755c56
+      size: 8387
+    - path: outputs/paper/outliers/towns.csv
+      hash: md5
+      md5: 688a6764302fbd1ee887400eee9cacb2
+      size: 35722
+  paper_compare:
+    cmd: python3 -m src.paper.compare_methods --data 
+      outputs/paper/data/places98.csv --splits outputs/paper/splits/splits.json 
+      --hotham data/hotham2026_places_hispania.csv --output-dir 
+      outputs/paper/compare
+    deps:
+    - path: data/hotham2026_places_hispania.csv
+      hash: md5
+      md5: d32997f8d87bca61cda63fe597809d06
+      size: 41981
+    - path: outputs/paper/data/places98.csv
+      hash: md5
+      md5: c8eb47fe302e4febeec93325f0943968
+      size: 8644
+    - path: outputs/paper/splits/splits.json
+      hash: md5
+      md5: 0f449edd7b76148209674e7378f47afa
+      size: 33391
+    - path: src/paper/compare_methods.py
+      hash: md5
+      md5: 8f1477cbc435e15c0be56ade164a63c6
+      size: 10089
+    - path: src/paper/core.py
+      hash: md5
+      md5: 7aef18fe44414145522d707ca0318043
+      size: 6819
+    - path: src/paper/spatial_autocorr.py
+      hash: md5
+      md5: 66b71466f04b49b42902664fbf593be3
+      size: 9138
+    - path: src/paper/splits.py
+      hash: md5
+      md5: 52f12030aaea6f059a1fa7d0f1cad0d2
+      size: 2785
+    params:
+      params.yaml:
+        paper.compare:
+          methods:
+          - shift
+          - lon_stretch
+          - scale_shift
+          - scale_shift_province
+          - helmert
+          - affine
+          - poly2
+          - poly3
+          - affine_kriging
+          reference: affine
+          helmert_aspect_lat: 40.0
+          hotham_columns:
+          - f1_km
+          - f2_km
+          - f3_km
+          - f4_km
+          - shape_km
+        paper.spatial_autocorr.bins_km:
+        - 0
+        - 50
+        - 100
+        - 150
+        - 200
+        - 300
+        - 400
+        - 600
+    outs:
+    - path: outputs/paper/compare/hotham.csv
+      hash: md5
+      md5: 86e3af5c2c4c667d9b0ccc7209b5ff70
+      size: 215
+    - path: outputs/paper/compare/metrics.json
+      hash: md5
+      md5: 79edadcc8719050d9bf3f56c97bc3914
+      size: 7502
+    - path: outputs/paper/compare/per_city.csv
+      hash: md5
+      md5: f44c28140d33aa5c3507d74a682c1175
+      size: 77887
+    - path: outputs/paper/compare/table.csv
+      hash: md5
+      md5: 3de0a11dac21e977dbbcb620cdc16563
+      size: 1577
+    - path: outputs/paper/compare/wilcoxon.csv
+      hash: md5
+      md5: afc3a6d4d232dc994640018ca430837a
+      size: 1282
