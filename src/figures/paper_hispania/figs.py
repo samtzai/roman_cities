@@ -19,16 +19,18 @@ C_OUT = OI["vermillion"] if "vermillion" in OI else "#D55E00"
 LONS, LATS = np.arange(2, 22), np.arange(35, 47)
 
 SIZES = {  # (width, height) in inches at final size; files are cropped to the white margin
-    "Figure_3_orders": (183 * MM, 183 * MM * 0.36),
-    "Figure_4_diagnostics": (183 * MM, 183 * MM * 0.62),
-    "Figure_5_spatial": (183 * MM, 183 * MM * 0.42),
-    "Figure_6_ellipse_zones": (183 * MM, 183 * MM * 0.50),
-    "Figure_7_zones_orders": (183 * MM, 183 * MM * 0.40),
+    "Figure_1_opening": (183 * MM, 183 * MM * 0.46),
+    "Figure_2_orders": (183 * MM, 183 * MM * 0.31),
+    "Figure_3_diagnostics": (183 * MM, 183 * MM * 0.62),
+    "Figure_4_knowledge": (183 * MM, 183 * MM * 0.42),
+    "Figure_5_spatial": (183 * MM, 183 * MM * 0.33),
     "Figure_S1_influence": (183 * MM, 183 * MM * 0.36),
     "Figure_S2_lisa": (183 * MM, 183 * MM * 0.42),
-    "Figure_S3_calibration": (88 * MM, 88 * MM * 0.80),
-    "Figure_S4_tails": (88 * MM, 88 * MM * 0.80),
+    "Figure_S3_tails": (88 * MM, 88 * MM * 0.80),
+    "Figure_S4_zones_orders": (183 * MM, 183 * MM * 0.40),
 }
+PROV_COL = {"Baetica": OI["vermillion"] if "vermillion" in OI else "#D55E00",
+            "Lusitania": OI["green"], "Tarraconensis": "#0072B2"}  # fmt: skip
 
 
 def _label(ax, letter):
@@ -70,8 +72,9 @@ def fit_beta(places, degree):
 
 def fig_orders(bm, places, preds, table, out):
     """Fig. 3: the map of each order (Ptolemy's graticule) and its leave-one-out errors."""
-    fig = new_figure("Figure_3_orders")
-    axs = fig.subplots(1, 3)
+    fig = new_figure("Figure_2_orders")
+    gs = fig.add_gridspec(1, 4, width_ratios=[1, 1, 1, 0.72], wspace=0.08)
+    axs = [fig.add_subplot(gs[i]) for i in range(3)]
     tx, ty = project(places.Modern_Lon.to_numpy(), places.Modern_Lat.to_numpy())
     for ax, d, letter in zip(axs, (1, 2, 3), "abc", strict=True):
         draw_basemap(ax, bm, rivers=False, graticule=False, scalebar=d == 1, labels=False)
@@ -85,7 +88,7 @@ def fig_orders(bm, places, preds, table, out):
         ax.text(
             0.98,
             0.98,
-            f"order {d}\nLOO MAE {row.loo_mae_km:.1f} km\nBIC {row.bic_joint:.1f}",
+            f"order {d}\nLOO {row.loo_mae_km:.1f} km\nblocks {row.spatial_mae_km:.1f} km",
             transform=ax.transAxes,
             fontsize=current().font_pt - 0.5,
             va="top",
@@ -93,12 +96,27 @@ def fig_orders(bm, places, preds, table, out):
             bbox={"fc": "white", "ec": "none", "alpha": 0.8, "pad": 1.2},
         )
         _label(ax, letter)
-    return _save(fig, out, "Figure_3_orders")
+    d_ax = fig.add_subplot(gs[3])
+    t = table.set_index("degree").loc[[1, 2, 3]]
+    cols = (("loo_mae_km", "LOO", "#222"), ("kfold_mae_km", "10-fold", "#999"),
+            ("spatial_mae_km", "spatial blocks", C_OUT))  # fmt: skip
+    for j, (c, lab, col) in enumerate(cols):
+        d_ax.bar(np.arange(3) + (j - 1) * 0.27, t[c], width=0.25, color=col, label=lab)
+    d_ax.set_xticks(range(3), ["1", "2", "3"])
+    d_ax.set_xlabel("order")
+    d_ax.set_ylabel("mean error (km)")
+    d_ax.set_ylim(55, None)
+    d_ax.yaxis.set_label_position("right")
+    d_ax.yaxis.tick_right()
+    d_ax.legend(frameon=False, loc="upper left", fontsize=current().font_pt - 1.5)
+    d_ax.spines[["top", "left"]].set_visible(False)
+    _label(d_ax, "d")
+    return _save(fig, out, "Figure_2_orders")
 
 
 def fig_diagnostics(diag, infl, out):
     """Fig. 4: residual diagnostics of the order-1 map."""
-    fig = new_figure("Figure_4_diagnostics")
+    fig = new_figure("Figure_3_diagnostics")
     axs = fig.subplots(2, 2)
     a = axs[0, 0]
     for k, c, mk in (("lon", OI["green"], "o"), ("lat", OI["orange"], "s")):
@@ -154,43 +172,7 @@ def fig_diagnostics(diag, infl, out):
     a.set_xlabel("leverage h")
     a.set_ylabel("Cook's distance (max of lat, lon)")
     _label(a, "d")
-    return _save(fig, out, "Figure_4_diagnostics")
-
-
-def fig_spatial(bm, places, cities1, vg, sp_metrics, out):
-    """Fig. 5: leave-one-out residual vectors on the map and their semivariogram."""
-    fig = new_figure("Figure_5_spatial")
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.25, 1])
-    a, b = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
-    draw_basemap(a, bm, rivers=False, graticule=False, labels=False)
-    c = cities1.set_index("City").loc[places.City]
-    tx, ty = project(places.Modern_Lon.to_numpy(), places.Modern_Lat.to_numpy())
-    # arrow from the prediction to the true site = the residual vector (km ~ map units)
-    a.quiver(
-        tx - c.east_km.to_numpy(),
-        ty - c.north_km.to_numpy(),
-        c.east_km,
-        c.north_km,
-        angles="xy",
-        scale_units="xy",
-        scale=1,
-        width=0.0025,
-        color=C_OUT,
-        zorder=4,
-    )
-    a.scatter(tx, ty, s=2.5, c="#222", lw=0, zorder=5)
-    _label(a, "a")
-    b.scatter(vg.h_km, vg.gamma_km2 / 1000, s=np.clip(vg.pairs, 8, 60) / 3, c="#222", zorder=3)
-    f = sp_metrics["variogram_fit"]
-    h = np.linspace(0, vg.hi_km.max(), 200)
-    g = f["nugget_km2"] + f["partial_sill_km2"] * (1 - np.exp(-h / f["range_km"]))
-    b.plot(h, g / 1000, color=OI["sky"], lw=1.0, label=f"exponential, range {f['range_km']:.0f} km")
-    b.set_xlabel("distance between cities (km)")
-    b.set_ylabel("semivariance (10³ km²)")
-    b.set_ylim(0, None)
-    b.legend(frameon=False, loc="lower right")
-    _label(b, "b")
-    return _save(fig, out, "Figure_5_spatial")
+    return _save(fig, out, "Figure_3_diagnostics")
 
 
 def draw_zones(ax, bm, places, zones, cities, degree, cov_label=True):
@@ -224,66 +206,9 @@ def draw_zones(ax, bm, places, zones, cities, degree, cov_label=True):
     return zd, out
 
 
-def fig_zones(bm, places, zones, cities, out):
-    """Fig. 6: 1σ ellipse and 90 % conformal region at the nodes of Ptolemy's grid (order 1)."""
-    fig = new_figure("Figure_6_ellipse_zones")
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.45, 1])
-    a, b = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
-    zd, out_ = draw_zones(a, bm, places, zones, cities, 1)
-    q = float(zd.q90.iloc[0])
-    a.legend(
-        handles=[
-            Line2D([], [], color=C_1S_EDGE, lw=4, alpha=0.5, label="1σ ellipse (39.3 % expected)"),
-            Line2D(
-                [], [], color=C_90_EDGE, lw=4, alpha=0.3, label=f"90 % conformal region ({q:.2f}σ)"
-            ),
-            Line2D([], [], color="#8a8a8a", lw=0.6, label="Ptolemy's graticule (order-1 map)"),
-            Line2D([], [], ls="", marker="o", ms=2.5, mfc="#222", mec="w", label="98 cities"),
-            Line2D(
-                [],
-                [],
-                ls="",
-                marker="o",
-                ms=3,
-                mfc=C_OUT,
-                mec="k",
-                label=f"outside their 90 % region ({int(out_.sum())})",
-            ),
-        ],
-        loc="lower right",
-        fontsize=current().font_pt - 1.5,
-        framealpha=0.9,
-    )
-    _label(a, "a")
-    c = cities[cities.degree == 1]
-    r = c[["east_km", "north_km"]].to_numpy()
-    s_g = r.T @ r / len(r)
-    o = ~c.inside_90.to_numpy()
-    b.axhline(0, color="#bbb", lw=0.4)
-    b.axvline(0, color="#bbb", lw=0.4)
-    b.scatter(r[:, 0], r[:, 1], s=5, c=np.where(o, C_OUT, "#222"), lw=0, zorder=3)
-    w, v = np.linalg.eigh(s_g)
-    t = np.linspace(0, 2 * np.pi, 200)
-    cov1 = 100 * (c.d_global <= 1).mean()
-    for k, col, lab in (
-        (1.0, C_1S_EDGE, f"1σ (global Σ): {cov1:.1f} % inside"),
-        (q, C_90_EDGE, f"{q:.2f}σ: 90 % conformal radius"),
-    ):
-        ring = (v * (k * np.sqrt(w))) @ np.vstack([np.cos(t), np.sin(t)])
-        b.plot(ring[0], ring[1], color=col, lw=1.0, label=lab)
-    b.set_aspect("equal")
-    b.set_xlim(-260, 260)
-    b.set_ylim(-260, 260)
-    b.set_xlabel("east residual (km)")
-    b.set_ylabel("north residual (km)")
-    b.legend(frameon=False, loc="lower left", fontsize=current().font_pt - 1.5)
-    _label(b, "b")
-    return _save(fig, out, "Figure_6_ellipse_zones")
-
-
 def fig_zones_orders(bm, places, zones, cities, out):
     """Fig. 7: the zone maps of the order-2 and order-3 maps."""
-    fig = new_figure("Figure_7_zones_orders")
+    fig = new_figure("Figure_S4_zones_orders")
     axs = fig.subplots(1, 2)
     for ax, d, letter in zip(axs, (2, 3), "ab", strict=True):
         zd, o = draw_zones(ax, bm, places, zones, cities, d)
@@ -299,7 +224,7 @@ def fig_zones_orders(bm, places, zones, cities, out):
             bbox={"fc": "white", "ec": "none", "alpha": 0.85, "pad": 1.2},
         )
         _label(ax, letter)
-    return _save(fig, out, "Figure_7_zones_orders")
+    return _save(fig, out, "Figure_S4_zones_orders")
 
 
 def fig_influence(coefs, out):
@@ -373,28 +298,9 @@ def fig_lisa(bm, places, lisa, out):
     return _save(fig, out, "Figure_S2_lisa")
 
 
-def fig_calibration(cov, out):
-    """Fig. S3: calibration of the conformal region and of the Gaussian ellipse (order 1, LOO)."""
-    fig = new_figure("Figure_S3_calibration")
-    ax = fig.add_subplot()
-    c = cov[(cov.degree == 1) & (cov.split == "loo")]
-    for reg, col, lab in (
-        ("conformal_local", "#0072B2", "conformal (local Σ)"),
-        ("conformal_circle", OI["green"], "conformal circle"),
-        ("gaussian", OI["orange"], "Gaussian χ²₂ ellipse"),
-    ):
-        r = c[c.region == reg].sort_values("level")
-        ax.plot(r.level, r.observed, color=col, lw=0.9, label=lab)
-    ax.plot([0.5, 1], [0.5, 1], color="#666", lw=0.5, ls="--")
-    ax.set_xlabel("nominal coverage")
-    ax.set_ylabel("observed leave-one-out coverage")
-    ax.legend(frameon=False, loc="upper left", fontsize=current().font_pt - 1)
-    return _save(fig, out, "Figure_S3_calibration")
-
-
 def fig_tails(ell_city, out):
     """Fig. S4: observed vs Gaussian coverage of the kσ ellipse (order 1, LOO): tail check."""
-    fig = new_figure("Figure_S4_tails")
+    fig = new_figure("Figure_S3_tails")
     ax = fig.add_subplot()
     d = ell_city[ell_city.degree == 1].d_global.to_numpy()
     k = np.linspace(0, 4.5, 200)
@@ -405,7 +311,188 @@ def fig_tails(ell_city, out):
     ax.set_xlabel("k (ellipse kσ)")
     ax.set_ylabel("fraction of cities inside")
     ax.legend(frameon=False, loc="lower right", fontsize=current().font_pt - 1)
-    return _save(fig, out, "Figure_S4_tails")
+    return _save(fig, out, "Figure_S3_tails")
+
+
+def fig_opening(bm, places, out):
+    """Fig. 1: Ptolemy's frame (his graticule, the modern coast mapped into it) and the modern map
+    with his graticule warped by the fitted order-1 map."""
+    import shapely
+    from shapely.geometry import Polygon
+
+    from src.figures.basemap import IBERIA_LONLAT, MAP_CRS, _tf
+    from src.figures.clear import FAMOUS, halo, short_name
+
+    fig = new_figure("Figure_1_opening")
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.0], wspace=0.06)
+    a, b = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
+    beta = fit_beta(places, 1)  # rows: 1, x, y; columns: lat, lon
+    m = beta[1:, :].T  # [[dlat/dx, dlat/dy], [dlon/dx, dlon/dy]]
+    minv = np.linalg.inv(m)
+    # (a) Ptolemy's frame
+    for lo in range(int(LONS.min()), int(LONS.max()) + 1):
+        a.axvline(lo, color="#d0d0d0", lw=0.3 if lo % 5 else 0.6, zorder=1)
+    for la in range(int(LATS.min()), int(LATS.max()) + 1):
+        a.axhline(la, color="#d0d0d0", lw=0.3 if la % 5 else 0.6, zorder=1)
+    ib = bm.land.intersection(shapely.transform(Polygon(IBERIA_LONLAT), lambda c: np.column_stack(
+        project(c[:, 0], c[:, 1]))))  # fmt: skip
+    inv = _tf(MAP_CRS, 4326)
+    for poly in getattr(ib, "geoms", [ib]):
+        if poly.geom_type != "Polygon" or poly.area < 2000:
+            continue
+        x, y = np.asarray(poly.exterior.xy)
+        lon, lat = inv.transform(x * 1000, y * 1000)
+        d = np.vstack([np.asarray(lat) - beta[0, 0], np.asarray(lon) - beta[0, 1]])
+        xy = minv @ d
+        a.plot(xy[0] + 10.0, xy[1] + 40.0, color="#7a7a7a", lw=0.5, ls="--", zorder=2)
+    for prov, col in PROV_COL.items():
+        q = places[places.province == prov]
+        a.scatter(q.Ptolemy_Lon, q.Ptolemy_Lat, s=5, c=col, lw=0, zorder=3, label=prov)
+    fam = places[places.City.isin(FAMOUS)]
+    for _, r in fam.iterrows():
+        a.annotate(short_name(r.City), (r.Ptolemy_Lon, r.Ptolemy_Lat), xytext=(2, 2),
+                   textcoords="offset points", fontsize=current().font_pt - 1.5,
+                   path_effects=halo(), zorder=4)  # fmt: skip
+    a.set_aspect(1 / np.cos(np.radians(40)))
+    a.set_xlim(places.Ptolemy_Lon.min() - 1.2, places.Ptolemy_Lon.max() + 1.2)
+    a.set_ylim(places.Ptolemy_Lat.min() - 0.9, places.Ptolemy_Lat.max() + 0.9)
+    a.set_xlabel("Ptolemy's longitude (°)")
+    a.set_ylabel("Ptolemy's latitude (°)")
+    a.legend(handles=[*a.get_legend_handles_labels()[0], Line2D([], [], color="#7a7a7a", lw=0.6,
+             ls="--", label="modern coast, mapped back")], frameon=False, loc="lower right",
+             fontsize=current().font_pt - 1.5)  # fmt: skip
+    _label(a, "a")
+    # (b) modern map with Ptolemy's graticule warped by the order-1 map
+    draw_basemap(b, bm, rivers=False, graticule=False, labels=False)
+    for lo in range(int(LONS.min()), int(LONS.max()) + 1):
+        la = np.linspace(34, 47, 100)
+        mm = poly_terms(np.full(100, lo), la, 1) @ beta
+        b.plot(*project(mm[:, 1], mm[:, 0]), color="#8a8a8a", lw=0.25 if lo % 5 else 0.6, zorder=2)
+    for la in range(int(LATS.min()), int(LATS.max()) + 1):
+        lo = np.linspace(1, 23, 100)
+        mm = poly_terms(lo, np.full(100, la), 1) @ beta
+        b.plot(*project(mm[:, 1], mm[:, 0]), color="#8a8a8a", lw=0.25 if la % 5 else 0.6, zorder=2)
+    pr = poly_terms(places.Ptolemy_Lon, places.Ptolemy_Lat, 1) @ beta
+    px, py = project(pr[:, 1], pr[:, 0])
+    tx, ty = project(places.Modern_Lon.to_numpy(), places.Modern_Lat.to_numpy())
+    isf = places.City.isin(FAMOUS).to_numpy()
+    for i in np.flatnonzero(isf):
+        b.plot([px[i], tx[i]], [py[i], ty[i]], color="#222", lw=0.4, zorder=3)
+    b.scatter(px[isf], py[isf], s=7, facecolors="white", edgecolors="#222", lw=0.4, zorder=4)
+    for prov, col in PROV_COL.items():
+        k = (places.province == prov).to_numpy()
+        b.scatter(tx[k], ty[k], s=5, c=col, lw=0, zorder=5)
+    for i in np.flatnonzero(isf):
+        b.annotate(short_name(places.City.iloc[i]), (tx[i], ty[i]), xytext=(2, -5),
+                   textcoords="offset points", fontsize=current().font_pt - 1.5,
+                   path_effects=halo(), zorder=6)  # fmt: skip
+    b.legend(handles=[
+        Line2D([], [], color="#8a8a8a", lw=0.6, label="Ptolemy's graticule, order-1 map"),
+        Line2D([], [], ls="", marker="o", ms=3, mfc="white", mec="#222",
+               label="Ptolemy's position, corrected"),
+        Line2D([], [], ls="", marker="o", ms=2.5, mfc="#222", mec="none", label="modern site"),
+    ], loc="lower right", fontsize=current().font_pt - 1.5, framealpha=0.9)  # fmt: skip
+    _label(b, "b")
+    return _save(fig, out, "Figure_1_opening")
+
+
+def fig_knowledge(bm, places, zones, cities, ktowns, out):
+    """Fig. 4: what Ptolemy knew. (a) zone 1σ ellipses and 90 % regions, (b) leave-one-out
+    residual vectors (corrected -> true position), (c) LOO error of coastal, inland and
+    north-western towns."""
+    fig = new_figure("Figure_4_knowledge")
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 1.0, 0.55], wspace=0.06)
+    a, b, c = (fig.add_subplot(gs[i]) for i in range(3))
+    zd, out_ = draw_zones(a, bm, places, zones, cities, 1)
+    q = float(zd.q90.iloc[0])
+    a.legend(
+        handles=[
+            Line2D([], [], color=C_1S_EDGE, lw=4, alpha=0.5, label="1σ ellipse (39.3 %)"),
+            Line2D([], [], color=C_90_EDGE, lw=4, alpha=0.3, label=f"90 % region ({q:.2f}σ)"),
+            Line2D([], [], ls="", marker="o", ms=3, mfc=C_OUT, mec="k",
+                   label=f"outside 90 % ({int(out_.sum())})"),
+        ],
+        loc="lower right", fontsize=current().font_pt - 1.5, framealpha=0.9,
+    )  # fmt: skip
+    _label(a, "a")
+    draw_basemap(b, bm, rivers=False, graticule=False, labels=False, scalebar=False)
+    cc = cities[cities.degree == 1].set_index("City").loc[places.City]
+    tx, ty = project(places.Modern_Lon.to_numpy(), places.Modern_Lat.to_numpy())
+    o = ~cc.inside_90.to_numpy()
+    for msk, col in ((~o, "#222"), (o, C_OUT)):
+        b.quiver(tx[msk] - cc.east_km.to_numpy()[msk], ty[msk] - cc.north_km.to_numpy()[msk],
+                 cc.east_km.to_numpy()[msk], cc.north_km.to_numpy()[msk], angles="xy",
+                 scale_units="xy", scale=1, width=0.003, headwidth=3.5, headlength=4,
+                 color=col, zorder=4)  # fmt: skip
+    b.scatter(tx, ty, s=2.5, c="#222", lw=0, zorder=5)
+    b.text(0.02, 0.02, "arrow: corrected position → modern site\n(leave-one-out, true scale)",
+           transform=b.transAxes, fontsize=current().font_pt - 1.5,
+           bbox={"fc": "white", "ec": "none", "alpha": 0.85, "pad": 1.0})  # fmt: skip
+    _label(b, "b")
+    groups = (("coastal", ktowns.coastal & ~ktowns.northwest),
+              ("inland", ~ktowns.coastal & ~ktowns.northwest),
+              ("north-west", ktowns.northwest))  # fmt: skip
+    rng = np.random.default_rng(0)
+    for j, (_lab, msk) in enumerate(groups):
+        e = ktowns.error_km[msk].to_numpy()
+        c.scatter(j + rng.uniform(-0.18, 0.18, len(e)), e, s=4, c="#666", lw=0, alpha=0.8)
+        c.plot([j - 0.3, j + 0.3], [np.median(e)] * 2, color=C_OUT, lw=1.2)
+        c.text(j, -12, f"n={len(e)}", ha="center", va="top", fontsize=current().font_pt - 1.5)
+    c.set_xticks(range(3), [g[0] for g in groups], rotation=30)
+    c.set_ylabel("leave-one-out error (km)")
+    c.set_ylim(-30, None)
+    c.set_box_aspect(1.45)
+    c.yaxis.set_label_position("right")
+    c.yaxis.tick_right()
+    c.spines[["top", "left"]].set_visible(False)
+    _label(c, "c")
+    return _save(fig, out, "Figure_4_knowledge")
+
+
+def fig_spatial(places, vg, sp_metrics, lisa, cov, out):
+    """Fig. 5: (a) semivariogram of the residual vectors, (b) kriging gain against the distance to
+    the nearest control town, (c) calibration curve of the 90 % construction (LOO, blocks)."""
+    from src.paper.ellipses_cov import km_xy
+
+    fig = new_figure("Figure_5_spatial")
+    gs = fig.add_gridspec(1, 3, wspace=0.42)
+    a, b, c = (fig.add_subplot(gs[i]) for i in range(3))
+    a.scatter(vg.h_km, vg.gamma_km2 / 1000, s=np.clip(vg.pairs, 8, 60) / 3, c="#222", zorder=3)
+    f = sp_metrics["variogram_fit"]
+    h = np.linspace(0, vg.hi_km.max(), 200)
+    g = f["nugget_km2"] + f["partial_sill_km2"] * (1 - np.exp(-h / f["range_km"]))
+    a.plot(h, g / 1000, color=OI["sky"], lw=1.0, label=f"exponential, range {f['range_km']:.0f} km")
+    a.set_xlabel("distance between towns (km)")
+    a.set_ylabel("semivariance (10³ km²)")
+    a.set_ylim(0, None)
+    a.legend(frameon=False, loc="lower right", fontsize=current().font_pt - 1.5)
+    _label(a, "a")
+    xy = km_xy(places.Modern_Lat, places.Modern_Lon)
+    dd = np.hypot(*(xy[:, None, :] - xy[None, :, :]).transpose(2, 0, 1))
+    np.fill_diagonal(dd, np.inf)
+    nn = dd.min(1)
+    li = lisa.set_index("City").loc[places.City]
+    gain = (li.ols_error_km - li.gls_error_km).to_numpy()
+    b.axhline(0, color="#999", lw=0.5)
+    b.scatter(nn, gain, s=5, c=np.where(gain > 0, "#0072B2", C_OUT), lw=0)
+    b.set_xlabel("distance to nearest control town (km)")
+    b.set_ylabel("error reduction by kriging (km)")
+    _label(b, "b")
+    cv = cov[cov.degree == 1]
+    for split, reg, col, ls, lab in (
+        ("loo", "conformal_local", "#0072B2", "-", "conformal, LOO"),
+        ("spatial", "conformal_local", "#0072B2", "--", "conformal, blocks"),
+        ("loo", "gaussian", OI["orange"], "-", "Gaussian, LOO"),
+    ):
+        r = cv[(cv.split == split) & (cv.region == reg)].sort_values("level")
+        c.plot(100 * r.level, 100 * r.observed, color=col, ls=ls, lw=0.9, label=lab)
+    c.plot([10, 100], [10, 100], color="#666", lw=0.5, ls=":")
+    c.set_xlabel("nominal coverage (%)")
+    c.set_ylabel("observed coverage (%)")
+    c.set_aspect("equal")
+    c.legend(frameon=False, loc="upper left", fontsize=current().font_pt - 1.5)
+    _label(c, "c")
+    return _save(fig, out, "Figure_5_spatial")
 
 
 def read_all(root: str) -> dict:
@@ -427,6 +514,7 @@ def read_all(root: str) -> dict:
         "cities": pd.read_csv(r / "ellipse_maps/cities.csv"),
         "cov": pd.read_csv(r / "regions/coverage.csv"),
         "ell_city": pd.read_csv(r / "ellipses/per_city.csv"),
+        "ktowns": pd.read_csv(r / "knowledge/towns.csv"),
     }
 
 
