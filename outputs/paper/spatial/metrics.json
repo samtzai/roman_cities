@@ -133,6 +133,11 @@
     "ols_mae_km": 68.07772216553201,
     "gls_mae_km": 60.976916680520795,
     "wilcoxon_p": 0.0028314882368131234,
+    "at": "site (oracle: kriged at the held-out town's true site)",
+    "gls_pred_mae_km": 70.55062690612142,
+    "gls_pred_median_km": 57.58398504926549,
+    "gls_pred_wilcoxon_p": 0.6061404805634758,
+    "gls_pred_at": "order-1 predicted position (usable for a place of unknown site)",
     "fold_range_km_median": 29.753446626893382,
     "fold_nugget_share_median": 0.0
   },

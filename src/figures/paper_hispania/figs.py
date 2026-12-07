@@ -450,8 +450,9 @@ def fig_knowledge(bm, places, zones, cities, ktowns, out):
 
 
 def fig_spatial(places, vg, sp_metrics, lisa, cov, out):
-    """Fig. 5: (a) semivariogram of the residual vectors, (b) kriging gain against the distance to
-    the nearest control town, (c) calibration curve of the 90 % construction (LOO, blocks)."""
+    """Fig. 5: (a) semivariogram of the residual vectors, (b) kriging gain (at the true site, an
+    oracle, and at the predicted position) against the distance to the nearest control town,
+    (c) calibration curve of the 90 % construction (LOO, blocks)."""
     from src.paper.ellipses_cov import km_xy
 
     fig = new_figure("Figure_5_spatial")
@@ -473,10 +474,15 @@ def fig_spatial(places, vg, sp_metrics, lisa, cov, out):
     nn = dd.min(1)
     li = lisa.set_index("City").loc[places.City]
     gain = (li.ols_error_km - li.gls_error_km).to_numpy()
+    gain_p = (li.ols_error_km - li.gls_pred_error_km).to_numpy()
     b.axhline(0, color="#999", lw=0.5)
-    b.scatter(nn, gain, s=5, c=np.where(gain > 0, "#0072B2", C_OUT), lw=0)
+    b.scatter(nn, gain, s=6, c="#0072B2", lw=0, label="at the true site (oracle)")
+    b.scatter(nn, gain_p, s=6, facecolors="none", edgecolors=OI["orange"], lw=0.5,
+              label="at the predicted position")  # fmt: skip
     b.set_xlabel("distance to nearest control town (km)")
     b.set_ylabel("error reduction by kriging (km)")
+    b.legend(frameon=False, loc="upper right", fontsize=current().font_pt - 1.5,
+             handletextpad=0.2, borderaxespad=0.1)  # fmt: skip
     _label(b, "b")
     cv = cov[cov.degree == 1]
     for split, reg, col, ls, lab in (

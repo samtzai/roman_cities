@@ -7,9 +7,10 @@ Stage ``paper_spatial``: spatial structure of the order-1 residuals of the 98.
 * Lagrange-multiplier tests (error, lag and their robust forms) of the OLS map (kNN weights);
 * the empirical semivariogram of the residual vectors (east/north km) with an exponential fit;
 * leave-one-out of a GLS map with exponential residual covariance (trend + simple kriging of
-  the residuals, covariance refitted on every training fold) against OLS: does the spatial
-  dependence help to predict a new city? (A spatial-error model by maximum likelihood is not
-  used: with these weights its lambda runs to the boundary.)
+  the residuals, covariance refitted on every training fold) against OLS, kriged at the held-out
+  city's true site (an oracle that measures the spatial structure of the error) and at its
+  order-1 predicted position (what can be done for a place of unknown site). (A spatial-error
+  model by maximum likelihood is not used: with these weights its lambda runs to the boundary.)
 
     python3 -m src.paper.spatial_autocorr --data outputs/paper/data/places98.csv \\
         --output-dir outputs/paper/spatial
@@ -97,12 +98,20 @@ def fit_exponential(vg: pd.DataFrame, total: float) -> dict:
     }
 
 
-def gls_kriging_loo(df: pd.DataFrame, xy: np.ndarray, bins: list[float]) -> tuple[np.ndarray, list]:
+def gls_kriging_loo(
+    df: pd.DataFrame, xy: np.ndarray, bins: list[float], at: str = "site"
+) -> tuple[np.ndarray, list]:
     """Leave-one-out (lat, lon) predictions of a GLS map + simple kriging of its residuals.
 
     The exponential covariance (nugget, partial sill, range) is refitted on every training fold
     (semivariogram of the training residual vectors), so the held-out city is never used.
+    ``at`` is where the held-out residual is kriged: ``site``, the town's true modern site (an
+    oracle: it measures how spatially structured the error is, but a user of a new place does not
+    know that site), or ``pred``, the town's order-1 (OLS, training fold) predicted position,
+    which is what can be done for a place whose site is unknown (as the web calculator does).
     """
+    from src.site_prior import to_km
+
     xd = poly_terms(df.Ptolemy_Lon, df.Ptolemy_Lat, 1)
     y = df[["Modern_Lat", "Modern_Lon"]].to_numpy(float)
     d = np.hypot(*(xy[:, None, :] - xy[None, :, :]).transpose(2, 0, 1))
@@ -117,7 +126,15 @@ def gls_kriging_loo(df: pd.DataFrame, xy: np.ndarray, bins: list[float]) -> tupl
         cov = c[np.ix_(tr, tr)] + fit["nugget_km2"] * np.eye(len(tr))
         ci = np.linalg.inv(cov)
         b = np.linalg.solve(xd[tr].T @ ci @ xd[tr], xd[tr].T @ ci @ y[tr])
-        out[i] = xd[i] @ b + (c[i, tr] @ ci) @ (y[tr] - xd[tr] @ b)
+        if at == "site":
+            c_i = c[i, tr]
+        else:
+            p0 = xd[i] @ b0
+            loc = np.asarray(to_km(np.atleast_1d(p0[0]), np.atleast_1d(p0[1])), float).ravel()
+            c_i = fit["partial_sill_km2"] * np.exp(
+                -np.hypot(*(xy[tr] - loc[None, :]).T) / fit["range_km"]
+            )
+        out[i] = xd[i] @ b + (c_i @ ci) @ (y[tr] - xd[tr] @ b)
     return out, fits
 
 
@@ -182,13 +199,19 @@ def run_spatial(df: pd.DataFrame, cfg: dict, seed: int) -> tuple[dict, pd.DataFr
         tr = np.r_[0:i, i + 1 : len(df)]
         ols_loo[i] = xd[i] @ np.linalg.lstsq(xd[tr], y[tr], rcond=None)[0]
     gls, fold_fits = gls_kriging_loo(df, xy, cfg["bins_km"])
-    e_ols, e_gls = error_km(df, ols_loo), error_km(df, gls)
+    gls_pred, _ = gls_kriging_loo(df, xy, cfg["bins_km"], at="pred")
+    e_ols, e_gls, e_pred = error_km(df, ols_loo), error_km(df, gls), error_km(df, gls_pred)
     from scipy import stats as st
 
     loo = {
         "ols_mae_km": float(e_ols.mean()),
         "gls_mae_km": float(e_gls.mean()),
         "wilcoxon_p": float(st.wilcoxon(e_gls, e_ols).pvalue),
+        "at": "site (oracle: kriged at the held-out town's true site)",
+        "gls_pred_mae_km": float(e_pred.mean()),
+        "gls_pred_median_km": float(np.median(e_pred)),
+        "gls_pred_wilcoxon_p": float(st.wilcoxon(e_pred, e_ols).pvalue),
+        "gls_pred_at": "order-1 predicted position (usable for a place of unknown site)",
         "fold_range_km_median": float(np.median([f["range_km"] for f in fold_fits])),
         "fold_nugget_share_median": float(np.median([f["nugget_share"] for f in fold_fits])),
     }
@@ -204,6 +227,7 @@ def run_spatial(df: pd.DataFrame, cfg: dict, seed: int) -> tuple[dict, pd.DataFr
         "main_weights": f"knn{cfg['main_knn']}",
     }
     lisa["gls_error_km"], lisa["ols_error_km"] = e_gls, e_ols
+    lisa["gls_pred_error_km"] = e_pred
     return metrics, vg, lisa
 
 

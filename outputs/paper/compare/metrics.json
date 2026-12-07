@@ -107,6 +107,18 @@
       "spatial_median_km": 62.175052989254795,
       "spatial_q90_km": 143.12018715291507,
       "loo_median_km_hotham_towns": 56.95840256343945
+    },
+    "affine_kriging_pred": {
+      "method": "affine_kriging_pred",
+      "n_params": null,
+      "bic_joint": null,
+      "loo_mae_km": 70.55062690612142,
+      "loo_median_km": 57.58398504926549,
+      "loo_q90_km": 138.87436527548562,
+      "spatial_mae_km": 73.73206383936699,
+      "spatial_median_km": 63.24778222997751,
+      "spatial_q90_km": 144.27413986416835,
+      "loo_median_km_hotham_towns": 59.44718395985842
     }
   },
   "wilcoxon_vs_reference": [
@@ -115,112 +127,126 @@
       "split": "loo",
       "mean_diff_km": 53.069909984421756,
       "p": 5.415175131064112e-10,
-      "p_holm": 8.66428020970258e-09
+      "p_holm": 9.747315235915402e-09
     },
     {
       "method": "shift",
       "split": "spatial",
       "mean_diff_km": 58.38319216388315,
       "p": 5.925464826145356e-10,
-      "p_holm": 8.66428020970258e-09
+      "p_holm": 9.747315235915402e-09
     },
     {
       "method": "lon_stretch",
       "split": "loo",
       "mean_diff_km": 34.90848810624764,
       "p": 4.165553092673122e-08,
-      "p_holm": 4.582108401940434e-07
+      "p_holm": 5.415219020475058e-07
     },
     {
       "method": "lon_stretch",
       "split": "spatial",
       "mean_diff_km": 44.726015342296435,
       "p": 1.0129580591672138e-09,
-      "p_holm": 1.316845476917378e-08
+      "p_holm": 1.5194370887508207e-08
     },
     {
       "method": "scale_shift",
       "split": "loo",
       "mean_diff_km": 30.730412932068464,
       "p": 6.583469134975897e-08,
-      "p_holm": 6.583469134975898e-07
+      "p_holm": 7.900162961971076e-07
     },
     {
       "method": "scale_shift",
       "split": "spatial",
       "mean_diff_km": 41.540182692628086,
       "p": 1.8766980189473496e-09,
-      "p_holm": 2.2520376227368194e-08
+      "p_holm": 2.6273772265262894e-08
     },
     {
       "method": "scale_shift_province",
       "split": "loo",
       "mean_diff_km": 21.303289544740192,
       "p": 8.772140953445105e-06,
-      "p_holm": 7.017712762756084e-05
+      "p_holm": 8.772140953445105e-05
     },
     {
       "method": "scale_shift_province",
       "split": "spatial",
       "mean_diff_km": 37.427022602923024,
       "p": 5.415175131064112e-10,
-      "p_holm": 8.66428020970258e-09
+      "p_holm": 9.747315235915402e-09
     },
     {
       "method": "helmert",
       "split": "loo",
       "mean_diff_km": 2.7789371245324688,
       "p": 0.09759587274918709,
-      "p_holm": 0.4879793637459354
+      "p_holm": 0.6831711092443096
     },
     {
       "method": "helmert",
       "split": "spatial",
       "mean_diff_km": 3.1535489310737077,
       "p": 0.17528435500154504,
-      "p_holm": 0.563698816187107
+      "p_holm": 0.8455482242806606
     },
     {
       "method": "poly2",
       "split": "loo",
       "mean_diff_km": 0.3281148109467128,
       "p": 0.33246122161598324,
-      "p_holm": 0.6649224432319665
+      "p_holm": 0.9973836648479497
     },
     {
       "method": "poly2",
       "split": "spatial",
       "mean_diff_km": 6.927369109115381,
       "p": 4.0723718699457894e-07,
-      "p_holm": 3.6651346829512105e-06
+      "p_holm": 4.4796090569403684e-06
     },
     {
       "method": "poly3",
       "split": "loo",
       "mean_diff_km": -2.3294415159502018,
       "p": 0.14092470404677676,
-      "p_holm": 0.563698816187107
+      "p_holm": 0.8455482242806606
     },
     {
       "method": "poly3",
       "split": "spatial",
       "mean_diff_km": 14.817406228813622,
       "p": 0.0010396154525047154,
-      "p_holm": 0.007277308167533008
+      "p_holm": 0.009356539072542438
     },
     {
       "method": "affine_kriging",
       "split": "loo",
       "mean_diff_km": -7.1008054850112075,
       "p": 0.0028314882368131234,
-      "p_holm": 0.01698892942087874
+      "p_holm": 0.022651905894504987
     },
     {
       "method": "affine_kriging",
       "split": "spatial",
       "mean_diff_km": 2.3346216572347833,
       "p": 0.47083696836877265,
-      "p_holm": 0.6649224432319665
+      "p_holm": 0.9973836648479497
+    },
+    {
+      "method": "affine_kriging_pred",
+      "split": "loo",
+      "mean_diff_km": 2.472904740589424,
+      "p": 0.6061404805634758,
+      "p_holm": 0.9973836648479497
+    },
+    {
+      "method": "affine_kriging_pred",
+      "split": "spatial",
+      "mean_diff_km": 2.206477653370225,
+      "p": 0.14092470404677676,
+      "p_holm": 0.8455482242806606
     }
   ],
   "reference": "affine",

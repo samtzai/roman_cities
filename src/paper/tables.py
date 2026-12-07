@@ -267,7 +267,8 @@ METHOD_LABELS = {
     "affine": "Affine, order 1 \\cite{Romera2020}",
     "poly2": "Polynomial, order 2",
     "poly3": "Polynomial, order 3",
-    "affine_kriging": "Order 1, GLS + kriging of residuals",
+    "affine_kriging": "Order 1 + kriging at the true site (oracle)",
+    "affine_kriging_pred": "Order 1 + kriging at the predicted position",
 }
 
 
@@ -301,7 +302,10 @@ def table_methods(t: pd.DataFrame, wil: pd.DataFrame, hot: pd.DataFrame, met: di
         "Transformations compared on the same 98 towns, folds and error (great-circle km): "
         "$p$, parameters of the map; BIC of the joint bivariate Gaussian model (in sample); "
         "mean (MAE) and median leave-one-out (LOO) error; MAE under 10 spatial blocks; "
-        "Holm-adjusted Wilcoxon $p$ against order 1. "
+        "Holm-adjusted Wilcoxon $p$ against order 1. The two kriging rows krig the held-out "
+        "residual at the town's true site (an oracle that measures how spatially structured the "
+        "error is; the site of a lost town is unknown) and at its predicted position (what a "
+        "user can do). "
         f"Read literally, Ptolemy's coordinates are {met['literal_mae_km']:.0f} km off. " + note
     )
     return _tab(
@@ -398,6 +402,7 @@ def numbers_extra(d: dict) -> dict:
         "poly2": "PolyTwo",
         "poly3": "PolyThree",
         "affine_kriging": "Krig",
+        "affine_kriging_pred": "KrigPred",
     }
     for m, k in names.items():
         if m not in ct.index:
@@ -524,6 +529,8 @@ def numbers(d: dict) -> str:
     )
     n["VgRange"] = f"{sp['variogram_fit']['range_km']:.0f}"
     n["GlsMae"], n["GlsWp"] = f"{sp['loo']['gls_mae_km']:.1f}", _p(sp["loo"]["wilcoxon_p"])
+    n["GlsPredMae"] = f"{sp['loo']['gls_pred_mae_km']:.1f}"
+    n["GlsPredWp"] = _p(sp["loo"]["gls_pred_wilcoxon_p"])
     n["LisaFdr"] = str(sum(sp["lisa_significant_fdr"].values()))
     n["NInfluential"] = str(len(inf["influential"]))
     n["LooNoInfl"] = f"{inf['loo_mae_km_without_influential_in_training']:.1f}"
