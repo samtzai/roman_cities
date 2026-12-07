@@ -65,3 +65,13 @@ def test_display_items_within_jch_limit():
     body = sorted(p.stem for p in (ROOT / "figures").glob("Figure_[0-9]*.pdf"))
     tables = sorted(p.stem for p in (ROOT / "tables").glob("Table_[0-9]*.tex"))
     assert len(body) + 1 + len(tables) <= 10  # + the calculator screenshot (manuscript repo)
+
+
+def test_kriging_at_true_site_and_at_predicted_position():
+    loo = json.loads((ROOT / "spatial/metrics.json").read_text())["loo"]
+    t = pd.read_csv(ROOT / "compare/table.csv").set_index("method")
+    # the same LOO numbers from paper_spatial and paper_compare, at both kriging locations
+    assert abs(t.loc["affine_kriging", "loo_mae_km"] - loo["gls_mae_km"]) < 1e-6
+    assert abs(t.loc["affine_kriging_pred", "loo_mae_km"] - loo["gls_pred_mae_km"]) < 1e-6
+    # the oracle (true site) is the optimistic one
+    assert loo["gls_mae_km"] < loo["gls_pred_mae_km"]

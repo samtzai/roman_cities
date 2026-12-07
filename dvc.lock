@@ -8099,8 +8099,8 @@ stages:
       size: 6819
     - path: src/paper/spatial_autocorr.py
       hash: md5
-      md5: 66b71466f04b49b42902664fbf593be3
-      size: 9138
+      md5: 21ebafae9cb27d3fa6417084812114dd
+      size: 10516
     params:
       params.yaml:
         paper.spatial_autocorr:
@@ -8128,12 +8128,12 @@ stages:
     outs:
     - path: outputs/paper/spatial/lisa.csv
       hash: md5
-      md5: 6fa53a5dbe5c639f44ed5bac255b4d75
-      size: 13715
+      md5: 0b93c7fc2e6ed3f6fe71e55a6057ccea
+      size: 15528
     - path: outputs/paper/spatial/metrics.json
       hash: md5
-      md5: bde09b8fd4f6f11cf1a43194e097f429
-      size: 3543
+      md5: 8d55c156b4dd625b7b6dec47a3030537
+      size: 3831
     - path: outputs/paper/spatial/moran.csv
       hash: md5
       md5: c07c20a373e54eefe5a4871d37efcee2
@@ -8458,16 +8458,16 @@ stages:
       size: 215
     - path: outputs/paper/compare/metrics.json
       hash: md5
-      md5: 79edadcc8719050d9bf3f56c97bc3914
-      size: 7502
+      md5: a158e183b8638ac24bf1d408ccc90fcd
+      size: 8308
     - path: outputs/paper/compare/table.csv
       hash: md5
-      md5: 3de0a11dac21e977dbbcb620cdc16563
-      size: 1577
+      md5: 377977815ac935b92917464c52c5f5c9
+      size: 1727
     - path: outputs/paper/compare/wilcoxon.csv
       hash: md5
-      md5: afc3a6d4d232dc994640018ca430837a
-      size: 1282
+      md5: 52167d83dd3e4ff20b3dad69d929070b
+      size: 1454
     - path: outputs/paper/ellipse_maps/metrics.json
       hash: md5
       md5: b5fcd286a960211f8e39648ac604e3d5
@@ -8518,17 +8518,17 @@ stages:
       size: 275483
     - path: outputs/paper/spatial/metrics.json
       hash: md5
-      md5: bde09b8fd4f6f11cf1a43194e097f429
-      size: 3543
+      md5: 8d55c156b4dd625b7b6dec47a3030537
+      size: 3831
     - path: src/paper/tables.py
       hash: md5
-      md5: 2c26b84100fa12703c9878d913669a75
-      size: 25987
+      md5: 46a46383036dd579891bccccd6bfb5c5
+      size: 26487
     outs:
     - path: outputs/paper/tables
       hash: md5
-      md5: f8f8aec200456c641617813df1c522d0.dir
-      size: 21486
+      md5: ec056e6160d4a40cd382638144a9e59a.dir
+      size: 22034
       nfiles: 14
   paper_figures:
     cmd: python3 -m src.figures.paper_hispania --paper-dir outputs/paper 
@@ -8585,12 +8585,12 @@ stages:
       size: 275483
     - path: outputs/paper/spatial/lisa.csv
       hash: md5
-      md5: 6fa53a5dbe5c639f44ed5bac255b4d75
-      size: 13715
+      md5: 0b93c7fc2e6ed3f6fe71e55a6057ccea
+      size: 15528
     - path: outputs/paper/spatial/metrics.json
       hash: md5
-      md5: bde09b8fd4f6f11cf1a43194e097f429
-      size: 3543
+      md5: 8d55c156b4dd625b7b6dec47a3030537
+      size: 3831
     - path: outputs/paper/spatial/variogram.csv
       hash: md5
       md5: dc56869a600d91b2baea418322d80eca
@@ -8609,8 +8609,8 @@ stages:
       size: 4518
     - path: src/figures/paper_hispania
       hash: md5
-      md5: 648e8dc9771ab9ed0b04d1d73f0edb28.dir
-      size: 73801
+      md5: cca5ff18a4e845ef24a3be7650ff53b8.dir
+      size: 74745
       nfiles: 6
     - path: src/figures/style.py
       hash: md5
@@ -8626,26 +8626,26 @@ stages:
     outs:
     - path: outputs/paper/figures
       hash: md5
-      md5: 1be53dc14bec9fc27781f983d6334133.dir
-      size: 8520794
+      md5: b106711bae53bed696236aa6ede76274.dir
+      size: 8590727
       nfiles: 20
   paper_test:
     cmd: python3 -m pytest -q tests/test_paper.py tests/test_paper_outputs.py
     deps:
     - path: outputs/paper/figures
       hash: md5
-      md5: 1be53dc14bec9fc27781f983d6334133.dir
-      size: 8520794
+      md5: b106711bae53bed696236aa6ede76274.dir
+      size: 8590727
       nfiles: 20
     - path: outputs/paper/tables
       hash: md5
-      md5: f8f8aec200456c641617813df1c522d0.dir
-      size: 21486
+      md5: ec056e6160d4a40cd382638144a9e59a.dir
+      size: 22034
       nfiles: 14
     - path: src/paper
       hash: md5
-      md5: e4d53e9e66b352dd667b81af75870168.dir
-      size: 344804
+      md5: 13aee62d6e56b4c02f8a4441984b0053.dir
+      size: 351279
       nfiles: 35
     - path: tests/test_paper.py
       hash: md5
@@ -8653,8 +8653,8 @@ stages:
       size: 7051
     - path: tests/test_paper_outputs.py
       hash: md5
-      md5: 16019ad132bca6414341e76b835cd1fd
-      size: 2606
+      md5: 40599e3f9783e4a3c187455cbde88ed4
+      size: 3176
   paper_knowledge:
     cmd: python3 -m src.paper.knowledge --data outputs/paper/data/places98.csv 
       --maps outputs/paper/ellipse_maps --geodata data/geodata --output-dir 
@@ -8788,16 +8788,16 @@ stages:
       size: 33391
     - path: src/paper/compare_methods.py
       hash: md5
-      md5: 8f1477cbc435e15c0be56ade164a63c6
-      size: 10089
+      md5: 8d1ef271175171013cfaccc8f9e9e98d
+      size: 11100
     - path: src/paper/core.py
       hash: md5
       md5: 7aef18fe44414145522d707ca0318043
       size: 6819
     - path: src/paper/spatial_autocorr.py
       hash: md5
-      md5: 66b71466f04b49b42902664fbf593be3
-      size: 9138
+      md5: 21ebafae9cb27d3fa6417084812114dd
+      size: 10516
     - path: src/paper/splits.py
       hash: md5
       md5: 52f12030aaea6f059a1fa7d0f1cad0d2
@@ -8815,6 +8815,7 @@ stages:
           - poly2
           - poly3
           - affine_kriging
+          - affine_kriging_pred
           reference: affine
           helmert_aspect_lat: 40.0
           hotham_columns:
@@ -8839,17 +8840,17 @@ stages:
       size: 215
     - path: outputs/paper/compare/metrics.json
       hash: md5
-      md5: 79edadcc8719050d9bf3f56c97bc3914
-      size: 7502
+      md5: a158e183b8638ac24bf1d408ccc90fcd
+      size: 8308
     - path: outputs/paper/compare/per_city.csv
       hash: md5
-      md5: f44c28140d33aa5c3507d74a682c1175
-      size: 77887
+      md5: 8f199458395010a67171234431ed18a1
+      size: 88426
     - path: outputs/paper/compare/table.csv
       hash: md5
-      md5: 3de0a11dac21e977dbbcb620cdc16563
-      size: 1577
+      md5: 377977815ac935b92917464c52c5f5c9
+      size: 1727
     - path: outputs/paper/compare/wilcoxon.csv
       hash: md5
-      md5: afc3a6d4d232dc994640018ca430837a
-      size: 1282
+      md5: 52167d83dd3e4ff20b3dad69d929070b
+      size: 1454

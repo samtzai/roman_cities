@@ -15,7 +15,10 @@ same folds (leave-one-out and the 10 spatial blocks of ``paper_splits``) and the
   of ``helmert_aspect_lat`` (4; Hotham's F3 / shape fit);
 * ``affine``, ``poly2``, ``poly3``: polynomial maps of order 1-3 (6, 12, 20);
 * ``affine_kriging``: GLS order-1 map + simple kriging of its residuals, exponential covariance
-  refitted on every training fold (``paper_spatial``).
+  refitted on every training fold (``paper_spatial``), kriged at the held-out town's TRUE site:
+  an oracle that measures how spatially structured the error is, not a usable accuracy;
+* ``affine_kriging_pred``: the same, kriged at the town's order-1 predicted position, which is
+  all that is known for a place of unknown site (the web calculator's kriging).
 
 It also reads the per-place errors that Hotham (2026) reports for his own fits (whole-oikoumene
 F1-F3, Iberian regional map F4 and Helmert shape), in-sample and on his modern coordinates, for
@@ -95,9 +98,14 @@ def fit_predict(method: str, tr: pd.DataFrame, te: pd.DataFrame, cfg: dict) -> n
     raise ValueError(f"unknown method {method}")
 
 
-def gls_kriging_folds(df: pd.DataFrame, folds, bins) -> np.ndarray:
-    """Out-of-fold predictions of the GLS order-1 map + simple kriging (covariance per fold)."""
+def gls_kriging_folds(df: pd.DataFrame, folds, bins, at: str = "site") -> np.ndarray:
+    """Out-of-fold predictions of the GLS order-1 map + simple kriging (covariance per fold).
+
+    ``at="site"`` krigs the held-out residual at the town's true site (oracle); ``at="pred"`` at
+    its order-1 predicted position from the training fold (usable for a place of unknown site).
+    """
     from src.paper.core import residuals_en
+    from src.site_prior import to_km
 
     xy = site_km(df)
     xd = poly_terms(df.Ptolemy_Lon, df.Ptolemy_Lat, 1)
@@ -114,7 +122,14 @@ def gls_kriging_folds(df: pd.DataFrame, folds, bins) -> np.ndarray:
         cov = c[np.ix_(tr, tr)] + fit["nugget_km2"] * np.eye(len(tr))
         ci = np.linalg.inv(cov)
         b = np.linalg.solve(xd[tr].T @ ci @ xd[tr], xd[tr].T @ ci @ y[tr])
-        out[te] = xd[te] @ b + c[np.ix_(te, tr)] @ ci @ (y[tr] - xd[tr] @ b)
+        if at == "site":
+            c_te = c[np.ix_(te, tr)]
+        else:
+            p0 = xd[te] @ b0
+            loc = np.asarray(to_km(p0[:, 0], p0[:, 1]), float).reshape(-1, 2)
+            dl = np.hypot(loc[:, None, 0] - xy[None, tr, 0], loc[:, None, 1] - xy[None, tr, 1])
+            c_te = fit["partial_sill_km2"] * np.exp(-dl / fit["range_km"])
+        out[te] = xd[te] @ b + c_te @ ci @ (y[tr] - xd[tr] @ b)
     _ = exp_model  # same covariance model as paper_spatial
     return out
 
@@ -129,7 +144,9 @@ def joint_bic(df: pd.DataFrame, method: str, cfg: dict) -> float:
 
 def out_of_fold(df, method, folds, cfg, bins) -> np.ndarray:
     if method == "affine_kriging":
-        return gls_kriging_folds(df, folds, bins)
+        return gls_kriging_folds(df, folds, bins, at="site")
+    if method == "affine_kriging_pred":
+        return gls_kriging_folds(df, folds, bins, at="pred")
     out = np.full((len(df), 2), np.nan)
     for te in folds:
         te = np.asarray(te, int)

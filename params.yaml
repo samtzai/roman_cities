@@ -208,7 +208,7 @@ paper:                               # Hispania paper: the 98 curated cities onl
     hull_buffer_km: 25
     degrees: [1, 2, 3]
   compare:                           # other transformation families on the same folds (paper_compare)
-    methods: [shift, lon_stretch, scale_shift, scale_shift_province, helmert, affine, poly2, poly3, affine_kriging]
+    methods: [shift, lon_stretch, scale_shift, scale_shift_province, helmert, affine, poly2, poly3, affine_kriging, affine_kriging_pred]
     reference: affine                # Wilcoxon + Holm of every method against this one
     helmert_aspect_lat: 40.0         # longitude scaled by cos(40°) for the similarity fit
     hotham_columns: [f1_km, f2_km, f3_km, f4_km, shape_km]   # Hotham (2026) per-place errors
