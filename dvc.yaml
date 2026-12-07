@@ -409,6 +409,50 @@ stages:
       - ${output_path}/calculator/candidates/ranks.csv:
           cache: false
 
+  export_paper_calculator:
+    desc: >-
+      The paper method in the calculator (src/paper_calculator.py) - order 1-3 maps, zone-wise 1σ
+      ellipses and 90 % conformal regions, GLS kriging of the residuals, leave-one-out and
+      spatial-block errors for the 98 cities (must reproduce the paper) and the 241 places.
+    cmd: >-
+      python3 -m src.paper_calculator --data98 ${output_path}/paper/data/places98.csv
+      --data241 ${output_path}/data/places.csv --paper-dir ${output_path}/paper
+      --cv-spatial ${output_path}/cv_spatial
+      --geodata ${geodata.cache_dir} --bundle calculator --output calculator/paper_models.json
+      --metrics ${output_path}/calculator/paper/metrics.json
+    deps:
+      - ${output_path}/paper/data/places98.csv
+      - ${output_path}/data/places.csv
+      - ${output_path}/paper/poly_compare/metrics.json
+      - ${output_path}/paper/ellipses/metrics.json
+      - ${output_path}/paper/regions/metrics.json
+      - ${output_path}/paper/spatial/metrics.json
+      - ${output_path}/paper/ellipse_maps/metrics.json
+      - ${output_path}/cv_spatial/d0_98/linear/metrics.json
+      - ${output_path}/cv_spatial/d1_241/linear/metrics.json
+      - ${output_path}/cv_spatial/d1_241/province_pooled/metrics.json
+      - ${geodata.cache_dir}
+      - calculator/models.json
+      - calculator/candidates.json
+      - src/paper_calculator.py
+      - src/paper/core.py
+      - src/paper/zones.py
+      - src/paper/regions.py
+      - src/paper/ellipses_cov.py
+      - src/paper/spatial_autocorr.py
+    params:
+      - random_seed
+      - paper.ellipse_maps
+      - paper.spatial_autocorr.bins_km
+      - paper.splits.spatial.n_blocks
+      - cv.spatial.n_blocks
+    outs:
+      - calculator/paper_models.json:
+          cache: false
+    metrics:
+      - ${output_path}/calculator/paper/metrics.json:
+          cache: false
+
   test_stage:
     desc: Sanity checks of the pipeline outputs.
     cmd: python3 -m pytest -q tests/test_pipeline_outputs.py
@@ -642,6 +686,37 @@ stages:
       - ${output_path}/empire/calculator/candidates/ranks.csv:
           cache: false
 
+  empire_export_paper_calculator:
+    desc: >-
+      The paper method in empire mode - the same maps, zone ellipses, conformal regions and
+      kriging fitted region by region (leave-one-site-out), for the calculator.
+    cmd: >-
+      python3 -m src.paper_calculator --empire --data ${output_path}/empire/data/places.csv
+      --regions ${output_path}/empire/data/regions.csv --geodata ${geodata.cache_dir}
+      --bundle calculator/empire --output calculator/empire/paper_models.json
+      --metrics ${output_path}/empire/calculator/paper/metrics.json
+    deps:
+      - ${output_path}/empire/data/places.csv
+      - ${output_path}/empire/data/regions.csv
+      - ${geodata.cache_dir}/ne_10m_land.geojson
+      - calculator/empire/models.json
+      - calculator/empire/candidates.json
+      - src/paper_calculator.py
+      - src/paper/core.py
+      - src/paper/zones.py
+      - src/paper/spatial_autocorr.py
+    params:
+      - random_seed
+      - paper.ellipse_maps
+      - paper.spatial_autocorr.bins_km
+      - paper.splits.spatial.n_blocks
+    outs:
+      - calculator/empire/paper_models.json:
+          cache: false
+    metrics:
+      - ${output_path}/empire/calculator/paper/metrics.json:
+          cache: false
+
   empire_test:
     desc: Sanity checks of the empire pipeline outputs.
     cmd: >-
@@ -764,3 +839,227 @@ stages:
     metrics:
       - ${output_path}/reports/ellipses/calibration_curve.json:
           cache: false
+
+  # ---- Hispania paper: the 98 curated cities only (src/paper/, outputs/paper/) ----
+  paper_data:
+    desc: The 98 curated cities of the paper (stops unless exactly paper.expect_n places).
+    cmd: python3 -m src.paper.data --data ${output_path}/data/places.csv --output-dir ${output_path}/paper/data
+    deps:
+      - ${output_path}/data/places.csv
+      - src/paper/data.py
+    params:
+      - data_variants
+      - paper.data
+      - paper.expect_n
+    outs:
+      - ${output_path}/paper/data/places98.csv
+    metrics:
+      - ${output_path}/paper/data/metrics.json:
+          cache: false
+
+  paper_splits:
+    desc: Leave-one-out, repeated 10-fold and spatial-block folds rebuilt on the 98.
+    cmd: python3 -m src.paper.splits --data ${output_path}/paper/data/places98.csv --output-dir ${output_path}/paper/splits
+    deps:
+      - ${output_path}/paper/data/places98.csv
+      - src/paper/splits.py
+      - src/splits.py
+    params:
+      - random_seed
+      - paper.splits
+    outs:
+      - ${output_path}/paper/splits/splits.json
+
+  paper_poly_compare:
+    desc: Polynomial order of the map (1/2/3) - AIC/BIC, nested F/LRT, LOO, 10-fold, spatial blocks.
+    cmd: >-
+      python3 -m src.paper.poly_compare --data ${output_path}/paper/data/places98.csv
+      --splits ${output_path}/paper/splits/splits.json --output-dir ${output_path}/paper/poly_compare
+    deps:
+      - ${output_path}/paper/data/places98.csv
+      - ${output_path}/paper/splits/splits.json
+      - src/paper/poly_compare.py
+      - src/paper/core.py
+    params:
+      - paper.poly_compare
+    outs:
+      - ${output_path}/paper/poly_compare/table.csv
+      - ${output_path}/paper/poly_compare/nested_tests.csv
+      - ${output_path}/paper/poly_compare/wilcoxon.csv
+      - ${output_path}/paper/poly_compare/predictions.csv
+    metrics:
+      - ${output_path}/paper/poly_compare/metrics.json:
+          cache: false
+
+  paper_assumptions:
+    desc: Regression assumptions of the order-1 map (linearity, normality, variance, independence).
+    cmd: python3 -m src.paper.assumptions --data ${output_path}/paper/data/places98.csv --output-dir ${output_path}/paper/assumptions
+    deps:
+      - ${output_path}/paper/data/places98.csv
+      - src/paper/assumptions.py
+      - src/paper/core.py
+    params:
+      - paper.alpha
+      - paper.assumptions
+    outs:
+      - ${output_path}/paper/assumptions/tests.csv
+      - ${output_path}/paper/assumptions/diagnostics.csv
+    metrics:
+      - ${output_path}/paper/assumptions/metrics.json:
+          cache: false
+
+  paper_spatial:
+    desc: Spatial autocorrelation of the residuals - Moran, LISA, LM tests, variogram, GLS-kriging LOO.
+    cmd: python3 -m src.paper.spatial_autocorr --data ${output_path}/paper/data/places98.csv --output-dir ${output_path}/paper/spatial
+    deps:
+      - ${output_path}/paper/data/places98.csv
+      - src/paper/spatial_autocorr.py
+      - src/paper/core.py
+    params:
+      - random_seed
+      - paper.spatial_autocorr
+    outs:
+      - ${output_path}/paper/spatial/moran.csv
+      - ${output_path}/paper/spatial/variogram.csv
+      - ${output_path}/paper/spatial/lisa.csv
+    metrics:
+      - ${output_path}/paper/spatial/metrics.json:
+          cache: false
+
+  paper_influence:
+    desc: Influence (leverage, Cook, DFBETAS) and robust / bootstrap / jackknife refits.
+    cmd: python3 -m src.paper.influence --data ${output_path}/paper/data/places98.csv --output-dir ${output_path}/paper/influence
+    deps:
+      - ${output_path}/paper/data/places98.csv
+      - src/paper/influence.py
+      - src/paper/core.py
+    params:
+      - random_seed
+      - paper.influence
+    outs:
+      - ${output_path}/paper/influence/coefficients.csv
+      - ${output_path}/paper/influence/per_city.csv
+    metrics:
+      - ${output_path}/paper/influence/metrics.json:
+          cache: false
+
+  paper_ellipses:
+    desc: Classical 1σ error ellipse (LOO coverage per Σ variant and order, axes, Box's M).
+    cmd: >-
+      python3 -m src.paper.ellipses_cov --data ${output_path}/paper/data/places98.csv
+      --splits ${output_path}/paper/splits/splits.json --output-dir ${output_path}/paper/ellipses
+    deps:
+      - ${output_path}/paper/data/places98.csv
+      - ${output_path}/paper/splits/splits.json
+      - src/paper/ellipses_cov.py
+      - src/paper/core.py
+    params:
+      - random_seed
+      - paper.ellipses
+    outs:
+      - ${output_path}/paper/ellipses/per_city.csv
+      - ${output_path}/paper/ellipses/coverage.csv
+      - ${output_path}/paper/ellipses/axes.csv
+    metrics:
+      - ${output_path}/paper/ellipses/metrics.json:
+          cache: false
+
+  paper_regions:
+    desc: Nested leave-one-out conformal 90 % region (global / local / circle) and calibration curve.
+    cmd: >-
+      python3 -m src.paper.regions --data ${output_path}/paper/data/places98.csv
+      --splits ${output_path}/paper/splits/splits.json --output-dir ${output_path}/paper/regions
+    deps:
+      - ${output_path}/paper/data/places98.csv
+      - ${output_path}/paper/splits/splits.json
+      - src/paper/regions.py
+      - src/paper/ellipses_cov.py
+      - src/paper/core.py
+    params:
+      - paper.regions
+    outs:
+      - ${output_path}/paper/regions/coverage.csv
+      - ${output_path}/paper/regions/per_city.csv
+    metrics:
+      - ${output_path}/paper/regions/metrics.json:
+          cache: false
+
+  paper_ellipse_maps:
+    desc: 1σ ellipse and 90 % conformal region at the nodes of Ptolemy's grid (zones), orders 1-3.
+    cmd: >-
+      python3 -m src.paper.zones --data ${output_path}/paper/data/places98.csv
+      --geodata ${geodata.cache_dir} --output-dir ${output_path}/paper/ellipse_maps
+    deps:
+      - ${output_path}/paper/data/places98.csv
+      - ${geodata.cache_dir}
+      - src/paper/zones.py
+      - src/paper/regions.py
+      - src/paper/ellipses_cov.py
+      - src/paper/core.py
+    params:
+      - paper.ellipse_maps
+    outs:
+      - ${output_path}/paper/ellipse_maps/zones.csv
+      - ${output_path}/paper/ellipse_maps/cities.csv
+    metrics:
+      - ${output_path}/paper/ellipse_maps/metrics.json:
+          cache: false
+
+  paper_figures:
+    desc: Figures of the Hispania paper (body Figure_1-7, supplementary Figure_S1-S4), PDF + PNG.
+    cmd: >-
+      python3 -m src.figures.paper_hispania --paper-dir ${output_path}/paper
+      --geodata ${geodata.cache_dir} --output-dir ${output_path}/paper/figures
+    deps:
+      - ${geodata.cache_dir}
+      - ${output_path}/paper/data/places98.csv
+      - ${output_path}/paper/poly_compare/predictions.csv
+      - ${output_path}/paper/poly_compare/table.csv
+      - ${output_path}/paper/assumptions/diagnostics.csv
+      - ${output_path}/paper/influence/per_city.csv
+      - ${output_path}/paper/influence/coefficients.csv
+      - ${output_path}/paper/spatial/variogram.csv
+      - ${output_path}/paper/spatial/lisa.csv
+      - ${output_path}/paper/spatial/metrics.json
+      - ${output_path}/paper/ellipse_maps/zones.csv
+      - ${output_path}/paper/ellipse_maps/cities.csv
+      - ${output_path}/paper/regions/coverage.csv
+      - ${output_path}/paper/ellipses/per_city.csv
+      - src/figures/paper_hispania
+      - src/figures/basemap.py
+      - src/figures/style.py
+      - src/figures/data.py
+      - src/figures/clear.py
+    params:
+      - figures.paper
+    outs:
+      - ${output_path}/paper/figures
+
+  paper_tables:
+    desc: LaTeX tables and number macros of the Hispania paper (copied into the manuscript repo).
+    cmd: python3 -m src.paper.tables --paper-dir ${output_path}/paper --output-dir ${output_path}/paper/tables
+    deps:
+      - ${output_path}/paper/poly_compare/table.csv
+      - ${output_path}/paper/poly_compare/nested_tests.csv
+      - ${output_path}/paper/assumptions/tests.csv
+      - ${output_path}/paper/spatial/metrics.json
+      - ${output_path}/paper/influence/metrics.json
+      - ${output_path}/paper/influence/coefficients.csv
+      - ${output_path}/paper/ellipse_maps/metrics.json
+      - ${output_path}/paper/ellipses/axes.csv
+      - ${output_path}/paper/ellipses/coverage.csv
+      - ${output_path}/paper/ellipses/metrics.json
+      - ${output_path}/paper/regions/coverage.csv
+      - src/paper/tables.py
+    outs:
+      - ${output_path}/paper/tables
+
+  paper_test:
+    desc: Unit tests of src/paper and sanity checks of the paper outputs.
+    cmd: python3 -m pytest -q tests/test_paper.py tests/test_paper_outputs.py
+    deps:
+      - tests/test_paper.py
+      - tests/test_paper_outputs.py
+      - src/paper
+      - ${output_path}/paper/tables
+      - ${output_path}/paper/figures

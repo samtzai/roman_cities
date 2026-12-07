@@ -242,13 +242,22 @@ def build_prompt(ctx: dict[str, Any]) -> str:
         "references. Do not cite any work that is not listed under Sources; if another source "
         "could help, say what to look for instead of citing it."
     )
+    paper = ctx.get("paper")
+    if paper:
+        add(
+            "3. Model positions are statistical estimates with the uncertainty given (the "
+            "1-sigma ellipse, which should contain about 39 % of real sites, and the 90 % "
+            "conformal region, about 90 %). Say explicitly how uncertain each statement is."
+        )
+    else:
+        add(
+            "3. Model positions are statistical estimates with the uncertainty given (80 % and "
+            "90 % radii, calibrated so that about 80 % / 90 % of real sites fall inside). Say "
+            "explicitly how uncertain each statement is."
+        )
     add(
-        "3. Model positions are statistical estimates with the uncertainty given (80 % and "
-        "90 % radii, calibrated so that about 80 % / 90 % of real sites fall inside). Say "
-        "explicitly how uncertain each statement is."
-    )
-    add(
-        "4. A candidate is a hypothesis, not an identification: being inside a circle means "
+        "4. A candidate is a hypothesis, not an identification: being inside a circle or an "
+        "ellipse means "
         "'compatible with Ptolemy's coordinates', nothing more. Many unidentified entries can "
         "be compatible with the same site."
     )
@@ -258,17 +267,45 @@ def build_prompt(ctx: dict[str, Any]) -> str:
     )
     add("")
     add("## The model")
-    add(
-        f"Area: {ctx['area']}. Correction: affine maps fitted on {ctx['n_known']} places whose "
-        "real site is known; an optional terrain prior moves an estimate towards low, flat "
-        "land. Errors and coverage below are leave-one-out (each place left out of the fit)."
-    )
-    for m in ctx["methods"]:
+    if paper:
         add(
-            f"- {m['label']}: mean error {fixed(m['mae_km'], 1)} km, 80 % / 90 % circles "
-            f"cover {_pct(m['cov80'])} / {_pct(m['cov90'])}."
+            f"Area: {ctx['area']}. Correction: the method of the paper, a polynomial map of "
+            f"Ptolemy's coordinates fitted on {ctx['n_known']} places whose real site is known. "
+            "The uncertainty is the 1-sigma covariance ellipse of the residuals of the "
+            f"{paper['k_local']} known places whose predictions are nearest (shrunk towards the "
+            "global ellipse) and a 90 % conformal region (a radius in sigma units). Errors and "
+            "coverage below are leave-one-out (each place left out of the fit)."
         )
-    add(f"Terrain prior applied: {'yes' if ctx['prior_on'] else 'no'}.")
+        add(
+            "Validation: this is the fit validated in the paper (98 curated cities of Hispania)."
+            if paper["validated"]
+            else "Validation: the paper validated the method only on the 98 curated cities of "
+            "Hispania; on this area it is an extension, to be used as indicative."
+        )
+        if paper["kriging"]:
+            add(
+                "Kriging: the order-1 position is corrected with the residuals of nearby known "
+                "places (GLS map plus simple kriging of its residuals)."
+            )
+        for m in ctx["methods"]:
+            add(
+                f"- {m['label']}: mean error {fixed(m['mae_km'], 1)} km (spatial blocks "
+                f"{fixed(m['block_mae_km'], 1)} km); the 1-sigma ellipse covers "
+                f"{_pct(m['cov1'])} (39.3 % expected), the 90 % region {_pct(m['cov90'])}."
+            )
+    else:
+        add(
+            f"Area: {ctx['area']}. Correction: affine maps fitted on {ctx['n_known']} places "
+            "whose real site is known; an optional terrain prior moves an estimate towards "
+            "low, flat land. Errors and coverage below are leave-one-out (each place left out "
+            "of the fit)."
+        )
+        for m in ctx["methods"]:
+            add(
+                f"- {m['label']}: mean error {fixed(m['mae_km'], 1)} km, 80 % / 90 % circles "
+                f"cover {_pct(m['cov80'])} / {_pct(m['cov90'])}."
+            )
+        add(f"Terrain prior applied: {'yes' if ctx['prior_on'] else 'no'}.")
     add("")
     add("## Query")
     if ctx.get("name"):
@@ -292,6 +329,16 @@ def build_prompt(ctx: dict[str, Any]) -> str:
         if fw.get("not_modelled"):
             add(f"Not modelled: {fw['not_modelled']}.")
         for r in fw["results"]:
+            if r.get("paper"):
+                add(
+                    f"- {r['label']}: latitude {fixed(r['lat'], 4)}, longitude "
+                    f"{fixed(r['lon'], 4)}; 1-sigma ellipse {fixed(r['a_km'], 0)} x "
+                    f"{fixed(r['b_km'], 0)} km (major axis {fixed(r['azimuth_deg'], 0)} degrees "
+                    f"from north), 90 % region {fixed(r['q90'], 2)} sigma "
+                    f"({fixed(r['q90'] * r['a_km'], 0)} x {fixed(r['q90'] * r['b_km'], 0)} km); "
+                    f"nearest known site {_site(r['nearest'])}."
+                )
+                continue
             add(
                 f"- {r['label']}: latitude {fixed(r['lat'], 4)}, longitude {fixed(r['lon'], 4)}; "
                 f"80 % radius {fixed(r['r80'], 0)} km, 90 % radius {fixed(r['r90'], 0)} km, "
@@ -313,11 +360,20 @@ def build_prompt(ctx: dict[str, Any]) -> str:
                 "## Result 2: candidate Ptolemy entries for the modern position "
                 f"(method: {cand['label']}; search space: {cand['space']})"
             )
-            add(
-                "Each catalogue entry was converted with the method; entries are ranked by "
-                "distance to the site divided by the entry's own radius. 'level' = smallest "
-                "calibrated circle that contains the site (lower = more compatible)."
-            )
+            if paper:
+                add(
+                    "Each catalogue entry was converted with the method; entries are ranked by "
+                    "the Mahalanobis distance d of the site from the entry's predicted position "
+                    "under its 1-sigma ellipse. P = exp(-d^2/2) is 1 at the prediction, 0.61 on "
+                    "the 1-sigma ellipse and 0.011 at 3 sigma; 'inside its 90 % region' = inside "
+                    "the entry's 90 % conformal region."
+                )
+            else:
+                add(
+                    "Each catalogue entry was converted with the method; entries are ranked by "
+                    "distance to the site divided by the entry's own radius. 'level' = smallest "
+                    "calibrated circle that contains the site (lower = more compatible)."
+                )
             for r in cand["rows"]:
                 ident = (
                     f"identified as {r['identification']}"
@@ -325,6 +381,17 @@ def build_prompt(ctx: dict[str, Any]) -> str:
                     if r["identified"]
                     else "not identified"
                 )
+                if paper:
+                    add(
+                        f"{r['rank']}. {r['name']} [{r['catalogue_id']}, {r['province']}, "
+                        f"{r['feature_type'].replace('_', ' ')}]: Ptolemy {r['ptol_lon_text']} / "
+                        f"{r['ptol_lat_text']} ({r['recension']}); predicted at "
+                        f"{fixed(r['pred_lat'], 4)}, {fixed(r['pred_lon'], 4)}; "
+                        f"{fixed(r['distance_km'], 0)} km from the site, d = "
+                        f"{fixed(r['d_sigma'], 2)} sigma, P = {fixed(r['P'], 3)}, "
+                        f"{'inside' if r['in90'] else 'outside'} its 90 % region; {ident}."
+                    )
+                    continue
                 lvl = "> 99 %" if r["level"] is None else f"{fixed(100 * r['level'], 0)} %"
                 add(
                     f"{r['rank']}. {r['name']} [{r['catalogue_id']}, {r['province']}, "
@@ -341,7 +408,10 @@ def build_prompt(ctx: dict[str, Any]) -> str:
             add("")
             add("## Result 3: literal inverse (where Ptolemy would have put the modern position)")
             add(
-                "Affine map solved for Ptolemy's coordinates, without the terrain prior; the "
+                "Map of the paper solved for Ptolemy's coordinates; the range is the 90 % region "
+                "carried back through the map (approximate)."
+                if paper
+                else "Affine map solved for Ptolemy's coordinates, without the terrain prior; the "
                 "range is the 90 % radius carried back through the map (approximate)."
             )
             for r in inv:
@@ -366,7 +436,7 @@ def build_prompt(ctx: dict[str, Any]) -> str:
     add(
         "- Model and calculator: Romera, J. M., Alvarez, I. & Picon, A. (2026), roman_cities "
         "(software), https://github.com/samtzai/roman_cities; paper in preparation, Journal "
-        "of Archaeological Science."
+        "of Cultural Heritage."
     )
     add("")
     add("## Question")
