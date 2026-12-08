@@ -1,0 +1,7 @@
+# TODO(authors): TO BE CONFIRMED BY THE AUTHORS - candidate coordinates are approximate town centres
+# typed for a first draft (WGS84, decimal degrees); replace them with the coordinates used in
+# Romera et al. (2025), Archaeometry 67(5):1373-1390, before submission.
+city,ptol_lon,ptol_lat,candidate,lat,lon,proposed_by,status
+Laminium,10.833333,39.916667,Daimiel,39.0700,-3.6150,Rodríguez Morales (2000); Romera et al. (2025),TO BE CONFIRMED BY THE AUTHORS
+Laminium,10.833333,39.916667,Villarrobledo,39.2670,-2.6010,Díaz-Cacho (2015),TO BE CONFIRMED BY THE AUTHORS
+Laminium,10.833333,39.916667,Alhambra,38.8990,-3.0550,traditional identification (Tesauros 2021),TO BE CONFIRMED BY THE AUTHORS

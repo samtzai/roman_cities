@@ -74,11 +74,11 @@ function run(key) {
   if (key === "h98" && fs.existsSync(zfile)) {
     const pm = calc.paperModel();
     out.zones = csv(zfile).map((z) => { const r = pm.predict(+z.degree, +z.ptol_lat, +z.ptol_lon, false);
-      return [+z.degree, r.lat, r.lon, ...r.sigma, r.a_km, r.b_km, r.azimuth_deg, r.q90]; });
+      return [+z.degree, r.lat, r.lon, ...r.sigma, r.a_km, r.b_km, r.azimuth_deg, r.q95]; });
     out.cities = [];
     pm.places.forEach((p, i) => [1, 2, 3].forEach((d) => {
       const r = pm.predict(d, p.ptol_lat, p.ptol_lon, false), s = pm.score(r, p.lat, p.lon, d);
-      out.cities.push([i, d, r.lat, r.lon, s.d, s.inside_90]);
+      out.cities.push([i, d, r.lat, r.lon, s.d, s.inside_95]);
     }));
   }
   // the finder over the whole catalogue of the mode (Empire: every region)
@@ -87,7 +87,7 @@ function run(key) {
   const pl = kind === "empire" ? calc.places.filter((_, i) => i % 97 === 0) : places.filter((_, i) => i % 9 === 0);
   pl.forEach((p) => [["paper1", false], ["paper1", true], ["paper2", false]].forEach(([id, kr]) => {
     const rows = calc.paperFind(p.lat, p.lon, id, 10, "sites", kr);
-    out.finder.push({ lat: p.lat, lon: p.lon, method: id, kriging: kr, rows: rows.map((r) => [r.index, r.d_sigma, r.P, r.distance_km, r.in90]) });
+    out.finder.push({ lat: p.lat, lon: p.lon, method: id, kriging: kr, rows: rows.map((r) => [r.index, r.d_sigma, r.P, r.distance_km, r.in95]) });
   }));
   PROMPT_QUERIES[key].forEach((q) => {
     const ctx = calc.paperPromptContext(q);

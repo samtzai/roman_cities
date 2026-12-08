@@ -36,14 +36,17 @@ from src.calculator import Calculator, haversine_km, level_grid_quantiles, to_km
 from src.fit_final import fit_final
 from src.inference import InferenceModel, build_prior
 from src.jackknife import load_loo_maps
+from src.method_ellipse import method_ellipse
 from src.utils.io import read_json, write_json
 from src.utils.params import load_params
 
 LEVELS = ("0.8", "0.9")
 
 
-def method_record(mid: str, label: str, cell: dict, card: dict, metrics: dict) -> dict[str, Any]:
-    """Serialisable record of one method from its ``fit_final`` card."""
+def method_record(
+    mid: str, label: str, cell: dict, card: dict, metrics: dict, ellipse: dict | None = None
+) -> dict[str, Any]:
+    """Serialisable record of one method from its ``fit_final`` card (+ its global ellipse)."""
     model, u = card["model"], card["uncertainty"]
     ref_key = f"ref_{mid}"
     return {
@@ -75,6 +78,7 @@ def method_record(mid: str, label: str, cell: dict, card: dict, metrics: dict) -
             else {k: card["prior"][k] for k in ("lam", "radius_km", "step_km", "sigma_km")}
         ),
         "loo_metrics": metrics,
+        "ellipse": ellipse,
     }
 
 
@@ -171,14 +175,16 @@ def export(
             m = m[m[k] == v]
         cols = ["mae_km", "median_km", "p90_km", "r2_km", "coverage_80", "coverage_90"]
         metrics = {c: round(float(m.iloc[0][c]), 4) for c in cols if c in m}
-        methods.append(method_record(mid, label, cell, card, metrics))
+        loo[mid] = loo_predictions(cv_dir, cell)
+        train = loo[mid].is_original98.astype(bool) if cell["data"] == "d0_98" else None
+        ell = method_ellipse(loo[mid], train)
+        methods.append(method_record(mid, label, cell, card, metrics, ell))
         ref = card["uncertainty"]["ref"]
         refs[methods[-1]["ref"]] = {
             "lat": ref["Ptolemy_Lat"],
             "lon": ref["Ptolemy_Lon"],
             "err": card["uncertainty"]["ref_err"],
         }
-        loo[mid] = loo_predictions(cv_dir, cell)
     prior_id = next((m["id"] for m in methods if m["prior"]), None)
     grid, raster = build_raster(cards[prior_id], params) if prior_id else (None, None)
     places = places.reset_index(drop=True)

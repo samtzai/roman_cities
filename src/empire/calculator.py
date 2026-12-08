@@ -34,6 +34,7 @@ import pandas as pd
 from .. import grid as grid_lib
 from ..calculator import Calculator, haversine_km, parse_angle
 from ..candidates import modern_vote as candidates_vote
+from ..method_ellipse import ellipse_columns
 
 CENTER = np.array([15.0, 38.0])  # (lon, lat) centring of Ptolemy's coordinates (EmpireAffine)
 LON_SCALE = math.cos(math.radians(40.0))
@@ -317,6 +318,7 @@ class EmpireCalculator(Calculator):
             res = self._radii(m, lat, lon, gap, zero, low)
             res.loc[~modelled, ["radius_80", "radius_90"]] = np.nan
             res.loc[~modelled, "confidence_level"] = None
+            res = pd.concat([res, ellipse_columns(m, regions=reg)], axis=1)
             res.insert(0, "pred_lon", plon)
             res.insert(0, "pred_lat", plat)
             res.insert(0, "modelled", modelled)
@@ -470,9 +472,7 @@ class EmpireCalculator(Calculator):
                     "label": self.method_label(r["method"]),
                     "lat": r["pred_lat"],
                     "lon": r["pred_lon"],
-                    "r80": r["radius_80"],
-                    "r90": r["radius_90"],
-                    "level": r["confidence_level"],
+                    **{k: r[k] for k in ("a_km", "b_km", "azimuth_deg", "q95")},
                     "nearest": {k: near[k] for k in ("name", "km", "pleiades")},
                 }
             )
