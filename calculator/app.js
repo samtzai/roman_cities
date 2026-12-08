@@ -59,7 +59,7 @@
   function paperMetrics(id) {
     const d = PtolemyCalc.isPaperId(id) ? Number(id.slice(-1)) : 1;
     if (!isEmpire()) return calc.paperModel().models[d].metrics;
-    const out = {}, keys = ["loo_mae_km", "block_mae_km", "cov_1sigma", "cov_90"];
+    const out = {}, keys = ["loo_mae_km", "block_mae_km", "cov_1sigma", "cov_95"];
     let n = 0;
     Object.values(calc.paperAreas).forEach((pm) => {
       const m = pm.models[d].metrics, w = pm.rec.n;
@@ -71,7 +71,7 @@
   /** Kriging metrics of the mode ({loo_mae_km, ols_loo_mae_km, ...}; Empire: weighted by places). */
   function krigingMetrics() {
     if (!isEmpire()) return calc.paperModel().kr.metrics;
-    const out = { loo_mae_km: 0, ols_loo_mae_km: 0, cov_1sigma: 0, cov_90: 0 };
+    const out = { loo_mae_km: 0, ols_loo_mae_km: 0, cov_1sigma: 0, cov_95: 0 };
     let n = 0;
     Object.values(calc.paperAreas).forEach((pm) => {
       const w = pm.rec.n; Object.keys(out).forEach((k) => (out[k] += w * pm.kr.metrics[k])); n += w;
@@ -89,8 +89,10 @@
   const thousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
   // place names of the Hispania table are upper case: show them as ordinary names
   const nice = (s) => (s === s.toUpperCase() && /[A-Z]{3}/.test(s) ? s.toLowerCase().replace(/(^|[\s\-(])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase()) : s);
-  const confLevel = () => Number($("confLevel").value) === 80 ? 80 : 90;
-  const radiusOf = (r) => (confLevel() === 80 ? r.radius_80 : r.radius_90);
+  // every method draws a 1σ ellipse and a 95 % conformal region (q95 σ): the paper's method its zone
+  // ellipse, the other models the global ellipse of their leave-one-out errors (one per region in the Empire)
+  const hasEllipse = (r) => r.sigma && Number.isFinite(r.q95);
+  const ringOf = (r, k, n) => (r.paper ? calc.paperModel(r.region).ring(r, k, n) : PtolemyCalc.ellipseRing(r, k, n));
 
   function showMsg(text) { const el = $("msg"); el.textContent = text || ""; el.hidden = !text; }
 
@@ -133,7 +135,6 @@
     $("useKriging").addEventListener("change", () => { $("lon").value && run(); state.modern && runModern(true); writeHash(); });
     $("region").addEventListener("change", () => { fillProvinces(); detect(); $("lon").value && run(); });
     $("eprovince").addEventListener("change", () => { detect(); $("lon").value && run(); });
-    $("confLevel").addEventListener("change", () => { renderAnswer(); writeHash(); });
     $("gridStep").addEventListener("change", () => { drawGrid(); renderLegend(); writeHash(); });
     $("modernForm").addEventListener("submit", (e) => { e.preventDefault(); runModern(); });
     $("clearFinder").addEventListener("click", () => clearFinder());
@@ -233,11 +234,11 @@
     const ids = state.tab === "finder" ? [$("finderMethod").value || "paper1"] : selectedMethods();
     const unvalidated = methods.filter((m) => ids.includes(m.id) && m.trained_on !== 98);
     const text = isEmpire()
-      ? "The Roman Empire models (13 regions) are an extension that the paper has not validated: the paper's method is refitted region by region; use its ellipses (and the circles of the other models) as indicative only."
+      ? "The Roman Empire models (13 regions) are an extension: the paper's method is refitted region by region and evaluated by leave-one-out on 2,187 places, not in the paper; use the ellipses as indicative."
       : mode === "h241"
-        ? "This mode refits the paper's method on the 241 places of Hispania (the 98 curated cities and 143 more places): an extension that the paper has not validated."
+        ? "This mode refits the paper's method on the 241 places of Hispania (the 98 curated cities and 143 more places). The paper validates it against these less certain identifications (leave-one-out and spatial blocks, 1σ and 95 % coverage); the reference fit is the 98."
         : unvalidated.length
-          ? `The selected method${unvalidated.length > 1 ? "s" : ""} (${unvalidated.map((m) => esc(shortLabel(m))).join("; ")}) ${unvalidated.length > 1 ? "were" : "was"} fitted on the 241 places; only the paper's method on the 98 cities is validated in the paper.`
+          ? `The selected method${unvalidated.length > 1 ? "s" : ""} (${unvalidated.map((m) => esc(shortLabel(m))).join("; ")}) ${unvalidated.length > 1 ? "were" : "was"} fitted on the 241 places; the paper's reference fit is its method on the 98 cities.`
           : "";
     $("validNoticeText").innerHTML = text;
     el.hidden = !text;
@@ -246,7 +247,9 @@
     const b = $("validBadge");
     b.className = "badge " + (ok ? "ok" : "warn");
     b.innerHTML = ok ? "✓ Validated in the paper (JCH) · 98 curated cities"
-      : mode === "h98" ? "⚠ Other model selected · not the validated fit" : "⚠ Extension · not validated in the paper (indicative)";
+      : mode === "h98" ? "⚠ Other model selected · not the validated fit"
+        : mode === "h241" ? "⚠ Validated with less certain identifications · 241 places"
+          : "⚠ Extension · evaluated by leave-one-out on 2,187 places";
   }
 
   function buildMethods(models) {
@@ -268,7 +271,7 @@
     const pm = (id) => paperMetrics(id), where = isEmpire() ? " (13 regions, weighted)" : "";
     const m1 = pm("paper1");
     add(box, "paper1", calc.paperLabel("paper1"),
-      `the paper's method · leave-one-out ${fmt(m1.loo_mae_km, 1)} km, spatial blocks ${fmt(m1.block_mae_km, 1)} km${where} · 1σ ellipse + 90 % region`, true);
+      `the paper's method · leave-one-out ${fmt(m1.loo_mae_km, 1)} km, spatial blocks ${fmt(m1.block_mae_km, 1)} km${where} · 1σ ellipse + 95 % region`, true);
     const det = document.createElement("details");
     det.className = "others";
     det.innerHTML = "<summary>Other models <span class=\"opt\">(comparison; not the paper's method)</span></summary>";
@@ -282,7 +285,7 @@
       const mae = m.loo_metrics && m.loo_metrics.mae_km, ob = others[m.id];
       // spatial blocks of the pipeline's cv_spatial stage (its own k-means blocks; Hispania only)
       const blocks = ob ? `, spatial blocks ${fmt(ob.block_mae_km, 1)} km (${ob.n_blocks} blocks)` : ", spatial blocks not computed";
-      add(det, m.id, shortLabel(m), `${m.prior ? "+ prior · " : ""}circles · leave-one-out ${fmt(mae, 1)} km${blocks}${isEmpire() ? "" : " (on the 98)"}`, false);
+      add(det, m.id, shortLabel(m), `${m.prior ? "+ prior · " : ""}global 1σ ellipse + 95 % region · leave-one-out ${fmt(mae, 1)} km${blocks}${isEmpire() ? "" : " (on the 98)"}`, false);
     });
     box.appendChild(det);
   }
@@ -359,7 +362,7 @@
     const best = models.methods.find((m) => m.id === "best"), base = models.methods.find((m) => m.id === "baseline");
     $("eBest").textContent = fmt(best.loo_metrics.mae_km, 0);
     $("eBase").textContent = fmt(base.loo_metrics.mae_km, 0);
-    $("eCov").textContent = `${fmt(100 * best.loo_metrics.coverage_80, 0)} % / ${fmt(100 * best.loo_metrics.coverage_90, 0)} %`;
+    $("eCov").textContent = `${fmt(100 * PtolemyCalc.ellipseCoverage(best)[1], 0)} %`;
     $("eRegions").innerHTML = models.regions.slice().sort((a, b) => a.loo_mae_km - b.loo_mae_km)
       .map((r) => `<tr><td>${esc(r.name)}</td><td class="num">${r.n_places}</td><td class="num">${r.n_provinces}</td><td class="num">${fmt(r.pct_confident, 0)} %</td><td class="num">${fmt(r.loo_mae_km, 0)} km</td></tr>`).join("");
     const byReg = {};
@@ -394,7 +397,7 @@
   /** Layer control: base maps and the overlays (circles, Ptolemy's grid, known sites, regions). */
   function buildLayerControl() {
     if (layerControl) layerControl.remove();
-    const overlays = { "Ellipses and circles": layers.circles, "Ptolemy's grid": layers.grid, "Zone ellipses (paper, 1σ)": layers.zones };
+    const overlays = { "Ellipses (1σ and 95 %)": layers.circles, "Ptolemy's grid": layers.grid, "Zone ellipses (paper, 1σ)": layers.zones };
     overlays[`Known sites (${thousands(MODES[mode].n)})`] = layers.known;
     if (isEmpire()) overlays["Empire regions"] = layers.regions;
     layerControl = L.control.layers(layers.base, overlays, { position: "topright", collapsed: window.innerWidth < 900 }).addTo(map);
@@ -459,7 +462,7 @@
     calc.paperZones(id).forEach((z) => {
       const pm = calc.paperAreas[z.area], pr = { lat: z.lat, lon: z.lon, sigma: z.s };
       L.polygon(pm.ring(pr, 1, 48), { color: col, weight: 1, opacity: 0.7, fillOpacity: 0.04, interactive: true })
-        .bindTooltip(`Zone at Ptolemy ${z.ptol_lon}° E, ${z.ptol_lat}° N<br>1σ ${fmt(z.a_km, 0)} × ${fmt(z.b_km, 0)} km · 90 % region ${fmt(z.q90 * z.a_km, 0)} × ${fmt(z.q90 * z.b_km, 0)} km`, { className: "tip", sticky: true })
+        .bindTooltip(`Zone at Ptolemy ${z.ptol_lon}° E, ${z.ptol_lat}° N<br>1σ ${fmt(z.a_km, 0)} × ${fmt(z.b_km, 0)} km · 95 % region ${fmt(z.q95 * z.a_km, 0)} × ${fmt(z.q95 * z.b_km, 0)} km`, { className: "tip", sticky: true })
         .addTo(layers.zones);
     });
   }
@@ -470,12 +473,11 @@
     if (state.tab === "forward" && state.last && !(isEmpire() && !state.last.res[0].modelled)) {
       state.last.res.forEach((r) => parts.push(`<div><i style="background:${colorFor(r.id)}"></i>${esc(methodName(r.id))}${r.kriging ? " + kriging" : ""}</div>`));
       if (state.last.known) parts.push("<div>★ real site</div>");
-      const anyP = state.last.res.some((r) => r.paper), anyC = state.last.res.some((r) => !r.paper);
-      parts.push(`<div>${anyP ? "ellipses: solid = 90 % region · dashed = 1σ" : ""}${anyP && anyC ? "<br>" : ""}${anyC ? "circles: solid = 90 % · dashed = 80 %" : ""}</div>`);
+      parts.push("<div>ellipses: solid = 95 % region · dashed = 1σ</div>");
     } else if (state.tab === "finder" && state.modern && state.modern.modelled) {
       parts.push('<div>★ modern site</div><div><i style="background:#5b2c83"></i>candidate, not identified</div>' +
         '<div><i style="background:#6b7a89"></i>candidate, identified</div>' +
-        `<div>${state.modern.paper ? "ellipses = 90 % regions of the top 5 · dashed = 1σ of no. 1" : "circles = 90 % of the top 5"}</div>`);
+        "<div>ellipses = 95 % regions of the top 5 · dashed = 1σ of no. 1</div>");
     } else if (state.tab === "inverse" && state.modern && state.modern.modelled) parts.push("<div>★ modern site</div>");
     if (map && map.hasLayer(layers.grid)) {
       gridMethods().forEach((id) => parts.push(`<div><i class="ln" style="background:${colorFor(id)}"></i>Ptolemy's grid · ${esc(methodName(id))}</div>`));
@@ -572,34 +574,33 @@
   };
 
   function forwardAnswer() {
-    const L0 = state.last, r = L0.res.find((x) => x.id === "paper1") || L0.res.find((x) => x.id === "best") || L0.res[0], cl = confLevel();
+    const L0 = state.last, r = L0.res.find((x) => x.id === "paper1") || L0.res.find((x) => x.id === "best") || L0.res[0];
     const at = `Ptolemy ${PtolemyCalc.ptolemyText(L0.lon)}° E, ${PtolemyCalc.ptolemyText(L0.lat)}° N`;
     const subject = L0.name ? `${esc(nice(L0.name))} (${at})` : `The place at ${at}`;
     const where = isEmpire() ? ` in ${esc(regionName(r.region))} (${esc(r.province)})` : "";
     let text, note;
+    text = `${subject} most likely lay at <b>${fmtLat(r.lat)}, ${fmtLon(r.lon)}</b>${where}, within an ellipse of semi-axes <b>${fmt(r.q95 * r.a_km, 0)} × ${fmt(r.q95 * r.b_km, 0)} km</b> ` +
+      `(95 % region; 1σ ellipse ${fmt(r.a_km, 0)} × ${fmt(r.b_km, 0)} km, major axis ${fmt(r.azimuth_deg, 0)}° from north).`;
     if (r.paper) {
-      text = `${subject} most likely lay at <b>${fmtLat(r.lat)}, ${fmtLon(r.lon)}</b>${where}, within an ellipse of semi-axes <b>${fmt(r.q90 * r.a_km, 0)} × ${fmt(r.q90 * r.b_km, 0)} km</b> ` +
-        `(90 % region; 1σ ellipse ${fmt(r.a_km, 0)} × ${fmt(r.b_km, 0)} km, major axis ${fmt(r.azimuth_deg, 0)}° from north).`;
       const krNote = r.kriging ? ` + kriging of the neighbours' residuals (leave-one-out ${fmt(krigingMetrics().loo_mae_km, 1)} km at the predicted position)` : "";
       note = `Method: ${esc(methodName(r.id))}${krNote}${r.id === "paper1" && !r.kriging ? (mode === "h98" ? " (validated in the paper)" : " (the paper's method, refitted on this data)") : ""}.`;
     } else {
-      text = `${subject} most likely lay at <b>${fmtLat(r.lat)}, ${fmtLon(r.lon)}</b>${where}, within about <b>${fmt(radiusOf(r), 0)} km</b> (${cl} % confidence).`;
-      note = `Method: ${esc(shortLabel(calc.methods[r.id]))}${r.id === "best" ? " (lowest leave-one-out error of the circle methods)" : ""} · confidence ${r.confidence_level}.`;
+      note = `Method: ${esc(shortLabel(calc.methods[r.id]))}${r.id === "best" ? " (lowest leave-one-out error of the other models)" : ""} · global ellipse of its leave-one-out errors.`;
     }
     if (L0.res.length > 1) note += ` ${L0.res.length - 1} other method${L0.res.length > 2 ? "s are" : " is"} in the detailed results.`;
     if (L0.known) note += ` ${esc(nice(L0.known.name))} is a known place: the real site is ${fmt(r.err, 0)} km from this position (optimistic, it was used to fit the map; leave-one-out error ${r.loo === null ? "–" : fmt(r.loo, 0) + " km"}).`;
     return [text, note];
   }
   function finderAnswer() {
-    const M = state.modern, cl = confLevel();
+    const M = state.modern;
     if (!M.rows.length) return ["No candidate entry found for this position.", ""];
-    const t = M.rows[0], inside = cl === 80 ? t.in80 : t.in90;
+    const t = M.rows[0];
     const ident = t.identified ? `identified as ${esc(t.identification)}` : "not identified";
     const text = M.paper
       ? `The Ptolemy entry that fits ${fmtLat(M.lat)}, ${fmtLon(M.lon)} best is <b>${esc(t.name)}</b> (${esc(t.catalogue_id)}, ${ident}): ` +
-        `its predicted position is <b>${fmt(t.distance_km, 0)} km</b> away, d = <b>${fmt(t.d_sigma, 2)} σ</b> (P = ${fmt(t.P, 2)}), ${t.in90 ? "inside" : "outside"} its 90 % region.`
+        `its predicted position is <b>${fmt(t.distance_km, 0)} km</b> away, d = <b>${fmt(t.d_sigma, 2)} σ</b> (P = ${fmt(t.P, 2)}), ${t.in95 ? "inside" : "outside"} its 95 % region.`
       : `The Ptolemy entry that fits ${fmtLat(M.lat)}, ${fmtLon(M.lon)} best is <b>${esc(t.name)}</b> (${esc(t.catalogue_id)}, ${ident}): ` +
-        `its predicted position is <b>${fmt(t.distance_km, 0)} km</b> away, ${inside ? "inside" : "outside"} its ${cl} % circle.`;
+        `its predicted position is <b>${fmt(t.distance_km, 0)} km</b> away, d = <b>${fmt(t.d_sigma, 2)} σ</b>, ${t.in95 ? "inside" : "outside"} the method's 95 % region.`;
     const v = M.paper ? paperFinderValidation()
       : calc.catalogue && calc.catalogue.data.validation ? calc.catalogue.data.validation.best.sites : null;
     let note = `${M.rows.length - 1} more candidate${M.rows.length === 2 ? " is" : "s are"} in the table. These are model suggestions, not identifications.`;
@@ -610,9 +611,9 @@
     const M = state.modern, r = M.inv.find((x) => x.method === "paper1") || M.inv.find((x) => x.method === "best") || M.inv[0];
     if (!r) return ["No inverse available for this position.", ""];
     const text = `Ptolemy would have written this place at about <b>${esc(r.ptol_lon_text)}° E, ${esc(r.ptol_lat_text)}° N</b> ` +
-      `(± ${fmt(r.pm_lon, 1)}° in longitude and ± ${fmt(r.pm_lat, 1)}° in latitude at 90 % confidence).`;
-    if (r.paper) return [text, `Map: ${esc(methodName(r.method))}, undone exactly (Newton's method for orders 2–3). The spread is the 90 % region carried back through the map.`];
-    return [text, `Map: ${esc(calc.methodLabel(r.method).replace(/ \+ terrain prior$/, ""))}, undone exactly (the terrain prior cannot be undone). The spread is always the 90 % one.`];
+      `(± ${fmt(r.pm_lon, 1)}° in longitude and ± ${fmt(r.pm_lat, 1)}° in latitude at 95 % confidence).`;
+    if (r.paper) return [text, `Map: ${esc(methodName(r.method))}, undone exactly (Newton's method for orders 2–3). The spread is the 95 % region carried back through the map.`];
+    return [text, `Map: ${esc(calc.methodLabel(r.method).replace(/ \+ terrain prior$/, ""))}, undone exactly (the terrain prior cannot be undone). The spread is the method's 95 % region (as a circle of the same area) carried back.`];
   }
   function renderAnswer() {
     const kind = usable();
@@ -627,9 +628,7 @@
   function renderTable() {
     const { res, known, name, lat, lon } = state.last;
     $("resTitle").textContent = (name ? name + " · " : "") + `Ptolemy ${fmt(lon, 4)}, ${fmt(lat, 4)}`;
-    const anyP = res.some((r) => r.paper), anyC = res.some((r) => !r.paper);
-    const u1 = [anyP && "1σ ellipse", anyC && "±80 %"].filter(Boolean).join(" / "), u2 = [anyP && "90 % region", anyC && "±90 %"].filter(Boolean).join(" / ");
-    const head = ["Method", "Latitude", "Longitude", u1, u2, anyP ? "Axis / confidence" : "Confidence", isEmpire() ? "Region · province" : "Province", "Nearest known site"];
+    const head = ["Method", "Latitude", "Longitude", "1σ ellipse", "95 % region", "Major axis", isEmpire() ? "Region · province" : "Province", "Nearest known site"];
     if (known) head.push("Error vs real site", "Leave-one-out error");
     $("table").tHead.innerHTML = "<tr>" + head.map(thCell).join("") + "</tr>";
     $("table").tBodies[0].innerHTML = res.map((r) => {
@@ -638,9 +637,8 @@
       const name = r.paper ? esc(methodName(r.id)) + (r.kriging ? " + kriging" : "") : esc(shortLabel(m)) + (m.prior && $("usePrior").checked ? " + prior" : "");
       let row = `<td><span class="dot" style="background:${c}"></span>${name}</td>` +
         `<td class="num">${fmt(r.lat, 5)}</td><td class="num">${fmt(r.lon, 5)}</td>` +
-        (r.paper
-          ? `<td class="num">${fmt(r.a_km, 0)} × ${fmt(r.b_km, 0)} km</td><td class="num">${fmt(r.q90 * r.a_km, 0)} × ${fmt(r.q90 * r.b_km, 0)} km</td><td class="num">${fmt(r.azimuth_deg, 0)}° from N</td>`
-          : `<td class="num">${fmt(r.radius_80, 0)} km</td><td class="num">${fmt(r.radius_90, 0)} km</td><td class="lvl-${r.confidence_level}">${r.confidence_level}</td>`) +
+        `<td class="num">${fmt(r.a_km, 0)} × ${fmt(r.b_km, 0)} km</td><td class="num">${fmt(r.q95 * r.a_km, 0)} × ${fmt(r.q95 * r.b_km, 0)} km</td>` +
+        `<td class="num">${fmt(r.azimuth_deg, 0)}° from N${r.paper ? "" : " (global)"}</td>` +
         `<td>${isEmpire() ? esc(regionName(r.region)) + " · " : ""}${esc(r.province)}</td>` +
         `<td>${esc(r.nearest.name)} (${fmt(r.nearest.km, 0)} km)</td>`;
       if (known) row += `<td class="num">${fmt(r.err, 1)} km</td><td class="num">${r.loo === null ? "–" : fmt(r.loo, 1) + " km"}</td>`;
@@ -690,7 +688,7 @@
   }
   function fillPaperAbout() {
     const rows = [], cell = (m, kr) => `<td class="num">${fmt(m.loo_mae_km, 1)} km</td><td class="num">${kr ? "–" : fmt(m.block_mae_km, 1) + " km"}</td>` +
-      `<td class="num">${pct(m.cov_1sigma)}</td><td class="num">${pct(m.cov_90)}</td>`;
+      `<td class="num">${pct(m.cov_1sigma)}</td><td class="num">${pct(m.cov_95)}</td>`;
     [1, 2, 3].forEach((d) => rows.push(`<tr><td>${esc(calc.paperLabel("paper" + d))}</td>${cell(paperMetrics("paper" + d))}</tr>`));
     const k = krigingMetrics();
     rows.push(`<tr><td>Order 1 + kriging (at the predicted position)</td>${cell(k, true)}</tr>`);
@@ -705,7 +703,7 @@
       reg.querySelector("tbody").innerHTML = Object.entries(calc.paperAreas).sort((a, b) => a[1].models[1].metrics.loo_mae_km - b[1].models[1].metrics.loo_mae_km)
         .map(([rid, pm]) => `<tr><td>${esc(regionName(rid))}</td><td class="num">${pm.rec.n}</td>` +
           [1, 2, 3].map((d) => `<td class="num">${fmt(pm.models[d].metrics.loo_mae_km, 0)} / ${fmt(pm.models[d].metrics.block_mae_km, 0)}</td>`).join("") +
-          `<td class="num">${fmt(pm.kr.metrics.loo_mae_km, 0)}</td><td class="num">${pct(pm.models[1].metrics.cov_90)}</td></tr>`).join("");
+          `<td class="num">${fmt(pm.kr.metrics.loo_mae_km, 0)}</td><td class="num">${pct(pm.models[1].metrics.cov_95)}</td></tr>`).join("");
     }
   }
 
@@ -715,7 +713,7 @@
     $("finderMethod").innerHTML = `<option value="paper1" selected>${esc(calc.paperLabel("paper1"))} (the paper)</option>` +
       '<optgroup label="Other models (comparison)">' +
       ["paper2", "paper3"].map((id) => `<option value="${id}">${esc(calc.paperLabel(id))}</option>`).join("") +
-      data.models.methods.map((m) => `<option value="${m.id}">${esc(calc.methodLabel(m.id))} (circles)</option>`).join("") + "</optgroup>";
+      data.models.methods.map((m) => `<option value="${m.id}">${esc(calc.methodLabel(m.id))} (global ellipse)</option>`).join("") + "</optgroup>";
     const provs = isEmpire()
       ? Object.entries(calc.models.province_region).filter(([, r]) => calc.regions[r]).map(([pr, r]) => [pr, `${regionName(r)} · ${pr}`])
       : ["Baetica", "Lusitania", "Tarraconensis"].map((pr) => [pr, pr]);
@@ -764,7 +762,7 @@
     const rows = state.modern.rows, P = state.modern.paper;
     const yn = (x) => `<td class="${x ? "yes" : "no"}">${x ? "yes" : "no"}</td>`;
     const head = ["#", "Ptolemy entry", isEmpire() ? "Region · province" : "Province", "Type", "Ptolemy lon", "Ptolemy lat",
-      "Predicted lat, lon", "Distance"].concat(P ? ["d (σ)", "P = exp(−d²/2)", "In 1σ", "In 90 %"] : ["Distance / r90", "Level", "In 80 %", "In 90 %"], ["Identified as", "Pleiades"]);
+      "Predicted lat, lon", "Distance"].concat(P ? ["d (σ)", "P = exp(−d²/2)", "In 1σ", "In 95 %"] : ["d (σ)", "In 1σ", "In 95 %"], ["Identified as", "Pleiades"]);
     $("candTable").tHead.innerHTML = "<tr>" + head.map(thCell).join("") + "</tr>";
     $("candTable").tBodies[0].innerHTML = rows.map((r) => {
       const where = isEmpire() ? `${esc(regionName(r.region))} · ${esc(r.province)}` : esc(r.province);
@@ -773,15 +771,15 @@
       return `<tr><td class="num">${r.rank}</td><td>${esc(r.name)} <small class="opt">${esc(r.catalogue_id)}</small></td><td>${where}</td><td>${esc(r.feature_type)}</td>` +
         `<td class="num">${esc(r.ptol_lon_text)}°</td><td class="num">${esc(r.ptol_lat_text)}°</td>` +
         `<td class="num">${fmt(r.pred_lat, 3)}, ${fmt(r.pred_lon, 3)}</td><td class="num">${fmt(r.distance_km, 1)} km</td>` +
-        (P ? `<td class="num">${fmt(r.d_sigma, 2)}</td><td class="num">${fmt(r.P, 3)}</td>${yn(r.in1)}${yn(r.in90)}`
-          : `<td class="num">${fmt(r.d_over_r90, 2)}</td><td class="num">${Number.isNaN(r.level) ? "&gt; 99 %" : pct(r.level)}</td>${yn(r.in80)}${yn(r.in90)}`) +
+        (P ? `<td class="num">${fmt(r.d_sigma, 2)}</td><td class="num">${fmt(r.P, 3)}</td>${yn(r.in1)}${yn(r.in95)}`
+          : `<td class="num">${fmt(r.d_sigma, 2)}</td>${yn(r.in1s)}${yn(r.in95)}`) +
         `<td class="wrap">${ident}</td><td>${ple}</td></tr>`;
     }).join("");
   }
 
   function renderInverse() {
     const inv = state.modern.inv;
-    const head = ["Method (map part)", isEmpire() ? "Region · province" : "Province", "Ptolemy lon", "Ptolemy lat", "Decimal", "± lon (90 %)", "± lat (90 %)", "Ellipse semi-axes", "Tilt"];
+    const head = ["Method (map part)", isEmpire() ? "Region · province" : "Province", "Ptolemy lon", "Ptolemy lat", "Decimal", "± lon (95 %)", "± lat (95 %)", "Ellipse semi-axes", "Tilt"];
     $("invTable").tHead.innerHTML = "<tr>" + head.map(thCell).join("") + "</tr>";
     $("invTable").tBodies[0].innerHTML = inv.map((r) => {
       const c = colorFor(r.method);
@@ -793,7 +791,7 @@
     }).join("");
     $("invNote").textContent = ($("invProvince").value ? "Province chosen by hand. " : "Province by the 5 nearest known sites (modern frame). ") +
       (state.modern.folds && state.modern.folds.length ? `No inverse here for ${state.modern.folds.join(", ")} (the map folds). ` : "") +
-      "No terrain prior or kriging (see why below). Methods = those ticked in the advanced options; the paper's maps are inverted with Newton's method and their 90 % region carried back.";
+      "No terrain prior or kriging (see why below). Methods = those ticked in the advanced options; the paper's maps are inverted with Newton's method and their 95 % region carried back.";
   }
 
   // ---------------------------------------------------------------- drawing the results
@@ -809,24 +807,19 @@
     const { res, known } = state.last;
     const pts = [];
     const rings = [];
-    res.slice().sort((a, b) => b.radius_90 - a.radius_90).forEach((r) => {
-      const c = colorFor(r.id);
-      if (r.paper) {
-        // the paper's uncertainty: the zone-wise 1σ ellipse and the 90 % conformal region (q90 σ)
-        const pm = calc.paperModel(r.region), r90 = pm.ring(r, r.q90), r1 = pm.ring(r, 1);
-        L.polygon(r90, { color: c, weight: 1.5, fillColor: c, fillOpacity: 0.07 }).addTo(layers.fCircles);
-        L.polygon(r1, { color: c, weight: 1.5, dashArray: "5 4", fill: false }).addTo(layers.fCircles);
-        rings.push(...r90);
-        return;
-      }
-      L.circle([r.lat, r.lon], { radius: r.radius_90 * 1000, color: c, weight: 1.5, fillColor: c, fillOpacity: 0.07 }).addTo(layers.fCircles);
-      L.circle([r.lat, r.lon], { radius: r.radius_80 * 1000, color: c, weight: 1.5, dashArray: "5 4", fill: false }).addTo(layers.fCircles);
+    const area = (r) => (hasEllipse(r) ? r.q95 * r.q95 * r.a_km * r.b_km : 0);
+    res.slice().sort((a, b) => area(b) - area(a)).forEach((r) => {
+      if (!hasEllipse(r)) return;
+      // 1σ ellipse (dashed) and 95 % conformal region (q95 σ, solid) of every method
+      const c = colorFor(r.id), r95 = ringOf(r, r.q95), r1 = ringOf(r, 1);
+      L.polygon(r95, { color: c, weight: 1.5, fillColor: c, fillOpacity: 0.07 }).addTo(layers.fCircles);
+      L.polygon(r1, { color: c, weight: 1.5, dashArray: "5 4", fill: false }).addTo(layers.fCircles);
+      rings.push(...r95);
     });
     res.forEach((r) => {
       const c = colorFor(r.id);
-      const tip = r.paper
-        ? `<b>${esc(methodName(r.id))}${r.kriging ? " + kriging" : ""}</b><br>${fmt(r.lat, 4)}, ${fmt(r.lon, 4)}<br>1σ ${fmt(r.a_km, 0)} × ${fmt(r.b_km, 0)} km · 90 % ${fmt(r.q90 * r.a_km, 0)} × ${fmt(r.q90 * r.b_km, 0)} km`
-        : `<b>${esc(shortLabel(calc.methods[r.id]))}</b><br>${fmt(r.lat, 4)}, ${fmt(r.lon, 4)}<br>±${fmt(r.radius_80, 0)} km (80 %) · ±${fmt(r.radius_90, 0)} km (90 %)`;
+      const lbl = r.paper ? `${esc(methodName(r.id))}${r.kriging ? " + kriging" : ""}` : esc(shortLabel(calc.methods[r.id]));
+      const tip = `<b>${lbl}</b><br>${fmt(r.lat, 4)}, ${fmt(r.lon, 4)}<br>1σ ${fmt(r.a_km, 0)} × ${fmt(r.b_km, 0)} km · 95 % ${fmt(r.q95 * r.a_km, 0)} × ${fmt(r.q95 * r.b_km, 0)} km`;
       L.circleMarker([r.lat, r.lon], { radius: 7, color: "#fff", weight: 2, fillColor: c, fillOpacity: 1 })
         .bindTooltip(tip)
         .addTo(layers.out);
@@ -841,10 +834,6 @@
     if (!fit) return;
     const b = L.latLngBounds(pts);
     rings.forEach((pt) => b.extend(pt));
-    res.filter((r) => !r.paper).forEach((r) => {
-      const dLat = r.radius_80 / 111.32, dLon = dLat / Math.cos((r.lat * Math.PI) / 180);
-      b.extend([r.lat - dLat, r.lon - dLon]); b.extend([r.lat + dLat, r.lon + dLon]);
-    });
     map.fitBounds(b.pad(0.12), { maxZoom: 9, animate: false });
   }
 
@@ -856,21 +845,23 @@
     if (withRows) {
       m.rows.slice(0, 5).forEach((r) => {
         const st = { color: "#5b2c83", weight: 1, opacity: 0.55, fillOpacity: 0.015 };
-        if (r.paper) {
-          const pmr = calc.paperModel(r.region), at = { lat: r.pred_lat, lon: r.pred_lon, sigma: r.sigma };
-          L.polygon(pmr.ring(at, r.q90), st).addTo(layers.cCircles);
-          if (r.rank === 1) { // the 1σ ellipse of the best entry (dashed), kept in view
-            const one = pmr.ring(at, 1, 48);
-            L.polygon(one, { color: "#5b2c83", weight: 1.5, opacity: 0.8, dashArray: "5 4", fillOpacity: 0.04 }).addTo(layers.cCircles);
-            one.forEach((q) => pts.push(q));
-          }
-        } else L.circle([r.pred_lat, r.pred_lon], Object.assign({ radius: r.radius_90 * 1000 }, st)).addTo(layers.cCircles);
+        // the 95 % region of each of the top 5 (zone ellipse of the paper's method, global ellipse of the others)
+        const e = r.paper ? r : PtolemyCalc.methodEllipse(calc.methods[m.method], r.region);
+        if (!e || !e.sigma) return;
+        const sg = Array.isArray(e.sigma[0]) ? [e.sigma[0][0], e.sigma[0][1], e.sigma[1][1]] : e.sigma;
+        const at = { lat: r.pred_lat, lon: r.pred_lon, sigma: sg, paper: r.paper, region: r.region };
+        L.polygon(ringOf(at, e.q95), st).addTo(layers.cCircles);
+        if (r.rank === 1) { // the 1σ ellipse of the best entry (dashed), kept in view
+          const one = ringOf(at, 1, 48);
+          L.polygon(one, { color: "#5b2c83", weight: 1.5, opacity: 0.8, dashArray: "5 4", fillOpacity: 0.04 }).addTo(layers.cCircles);
+          one.forEach((q) => pts.push(q));
+        }
       });
       m.rows.slice().reverse().forEach((r) => {
         L.polyline([[r.pred_lat, r.pred_lon], [m.lat, m.lon]], { color: "#5b2c83", weight: 1, opacity: r.rank <= 5 ? 0.5 : 0.2, dashArray: "3 3" }).addTo(layers.cand);
         L.marker([r.pred_lat, r.pred_lon], { icon: L.divIcon({ className: "", html: `<div class="rank${r.identified ? " ident" : ""}">${r.rank}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] }) })
           .bindTooltip(`<b>${r.rank}. ${esc(r.name)}</b> (${esc(r.catalogue_id)})<br>Ptolemy ${esc(r.ptol_lon_text)}°, ${esc(r.ptol_lat_text)}°<br>` +
-            `${fmt(r.distance_km, 0)} km · ${r.paper ? `d = ${fmt(r.d_sigma, 2)} σ, P = ${fmt(r.P, 2)}` : `level ${Number.isNaN(r.level) ? "> 99 %" : pct(r.level)}`}<br>${r.identified ? "identified as " + esc(r.identification) : "not identified"}`, { className: "tip" })
+            `${fmt(r.distance_km, 0)} km · d = ${fmt(r.d_sigma, 2)} σ${r.paper ? `, P = ${fmt(r.P, 2)}` : ""}<br>${r.identified ? "identified as " + esc(r.identification) : "not identified"}`, { className: "tip" })
           .addTo(layers.cand);
         if (r.rank <= 5) pts.push([r.pred_lat, r.pred_lon]);
       });
@@ -935,7 +926,7 @@
   }
   /**
    * The prompt follows the method on screen: the paper's (ellipses, d and P) when a paper method is
-   * ticked (forward) or chosen for the finder, otherwise the circle methods (as before).
+   * ticked (forward) or chosen for the finder, otherwise the other models (as before).
    */
   function currentPrompt() {
     const q = promptQuery();
@@ -995,7 +986,6 @@
     }
     if (state.last && state.known !== null) p.set("place", calc.places[state.known].name);
     else if (state.last && $("name").value.trim()) p.set("name", $("name").value.trim());
-    if (confLevel() !== 90) p.set("cl", String(confLevel()));
     if (map.hasLayer(layers.zones)) p.set("zones", "1");
     if (map.hasLayer(layers.grid)) { p.set("grid", "1"); if ($("gridStep").value !== "1") p.set("gs", $("gridStep").value); }
     history.replaceState(null, "", [...p.keys()].length ? "#" + p.toString() : location.pathname);
@@ -1005,7 +995,6 @@
     let tab = p.get("tab");
     if (!TABS.includes(tab)) tab = p.has("mlat") && !p.has("lon") ? "finder" : "forward";
     state.tab = tab;
-    if (p.get("cl") === "80") $("confLevel").value = "80";
     if (p.get("k") === "1") $("useKriging").checked = true;
     if (p.get("zones") === "1") map.addLayer(layers.zones);
     if (p.get("gs") === "0.5") $("gridStep").value = "0.5";

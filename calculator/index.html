@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ptolemy calculator - Roman Hispania</title>
-  <meta name="description" content="Where did Ptolemy's places lie today? Convert Ptolemy's coordinates of Roman Hispania or of 13 regions of the Roman Empire into modern latitude and longitude, find which Ptolemy entry a modern site could be, and see his grid on the modern map, with calibrated confidence circles.">
+  <meta name="description" content="Where did Ptolemy's places lie today? Convert Ptolemy's coordinates of Roman Hispania or of 13 regions of the Roman Empire into modern latitude and longitude, find which Ptolemy entry a modern site could be, and see his grid on the modern map, with calibrated 1σ ellipses and 95 % regions.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="style.css">
@@ -21,7 +21,7 @@
   </div>
   <div class="switch" role="group" aria-label="Area">
     <button type="button" data-mode="h98" aria-pressed="true">Hispania · 98 <small>validated, JCH paper</small></button>
-    <button type="button" data-mode="h241" aria-pressed="false">Hispania · 241 <small>all known places</small></button>
+    <button type="button" data-mode="h241" aria-pressed="false">Hispania · 241 <small>less certain identifications</small></button>
     <button type="button" data-mode="empire" aria-pressed="false">Roman Empire <small>13 regions · 2,187 places</small></button>
   </div>
   <nav class="links">
@@ -129,9 +129,6 @@
       <label data-tabs="inverse">Province for the literal inverse
         <select id="invProvince"><option value="">Automatic (nearest known sites)</option></select>
       </label>
-      <label data-tabs="forward finder">Confidence level <span class="opt">(circles of the other models; the paper's regions are 90 %)</span>
-        <select id="confLevel"><option value="90" selected>90 %</option><option value="80">80 %</option></select>
-      </label>
       <label data-tabs="forward finder inverse">Ptolemy's grid on the map
         <select id="gridStep"><option value="1" selected>every 1°</option><option value="0.5">every ½°</option></select>
       </label>
@@ -156,8 +153,9 @@
   <details id="detFinder">
     <summary>Candidate Ptolemy entries <span id="candTitle" class="opt"></span></summary>
     <p class="hint">Every entry of Ptolemy's catalogue (also the unidentified ones) is mapped forward with the chosen method,
-      and the entries are ranked by the <b>smallest calibrated level</b> whose circle contains the site (equivalently, distance
-      divided by the entry's radius). These are <b>model suggestions</b>, not identifications.</p>
+      and ranked (the paper's method: by the Mahalanobis distance <i>d</i> of the site under the entry's 1σ ellipse; the other
+      models: by distance divided by the entry's error scale). <i>In 1σ</i> / <i>In 95 %</i> say whether the site falls inside the
+      entry's 1σ ellipse and 95 % region. These are <b>model suggestions</b>, not identifications.</p>
     <div class="tablewrap"><table id="candTable"><thead></thead><tbody></tbody></table></div>
   </details>
 </section>
@@ -170,8 +168,8 @@
     <p class="hint"><b>Why the inverse has no terrain prior.</b> The forward map is an affine map (invertible) followed by the terrain prior,
       which moves the estimate to the most city-like ground nearby. That second step is many-to-one: many Ptolemy positions end up on the
       same town, so it cannot be undone. The inverse therefore undoes only the affine part of each method (its global map, or the map of
-      the province/region chosen by the 5 nearest known sites in the modern frame). The uncertainty is the method's 90&nbsp;%
-      circle carried back through the inverse map, which turns it into an ellipse in Ptolemy's degrees (± columns: half-widths
+      the province/region chosen by the 5 nearest known sites in the modern frame). The uncertainty is the method's 95&nbsp;%
+      region (for the other models, a circle of the same area) carried back through the inverse map, which turns it into an ellipse in Ptolemy's degrees (± columns: half-widths
       in longitude and latitude). Fractions are rounded to Ptolemy's 1/12 of a degree.</p>
   </details>
 </section>
@@ -199,24 +197,26 @@
   <p>By default the calculator uses the method of the paper (Romera, Alvarez &amp; Picon, <i>Journal of Cultural Heritage</i>,
     in preparation): an <b>order-1 (affine) map</b> of Ptolemy's coordinates fitted by least squares; the uncertainty of each
     estimate is the <b>1σ covariance ellipse</b> of the leave-one-out residuals of the 25 known places whose predictions are nearest,
-    shrunk towards the global ellipse (κ = 10), and a <b>90 % conformal region</b>: the same ellipse scaled by a radius in σ units
-    calibrated on the leave-one-out scores. The <i>Zone ellipses</i> layer draws the 1σ ellipse at every second node of Ptolemy's grid.
+    shrunk towards the global ellipse (κ = 10), and a <b>95 % conformal region</b>: the same ellipse scaled by a radius in σ units
+    calibrated on the leave-one-out scores. As in Romera et al. (2025, <i>Archaeometry</i>), the 1σ ellipse (<i>c</i> = 1, about 39 % of real
+    sites) is the zone where a candidate site is most compatible with Ptolemy's coordinates; the 95 % region bounds where the site can be. The <i>Zone ellipses</i> layer draws the 1σ ellipse at every second node of Ptolemy's grid.
     The finder ranks entries by the Mahalanobis distance <i>d</i> of the site from each prediction, with <i>P</i> = exp(−<i>d</i>²/2)
     (1 at the prediction, 0.61 on the 1σ ellipse). These are the same maps and numbers as in the paper; they are generated by the DVC
     stages <code>export_paper_calculator</code> and <code>empire_export_paper_calculator</code>.</p>
-  <p><b>Three modes.</b> <i>Hispania · 98</i> is the fit validated in the paper (green badge). <i>Hispania · 241</i> and
-    <i>Roman Empire</i> refit the same method on more places (in the Empire, region by region, leaving out every modern site
-    as a whole): they are extensions that the paper has not validated (amber badge).</p>
+  <p><b>Three modes.</b> <i>Hispania · 98</i> is the fit validated in the paper (green badge). <i>Hispania · 241</i> refits the
+    same method on the 98 and 143 more places; the paper validates it too, but against less certain identifications (amber badge).
+    <i>Roman Empire</i> refits it region by region on 2,187 places, leaving out every modern site as a whole: an extension
+    evaluated by leave-one-out, not in the paper (amber badge).</p>
   <p id="pAreaP"><b>Validation</b> (<span id="pArea"></span>; leave-one-out unless said otherwise):</p>
-  <div class="tablewrap"><table><thead><tr><th>Method</th><th>Mean error</th><th>Spatial blocks (10)</th><th><span class="nc">In 1σ ellipse (39 % expected)</span></th><th>In 90 % region</th></tr></thead>
+  <div class="tablewrap"><table><thead><tr><th>Method</th><th>Mean error</th><th>Spatial blocks (10)</th><th><span class="nc">In 1σ ellipse (39 % expected)</span></th><th>In 95 % region</th></tr></thead>
     <tbody id="pTable"></tbody></table></div>
   <p id="pFinder"></p>
   <div class="tablewrap" id="pRegions" hidden><table><thead><tr><th>Region</th><th>Places</th><th>Order 1 (LOO / blocks, km)</th><th>Order 2</th><th>Order 3</th>
-    <th>Kriging (km)</th><th>In 90 % (order 1)</th></tr></thead><tbody></tbody></table></div>
+    <th>Kriging (km)</th><th>In 95 % (order 1)</th></tr></thead><tbody></tbody></table></div>
   <p><b>Orders 2 and 3</b> are under <i>Other models</i> for comparison: in Hispania they fit the known places about as well or a little better in
     leave-one-out but extrapolate worse to areas without known places (spatial blocks), so the paper keeps the affine map. In some
-    Empire regions a higher order does better (see the table); the order-1 map stays the default so that every mode uses the same method. The circle methods of earlier
-    versions (per province pooled, terrain prior) are kept there too.</p>
+    Empire regions a higher order does better (see the table); the order-1 map stays the default so that every mode uses the same method. The other models of earlier
+    versions (per province pooled, terrain prior) are kept there too, now with a 1σ ellipse and a 95 % region as well.</p>
   <p><b>Correct with neighbours (kriging).</b> The paper's generalised least squares map plus simple kriging of its residuals with an
     exponential covariance. In the paper it lowers the leave-one-out error of the 98 from 68.1 to 61.0&nbsp;km, but that test places the
     kriging weights at each town's true site. For a new place only its predicted position is known; there the calculator kriges, and its
@@ -227,7 +227,8 @@
   <h2>How it works</h2>
   <p>Ptolemy's longitudes and latitudes are distorted in a way that is mostly smooth, so a modern position can be
     estimated with an <b>affine map</b> fitted on places whose real site is known (the 98 curated cities and 143
-    more places of the <i>Geography</i>). Besides the paper's method (above), the <i>Other models</i> are maps with calibrated circles:</p>
+    more places of the <i>Geography</i>). Besides the paper's method (above), the <i>Other models</i> are these maps, each with the
+    1σ ellipse and the 95 % region of its own leave-one-out errors:</p>
   <ul>
     <li><b>Baseline</b> – one linear map for all of Hispania fitted on the 98 curated cities.</li>
     <li><b>Linear + prior</b> – the same kind of map fitted on 241 places, followed by the terrain prior.</li>
@@ -240,18 +241,18 @@
     In the browser this runs on a precomputed 1&nbsp;km raster of the terrain likelihood.</p>
   <p><b>Province.</b> A new point gets the province of the majority of its 5 nearest known places in Ptolemy's frame
     (right for 93&nbsp;% of the 241 places when each is left out); you can also choose it by hand.</p>
-  <p><b>Circles.</b> The 80&nbsp;% and 90&nbsp;% radii come from split-conformal calibration on out-of-fold errors, so
-    that about 80&nbsp;% / 90&nbsp;% of real sites fall inside (79–86&nbsp;% and 90–94&nbsp;% depending on the method, in leave-one-out on the 98 curated cities). They grow
-    where the places around are badly placed. Confidence is <i>alta</i> / <i>media</i> / <i>baja</i> by the tertiles of the
-    radius.</p>
+  <p><b>Ellipses of the other models.</b> Each method has one global ellipse: the 1σ ellipse is the covariance of its
+    leave-one-out errors (east / north km), and the 95 % region is that ellipse scaled by the conformal quantile of the
+    leave-one-out Mahalanobis scores (each place scored with the covariance of the others), as in the paper. Unlike the
+    paper's zone ellipses it has the same size everywhere.</p>
   <p><b>Candidate finder.</b> From a modern position to Ptolemy: the <span id="hNCand">–</span> entries of Book II chapters 4–6 (Hispania,
-    also the <span id="hNUnid">–</span> without an identification) are mapped forward with every method, and ranked by the smallest
-    calibrated level whose circle contains the site. In leave-one-out on the 241 known places the true entry is first for
+    also the <span id="hNUnid">–</span> without an identification) are mapped forward with every method, and ranked by distance
+    divided by the entry's error scale; the table says whether the site is inside the method's 1σ ellipse and 95 % region. In leave-one-out on the 241 known places the true entry is first for
     <b id="hTop1">–</b>, in the top 5 for <b id="hTop5">–</b> and in the top 10 for <b id="hTop10">–</b> (best method,
     settlements and ports). Chance alone would give about 2&nbsp;% in the top 10.</p>
   <p><b>Literal inverse.</b> The affine map of each method is inverted exactly (global, or the province chosen by the 5
-    nearest known sites in the modern frame); the terrain prior is many-to-one, so it is left out. The 90&nbsp;% circle,
-    carried back through the inverse, gives an ellipse in Ptolemy's degrees.</p>
+    nearest known sites in the modern frame); the terrain prior is many-to-one, so it is left out. The method's 95&nbsp;% region (as a circle of the
+    same area), carried back through the inverse, gives an ellipse in Ptolemy's degrees.</p>
   <p><b>Ptolemy's grid.</b> The <i>Ptolemy's grid</i> layer (map, top right) draws Ptolemy's meridians (2–21°) and parallels (35–46°) where the
     selected method puts them, every 1° (or ½°; thick and labelled every 5°): the lines of figure 2b of the paper. A single linear map gives one grid;
     a per-province method draws each province's grid inside its own region (the cell of the nearest known site, on land), so the grids can break at province borders.
@@ -267,7 +268,7 @@
       <li>The terrain prior in the browser uses a 1&nbsp;km raster: it differs from the full-resolution prior by about
         0.5–0.9&nbsp;km on average (0.07&nbsp;km median) and by up to ~20–40&nbsp;km for a few predictions on narrow
         coasts such as the Strait of Gibraltar.</li>
-      <li>Radii assume a curated-type place; for free input the recension gap is 0.</li>
+      <li>The ellipses of the other models are global (the same everywhere); the paper's zone ellipses adapt to the local errors.</li>
       <li>Only Hispania (Baetica, Lusitania, Tarraconensis) is covered.</li>
     </ul>
   </details>
@@ -294,9 +295,8 @@
     forced into a wrong region.</p>
   <p><b>Terrain prior.</b> As for Hispania, but learned per region (a Roman city in the Nile valley is low and flat <i>for
     Egypt</i>) and run in the browser on a precomputed 5&nbsp;km raster of each region's terrain likelihood.</p>
-  <p><b>Circles.</b> The 80&nbsp;% and 90&nbsp;% radii come from split-conformal calibration on out-of-fold errors; in
-    leave-one-site-out the best method covers <b id="eCov">–</b>. Confidence is <i>alta</i> / <i>media</i> / <i>baja</i> by the
-    tertiles of the radius.</p>
+  <p><b>Ellipses.</b> Every method has, per region, the 1σ ellipse of its leave-one-site-out errors and a 95&nbsp;% conformal
+    region; in leave-one-site-out the 95&nbsp;% regions of the best method cover <b id="eCov">–</b> of the places.</p>
   <details open>
     <summary>Modelled regions and their leave-one-out error (best method)</summary>
     <div class="tablewrap"><table><thead><tr><th>Region</th><th>Places</th><th>Provinces</th><th>Confident identifications</th><th>Mean error</th></tr></thead>
@@ -309,8 +309,8 @@
       40 identified places (Germany, Caucasus and Armenia). The map would not be reliable there.</p>
   </details>
   <p><b>Candidate finder.</b> The <span id="eNCand">–</span> point entries of the modelled provinces (settlements, ports,
-    capes, river mouths…; islands left out), <span id="eNUnid">–</span> of them without an identification, are mapped forward and ranked by the smallest calibrated
-    level whose circle contains the modern site. In leave-one-site-out the true entry is first for <b id="eTop1">–</b>, in the
+    capes, river mouths…; islands left out), <span id="eNUnid">–</span> of them without an identification, are mapped forward and ranked by distance divided by
+    the entry's error scale (the table says whether the site is inside the method's 1σ ellipse and 95 % region). In leave-one-site-out the true entry is first for <b id="eTop1">–</b>, in the
     top 5 for <b id="eTop5">–</b> and in the top 10 for <b id="eTop10">–</b> (best method, settlements and ports).
     The literal inverse and the <i>Ask an LLM</i> prompt work as in Hispania; a site whose nearest known places lie in a
     region that is not modelled gets no candidates.</p>
@@ -343,7 +343,7 @@
   <p class="ref"><b>Paper.</b> Romera, J. M., Álvarez, I., & Picon, A. (2026). Assessing the positional uncertainty of Ptolemy's Hispania: polynomial coordinate transformations, validated regression assumptions and calibrated error ellipses. <i>Journal of Cultural Heritage</i> (manuscript in preparation).</p>
   <p class="ref"><b>Software.</b> Romera, J. M., Álvarez, I., & Picon, A. (2026). <i>roman_cities: from Ptolemy's coordinates to modern sites in Hispania and the Roman Empire (pipeline and online calculator)</i> (v0.1.0) [Software]. https://github.com/samtzai/roman_cities</p>
   <p class="ref only-empire" hidden><b>Empire mode.</b> The 13-region extension is part of the same software; there is no separate paper yet.
-    Please cite the software and, for the method (affine correction, leave-one-out evaluation, conformal circles), the paper above.</p>
+    Please cite the software and, for the method (affine correction, leave-one-out evaluation, 1σ ellipses and conformal 95 % regions), the paper above.</p>
   <div class="actions">
     <button type="button" data-copy="bib-paper">Copy BibTeX (paper)</button>
     <button type="button" data-copy="bib-software">Copy BibTeX (software)</button>

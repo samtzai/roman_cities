@@ -5,7 +5,7 @@ The paper method in the online calculator (stages ``export_paper_calculator`` an
 The JCH paper (98 curated cities of Hispania) recommends one procedure: the order-1 affine map of
 Ptolemy's coordinates, the zone-wise 1σ covariance ellipse of its residuals (the residual vectors
 of the 25 places whose leave-one-out predictions are nearest, shrunk towards the global ellipse
-with weight ``kappa``), the 90 % conformal region (radius ``q90`` in σ units, the conformal
+with weight ``kappa``), the 95 % conformal region (radius ``q95`` in σ units, the conformal
 quantile of the leave-one-out scores) and, for a candidate site, the score ``P = exp(-d²/2)`` of
 its Mahalanobis distance ``d``. This module fits that procedure (and the orders 2 and 3 as a
 comparison, and the GLS + kriging correction of the order-1 residuals) on any set of known places
@@ -13,7 +13,8 @@ with the code of ``src/paper`` re-written for a generic projection and leave-one
 
 * ``h98``  - the 98 cities: exactly the paper's fit; its headline numbers are taken from the
   paper outputs and checked against the refit (``--paper-dir``);
-* ``h241`` - the same method on the 241 places of Hispania (not validated by the paper);
+* ``h241`` - the same method on the 241 places of Hispania (evaluated in the paper, section
+  "Extension to 241 places", against a less certain reference);
 * the 13 regions of the Roman Empire (``--empire``), one fit per region, leave-one-site-out.
 
 Distances between places are measured in ETRS89/UTM 30N km in Hispania and in the region's
@@ -163,8 +164,8 @@ def sigma_at(core: dict, at: np.ndarray, k: int, kappa: float) -> np.ndarray:
     return local_sigmas(core["resid"], nb, core["s_global"], kappa)
 
 
-def nested_cov90(xd, y, groups, frame, cfg) -> float:
-    """Nested leave-one-group-out coverage of the 90 % conformal region (``paper_regions``)."""
+def nested_cov95(xd, y, groups, frame, cfg) -> float:
+    """Nested leave-one-group-out coverage of the 95 % conformal region (``paper_regions``)."""
     n = len(y)
     k, kappa, level = int(cfg["k_local"]), float(cfg["kappa"]), cfg["conformal_level"]
     labels = np.unique(groups)
@@ -352,8 +353,8 @@ def fit_area(
             "loo_median_km": float(np.median(err)),
             "block_mae_km": block_mae(xd, y, labels),
             "cov_1sigma": cov1_loo(xd, y, groups),
-            "cov_90": nested_cov90(xd, y, groups, frame, cfg),
-            "q90": float(core["q"]),
+            "cov_95": nested_cov95(xd, y, groups, frame, cfg),
+            "q95": float(core["q"]),
             "axes_km": [a, b, az],
         }
         zones = zone_nodes(df, core, deg, centre, frame, cfg, land, lons, lats)
@@ -364,7 +365,7 @@ def fit_area(
             "resid": np.round(core["resid"], 6).tolist(),
             "pxy": np.round(core["xy"], 6).tolist(),
             "s_global": core["s_global"].tolist(),
-            "q90": float(core["q"]),
+            "q95": float(core["q"]),
             "zones": zones,
             "loo": np.round(core["pred"], 6).tolist(),
             "metrics": m,
@@ -387,7 +388,7 @@ def fit_area(
         "loo_median_km": float(np.median(ek)),
         "ols_loo_mae_km": core1["metrics"]["loo_mae_km"],
         "cov_1sigma": float((dk <= 1).mean()),
-        "cov_90": float((dk <= core1["q90"]).mean()),
+        "cov_95": float((dk <= core1["q95"]).mean()),
         "at": "order-1 prediction of the place",
     }
     if with_site_kriging:
@@ -441,15 +442,15 @@ class PaperModel:
         ax = np.array([ellipse_axes(si) for si in s])
         return {"lat": pred[:, 0], "lon": pred[:, 1], "sigma": s, "a_km": ax[:, 0],
                 "b_km": ax[:, 1], "azimuth_deg": ax[:, 2],
-                "q90": np.full(len(pred), self.models[degree]["q90"])}  # fmt: skip
+                "q95": np.full(len(pred), self.models[degree]["q95"])}  # fmt: skip
 
     def score(self, pred_lat, pred_lon, sigma, site_lat, site_lon, degree: int) -> dict:
-        """Mahalanobis distance of sites to predictions, ``P = exp(-d²/2)`` and in-90 %."""
+        """Mahalanobis distance of sites to predictions, ``P = exp(-d²/2)`` and in-95 %."""
         site_lat = np.atleast_1d(site_lat).astype(float)
         site_lon = np.atleast_1d(site_lon).astype(float)
         r = east_north_km(site_lat - pred_lat, site_lon - pred_lon, site_lat)
         d = mahal(r, sigma)
-        return {"d": d, "P": np.exp(-0.5 * d * d), "inside_90": d <= self.models[degree]["q90"],
+        return {"d": d, "P": np.exp(-0.5 * d * d), "inside_95": d <= self.models[degree]["q95"],
                 "dist_km": haversine(pred_lat, pred_lon, site_lat, site_lon)}  # fmt: skip
 
 
@@ -485,7 +486,7 @@ def paper_find(
         sc = pm.score(pr["lat"], pr["lon"], pr["sigma"], np.full(len(idx), lat),
                       np.full(len(idx), lon), degree)  # fmt: skip
         rows.append(pd.DataFrame({"index": idx, "pred_lat": pr["lat"], "pred_lon": pr["lon"],
-                                  "d_sigma": sc["d"], "P": sc["P"], "in90": sc["inside_90"],
+                                  "d_sigma": sc["d"], "P": sc["P"], "in95": sc["inside_95"],
                                   "distance_km": sc["dist_km"], "a_km": pr["a_km"],
                                   "b_km": pr["b_km"]}))  # fmt: skip
     out = pd.concat(rows).sort_values(["d_sigma", "index"], kind="stable").head(n)
@@ -524,7 +525,7 @@ def finder_validation(model: PaperModel, df, cat: pd.DataFrame, known_index, gro
             idx = np.flatnonzero(keep)
             order = idx[np.lexsort((idx, d[idx]))]
             rank = int(np.flatnonzero(order == ent[0])[0]) + 1
-            out[space].append((rank, bool(d[ent[0]] <= m["q90"])))
+            out[space].append((rank, bool(d[ent[0]] <= m["q95"])))
     res = {}
     for space, v in out.items():
         if not v:
@@ -533,7 +534,7 @@ def finder_validation(model: PaperModel, df, cat: pd.DataFrame, known_index, gro
         res[space] = {"n": len(rk), "top1": float((rk <= 1).mean()),
                       "top5": float((rk <= 5).mean()), "top10": float((rk <= 10).mean()),
                       "median_rank": float(np.median(rk)),
-                      "true_entry_in90": float(np.mean([b for _, b in v]))}  # fmt: skip
+                      "true_entry_in95": float(np.mean([b for _, b in v]))}  # fmt: skip
     return res
 
 
@@ -568,7 +569,7 @@ def paper_numbers(paper_dir: Path) -> dict[str, Any]:
     for d in ("1", "2", "3"):
         cov1 = [c["observed"] for c in el["coverage"]
                 if c["degree"] == int(d) and c["sigma"] == "global" and c["k"] == 1.0]  # fmt: skip
-        cov90 = [c["observed"] for c in rg["at_level"] if c["split"] == "loo"
+        cov95 = [c["observed"] for c in rg["at_level"] if c["split"] == "loo"
                  and c["degree"] == int(d) and c["region"] == "conformal_local"]  # fmt: skip
         ax = [a for a in el["axes"] if a["degree"] == int(d)]
         out[d] = {
@@ -576,8 +577,8 @@ def paper_numbers(paper_dir: Path) -> dict[str, Any]:
             "block_mae_km": pc[d]["spatial_mae_km"],
             "bic": pc[d]["bic_joint"],
             "cov_1sigma": cov1[0] if cov1 else None,
-            "cov_90": cov90[0] if cov90 else None,
-            "q90": zm[f"degree_{d}"]["q90_sigma"],
+            "cov_95": cov95[0] if cov95 else None,
+            "q95": zm[f"degree_{d}"]["q95_sigma"],
             "n_zones": zm[f"degree_{d}"]["n_zones"],
             "axes_km": [ax[0]["a_km"], ax[0]["b_km"], ax[0]["azimuth_deg"]] if ax else None,
         }
@@ -603,7 +604,7 @@ def _compare(fit: dict, paper: dict) -> dict[str, float]:
     diff = {}
     for d in ("1", "2", "3"):
         m = fit["models"][d]["metrics"]
-        for k in ("loo_mae_km", "block_mae_km", "cov_1sigma", "cov_90", "q90"):
+        for k in ("loo_mae_km", "block_mae_km", "cov_1sigma", "cov_95", "q95"):
             diff[f"{k}_{d}"] = abs(m[k] - paper[d][k])
         diff[f"n_zones_{d}"] = abs(m["n_zones"] - paper[d]["n_zones"])
         diff[f"axes_{d}"] = float(np.max(np.abs(np.subtract(m["axes_km"], paper[d]["axes_km"]))))
@@ -630,11 +631,11 @@ def export_hispania(args, params) -> None:
            "areas": {}}  # fmt: skip
     metrics: dict[str, Any] = {}
     for key, path, label in (("h98", args.data98, "Hispania, 98 cities (validated, JCH paper)"),
-                             ("h241", args.data241, "Hispania, 241 places")):  # fmt: skip
+                             ("h241", args.data241, "Hispania, 241 places (less certain identifications)")):  # fmt: skip
         df = pd.read_csv(path)
         groups = np.arange(len(df))
         rec, met = fit_area(df, frame, (10.0, 40.0), groups, cfg, land, LONS, LATS, seed,
-                            with_site_kriging=key == "h98")  # fmt: skip
+                            with_site_kriging=True)  # fmt: skip
         rec["label"], rec["validated"] = label, key == "h98"
         rec["place_index"] = index_in(models["places"], df)
         rec["groups"] = groups.tolist()
@@ -735,7 +736,7 @@ def _report(metrics: dict) -> None:
         if "n" not in met:  # e.g. other_models
             continue
         row = {k: (round(v["loo_mae_km"], 1), round(v.get("block_mae_km", float("nan")), 1),
-                   round(v["cov_1sigma"], 3), round(v["cov_90"], 3))
+                   round(v["cov_1sigma"], 3), round(v["cov_95"], 3))
                for k, v in met.items() if k.startswith("degree") or k == "kriging"}  # fmt: skip
         print(key, met["n"], row)
 

@@ -338,7 +338,8 @@ stages:
   export_calculator:
     desc: >-
       Static bundle of the online calculator and the Colab notebook - final maps of the baseline,
-      the reference and the best method, radii, 241 places and the terrain prior as a raster.
+      the reference and the best method, their 1σ ellipses and 95 % conformal regions
+      (src/method_ellipse.py), 241 places and the terrain prior as a raster.
     cmd: >-
       python3 -m src.export_calculator --data ${output_path}/data/places.csv
       --cv-dir ${output_path}/cv --reports ${output_path}/reports --output-dir calculator
@@ -350,6 +351,7 @@ stages:
       - ${output_path}/reports/summary.csv
       - ${geodata.cache_dir}
       - src/export_calculator.py
+      - src/method_ellipse.py
       - src/calculator.py
       - src/candidates.py
       - src/fit_final.py
@@ -397,6 +399,7 @@ stages:
       - src/export_candidates.py
       - src/candidates.py
       - src/calculator.py
+      - src/method_ellipse.py
     params:
       - candidates
     outs:
@@ -412,8 +415,9 @@ stages:
   export_paper_calculator:
     desc: >-
       The paper method in the calculator (src/paper_calculator.py) - order 1-3 maps, zone-wise 1σ
-      ellipses and 90 % conformal regions, GLS kriging of the residuals, leave-one-out and
-      spatial-block errors for the 98 cities (must reproduce the paper) and the 241 places.
+      ellipses and 95 % conformal regions, GLS kriging of the residuals, leave-one-out and
+      spatial-block errors for the 98 cities (must reproduce the paper) and the 241 places
+      (validated against less certain identifications).
     cmd: >-
       python3 -m src.paper_calculator --data98 ${output_path}/paper/data/places98.csv
       --data241 ${output_path}/data/places.csv --paper-dir ${output_path}/paper
@@ -623,6 +627,7 @@ stages:
       - src/empire/export.py
       - src/empire/calculator.py
       - src/candidates.py
+      - src/method_ellipse.py
       - src/empire/model.py
       - src/empire/prior.py
       - src/empire/geo.py
@@ -671,6 +676,7 @@ stages:
       - src/empire/calculator.py
       - src/candidates.py
       - src/calculator.py
+      - src/method_ellipse.py
     params:
       - candidates.catalogue
       - empire.dataset
@@ -965,7 +971,7 @@ stages:
           cache: false
 
   paper_regions:
-    desc: Nested leave-one-out conformal 90 % region (global / local / circle) and calibration curve.
+    desc: Nested leave-one-out conformal regions at 90 % and 95 % (global / local / circle; the paper uses 95 %) and calibration curve.
     cmd: >-
       python3 -m src.paper.regions --data ${output_path}/paper/data/places98.csv
       --splits ${output_path}/paper/splits/splits.json --output-dir ${output_path}/paper/regions
@@ -1006,7 +1012,9 @@ stages:
           cache: false
 
   paper_figures:
-    desc: Figures of the Hispania paper (body Figure_1-7, supplementary Figure_S1-S4), PDF + PNG.
+    desc: >-
+      Figures of the Hispania paper (Figure_1-7 and Figure_S1-S4; the JCH ellipse version uses
+      Figure_2, 3, 6 and S3 in the body), PDF + PNG.
     cmd: >-
       python3 -m src.figures.paper_hispania --paper-dir ${output_path}/paper
       --geodata ${geodata.cache_dir} --output-dir ${output_path}/paper/figures
@@ -1054,6 +1062,68 @@ stages:
     outs:
       - ${output_path}/paper/tables
 
+  paper_extension:
+    desc: >-
+      The paper method on the 241 places (98 + 143 with less certain identifications) next to the
+      98: LOO and block errors, 1σ and 95 % coverage, kriging at the true site vs the predicted
+      position, errors by origin and identification confidence (Table 4 and its macros).
+    cmd: >-
+      python3 -m src.paper.extension --data98 ${output_path}/paper/data/places98.csv
+      --data241 ${output_path}/data/places.csv --geodata ${geodata.cache_dir}
+      --output-dir ${output_path}/paper/extension
+    deps:
+      - ${output_path}/paper/data/places98.csv
+      - ${output_path}/data/places.csv
+      - ${geodata.cache_dir}/ne_10m_land.geojson
+      - src/paper/extension.py
+      - src/paper_calculator.py
+      - src/paper/core.py
+      - src/paper/spatial_autocorr.py
+      - src/splits.py
+    params:
+      - random_seed
+      - paper.ellipse_maps
+      - paper.spatial_autocorr.bins_km
+      - paper.splits.spatial.n_blocks
+    outs:
+      - ${output_path}/paper/extension/by_group.csv
+      - ${output_path}/paper/extension/Table_4_extension.tex
+      - ${output_path}/paper/extension/numbers_ext.tex
+    metrics:
+      - ${output_path}/paper/extension/metrics.json:
+          cache: false
+
+  paper_identification:
+    desc: >-
+      Worked example of the 1σ ellipse as identification evidence (Laminium: Daimiel,
+      Villarrobledo, Alhambra; candidate coordinates to be confirmed by the authors) - Table 3,
+      Figure 5 and their macros.
+    cmd: >-
+      python3 -m src.paper.identification --data ${output_path}/paper/data/places98.csv
+      --candidates data/identification_candidates.csv --geodata ${geodata.cache_dir}
+      --output-dir ${output_path}/paper/identification
+    deps:
+      - ${output_path}/paper/data/places98.csv
+      - data/identification_candidates.csv
+      - ${geodata.cache_dir}
+      - src/paper/identification.py
+      - src/paper/zones.py
+      - src/paper/core.py
+      - src/figures/paper_hispania/figs.py
+      - src/figures/basemap.py
+    params:
+      - paper.ellipse_maps
+      - figures.paper
+    outs:
+      - ${output_path}/paper/identification/candidates.csv
+      - ${output_path}/paper/identification/Table_3_identification.tex
+      - ${output_path}/paper/identification/numbers_ident.tex
+      - ${output_path}/paper/identification/Figure_5_identification.pdf
+      - ${output_path}/paper/identification/Figure_5_identification.png
+    metrics:
+      - ${output_path}/paper/identification/metrics.json:
+          cache: false
+
   paper_test:
     desc: Unit tests of src/paper and sanity checks of the paper outputs.
     cmd: python3 -m pytest -q tests/test_paper.py tests/test_paper_outputs.py
@@ -1063,3 +1133,5 @@ stages:
       - src/paper
       - ${output_path}/paper/tables
       - ${output_path}/paper/figures
+      - ${output_path}/paper/extension/metrics.json
+      - ${output_path}/paper/identification/metrics.json

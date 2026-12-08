@@ -67,12 +67,12 @@ def test_site_probability_formula():
     dlon_1s = 60.0 / (111.32 * np.cos(np.radians(lat0)))
     dlat_3s = 3 * 45.0 / 110.57
     r = site_probability(
-        lat0, lon0, [lat0, lat0, lat0 + dlat_3s], [lon0, lon0 + dlon_1s, lon0], s, q90=2.2
+        lat0, lon0, [lat0, lat0, lat0 + dlat_3s], [lon0, lon0 + dlon_1s, lon0], s, q95=2.2
     )
     np.testing.assert_allclose(r["P"], [1.0, np.exp(-0.5), np.exp(-4.5)], rtol=2e-3)
     np.testing.assert_allclose(r["P"][1], 0.607, atol=1e-3)
     np.testing.assert_allclose(r["P"][2], 0.011, atol=1e-3)
-    assert list(r["inside_90"]) == [True, True, False]
+    assert list(r["inside_95"]) == [True, True, False]
 
 
 def test_gaussian_coverage_and_conformal_quantile():

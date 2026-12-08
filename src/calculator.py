@@ -31,6 +31,7 @@ import pandas as pd
 
 from . import grid as grid_lib
 from .candidates import CandidateTools
+from .method_ellipse import ellipse_columns
 
 CENTER = np.array([40.0, 10.0])  # (lat, lon) centring of Ptolemy's coordinates
 LON_SCALE = math.cos(math.radians(40.0))  # Ptolemy frame metric used for neighbours
@@ -429,6 +430,7 @@ class Calculator(CandidateTools):
             if prior and m.get("prior"):
                 plat, plon = self._prior(m, plat, plon)
             res = self._radii(m, lat, lon, gap, is_new, low)
+            res = pd.concat([res, ellipse_columns(m, n=len(df))], axis=1)
             res.insert(0, "pred_lon", plon)
             res.insert(0, "pred_lat", plat)
             res.insert(0, "province", prov)

@@ -39,6 +39,7 @@ from src.calculator import level_grid_quantiles
 from src.empire.calculator import EmpireCalculator, haversine_km
 from src.empire.model import EmpireAffine, average_models, build_model
 from src.empire.projection import region_centres
+from src.method_ellipse import region_ellipses
 from src.oof import oof_errors
 from src.uncertainty import CityUncertainty
 from src.utils.io import read_json, write_json
@@ -213,6 +214,7 @@ def export(
             "err": np.round(unc.ref_err_, 3).tolist(),
         }
         loo[mid] = loo_predictions(cv_dir, cell)
+        rec["ellipse"] = {"regions": region_ellipses(loo[mid])}
 
     # terrain prior: one raster per region (shared by the methods), sigma per method and region
     rasters, descs, offset = [], {}, 0

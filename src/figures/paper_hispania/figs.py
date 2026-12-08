@@ -200,7 +200,7 @@ def draw_zones(ax, bm, places, zones, cities, degree, cov_label=True):
     for _, z in zd.iterrows():
         s = np.array([[z.s_ee, z.s_en], [z.s_en, z.s_nn]])
         ax.fill(
-            *ellipse_ring(z.lat, z.lon, s, z.q90),
+            *ellipse_ring(z.lat, z.lon, s, z.q95),
             fc=C_90,
             alpha=0.2,
             ec=C_90_EDGE,
@@ -218,24 +218,24 @@ def draw_zones(ax, bm, places, zones, cities, degree, cov_label=True):
         ax.scatter(*project([z.lon], [z.lat]), s=4, c="k", marker="+", lw=0.4, zorder=4)
     c = cities[cities.degree == degree].set_index("City").loc[places.City]
     tx, ty = project(places.Modern_Lon.to_numpy(), places.Modern_Lat.to_numpy())
-    out = ~c.inside_90.to_numpy()
+    out = ~c.inside_95.to_numpy()
     ax.scatter(tx[~out], ty[~out], s=4, c="#222", ec="white", lw=0.2, zorder=6)
     ax.scatter(tx[out], ty[out], s=7, c=C_OUT, ec="k", lw=0.3, zorder=6)
     return zd, out
 
 
 def fig_zones(bm, places, zones, cities, out):
-    """Fig. 6: 1σ ellipse and 90 % conformal region at the nodes of Ptolemy's grid (order 1)."""
+    """Fig. 3: 1σ ellipse and 95 % conformal region at the nodes of Ptolemy's grid (order 1)."""
     fig = new_figure("Figure_6_ellipse_zones")
     gs = fig.add_gridspec(1, 2, width_ratios=[1.45, 1])
     a, b = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
     zd, out_ = draw_zones(a, bm, places, zones, cities, 1)
-    q = float(zd.q90.iloc[0])
+    q = float(zd.q95.iloc[0])
     a.legend(
         handles=[
             Line2D([], [], color=C_1S_EDGE, lw=4, alpha=0.5, label="1σ ellipse (39.3 % expected)"),
             Line2D(
-                [], [], color=C_90_EDGE, lw=4, alpha=0.3, label=f"90 % conformal region ({q:.2f}σ)"
+                [], [], color=C_90_EDGE, lw=4, alpha=0.3, label=f"95 % conformal region ({q:.2f}σ)"
             ),
             Line2D([], [], color="#8a8a8a", lw=0.6, label="Ptolemy's graticule (order-1 map)"),
             Line2D([], [], ls="", marker="o", ms=2.5, mfc="#222", mec="w", label="98 cities"),
@@ -247,7 +247,7 @@ def fig_zones(bm, places, zones, cities, out):
                 ms=3,
                 mfc=C_OUT,
                 mec="k",
-                label=f"outside their 90 % region ({int(out_.sum())})",
+                label=f"outside their 95 % region ({int(out_.sum())})",
             ),
         ],
         loc="lower right",
@@ -258,19 +258,20 @@ def fig_zones(bm, places, zones, cities, out):
     c = cities[cities.degree == 1]
     r = c[["east_km", "north_km"]].to_numpy()
     s_g = r.T @ r / len(r)
-    o = ~c.inside_90.to_numpy()
+    o = ~c.inside_95.to_numpy()
     b.axhline(0, color="#bbb", lw=0.4)
     b.axvline(0, color="#bbb", lw=0.4)
     b.scatter(r[:, 0], r[:, 1], s=5, c=np.where(o, C_OUT, "#222"), lw=0, zorder=3)
     w, v = np.linalg.eigh(s_g)
     t = np.linspace(0, 2 * np.pi, 200)
-    cov1 = 100 * (c.d_global <= 1).mean()
-    for k, col, lab in (
-        (1.0, C_1S_EDGE, f"1σ (global Σ): {cov1:.1f} % inside"),
-        (q, C_90_EDGE, f"{q:.2f}σ: 90 % conformal radius"),
+    g95 = float(np.sqrt(stats.chi2.ppf(0.95, 2)))
+    for k, col, ls, lab in (
+        (1.0, C_1S_EDGE, "-", "1σ ellipse (global Σ)"),
+        (q, C_90_EDGE, "-", f"{q:.2f}σ: 95 % conformal radius"),
+        (g95, C_90_EDGE, "--", f"{g95:.2f}σ: Gaussian 95 % ellipse"),
     ):
         ring = (v * (k * np.sqrt(w))) @ np.vstack([np.cos(t), np.sin(t)])
-        b.plot(ring[0], ring[1], color=col, lw=1.0, label=lab)
+        b.plot(ring[0], ring[1], color=col, lw=1.0 if ls == "-" else 0.7, ls=ls, label=lab)
     b.set_aspect("equal")
     b.set_xlim(-260, 260)
     b.set_ylim(-260, 260)
@@ -290,7 +291,7 @@ def fig_zones_orders(bm, places, zones, cities, out):
         ax.text(
             0.98,
             0.98,
-            f"order {d}: {len(zd)} zones, 90 % = {zd.q90.iloc[0]:.2f}σ,\n"
+            f"order {d}: {len(zd)} zones, 95 % = {zd.q95.iloc[0]:.2f}σ,\n"
             f"{int(o.sum())} cities outside",
             transform=ax.transAxes,
             ha="right",
@@ -373,19 +374,34 @@ def fig_lisa(bm, places, lisa, out):
     return _save(fig, out, "Figure_S2_lisa")
 
 
-def fig_calibration(cov, out):
-    """Fig. S3: calibration of the conformal region and of the Gaussian ellipse (order 1, LOO)."""
+def fig_calibration(cov, ell_city, out):
+    """Fig. 4: calibration of the 1σ ellipse and of the 95 % region (order 1, leave-one-out)."""
     fig = new_figure("Figure_S3_calibration")
     ax = fig.add_subplot()
     c = cov[(cov.degree == 1) & (cov.split == "loo")]
+    d = ell_city[ell_city.degree == 1].d_global.to_numpy()
+    k = np.linspace(0.05, 3.5, 300)  # kσ Gaussian ellipse: nominal 1 - exp(-k²/2)
+    ax.plot(1 - np.exp(-0.5 * k * k), [(d <= x).mean() for x in k], color=OI["orange"], lw=0.9,
+            label="Gaussian kσ ellipse (global Σ)")  # fmt: skip
     for reg, col, lab in (
-        ("conformal_local", "#0072B2", "conformal (local Σ)"),
+        ("conformal_local", "#0072B2", "conformal region (zone Σ)"),
         ("conformal_circle", OI["green"], "conformal circle"),
-        ("gaussian", OI["orange"], "Gaussian χ²₂ ellipse"),
     ):
         r = c[c.region == reg].sort_values("level")
         ax.plot(r.level, r.observed, color=col, lw=0.9, label=lab)
-    ax.plot([0.5, 1], [0.5, 1], color="#666", lw=0.5, ls="--")
+    ax.plot([0, 1], [0, 1], color="#666", lw=0.5, ls="--")
+    one = 1 - np.exp(-0.5)
+    ax.scatter([one], [(d <= 1).mean()], s=14, c=OI["orange"], ec="k", lw=0.4, zorder=5)
+    ax.annotate("1σ", (one, (d <= 1).mean()), xytext=(4, -8), textcoords="offset points",
+                fontsize=current().font_pt - 1)  # fmt: skip
+    r95 = c[(c.region == "conformal_local") & np.isclose(c.level, 0.95)]
+    g95 = c[(c.region == "gaussian") & np.isclose(c.level, 0.95)]
+    ax.scatter([0.95], r95.observed, s=14, c="#0072B2", ec="k", lw=0.4, zorder=5)
+    ax.scatter([0.95], g95.observed, s=14, c=OI["orange"], ec="k", lw=0.4, zorder=5, marker="s")
+    ax.annotate("95 %", (0.95, float(r95.observed.iloc[0])), xytext=(-22, 4),
+                textcoords="offset points", fontsize=current().font_pt - 1)  # fmt: skip
+    ax.set_xlim(0.2, 1.0)
+    ax.set_ylim(0.2, 1.0)
     ax.set_xlabel("nominal coverage")
     ax.set_ylabel("observed leave-one-out coverage")
     ax.legend(frameon=False, loc="upper left", fontsize=current().font_pt - 1)
