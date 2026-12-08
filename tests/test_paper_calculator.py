@@ -82,7 +82,7 @@ def test_h98_is_the_paper_fit(bundles):
 @needs_bundle
 def test_every_area_has_the_three_orders_and_kriging(bundles):
     for kind, b in bundles.items():
-        assert b["method"]["k_local"] == 25 and b["method"]["conformal_level"] == 0.9
+        assert b["method"]["k_local"] == 25 and b["method"]["conformal_level"] == 0.95
         for key, a in b["areas"].items():
             assert set(a["models"]) == {"1", "2", "3"}, (kind, key)
             for d, m in a["models"].items():
