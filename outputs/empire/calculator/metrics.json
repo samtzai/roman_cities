@@ -33,7 +33,7 @@
   "rule_loo_accuracy_province": 0.9401005944215821,
   "rule_loo_not_modelled": 4,
   "bundle_bytes": {
-    "models.json": 846438,
+    "models.json": 857633,
     "prior_grids.bin": 1294800
   }
 }

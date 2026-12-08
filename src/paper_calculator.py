@@ -630,8 +630,9 @@ def export_hispania(args, params) -> None:
                                           "hull_buffer_km", "degrees")},
            "areas": {}}  # fmt: skip
     metrics: dict[str, Any] = {}
-    for key, path, label in (("h98", args.data98, "Hispania, 98 cities (validated, JCH paper)"),
-                             ("h241", args.data241, "Hispania, 241 places (less certain identifications)")):  # fmt: skip
+    datasets = (("h98", args.data98, "Hispania, 98 cities (validated, JCH paper)"),
+                ("h241", args.data241, "Hispania, 241 places (less certain identifications)"))
+    for key, path, label in datasets:
         df = pd.read_csv(path)
         groups = np.arange(len(df))
         rec, met = fit_area(df, frame, (10.0, 40.0), groups, cfg, land, LONS, LATS, seed,

@@ -98,5 +98,6 @@ def ellipse_columns(method: dict[str, Any], regions=None, n: int | None = None) 
             continue
         s = e["sigma"]
         rows.append({"a_km": e["a_km"], "b_km": e["b_km"], "azimuth_deg": e["azimuth_deg"],
-                     "q95": e["q95"], "s_ee": s[0][0], "s_en": s[0][1], "s_nn": s[1][1]})  # fmt: skip
+                     "q95": e["q95"], "s_ee": s[0][0], "s_en": s[0][1],
+                     "s_nn": s[1][1]})  # fmt: skip
     return pd.DataFrame(rows, columns=list(ELLIPSE_COLS))
