@@ -1,5 +1,5 @@
 """
-Stage ``paper_ellipse_maps``: the 1σ ellipse and the 90 % conformal region by zones.
+Stage ``paper_ellipse_maps``: the 1σ ellipse and the 95 % conformal region by zones.
 
 One ellipse per zone, not per city: the zones are the nodes of Ptolemy's own graticule (every
 ``grid_step``-th meridian of 2°–21° E and parallel of 35°–46° N), mapped to modern coordinates by
@@ -8,7 +8,8 @@ the full fit of each order. Only nodes inside the convex hull of the 98 cities (
 local Σ of the leave-one-out residual vectors of the ``k_local`` cities whose predictions are
 nearest to the node, shrunk to the global Σ with ``kappa`` (as in ``paper_regions``). The 90 %
 radius is the conformal quantile of the 98 leave-one-out scores (each city scored with the local
-Σ of its neighbours without itself); its out-of-sample coverage is reported by
+Σ of its neighbours without itself), at every level of ``conformal_levels`` (90 % and 95 %; the
+paper reports the 95 % region, ``q95``); its out-of-sample coverage is reported by
 ``paper_regions``.
 
     python3 -m src.paper.zones --data outputs/paper/data/places98.csv \\
@@ -33,6 +34,17 @@ Y_COLS = ["Modern_Lat", "Modern_Lon"]
 LONS, LATS = np.arange(2, 22), np.arange(35, 47)
 
 
+def levels_of(cfg: dict) -> list[float]:
+    """Conformal levels of the zone maps (``conformal_levels`` plus ``conformal_level``)."""
+    levels = {float(x) for x in cfg.get("conformal_levels", [])}
+    return sorted(levels | {float(cfg["conformal_level"])})
+
+
+def qname(level: float) -> str:
+    """Column suffix of a level: 0.9 -> ``90``, 0.95 -> ``95``."""
+    return f"{round(100 * level):d}"
+
+
 def zone_model(df: pd.DataFrame, degree: int, cfg: dict) -> dict:
     """LOO residuals, local Σ machinery and the conformal radius of one order."""
     xd = poly_terms(df.Ptolemy_Lon, df.Ptolemy_Lat, degree)
@@ -51,7 +63,7 @@ def zone_model(df: pd.DataFrame, degree: int, cfg: dict) -> dict:
         return shrink(r[nb].T @ r[nb] / k, k, s_g, kappa)
 
     d = np.array([np.sqrt(r[i] @ np.linalg.solve(sigma_at(xy[i], i), r[i])) for i in range(n)])
-    q = conformal_quantile(d, cfg["conformal_level"])
+    qs = {lv: conformal_quantile(d, lv) for lv in levels_of(cfg)}
     d_g = np.sqrt(np.einsum("ij,jk,ik->i", r, np.linalg.inv(s_g), r))
     beta = np.linalg.lstsq(xd, y, rcond=None)[0]
     return {
@@ -62,7 +74,8 @@ def zone_model(df: pd.DataFrame, degree: int, cfg: dict) -> dict:
         "sigma_at": sigma_at,
         "d_local": d,
         "d_global": d_g,
-        "q": q,
+        "q": qs[float(cfg["conformal_level"])],
+        "qs": qs,
         "beta": beta,
     }
 
@@ -99,7 +112,7 @@ def zone_nodes(df: pd.DataFrame, zm: dict, cfg: dict, land=None, project=None) -
                 "a_km": a,
                 "b_km": b,
                 "azimuth_deg": az,
-                "q90": zm["q"],
+                **{f"q{qname(lv)}": q for lv, q in zm["qs"].items()},
                 "inside": bool(keep[j]),
             }
         )
@@ -124,7 +137,7 @@ def main(argv: list[str] | None = None) -> None:
         zm = zone_model(df, d, cfg)
         z = zone_nodes(df, zm, cfg, land)
         zs.append(z)
-        inside = zm["d_local"] <= zm["q"]
+        ins = {qname(lv): zm["d_local"] <= q for lv, q in zm["qs"].items()}
         cities.append(
             pd.DataFrame(
                 {
@@ -136,18 +149,18 @@ def main(argv: list[str] | None = None) -> None:
                     "north_km": zm["resid"][:, 1],
                     "d_local": zm["d_local"],
                     "d_global": zm["d_global"],
-                    "inside_90": inside,
+                    **{f"inside_{k}": v for k, v in ins.items()},
                 }
             )
         )
         zi = z[z.inside]
         met[f"degree_{d}"] = {
             "n_zones": int(len(zi)),
-            "q90_sigma": zm["q"],
-            "in_sample_coverage_90": float(inside.mean()),
+            **{f"q{k}_sigma": float(zm["qs"][lv]) for lv in zm["qs"] for k in [qname(lv)]},
+            **{f"in_sample_coverage_{k}": float(v.mean()) for k, v in ins.items()},
             "coverage_1sigma_global": float((zm["d_global"] <= 1).mean()),
             "coverage_1sigma_local": float((zm["d_local"] <= 1).mean()),
-            "outside_90": df.City[~inside].tolist(),
+            **{f"outside_{k}": df.City[~v].tolist() for k, v in ins.items()},
             "zone_a_km": [float(zi.a_km.min()), float(zi.a_km.median()), float(zi.a_km.max())],
             "zone_b_km": [float(zi.b_km.min()), float(zi.b_km.median()), float(zi.b_km.max())],
             "sigma_global": zm["sigma_global"].tolist(),
