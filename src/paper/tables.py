@@ -16,6 +16,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy import stats
+
+LEVEL = 0.95  # the conformal region of the paper (params: paper.regions.level)
 
 
 def _p(p: float) -> str:
@@ -116,39 +119,89 @@ def table_ellipse(axes: pd.DataFrame, cov: pd.DataFrame, reg: pd.DataFrame, zm: 
             (reg.degree == d)
             & (reg.split == "loo")
             & (reg.region == "conformal_local")
-            & np.isclose(reg.level, 0.9)
+            & np.isclose(reg.level, LEVEL)
         ].iloc[0]
         rb = reg[
             (reg.degree == d)
             & (reg.split == "spatial")
             & (reg.region == "conformal_local")
-            & np.isclose(reg.level, 0.9)
+            & np.isclose(reg.level, LEVEL)
         ].iloc[0]
         z = zm[f"degree_{d}"]
         rows.append(
             f"{d} & {a.a_km:.1f} [{a.a_lo:.1f}, {a.a_hi:.1f}] & {a.b_km:.1f} "
             f"[{a.b_lo:.1f}, {a.b_hi:.1f}] & {a.azimuth_deg:.0f} & "
             f"{_pct(c1.observed)} [{_pct(c1.lo)}, {_pct(c1.hi)}] & {_pct(cb.observed)} & "
-            f"{z['q90_sigma']:.2f} & {_pct(r.observed)} [{_pct(r.lo)}, {_pct(r.hi)}] & "
+            f"{z['q95_sigma']:.2f} & {_pct(r.observed)} [{_pct(r.lo)}, {_pct(r.hi)}] & "
             f"{_pct(rb.observed)} & {z['n_zones']} \\\\"
         )
     cap = (
-        "The 1$\\sigma$ error ellipse and the 90\\,\\% conformal region. $a$, $b$: semi-axes "
+        "The 1$\\sigma$ error ellipse and the 95\\,\\% conformal region by polynomial order. "
+        "$a$, $b$: semi-axes "
         "(km) of the 1$\\sigma$ ellipse of the full fit with 95\\,\\% pairs-bootstrap "
         "intervals; Az: azimuth of the major axis (degrees from north). Coverage: \\% of held-"
         "out cities inside (Wilson 95\\,\\% interval), expected 39.3\\,\\% at 1$\\sigma$ and "
-        "$\\geq$90\\,\\% for the conformal region (radius $q$ in $\\sigma$ units, local "
+        "$\\geq$95\\,\\% for the conformal region (radius $q$ in $\\sigma$ units, local "
         "$\\Sigma$); LOO and spatial blocks. Zones: nodes of Ptolemy's grid inside the hull "
         "of the 98."
     )
     return _tab(
         "rrrrrrrrrr",
         "Order & $a$ (km) & $b$ (km) & Az & 1$\\sigma$ LOO & "
-        "1$\\sigma$ blocks & $q$ & 90\\,\\% LOO & 90\\,\\% blocks & Zones",
+        "1$\\sigma$ blocks & $q_{95}$ & 95\\,\\% LOO & 95\\,\\% blocks & Zones",
         rows,
         cap,
-        "tab:ellipse",
+        "tab:s-ellipse-orders",
     )
+
+
+def table_coverage(cov: pd.DataFrame, reg: pd.DataFrame, zm: dict) -> str:
+    """Table 2: leave-one-out and spatial-block coverage of the regions (order 1, the 98)."""
+
+    def r_(split, region):
+        return reg[(reg.degree == 1) & (reg.split == split) & (reg.region == region)
+                   & np.isclose(reg.level, LEVEL)].iloc[0]  # fmt: skip
+
+    def c_(sigma, role="paper"):
+        return cov[(cov.degree == 1) & (cov.sigma == sigma) & (cov.role == role)].iloc[0]
+
+    def ci(x):
+        return f"{_pct(x.observed)} [{_pct(x.lo)}, {_pct(x.hi)}]"
+
+    g95 = float(np.sqrt(stats.chi2.ppf(0.95, 2)))
+    one = 100 * (1 - np.exp(-0.5))
+    rows = [
+        f"1$\\sigma$ ellipse, global $\\Sigma$ (Gaussian) & 1 & {one:.1f} & {ci(c_('global'))} & "
+        f"{_pct(c_('spatial').observed)} \\\\",
+        f"1$\\sigma$ ellipse, zone $\\Sigma$ & 1 & {one:.1f} & {ci(c_('local'))} & -- \\\\",
+        f"\\textbf{{95\\,\\% conformal region, zone $\\Sigma$}} & "
+        f"{zm['degree_1']['q95_sigma']:.2f} & $\\geq$95.0 & {ci(r_('loo', 'conformal_local'))} & "
+        f"{_pct(r_('spatial', 'conformal_local').observed)} \\\\",
+        f"95\\,\\% conformal region, global $\\Sigma$ & "
+        f"{r_('loo', 'conformal_global').radius:.2f} & "
+        f"$\\geq$95.0 & {ci(r_('loo', 'conformal_global'))} & "
+        f"{_pct(r_('spatial', 'conformal_global').observed)} \\\\",
+        f"95\\,\\% Gaussian ellipse ($\\chi^2_2$) & {g95:.2f} & 95.0 & "
+        f"{ci(r_('loo', 'gaussian'))} & "
+        f"{_pct(r_('spatial', 'gaussian').observed)} \\\\",
+        f"95\\,\\% conformal circle & "
+        f"{r_('loo', 'conformal_circle').radius:.0f} km & $\\geq$95.0 & "
+        f"{ci(r_('loo', 'conformal_circle'))} & "
+        f"{_pct(r_('spatial', 'conformal_circle').observed)} \\\\",
+        f"3$\\sigma$ ellipse, global $\\Sigma$ (tail check) & 3 & {100 * (1 - np.exp(-4.5)):.1f} & "
+        f"{ci(c_('global', 'tail'))} & -- \\\\",
+    ]
+    cap = (
+        "Coverage of the regions of the order-1 map on the 98 cities: percentage of held-out "
+        "cities whose real site falls inside the region of their own prediction (Wilson 95\\,\\% "
+        "interval). Radius in $\\sigma$ units (Mahalanobis) or km. Expected: 39.3\\,\\% for the "
+        "1$\\sigma$ ellipse of a bivariate normal error, at least 95\\,\\% for a conformal region. "
+        "LOO: leave-one-out; blocks: 10 spatial blocks held out in turn. The region used in the "
+        "paper and in the calculator is in bold; the Gaussian 95\\,\\% ellipse is shown for "
+        "comparison."
+    )
+    return _tab("lrrrr", "Region & Radius & Expected (\\%) & LOO (\\%) & Blocks (\\%)", rows, cap,
+                "tab:coverage")  # fmt: skip
 
 
 def table_s_tests(tests: pd.DataFrame) -> str:
@@ -285,6 +338,13 @@ def numbers(d: dict) -> str:
             & np.isclose(reg.level, 0.9)
         ].iloc[0]
         n[f"CovNinety{w}"] = _pct(rr.observed)
+        n[f"Qnf{w}"] = f"{z['q95_sigma']:.2f}"
+        r5 = reg[(reg.degree == deg) & (reg.split == "loo") & (reg.region == "conformal_local")
+                 & np.isclose(reg.level, LEVEL)].iloc[0]  # fmt: skip
+        n[f"CovNinetyFive{w}"] = _pct(r5.observed)
+        g5 = reg[(reg.degree == deg) & (reg.split == "loo") & (reg.region == "gaussian")
+                 & np.isclose(reg.level, LEVEL)].iloc[0]  # fmt: skip
+        n[f"CovGaussNinetyFive{w}"] = _pct(g5.observed)
     n["AdjRlat"], n["AdjRlon"] = f"{r1.adj_r2_lat:.3f}", f"{r1.adj_r2_lon:.3f}"
     n["LooMedA"], n["LooPninetyA"] = f"{r1.loo_median_km:.1f}", f"{r1.loo_q90_km:.0f}"
     nt = d["nested"]
@@ -355,6 +415,29 @@ def numbers(d: dict) -> str:
     ].iloc[0]
     n["CovNinetyBlocks"] = _pct(bl.observed)
     n["AreaOne"] = f"{a1.area_1sigma_km2:.0f}"
+    g95 = float(np.sqrt(stats.chi2.ppf(0.95, 2)))
+    z1 = zm["degree_1"]
+    n["NOutNinetyFive"] = str(len(z1["outside_95"]))
+    n["OutNinetyFive"] = ", ".join(c.title() for c in z1["outside_95"])
+    n["GaussK"] = f"{g95:.3f}"
+
+    def sel(split, region):
+        return reg[(reg.degree == 1) & (reg.split == split) & (reg.region == region)
+                   & np.isclose(reg.level, LEVEL)].iloc[0]  # fmt: skip
+
+    n["CovNinetyFiveBlocks"] = _pct(sel("spatial", "conformal_local").observed)
+    n["CovGaussNinetyFiveBlocks"] = _pct(sel("spatial", "gaussian").observed)
+    n["QnfGlobal"] = f"{sel('loo', 'conformal_global').radius:.2f}"
+    n["QnfLocalMedian"] = f"{sel('loo', 'conformal_local').radius:.2f}"
+    n["CircleRadiusNf"] = f"{sel('loo', 'conformal_circle').radius:.0f}"
+    n["AreaRatioLocal"] = f"{(z1['q95_sigma'] / g95) ** 2:.2f}"
+    n["AxisANf"] = f"{z1['q95_sigma'] * a1.a_km:.0f}"
+    n["AxisBNf"] = f"{z1['q95_sigma'] * a1.b_km:.0f}"
+    n["AxisAGauss"], n["AxisBGauss"] = f"{g95 * a1.a_km:.0f}", f"{g95 * a1.b_km:.0f}"
+    one = cov[(cov.degree == 1) & (cov.role == "paper")].set_index("sigma")
+    n["CovOneLocal"] = _pct(one.loc["local", "observed"])
+    n["CovOneBlocks"] = _pct(one.loc["spatial", "observed"])
+    n["NCovOne"] = str(int(one.loc["global", "n_in"]))
     return "\n".join(f"\\newcommand{{\\num{k}}}{{{v}}}" for k, v in n.items()) + "\n"
 
 
@@ -382,8 +465,9 @@ def main(argv: list[str] | None = None) -> None:
     out.mkdir(parents=True, exist_ok=True)
     files = {
         "Table_1_orders.tex": table_orders(d["table"], d["nested"]),
-        "Table_2_assumptions.tex": table_assumptions(d["tests"]),
-        "Table_3_ellipse.tex": table_ellipse(d["axes"], d["cov"], d["reg"], d["zones"]),
+        "Table_2_coverage.tex": table_coverage(d["cov"], d["reg"], d["zones"]),
+        "Table_S4_ellipse_orders.tex": table_ellipse(d["axes"], d["cov"], d["reg"], d["zones"]),
+        "Table_S9_assumptions.tex": table_assumptions(d["tests"]),
         "Table_S1_tests.tex": table_s_tests(d["tests"]),
         "Table_S2_coverage.tex": table_s_coverage(d["cov"]),
         "Table_S3_coefficients.tex": table_s_coefs(d["coefs"]),

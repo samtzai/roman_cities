@@ -2,7 +2,9 @@
   "degree_1": {
     "n_zones": 22,
     "q90_sigma": 2.235832792259137,
+    "q95_sigma": 2.678279494742711,
     "in_sample_coverage_90": 0.9183673469387755,
+    "in_sample_coverage_95": 0.9693877551020408,
     "coverage_1sigma_global": 0.3979591836734694,
     "coverage_1sigma_local": 0.3979591836734694,
     "outside_90": [
@@ -14,6 +16,11 @@
       "RAUDA",
       "SEGOVIA",
       "CELSA"
+    ],
+    "outside_95": [
+      "ARUNDA",
+      "TUDAE",
+      "SEGOVIA"
     ],
     "zone_a_km": [
       59.70122767340013,
@@ -39,7 +46,9 @@
   "degree_2": {
     "n_zones": 24,
     "q90_sigma": 2.257638903653446,
+    "q95_sigma": 2.6355313024572697,
     "in_sample_coverage_90": 0.9183673469387755,
+    "in_sample_coverage_95": 0.9693877551020408,
     "coverage_1sigma_global": 0.45918367346938777,
     "coverage_1sigma_local": 0.4387755102040816,
     "outside_90": [
@@ -51,6 +60,11 @@
       "RAUDA",
       "SEGOVIA",
       "CELSA"
+    ],
+    "outside_95": [
+      "ARUNDA",
+      "TUDAE",
+      "SEGOVIA"
     ],
     "zone_a_km": [
       61.324674758977274,
@@ -76,7 +90,9 @@
   "degree_3": {
     "n_zones": 31,
     "q90_sigma": 2.4918490082538023,
+    "q95_sigma": 3.484615379094994,
     "in_sample_coverage_90": 0.9183673469387755,
+    "in_sample_coverage_95": 0.9693877551020408,
     "coverage_1sigma_global": 0.5102040816326531,
     "coverage_1sigma_local": 0.4897959183673469,
     "outside_90": [
@@ -87,6 +103,11 @@
       "LUCENTUM",
       "DIANIUM",
       "TUDAE",
+      "SEGOVIA"
+    ],
+    "outside_95": [
+      "ARUNDA",
+      "DIANIUM",
       "SEGOVIA"
     ],
     "zone_a_km": [

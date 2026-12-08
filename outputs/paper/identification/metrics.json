@@ -1,0 +1,82 @@
+{
+  "places": {
+    "Laminium": {
+      "ptol_lon": 10.833333,
+      "ptol_lat": 39.916667,
+      "pred_lat": 39.44836209469065,
+      "pred_lon": -3.4290943480689022,
+      "sigma_local": [
+        [
+          3485.2703973391112,
+          236.29390113062504
+        ],
+        [
+          236.29390113062504,
+          1753.5895427583414
+        ]
+      ],
+      "sigma_global": [
+        [
+          4043.487477350418,
+          350.30952847055835
+        ],
+        [
+          350.30952847055835,
+          2331.762443202
+        ]
+      ],
+      "a_km": 59.30374811163543,
+      "b_km": 41.49608897244594,
+      "azimuth_deg": 82.36764889653142,
+      "q95": 2.678279494742711,
+      "gauss95": 2.447746830680816
+    }
+  },
+  "candidates": [
+    {
+      "city": "Laminium",
+      "candidate": "Daimiel",
+      "lat": 39.07,
+      "lon": -3.615,
+      "distance_km": 44.814744376968285,
+      "d_sigma": 1.0146781307217436,
+      "P": 0.5976285603934465,
+      "in_1sigma": false,
+      "in_95": true,
+      "in_gauss95": true,
+      "d_sigma_global": 0.8800974846373087,
+      "P_global": 0.6788970443759597,
+      "status": "TO BE CONFIRMED BY THE AUTHORS"
+    },
+    {
+      "city": "Laminium",
+      "candidate": "Villarrobledo",
+      "lat": 39.267,
+      "lon": -2.601,
+      "distance_km": 74.13264555198694,
+      "d_sigma": 1.3483449930287428,
+      "P": 0.40292005552029125,
+      "in_1sigma": false,
+      "in_95": true,
+      "in_gauss95": true,
+      "d_sigma_global": 1.2485111265157283,
+      "P_global": 0.4586857166998883,
+      "status": "TO BE CONFIRMED BY THE AUTHORS"
+    },
+    {
+      "city": "Laminium",
+      "candidate": "Alhambra",
+      "lat": 38.899,
+      "lon": -3.055,
+      "distance_km": 68.84838651206132,
+      "d_sigma": 1.606635379079605,
+      "P": 0.2750950456026838,
+      "in_1sigma": false,
+      "in_95": true,
+      "in_gauss95": true,
+      "d_sigma_global": 1.4193850912540256,
+      "P_global": 0.3651938324172471,
+      "status": "TO BE CONFIRMED BY THE AUTHORS"
+    }
+  ]
+}
