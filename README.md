@@ -324,21 +324,25 @@ set `BRANCH` in its first code cell and replace `main` in the badge link.
 ## How to cite
 
 If you use the code, the data of the 241 places or the online calculator, please cite the paper
-(in preparation, *Journal of Cultural Heritage*) and the software. GitHub's *Cite this
+and the software:
+
+> Romera, J.M., Álvarez, I., Picon, A. (in preparation). Assessing the positional uncertainty of
+> Ptolemy's Hispania: calibrated error ellipses. *Journal of Cultural Heritage*.
+
+ GitHub's *Cite this
 repository* button reads [`CITATION.cff`](CITATION.cff).
 
 ```bibtex
-@article{romera2026ptolemy,
+@article{romera_ptolemy_hispania,
   author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
-  title   = {Assessing the positional uncertainty of {Ptolemy's} {Hispania}: polynomial coordinate transformations, validated regression assumptions and calibrated error ellipses},
+  title   = {Assessing the positional uncertainty of {Ptolemy's} {Hispania}: calibrated error ellipses},
   journal = {Journal of Cultural Heritage},
-  year    = {2026},
-  note    = {Manuscript in preparation}
+  note    = {In preparation}
 }
 
 @software{romera2026romancities,
   author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
-  title   = {roman\_cities: from {Ptolemy's} coordinates to modern {Hispania} (pipeline and online calculator)},
+  title   = {roman\_cities: data, analysis pipeline and online calculator for {Ptolemy's} coordinates of {Roman} {Hispania} and the {Roman} {Empire}},
   year    = {2026},
   version = {0.1.0},
   license = {MIT},
