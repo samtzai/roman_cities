@@ -194,8 +194,8 @@
 
 <section class="about paper-about" id="paperAbout">
   <h2>The paper's method</h2>
-  <p>By default the calculator uses the method of the paper (Romera, Alvarez &amp; Picon, <i>Journal of Cultural Heritage</i>,
-    in preparation): an <b>order-1 (affine) map</b> of Ptolemy's coordinates fitted by least squares; the uncertainty of each
+  <p>By default the calculator uses the method of the paper (Romera, J.M., Álvarez, I., Picon, A., in preparation, <i>Assessing the positional
+    uncertainty of Ptolemy's Hispania: calibrated error ellipses</i>, Journal of Cultural Heritage): an <b>order-1 (affine) map</b> of Ptolemy's coordinates fitted by least squares; the uncertainty of each
     estimate is the <b>1σ covariance ellipse</b> of the leave-one-out residuals of the 25 known places whose predictions are nearest,
     shrunk towards the global ellipse (κ = 10), and a <b>95 % conformal region</b>: the same ellipse scaled by a radius in σ units
     calibrated on the leave-one-out scores. As in Romera et al. (2025, <i>Archaeometry</i>), the 1σ ellipse (<i>c</i> = 1, about 39 % of real
@@ -340,8 +340,8 @@
 <section class="about cite" id="cite">
   <h2>Cite</h2>
   <p>If you use this calculator, please cite the paper and the software:</p>
-  <p class="ref"><b>Paper.</b> Romera, J. M., Álvarez, I., & Picon, A. (2026). Assessing the positional uncertainty of Ptolemy's Hispania: polynomial coordinate transformations, validated regression assumptions and calibrated error ellipses. <i>Journal of Cultural Heritage</i> (manuscript in preparation).</p>
-  <p class="ref"><b>Software.</b> Romera, J. M., Álvarez, I., & Picon, A. (2026). <i>roman_cities: from Ptolemy's coordinates to modern sites in Hispania and the Roman Empire (pipeline and online calculator)</i> (v0.1.0) [Software]. https://github.com/samtzai/roman_cities</p>
+  <p class="ref"><b>Paper.</b> Romera, J. M., Álvarez, I., &amp; Picon, A. (in preparation). Assessing the positional uncertainty of Ptolemy's Hispania: calibrated error ellipses. <i>Journal of Cultural Heritage</i>.</p>
+  <p class="ref"><b>Software.</b> Romera, J. M., Álvarez, I., &amp; Picon, A. (2026). <i>roman_cities: data, analysis pipeline and online calculator for Ptolemy's coordinates of Roman Hispania and the Roman Empire</i> (v0.1.0) [Software]. https://github.com/samtzai/roman_cities</p>
   <p class="ref only-empire" hidden><b>Empire mode.</b> The 13-region extension is part of the same software; there is no separate paper yet.
     Please cite the software and, for the method (affine correction, leave-one-out evaluation, 1σ ellipses and conformal 95 % regions), the paper above.</p>
   <div class="actions">
@@ -351,16 +351,15 @@
     <span id="citeCopied" class="hint"></span>
   </div>
   <details><summary>BibTeX</summary>
-<pre id="bib-paper">@article{romera2026ptolemy,
+<pre id="bib-paper">@article{romera_ptolemy_hispania,
   author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
-  title   = {Assessing the positional uncertainty of {Ptolemy's} {Hispania}: polynomial coordinate transformations, validated regression assumptions and calibrated error ellipses},
+  title   = {Assessing the positional uncertainty of {Ptolemy's} {Hispania}: calibrated error ellipses},
   journal = {Journal of Cultural Heritage},
-  year    = {2026},
-  note    = {Manuscript in preparation}
+  note    = {In preparation}
 }</pre>
 <pre id="bib-software">@software{romera2026romancities,
   author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
-  title   = {roman\_cities: from {Ptolemy's} coordinates to modern sites in {Hispania} and the {Roman Empire} (pipeline and online calculator)},
+  title   = {roman\_cities: data, analysis pipeline and online calculator for {Ptolemy's} coordinates of {Roman} {Hispania} and the {Roman} {Empire}},
   year    = {2026},
   version = {0.1.0},
   license = {MIT},
