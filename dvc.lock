@@ -8936,7 +8936,7 @@ stages:
     cmd: python3 -m src.paper.identification --data 
       outputs/paper/data/places98.csv --candidates 
       data/identification_candidates.csv --geodata data/geodata --output-dir 
-      outputs/paper/identification
+      outputs/paper/identification --alt-reading 13.0,41.333333
     deps:
     - path: data/geodata
       hash: md5
@@ -8945,8 +8945,8 @@ stages:
       nfiles: 375
     - path: data/identification_candidates.csv
       hash: md5
-      md5: 92bc9220ade84c1af850e77c9fb08fb6
-      size: 697
+      md5: f5aefe8bbb4d98e051f9c5ef7f072cb2
+      size: 1377
     - path: outputs/paper/data/places98.csv
       hash: md5
       md5: c8eb47fe302e4febeec93325f0943968
@@ -8965,8 +8965,8 @@ stages:
       size: 6819
     - path: src/paper/identification.py
       hash: md5
-      md5: b4bc4ffa50972b925ae60e9c23029d16
-      size: 11481
+      md5: dc4603b821fed9d0c1a2da84b246a3e1
+      size: 17991
     - path: src/paper/zones.py
       hash: md5
       md5: 9ed76ed454e355c0cff53b52a8ad8508
@@ -8998,25 +8998,29 @@ stages:
     outs:
     - path: outputs/paper/identification/Figure_5_identification.pdf
       hash: md5
-      md5: 6979340f5aab2fc5ec3479e4cdde8863
-      size: 62014
+      md5: c02f21a42af8b5fd14667d31e731463a
+      size: 62985
     - path: outputs/paper/identification/Figure_5_identification.png
       hash: md5
-      md5: 5c0226a787ab8f9de3261ca6fab0342d
-      size: 420740
+      md5: ee3c09fda08fc396b1b34f3ec6b2843c
+      size: 474982
     - path: outputs/paper/identification/Table_3_identification.tex
       hash: md5
-      md5: 1f0d9dc07882498340a2b975ad69f20c
-      size: 1237
+      md5: f4d8b7c9c92d4c9ee83756eb13574a39
+      size: 1469
+    - path: outputs/paper/identification/Table_S11_identification_sources.tex
+      hash: md5
+      md5: f59021fc650934382ec4929388b5d630
+      size: 1197
     - path: outputs/paper/identification/candidates.csv
       hash: md5
-      md5: e905fd8e6427201750b6f51166029a92
-      size: 626
+      md5: ed494c73815e4aaed6fb50623ea6711f
+      size: 949
     - path: outputs/paper/identification/metrics.json
       hash: md5
-      md5: a8e674089c4a30956bb7f3bcf7c33624
-      size: 2029
+      md5: 0058b0d2d48b9b551fbad41f4c0561d9
+      size: 3756
     - path: outputs/paper/identification/numbers_ident.tex
       hash: md5
-      md5: 0c7356743bbb77d92ced4c66447bd111
-      size: 613
+      md5: 421320d0f3b4a0e06b84289d47024e8a
+      size: 1201

@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: >-
   If you use this software, the data of the 241 places or the online calculator, please cite the
-  software and, when it is available, the paper (preferred citation).
+  paper (in preparation, Journal of Cultural Heritage; preferred citation) and the software.
 type: software
-title: "roman_cities: from Ptolemy's coordinates to modern sites in Hispania and the Roman Empire (pipeline and online calculator)"
+title: "roman_cities: data, analysis pipeline and online calculator for Ptolemy's coordinates of Roman Hispania and the Roman Empire"
 abstract: >-
   Reproducible DVC pipeline, leave-one-out evaluation and a static online calculator that convert
   Ptolemy's coordinates of Roman Hispania, and of 13 regions of the Roman Empire, into modern
-  coordinates with calibrated confidence circles.
+  coordinates with a calibrated 1σ error ellipse and a conformal 95 % region.
 authors:
   - family-names: Romera
     given-names: Jesús M.
@@ -19,8 +19,7 @@ authors:
     given-names: Artzai
     affiliation: "Universidad del País Vasco / Euskal Herriko Unibertsitatea (UPV/EHU), Spain; TECNALIA, Basque Research and Technology Alliance (BRTA), Parque Científico y Tecnológico de Bizkaia, Derio, Spain"
 repository-code: "https://github.com/samtzai/roman_cities"
-# TODO: add `url:` with the GitHub Pages address of the calculator once Pages is enabled, and
-# `doi:` with the Zenodo DOI of the software release (and the paper DOI below when published).
+url: "https://samtzai.github.io/roman_cities/"
 license: MIT
 version: 0.1.0
 keywords:
@@ -34,8 +33,7 @@ keywords:
 preferred-citation:
   type: article
   title: >-
-    Assessing the positional uncertainty of Ptolemy's Hispania: polynomial coordinate
-    transformations, validated regression assumptions and calibrated error ellipses
+    Assessing the positional uncertainty of Ptolemy's Hispania: calibrated error ellipses
   authors:
     - family-names: Romera
       given-names: Jesús M.
@@ -45,5 +43,4 @@ preferred-citation:
       given-names: Artzai
   journal: Journal of Cultural Heritage
   status: in-preparation
-  year: 2026
-  # TODO: add `doi:` (and volume / pages) when the paper is published.
+  notes: "In preparation."

@@ -81,6 +81,21 @@ function run(key) {
       out.cities.push([i, d, r.lat, r.lon, s.d, s.inside_95]);
     }));
   }
+  // the identification example of the paper (stage paper_identification): prediction, zone sigma,
+  // q95 and the score of every candidate, from the same CSV the pipeline reads
+  const ifile = path.join(__dirname, "..", "data", "identification_candidates.csv");
+  if (key === "h98" && fs.existsSync(ifile)) {
+    const pm = calc.paperModel();
+    const lines = fs.readFileSync(ifile, "utf8").split(/\r?\n/).filter((l) => l && !l.startsWith("#"));
+    const keys = lines[0].split(",");
+    const split = (l) => l.match(/("([^"]*)"|[^,]*)(,|$)/g).map((v) => v.replace(/,$/, "").replace(/^"|"$/g, ""));
+    out.identification = lines.slice(1).map((l) => {
+      const row = Object.fromEntries(split(l).map((v, i) => [keys[i], v]));
+      const r = pm.predict(1, +row.ptol_lat, +row.ptol_lon, false), sc = pm.score(r, +row.lat, +row.lon, 1);
+      return { city: row.city, candidate: row.candidate, pred_lat: r.lat, pred_lon: r.lon, a_km: r.a_km,
+        b_km: r.b_km, q95: r.q95, d_sigma: sc.d, P: sc.P, in_95: sc.inside_95 };
+    });
+  }
   // the finder over the whole catalogue of the mode (Empire: every region)
   out.finder = [];
   const places = Object.values(calc.paperAreas)[0].places;
