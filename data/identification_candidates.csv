@@ -1,7 +1,12 @@
-# TODO(authors): TO BE CONFIRMED BY THE AUTHORS - candidate coordinates are approximate town centres
-# typed for a first draft (WGS84, decimal degrees); replace them with the coordinates used in
-# Romera et al. (2025), Archaeometry 67(5):1373-1390, before submission.
-city,ptol_lon,ptol_lat,candidate,lat,lon,proposed_by,status
-Laminium,10.833333,39.916667,Daimiel,39.0700,-3.6150,Rodríguez Morales (2000); Romera et al. (2025),TO BE CONFIRMED BY THE AUTHORS
-Laminium,10.833333,39.916667,Villarrobledo,39.2670,-2.6010,Díaz-Cacho (2015),TO BE CONFIRMED BY THE AUTHORS
-Laminium,10.833333,39.916667,Alhambra,38.8990,-3.0550,traditional identification (Tesauros 2021),TO BE CONFIRMED BY THE AUTHORS
+# Worked identification example of the paper (stage paper_identification): Titulcia, Ptolemy II.6.57
+# (catalogue id 2.06.57.09, Tarraconensis), 10°20' E, 41°20' N in Müller's edition (1883), the edition of the
+# 98 control cities (LacusCurtius transcription, Ptolemy II.5 Carpetani). The Xi and Omega recensions of
+# Grasshoff & Defaux (2019) read 13°0' E (Greek numerals ιγ = 13 against ι γ' = 10 1/3); the stage reports that
+# reading as a sensitivity check (--alt-reading). Titulcia is not among the 98 control cities. Candidates as discussed
+# by Romera et al. (2025), Archaeometry 67(5):1373-1390. WGS84 decimal degrees; source of each point in
+# coord_source (accessed 9 December 2026).
+city,ptol_lon,ptol_lat,candidate,lat,lon,coord_source,proposed_by,status
+Titulcia,10.333333,41.333333,Titulcia,40.136593,-3.570531,"Pleiades 236684 (Titulcia), representative point",Romera et al. (2025),sourced
+Titulcia,10.333333,41.333333,Móstoles,40.32234,-3.86496,"Wikidata Q24012719 (Móstoles, town centre)",Rodríguez Morales & García Romero (2003); Romera et al. (2025),sourced
+Titulcia,10.333333,41.333333,Carranque,40.187912,-3.956478,"Pleiades 642983159 (Carranque, Roman villa), representative point",Romera et al. (2025),sourced
+Titulcia,10.333333,41.333333,Aranjuez,40.032244,-3.601658,"Wikidata Q31910934 (Aranjuez, town centre)",Romera et al. (2025),sourced
