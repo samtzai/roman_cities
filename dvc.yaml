@@ -1095,13 +1095,14 @@ stages:
 
   paper_identification:
     desc: >-
-      Worked example of the 1σ ellipse as identification evidence (Laminium: Daimiel,
-      Villarrobledo, Alhambra; candidate coordinates to be confirmed by the authors) - Table 3,
-      Figure 5 and their macros.
+      Worked example of the 1σ ellipse as identification evidence (Titulcia, Müller 10°20' E
+      41°20' N: Titulcia, Móstoles, Carranque, Aranjuez; coordinates from Pleiades and Wikidata) -
+      Table 3, Figure 5 and their macros; the 13°0' E reading of the Xi/Omega recensions as a
+      sensitivity check.
     cmd: >-
       python3 -m src.paper.identification --data ${output_path}/paper/data/places98.csv
       --candidates data/identification_candidates.csv --geodata ${geodata.cache_dir}
-      --output-dir ${output_path}/paper/identification
+      --output-dir ${output_path}/paper/identification --alt-reading 13.0,41.333333
     deps:
       - ${output_path}/paper/data/places98.csv
       - data/identification_candidates.csv
@@ -1117,6 +1118,7 @@ stages:
     outs:
       - ${output_path}/paper/identification/candidates.csv
       - ${output_path}/paper/identification/Table_3_identification.tex
+      - ${output_path}/paper/identification/Table_S11_identification_sources.tex
       - ${output_path}/paper/identification/numbers_ident.tex
       - ${output_path}/paper/identification/Figure_5_identification.pdf
       - ${output_path}/paper/identification/Figure_5_identification.png

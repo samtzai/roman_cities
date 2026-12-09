@@ -1,18 +1,18 @@
 {
   "places": {
-    "Laminium": {
-      "ptol_lon": 10.833333,
-      "ptol_lat": 39.916667,
-      "pred_lat": 39.44836209469065,
-      "pred_lon": -3.4290943480689022,
+    "Titulcia": {
+      "ptol_lon": 10.333333,
+      "ptol_lat": 41.333333,
+      "pred_lat": 40.54043844449283,
+      "pred_lon": -4.352188961249954,
       "sigma_local": [
         [
-          3485.2703973391112,
-          236.29390113062504
+          4345.674347622557,
+          -358.2970385485626
         ],
         [
-          236.29390113062504,
-          1753.5895427583414
+          -358.2970385485626,
+          1748.2322401254617
         ]
       ],
       "sigma_global": [
@@ -25,58 +25,118 @@
           2331.762443202
         ]
       ],
-      "a_km": 59.30374811163543,
-      "b_km": 41.49608897244594,
-      "azimuth_deg": 82.36764889653142,
+      "a_km": 66.28870473604367,
+      "b_km": 41.22759042395809,
+      "azimuth_deg": 97.71167842893718,
       "q95": 2.678279494742711,
       "gauss95": 2.447746830680816
     }
   },
   "candidates": [
     {
-      "city": "Laminium",
-      "candidate": "Daimiel",
-      "lat": 39.07,
-      "lon": -3.615,
-      "distance_km": 44.814744376968285,
-      "d_sigma": 1.0146781307217436,
-      "P": 0.5976285603934465,
-      "in_1sigma": false,
+      "city": "Titulcia",
+      "candidate": "M\u00f3stoles",
+      "lat": 40.32234,
+      "lon": -3.86496,
+      "distance_km": 47.870058301267065,
+      "d_sigma": 0.801838068161831,
+      "P": 0.7250808277595372,
+      "in_1sigma": true,
       "in_95": true,
       "in_gauss95": true,
-      "d_sigma_global": 0.8800974846373087,
-      "P_global": 0.6788970443759597,
-      "status": "TO BE CONFIRMED BY THE AUTHORS"
+      "d_sigma_global": 0.8696247557568133,
+      "P_global": 0.6851458059886423,
+      "coord_source": "Wikidata Q24012719 (M\u00f3stoles, town centre)",
+      "status": "sourced"
     },
     {
-      "city": "Laminium",
-      "candidate": "Villarrobledo",
-      "lat": 39.267,
-      "lon": -2.601,
-      "distance_km": 74.13264555198694,
-      "d_sigma": 1.3483449930287428,
-      "P": 0.40292005552029125,
+      "city": "Titulcia",
+      "candidate": "Carranque",
+      "lat": 40.187912,
+      "lon": -3.956478,
+      "distance_km": 51.4954636206026,
+      "d_sigma": 1.0115500866627112,
+      "P": 0.5995254886445676,
       "in_1sigma": false,
       "in_95": true,
       "in_gauss95": true,
-      "d_sigma_global": 1.2485111265157283,
-      "P_global": 0.4586857166998883,
-      "status": "TO BE CONFIRMED BY THE AUTHORS"
+      "d_sigma_global": 1.0211242457414327,
+      "P_global": 0.5937200526066033,
+      "coord_source": "Pleiades 642983159 (Carranque, Roman villa), representative point",
+      "status": "sourced"
     },
     {
-      "city": "Laminium",
-      "candidate": "Alhambra",
-      "lat": 38.899,
-      "lon": -3.055,
-      "distance_km": 68.84838651206132,
-      "d_sigma": 1.606635379079605,
-      "P": 0.2750950456026838,
+      "city": "Titulcia",
+      "candidate": "Titulcia",
+      "lat": 40.136593,
+      "lon": -3.570531,
+      "distance_km": 80.12017121414492,
+      "d_sigma": 1.3823770681450036,
+      "P": 0.38462625621551105,
       "in_1sigma": false,
       "in_95": true,
       "in_gauss95": true,
-      "d_sigma_global": 1.4193850912540256,
-      "P_global": 0.3651938324172471,
-      "status": "TO BE CONFIRMED BY THE AUTHORS"
+      "d_sigma_global": 1.4828672565361658,
+      "P_global": 0.3330549957439717,
+      "coord_source": "Pleiades 236684 (Titulcia), representative point",
+      "status": "sourced"
+    },
+    {
+      "city": "Titulcia",
+      "candidate": "Aranjuez",
+      "lat": 40.032244,
+      "lon": -3.601658,
+      "distance_km": 85.14613461872835,
+      "d_sigma": 1.565292707026974,
+      "P": 0.29373695314492704,
+      "in_1sigma": false,
+      "in_95": true,
+      "in_gauss95": true,
+      "d_sigma_global": 1.6334147464184456,
+      "P_global": 0.2634157051043131,
+      "coord_source": "Wikidata Q31910934 (Aranjuez, town centre)",
+      "status": "sourced"
     }
-  ]
+  ],
+  "alt_reading": {
+    "ptol_lon": 13.0,
+    "ptol_lat": 41.333333,
+    "pred_lat": 40.82490915458001,
+    "pred_lon": -2.118536872980144,
+    "q95": 2.678279494742711,
+    "candidates": [
+      {
+        "candidate": "Titulcia",
+        "distance_km": 145.12893593153194,
+        "d_sigma": 2.314599989505587,
+        "P": 0.06865326720391197,
+        "in_1sigma": false,
+        "in_95": true
+      },
+      {
+        "candidate": "Aranjuez",
+        "distance_km": 153.8258569938049,
+        "d_sigma": 2.4702042067090586,
+        "P": 0.04731374605557814,
+        "in_1sigma": false,
+        "in_95": true
+      },
+      {
+        "candidate": "M\u00f3stoles",
+        "distance_km": 158.29684336577026,
+        "d_sigma": 2.5498899982595864,
+        "P": 0.03873663439141835,
+        "in_1sigma": false,
+        "in_95": true
+      },
+      {
+        "candidate": "Carranque",
+        "distance_km": 171.43668248292502,
+        "d_sigma": 2.735996725148355,
+        "P": 0.023686759922348977,
+        "in_1sigma": false,
+        "in_95": false
+      }
+    ]
+  }
 }

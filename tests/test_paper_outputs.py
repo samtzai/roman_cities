@@ -72,10 +72,16 @@ def test_extension_to_241():
 
 def test_identification_example():
     c = pd.read_csv(ROOT / "identification/candidates.csv")
-    assert {"Daimiel", "Villarrobledo", "Alhambra"} <= set(c.candidate)
+    assert set(c.candidate) == {"Titulcia", "Móstoles", "Carranque", "Aranjuez"}
     assert ((c.P - np.exp(-0.5 * c.d_sigma**2)).abs() < 1e-9).all()  # Romera et al. 2025's P_out
     assert (c.in_1sigma == (c.d_sigma <= 1)).all() and c.in_95.all()
-    assert c.status.str.contains("TO BE CONFIRMED").all()  # coordinates still to be checked
+    assert c.coord_source.str.contains("Pleiades|Wikidata").all()  # every point has a source
+    # the example is out of sample: Titulcia is not one of the 98 control cities
+    places = pd.read_csv(ROOT / "data/places98.csv")
+    assert "2.06.57.09" not in set(places.catalogue_id.astype(str))
+    assert not places.City.str.upper().str.contains("TITULCIA").any()
+    m = json.loads((ROOT / "identification/metrics.json").read_text())
+    assert m["alt_reading"]["ptol_lon"] == 13.0  # Xi/Omega reading as a sensitivity check
     assert (ROOT / "identification/Figure_5_identification.pdf").exists()
 
 
