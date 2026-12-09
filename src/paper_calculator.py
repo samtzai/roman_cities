@@ -2,7 +2,9 @@
 The paper method in the online calculator (stages ``export_paper_calculator`` and
 ``empire_export_paper_calculator``).
 
-The JCH paper (98 curated cities of Hispania) recommends one procedure: the order-1 affine map of
+The paper (Romera, J.M., Álvarez, I., Picon, A., in preparation, "Assessing the positional
+uncertainty of Ptolemy's Hispania: calibrated error ellipses", Journal of Cultural Heritage; 98
+curated cities of Hispania) recommends one procedure: the order-1 affine map of
 Ptolemy's coordinates, the zone-wise 1σ covariance ellipse of its residuals (the residual vectors
 of the 25 places whose leave-one-out predictions are nearest, shrunk towards the global ellipse
 with weight ``kappa``), the 95 % conformal region (radius ``q95`` in σ units, the conformal

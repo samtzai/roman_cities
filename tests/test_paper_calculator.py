@@ -159,6 +159,25 @@ def test_js_reference_predictions(js):
 
 
 @needs_bundle
+def test_js_reproduces_the_identification_example(js):
+    """The calculator gives the paper's Table 3: same prediction, 1-sigma axes, q95 and d."""
+    m = json.loads((PAPER_DIR / "identification/metrics.json").read_text())
+    rows = js["h98"]["identification"]
+    assert rows
+    for r in rows:
+        p = m["places"][r["city"]]
+        np.testing.assert_allclose(
+            [r["pred_lat"], r["pred_lon"]], [p["pred_lat"], p["pred_lon"]], atol=1e-7
+        )
+        np.testing.assert_allclose(
+            [r["a_km"], r["b_km"], r["q95"]], [p["a_km"], p["b_km"], p["q95"]], rtol=1e-6
+        )
+        c = next(c for c in m["candidates"] if c["candidate"] == r["candidate"])
+        np.testing.assert_allclose([r["d_sigma"], r["P"]], [c["d_sigma"], c["P"]], rtol=1e-6)
+        assert r["in_95"] == c["in_95"]
+
+
+@needs_bundle
 @pytest.mark.parametrize("mode", ["h98", "h241", "empire"])
 def test_js_predictions_match_python(js, bundles, known, mode):
     kp = known[MODE_KIND[mode]]
