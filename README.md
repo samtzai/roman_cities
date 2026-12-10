@@ -332,7 +332,7 @@ and the software (archived on Zenodo, DOI [10.5281/zenodo.25027782](https://doi.
 > Romera, J.M., Álvarez, I., Picon, A. (in preparation). Assessing the positional uncertainty of
 > Ptolemy's Hispania: calibrated error ellipses. *Journal of Cultural Heritage*.
 
-> Romera, J.M., Álvarez, I., Picón, A. (2026). Ptolemy's Hispania: code, data and calculator for
+> Picón, A., Romera, J.M., Álvarez, I. (2026). Ptolemy's Hispania: code, data and calculator for
 > locating Roman towns with conformal uncertainty regions (Version 1.0.0) [Software]. Zenodo.
 > https://doi.org/10.5281/zenodo.25027782. Code: https://github.com/samtzai/roman_cities;
 > calculator: https://samtzai.github.io/roman_cities/
@@ -348,8 +348,8 @@ GitHub's *Cite this repository* button reads [`CITATION.cff`](CITATION.cff); Zen
   note    = {In preparation}
 }
 
-@software{romera2026romancities,
-  author    = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Pic{\'o}n, Artzai},
+@software{picon2026romancities,
+  author    = {Pic{\'o}n, Artzai and Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu},
   title     = {{Ptolemy's} {Hispania}: code, data and calculator for locating {Roman} towns with conformal uncertainty regions},
   year      = {2026},
   version   = {1.0.0},
