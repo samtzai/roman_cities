@@ -1,4 +1,4 @@
-"""Global-Σ ellipses of the calculator's other models (1σ ellipse + 95 % conformal region)."""
+"""Global-Σ ellipses of the calculator's other models (68 % and 95 % conformal regions)."""
 
 from __future__ import annotations
 
