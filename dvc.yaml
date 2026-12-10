@@ -338,7 +338,7 @@ stages:
   export_calculator:
     desc: >-
       Static bundle of the online calculator and the Colab notebook - final maps of the baseline,
-      the reference and the best method, their 1σ ellipses and 95 % conformal regions
+      the reference and the best method, their 68 % and 95 % conformal regions
       (src/method_ellipse.py), 241 places and the terrain prior as a raster.
     cmd: >-
       python3 -m src.export_calculator --data ${output_path}/data/places.csv
@@ -414,8 +414,8 @@ stages:
 
   export_paper_calculator:
     desc: >-
-      The paper method in the calculator (src/paper_calculator.py) - order 1-3 maps, zone-wise 1σ
-      ellipses and 95 % conformal regions, GLS kriging of the residuals, leave-one-out and
+      The paper method in the calculator (src/paper_calculator.py) - order 1-3 maps, zone-wise 68 %
+      and 95 % conformal regions, GLS kriging of the residuals, leave-one-out and
       spatial-block errors for the 98 cities (must reproduce the paper) and the 241 places
       (validated against less certain identifications).
     cmd: >-
@@ -991,7 +991,7 @@ stages:
           cache: false
 
   paper_ellipse_maps:
-    desc: 1σ ellipse and 90 % conformal region at the nodes of Ptolemy's grid (zones), orders 1-3.
+    desc: 68 %, 90 % and 95 % conformal regions at the nodes of Ptolemy's grid (zones), orders 1-3.
     cmd: >-
       python3 -m src.paper.zones --data ${output_path}/paper/data/places98.csv
       --geodata ${geodata.cache_dir} --output-dir ${output_path}/paper/ellipse_maps
@@ -1065,7 +1065,7 @@ stages:
   paper_extension:
     desc: >-
       The paper method on the 241 places (98 + 143 with less certain identifications) next to the
-      98: LOO and block errors, 1σ and 95 % coverage, kriging at the true site vs the predicted
+      98: LOO and block errors, 68 % and 95 % coverage, kriging at the true site vs the predicted
       position, errors by origin and identification confidence (Table 4 and its macros).
     cmd: >-
       python3 -m src.paper.extension --data98 ${output_path}/paper/data/places98.csv
@@ -1095,17 +1095,20 @@ stages:
 
   paper_identification:
     desc: >-
-      Worked example of the 1σ ellipse as identification evidence (Titulcia, Müller 10°20' E
-      41°20' N: Titulcia, Móstoles, Carranque, Aranjuez; coordinates from Pleiades and Wikidata) -
-      Table 3, Figure 5 and their macros; the 13°0' E reading of the Xi/Omega recensions as a
-      sensitivity check.
+      Worked examples of the 68 % and 95 % conformal regions as identification evidence -
+      Laminium (Müller = Xi 10°50' E 39°55' N; 8 proposed sites) and Intercatia (10°15' E
+      43°25' N in every reading; 10 proposed sites); coordinates from Pleiades and Wikidata -
+      Table 3, Table S11, Figure 5 and their macros; the Omega reading of Laminium (10°20' E
+      39°45' N) as a sensitivity check.
     cmd: >-
       python3 -m src.paper.identification --data ${output_path}/paper/data/places98.csv
       --candidates data/identification_candidates.csv --geodata ${geodata.cache_dir}
-      --output-dir ${output_path}/paper/identification --alt-reading 13.0,41.333333
+      --output-dir ${output_path}/paper/identification
+      --readings data/identification_readings.csv
     deps:
       - ${output_path}/paper/data/places98.csv
       - data/identification_candidates.csv
+      - data/identification_readings.csv
       - ${geodata.cache_dir}
       - src/paper/identification.py
       - src/paper/zones.py

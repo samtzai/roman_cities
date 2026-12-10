@@ -197,10 +197,11 @@ paper:                               # Hispania paper: the 98 curated cities onl
     curve: [0.50, 1.00, 0.01]        # calibration curve: start, stop (excluded), step
     k_local: 25
     kappa: 10.0
-  ellipse_maps:                      # 1σ + 95 % region at the nodes of Ptolemy's grid
+  ellipse_maps:                      # 68 % + 95 % conformal regions at the nodes of Ptolemy's grid
     k: [1]
-    conformal_level: 0.95            # the paper's region and the calculator's (q95)
-    conformal_levels: [0.90, 0.95]   # radii written to zones.csv (q90, q95)
+    conformal_level: 0.95            # the paper's outer region and the calculator's (q95)
+    inner_level: 0.68                # the paper's inner region and the calculator's (q68)
+    conformal_levels: [0.68, 0.90, 0.95]   # radii written to zones.csv (q68, q90, q95)
     sigma: local
     k_local: 25
     kappa: 10.0

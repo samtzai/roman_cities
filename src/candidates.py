@@ -156,18 +156,23 @@ class CandidateCatalogue:
         out["level"] = level
         out["in80"] = ~np.isnan(level) & (level <= 0.80 + 1e-9)
         out["in90"] = ~np.isnan(level) & (level <= 0.90 + 1e-9)
-        # the method's ellipse (1σ and the 95 % conformal region; per region in the Empire)
+        # the method's 68 % and 95 % conformal regions (global Σ; per region in the Empire)
         regs = out["region"].to_numpy() if "region" in out else [None] * len(out)
-        d_s, in95 = np.full(len(out), np.nan), np.zeros(len(out), bool)
+        d_s, in68, in95 = (
+            np.full(len(out), np.nan),
+            np.zeros(len(out), bool),
+            np.zeros(len(out), bool),
+        )
         for j, rg in enumerate(regs):
             e = ellipse_of(method, rg)
             if e is None:
                 continue
             r = east_north_km(lat - plat[idx[j]], lon - plon[idx[j]], lat)
             d_s[j] = float(ellipse_mahal(r, e["sigma"])[0])
+            in68[j] = d_s[j] <= e["q68"]
             in95[j] = d_s[j] <= e["q95"]
         out["d_sigma"] = d_s
-        out["in1s"] = d_s <= 1.0
+        out["in68"] = in68
         out["in95"] = in95
         out["ptol_lon_text"] = [ptolemy_text(x) for x in out.ptol_lon]
         out["ptol_lat_text"] = [ptolemy_text(x) for x in out.ptol_lat]
@@ -260,12 +265,12 @@ def build_prompt(ctx: dict[str, Any]) -> str:
     )
     paper = ctx.get("paper")
     add(
-        "3. Model positions are statistical estimates with the uncertainty given (the "
-        "1-sigma ellipse, which should contain about 39 % of real sites, and the 95 % "
+        "3. Model positions are statistical estimates with the uncertainty given (the 68 % "
+        "conformal region, which should contain about 68 % of real sites, and the 95 % "
         "conformal region, about 95 %). Say explicitly how uncertain each statement is."
     )
     add(
-        "4. A candidate is a hypothesis, not an identification: being inside an ellipse means "
+        "4. A candidate is a hypothesis, not an identification: being inside a region means "
         "'compatible with Ptolemy's coordinates', nothing more. Many unidentified entries can "
         "be compatible with the same site."
     )
@@ -279,10 +284,10 @@ def build_prompt(ctx: dict[str, Any]) -> str:
         add(
             f"Area: {ctx['area']}. Correction: the method of the paper, a polynomial map of "
             f"Ptolemy's coordinates fitted on {ctx['n_known']} places whose real site is known. "
-            "The uncertainty is the 1-sigma covariance ellipse of the residuals of the "
+            "The uncertainty is the covariance of the residuals of the "
             f"{paper['k_local']} known places whose predictions are nearest (shrunk towards the "
-            "global ellipse) and a 95 % conformal region (a radius in sigma units). Errors and "
-            "coverage below are leave-one-out (each place left out of the fit)."
+            "global covariance), scaled to a 68 % and a 95 % conformal region (radii in sigma "
+            "units). Errors and coverage below are leave-one-out (each place left out of the fit)."
         )
         add(
             "Validation: this is the fit validated in the paper (98 curated cities of Hispania)."
@@ -298,22 +303,22 @@ def build_prompt(ctx: dict[str, Any]) -> str:
         for m in ctx["methods"]:
             add(
                 f"- {m['label']}: mean error {fixed(m['mae_km'], 1)} km (spatial blocks "
-                f"{fixed(m['block_mae_km'], 1)} km); the 1-sigma ellipse covers "
-                f"{_pct(m['cov1'])} (39.3 % expected), the 95 % region {_pct(m['cov95'])}."
+                f"{fixed(m['block_mae_km'], 1)} km); the 68 % region covers "
+                f"{_pct(m['cov68'])}, the 95 % region {_pct(m['cov95'])}."
             )
     else:
         add(
             f"Area: {ctx['area']}. Correction: affine maps fitted on {ctx['n_known']} places "
             "whose real site is known; an optional terrain prior moves an estimate towards "
-            "low, flat land. The uncertainty is the 1-sigma covariance ellipse of each method's "
-            "leave-one-out errors (one per region in the Empire) and a 95 % conformal region "
-            "(a radius in sigma units). Errors and coverage below are leave-one-out (each place "
-            "left out of the fit)."
+            "low, flat land. The uncertainty is the covariance ellipse of each method's "
+            "leave-one-out errors (one per region in the Empire), scaled to a 68 % and a 95 % "
+            "conformal region (radii in sigma units). Errors and coverage below are leave-one-out "
+            "(each place left out of the fit)."
         )
         for m in ctx["methods"]:
             add(
-                f"- {m['label']}: mean error {fixed(m['mae_km'], 1)} km; the 1-sigma ellipse "
-                f"covers {_pct(m['cov1'])} (39.3 % expected), the 95 % region {_pct(m['cov95'])}."
+                f"- {m['label']}: mean error {fixed(m['mae_km'], 1)} km; the 68 % region "
+                f"covers {_pct(m['cov68'])}, the 95 % region {_pct(m['cov95'])}."
             )
         add(f"Terrain prior applied: {'yes' if ctx['prior_on'] else 'no'}.")
     add("")
@@ -342,9 +347,10 @@ def build_prompt(ctx: dict[str, Any]) -> str:
             if not _isnan_val(r.get("a_km")):
                 add(
                     f"- {r['label']}: latitude {fixed(r['lat'], 4)}, longitude "
-                    f"{fixed(r['lon'], 4)}; 1-sigma ellipse {fixed(r['a_km'], 0)} x "
-                    f"{fixed(r['b_km'], 0)} km (major axis {fixed(r['azimuth_deg'], 0)} degrees "
-                    f"from north), 95 % region {fixed(r['q95'], 2)} sigma "
+                    f"{fixed(r['lon'], 4)}; 68 % region {fixed(r['q68'], 2)} sigma "
+                    f"({fixed(r['q68'] * r['a_km'], 0)} x {fixed(r['q68'] * r['b_km'], 0)} km, "
+                    f"major axis {fixed(r['azimuth_deg'], 0)} degrees from north), 95 % region "
+                    f"{fixed(r['q95'], 2)} sigma "
                     f"({fixed(r['q95'] * r['a_km'], 0)} x {fixed(r['q95'] * r['b_km'], 0)} km); "
                     f"nearest known site {_site(r['nearest'])}."
                 )
@@ -373,17 +379,17 @@ def build_prompt(ctx: dict[str, Any]) -> str:
                 add(
                     "Each catalogue entry was converted with the method; entries are ranked by "
                     "the Mahalanobis distance d of the site from the entry's predicted position "
-                    "under its 1-sigma ellipse. P = exp(-d^2/2) is 1 at the prediction, 0.61 on "
-                    "the 1-sigma ellipse and 0.011 at 3 sigma; 'inside its 95 % region' = inside "
-                    "the entry's 95 % conformal region."
+                    "under its zone covariance (in sigma units). P = exp(-d^2/2) is 1 at the "
+                    "prediction, about 0.3 on the boundary of the 68 % region and 0.011 at "
+                    "3 sigma; 'its 68 % / 95 % region' = the entry's conformal regions."
                 )
             else:
                 add(
                     "Each catalogue entry was converted with the method; entries are ranked by "
                     "distance to the site divided by the entry's own error scale. d = Mahalanobis "
                     "distance of the site from the entry's predicted position under the method's "
-                    "1-sigma ellipse; 'inside its 95 % region' = inside the method's 95 % "
-                    "conformal region."
+                    "covariance ellipse (in sigma units); 'its 68 % / 95 % region' = the method's "
+                    "conformal regions."
                 )
             for r in cand["rows"]:
                 ident = (
@@ -400,7 +406,7 @@ def build_prompt(ctx: dict[str, Any]) -> str:
                         f"{fixed(r['pred_lat'], 4)}, {fixed(r['pred_lon'], 4)}; "
                         f"{fixed(r['distance_km'], 0)} km from the site, d = "
                         f"{fixed(r['d_sigma'], 2)} sigma, P = {fixed(r['P'], 3)}, "
-                        f"{'inside' if r['in95'] else 'outside'} its 95 % region; {ident}."
+                        f"{_regions_text(r)}; {ident}."
                     )
                     continue
                 add(
@@ -410,7 +416,7 @@ def build_prompt(ctx: dict[str, Any]) -> str:
                     f"{fixed(r['pred_lat'], 4)}, {fixed(r['pred_lon'], 4)}; "
                     f"{fixed(r['distance_km'], 0)} km from the site, d = "
                     f"{fixed(r['d_sigma'], 2)} sigma, "
-                    f"{'inside' if r['in95'] else 'outside'} its 95 % region; {ident}."
+                    f"{_regions_text(r)}; {ident}."
                 )
         inv = md.get("inverse")
         if inv:
@@ -671,7 +677,7 @@ class CandidateTools:
                 {
                     "label": self.method_label(mid),
                     "mae_km": self.methods[mid]["loo_metrics"].get("mae_km"),
-                    "cov1": ellipse_coverage(self.methods[mid])[0],
+                    "cov68": ellipse_coverage(self.methods[mid])[0],
                     "cov95": ellipse_coverage(self.methods[mid])[1],
                 }
                 for mid in ids
@@ -747,11 +753,20 @@ class CandidateTools:
                     "label": self.method_label(r["method"]),
                     "lat": r["pred_lat"],
                     "lon": r["pred_lon"],
-                    **{k: r[k] for k in ("a_km", "b_km", "azimuth_deg", "q95")},
+                    **{k: r[k] for k in ("a_km", "b_km", "azimuth_deg", "q68", "q95")},
                     "nearest": {k: near[k] for k in ("name", "km", "pleiades")},
                 }
             )
         return fw
+
+
+def _regions_text(r: dict[str, Any]) -> str:
+    """'inside its 68 % region' / 'outside its 68 % region, inside its 95 % region' / ..."""
+    if r["in68"]:
+        return "inside its 68 % region"
+    if r["in95"]:
+        return "outside its 68 % region, inside its 95 % region"
+    return "outside its 95 % region"
 
 
 def _isnan_val(x) -> bool:
@@ -759,14 +774,14 @@ def _isnan_val(x) -> bool:
 
 
 def ellipse_coverage(method: dict[str, Any]) -> tuple[float | None, float | None]:
-    """Leave-one-out coverage of the 1σ ellipse and the 95 % region of a circle method
+    """Leave-one-out coverage of the 68 % and 95 % conformal regions of a circle method
     (Empire: pooled over the regions, weighted by their places)."""
     ell = method.get("ellipse")
     if not ell:
         return None, None
     recs = list(ell["regions"].values()) if "regions" in ell else [ell]
     n = sum(e["n"] for e in recs)
-    return (sum(e["cov_1sigma"] * e["n"] for e in recs) / n,
+    return (sum(e["cov_68"] * e["n"] for e in recs) / n,
             sum(e["cov_95"] * e["n"] for e in recs) / n)  # fmt: skip
 
 
@@ -775,11 +790,11 @@ def candidate_rows(c: pd.DataFrame) -> list[dict[str, Any]]:
     keys = (
         "rank", "catalogue_id", "name", "province", "feature_type", "ptol_lon_text",
         "ptol_lat_text", "recension", "pred_lat", "pred_lon", "distance_km", "d_sigma",
-        "in1s", "in95", "identified", "identification", "pleiades_url",
+        "in68", "in95", "identified", "identification", "pleiades_url",
     )  # fmt: skip
     out = []
     for r in c.to_dict("records"):
         rec = {k: r[k] for k in keys}
-        rec["in1s"], rec["in95"] = bool(rec["in1s"]), bool(rec["in95"])
+        rec["in68"], rec["in95"] = bool(rec["in68"]), bool(rec["in95"])
         out.append(rec)
     return out

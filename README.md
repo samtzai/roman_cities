@@ -1,5 +1,7 @@
 # Roman cities: from Ptolemy's coordinates to modern Hispania
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25027782.svg)](https://doi.org/10.5281/zenodo.25027782)
+
 Ptolemy's *Geography* (c. 150 AD) lists the latitude and longitude of hundreds of places of Roman
 Hispania. Read literally, his numbers put Spain about 1,200 km too far east and tilted. This
 repository learns the correction from the places whose modern site is known, and says how much
@@ -153,14 +155,15 @@ the other methods, the terrain prior, the confidence level (80 / 90 %), the top-
 the province / region and the known places to compare with are under **Advanced options**. Under the
 sentence, small buttons **Share** (a link that restores the tab, the inputs and the layers: `#tab=finder&mlat=..&mlon=..`),
 **Ask an LLM** (builds a prompt; nothing is sent) and **Download** (the table as TSV). The map has a layer control
-with the base maps and the overlays **Ellipses and circles**, **Ptolemy's grid**, **Zone ellipses** and **Known sites**.
+with the base maps and the overlays **Regions (68 % and 95 %)**, **Ptolemy's grid**, **Zone regions** and **Known sites**.
 
 **Three data modes and the paper's method.** A switch at the top chooses **Hispania · 98** (the 98 curated
 cities: the fit validated in the JCH paper, green badge), **Hispania · 241** (all known places of Hispania) or
 **Roman Empire · 13 regions** (regions automatic from the nearest known places, or chosen by hand); the last two
 are extensions that the paper has not validated (amber badge). In every mode the default is the method of the
-paper: the order-1 affine map, the zone-wise 1σ covariance ellipse (shrunk local covariance of the 25 nearest
-leave-one-out residuals) and the 90 % conformal region, drawn as ellipses; the finder ranks entries by the
+paper: the order-1 affine map, the zone-wise covariance (shrunk local covariance of the 25 nearest
+leave-one-out residuals) scaled to the 68 % and 95 % conformal regions (1.58σ and 2.68σ for the 98), drawn
+as ellipses; the finder ranks entries by the
 Mahalanobis distance *d* with *P* = exp(−*d*²/2). Orders 2 and 3 and the circle methods of earlier versions
 (per province pooled, terrain prior) are under **Other models** (comparison). An optional **Correct with
 neighbours (kriging)** applies the paper's GLS map plus kriging of residuals at the predicted position, with its
@@ -324,13 +327,18 @@ set `BRANCH` in its first code cell and replace `main` in the badge link.
 ## How to cite
 
 If you use the code, the data of the 241 places or the online calculator, please cite the paper
-and the software:
+and the software (archived on Zenodo, DOI [10.5281/zenodo.25027782](https://doi.org/10.5281/zenodo.25027782)):
 
 > Romera, J.M., Álvarez, I., Picon, A. (in preparation). Assessing the positional uncertainty of
 > Ptolemy's Hispania: calibrated error ellipses. *Journal of Cultural Heritage*.
 
- GitHub's *Cite this
-repository* button reads [`CITATION.cff`](CITATION.cff).
+> Romera, J.M., Álvarez, I., Picón, A. (2026). Ptolemy's Hispania: code, data and calculator for
+> locating Roman towns with conformal uncertainty regions (Version 1.0.0) [Software]. Zenodo.
+> https://doi.org/10.5281/zenodo.25027782. Code: https://github.com/samtzai/roman_cities;
+> calculator: https://samtzai.github.io/roman_cities/
+
+GitHub's *Cite this repository* button reads [`CITATION.cff`](CITATION.cff); Zenodo reads
+[`.zenodo.json`](.zenodo.json).
 
 ```bibtex
 @article{romera_ptolemy_hispania,
@@ -341,12 +349,14 @@ repository* button reads [`CITATION.cff`](CITATION.cff).
 }
 
 @software{romera2026romancities,
-  author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
-  title   = {roman\_cities: data, analysis pipeline and online calculator for {Ptolemy's} coordinates of {Roman} {Hispania} and the {Roman} {Empire}},
-  year    = {2026},
-  version = {0.1.0},
-  license = {MIT},
-  url     = {https://github.com/samtzai/roman_cities}
+  author    = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Pic{\'o}n, Artzai},
+  title     = {{Ptolemy's} {Hispania}: code, data and calculator for locating {Roman} towns with conformal uncertainty regions},
+  year      = {2026},
+  version   = {1.0.0},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25027782},
+  url       = {https://doi.org/10.5281/zenodo.25027782},
+  license   = {MIT}
 }
 ```
 
@@ -359,6 +369,12 @@ make test lint
 dvc repro empire_test     # Roman Empire extension (pipeline outputs + calculator, JS vs Python)
 dvc metrics show          # baseline / reference / best, confidence coverage
 ```
+
+**Note on `dvc.lock` (v1.0.0).** The outputs committed in `outputs/`, `calculator/` and the paper
+tables were regenerated stage by stage for v1.0.0 (paper stages, identification, calculators) and are
+checked by the tests, but `dvc.lock` was not rewritten: a full `dvc repro` of the 45 stages
+(including the geodata download, the cross-validation experiments and the Empire calculator) takes
+well over 20 minutes, so `dvc status` reports the stages as changed. Run `dvc repro` to reconcile it.
 
 Geodata (land mask + DEM, ~50 MB) is downloaded once by the stage `download_geodata`.
 Design and conventions: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md), [AGENTS.md](AGENTS.md).

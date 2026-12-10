@@ -133,8 +133,9 @@
   }
 
   // ------------------------------------------------------------------ method ellipses
-  // Every circle method has a global-Sigma ellipse (src/method_ellipse.py): the 1-sigma ellipse of
-  // its leave-one-out residuals and the 95 % conformal region (q95 sigma); one per region in the Empire.
+  // Every circle method has a global-Sigma ellipse (src/method_ellipse.py): the covariance of its
+  // leave-one-out residuals scaled to the 68 % and 95 % conformal regions (q68, q95 sigma); one per
+  // region in the Empire.
   const isNum = (x) => typeof x === "number" && !Number.isNaN(x);
   function methodEllipse(m, region) {
     const e = m && m.ellipse;
@@ -142,28 +143,28 @@
     if (e.regions) return region !== undefined && region !== null ? e.regions[String(region)] || null : null;
     return e;
   }
-  const NO_ELLIPSE = { a_km: NaN, b_km: NaN, azimuth_deg: NaN, q95: NaN, sigma: null };
+  const NO_ELLIPSE = { a_km: NaN, b_km: NaN, azimuth_deg: NaN, q68: NaN, q95: NaN, sigma: null };
   function ellipseFields(e) {
     if (!e) return Object.assign({}, NO_ELLIPSE);
     const s = e.sigma;
-    return { a_km: e.a_km, b_km: e.b_km, azimuth_deg: e.azimuth_deg, q95: e.q95, sigma: [s[0][0], s[0][1], s[1][1]] };
+    return { a_km: e.a_km, b_km: e.b_km, azimuth_deg: e.azimuth_deg, q68: e.q68, q95: e.q95, sigma: [s[0][0], s[0][1], s[1][1]] };
   }
   /** Mahalanobis distance of a site from a prediction under a method ellipse (residual at the site's latitude). */
   function ellipseScore(e, lat, lon, plat, plon) {
-    if (!e) return { d_sigma: NaN, in1s: false, in95: false };
+    if (!e) return { d_sigma: NaN, in68: false, in95: false };
     const s = e.sigma, KX = 111.32, KY = 110.57;
     const r = [(lon - plon) * KX * Math.cos((lat * Math.PI) / 180), (lat - plat) * KY];
     const det = s[0][0] * s[1][1] - s[0][1] * s[0][1];
     const d = Math.sqrt((s[1][1] * r[0] * r[0] - 2 * s[0][1] * r[0] * r[1] + s[0][0] * r[1] * r[1]) / det);
-    return { d_sigma: d, in1s: d <= 1, in95: d <= e.q95 };
+    return { d_sigma: d, in68: d <= e.q68, in95: d <= e.q95 };
   }
-  /** Leave-one-out coverage [1-sigma, 95 %] of a method's ellipse (Empire: pooled over regions). */
+  /** Leave-one-out coverage [68 %, 95 %] of a method's conformal regions (Empire: pooled over regions). */
   function ellipseCoverage(m) {
     const e = m && m.ellipse;
     if (!e) return [null, null];
     const recs = e.regions ? Object.values(e.regions) : [e];
     const n = recs.reduce((t, x) => t + x.n, 0);
-    return [recs.reduce((t, x) => t + x.cov_1sigma * x.n, 0) / n, recs.reduce((t, x) => t + x.cov_95 * x.n, 0) / n];
+    return [recs.reduce((t, x) => t + x.cov_68 * x.n, 0) / n, recs.reduce((t, x) => t + x.cov_95 * x.n, 0) / n];
   }
   /** Ring [lat, lon] of the k-sigma ellipse ([ee, en, nn] km^2) around a prediction (as PaperModel.ring). */
   function ellipseRing(pred, k, m) {
@@ -532,20 +533,20 @@
     add("1. Rely ONLY on the data in this prompt and on the sources listed under Sources.");
     add("2. Do not invent identifications, places, coordinates, excavations or bibliographic references. Do not cite any work that is not listed under Sources; if another source could help, say what to look for instead of citing it.");
     const paper = ctx.paper;
-    add("3. Model positions are statistical estimates with the uncertainty given (the 1-sigma ellipse, which should contain about 39 % of real sites, and the 95 % conformal region, about 95 %). Say explicitly how uncertain each statement is.");
-    add("4. A candidate is a hypothesis, not an identification: being inside an ellipse means 'compatible with Ptolemy's coordinates', nothing more. Many unidentified entries can be compatible with the same site.");
+    add("3. Model positions are statistical estimates with the uncertainty given (the 68 % conformal region, which should contain about 68 % of real sites, and the 95 % conformal region, about 95 %). Say explicitly how uncertain each statement is.");
+    add("4. A candidate is a hypothesis, not an identification: being inside a region means 'compatible with Ptolemy's coordinates', nothing more. Many unidentified entries can be compatible with the same site.");
     add("5. End with a short list of what the researcher should verify (e.g. the Pleiades pages, the catalogue entry and both recensions, epigraphy, archaeology of the site).");
     add("");
     add("## The model");
     if (paper) {
-      add(`Area: ${ctx.area}. Correction: the method of the paper, a polynomial map of Ptolemy's coordinates fitted on ${ctx.n_known} places whose real site is known. The uncertainty is the 1-sigma covariance ellipse of the residuals of the ${paper.k_local} known places whose predictions are nearest (shrunk towards the global ellipse) and a 95 % conformal region (a radius in sigma units). Errors and coverage below are leave-one-out (each place left out of the fit).`);
+      add(`Area: ${ctx.area}. Correction: the method of the paper, a polynomial map of Ptolemy's coordinates fitted on ${ctx.n_known} places whose real site is known. The uncertainty is the covariance of the residuals of the ${paper.k_local} known places whose predictions are nearest (shrunk towards the global covariance), scaled to a 68 % and a 95 % conformal region (radii in sigma units). Errors and coverage below are leave-one-out (each place left out of the fit).`);
       add(paper.validated ? "Validation: this is the fit validated in the paper (98 curated cities of Hispania)."
         : "Validation: the paper validated the method only on the 98 curated cities of Hispania; on this area it is an extension, to be used as indicative.");
       if (paper.kriging) add("Kriging: the order-1 position is corrected with the residuals of nearby known places (GLS map plus simple kriging of its residuals).");
-      ctx.methods.forEach((m) => add(`- ${m.label}: mean error ${fixed(m.mae_km, 1)} km (spatial blocks ${fixed(m.block_mae_km, 1)} km); the 1-sigma ellipse covers ${pct(m.cov1)} (39.3 % expected), the 95 % region ${pct(m.cov95)}.`));
+      ctx.methods.forEach((m) => add(`- ${m.label}: mean error ${fixed(m.mae_km, 1)} km (spatial blocks ${fixed(m.block_mae_km, 1)} km); the 68 % region covers ${pct(m.cov68)}, the 95 % region ${pct(m.cov95)}.`));
     } else {
-      add(`Area: ${ctx.area}. Correction: affine maps fitted on ${ctx.n_known} places whose real site is known; an optional terrain prior moves an estimate towards low, flat land. The uncertainty is the 1-sigma covariance ellipse of each method's leave-one-out errors (one per region in the Empire) and a 95 % conformal region (a radius in sigma units). Errors and coverage below are leave-one-out (each place left out of the fit).`);
-      ctx.methods.forEach((m) => add(`- ${m.label}: mean error ${fixed(m.mae_km, 1)} km; the 1-sigma ellipse covers ${pct(m.cov1)} (39.3 % expected), the 95 % region ${pct(m.cov95)}.`));
+      add(`Area: ${ctx.area}. Correction: affine maps fitted on ${ctx.n_known} places whose real site is known; an optional terrain prior moves an estimate towards low, flat land. The uncertainty is the covariance ellipse of each method's leave-one-out errors (one per region in the Empire), scaled to a 68 % and a 95 % conformal region (radii in sigma units). Errors and coverage below are leave-one-out (each place left out of the fit).`);
+      ctx.methods.forEach((m) => add(`- ${m.label}: mean error ${fixed(m.mae_km, 1)} km; the 68 % region covers ${pct(m.cov68)}, the 95 % region ${pct(m.cov95)}.`));
       add(`Terrain prior applied: ${ctx.prior_on ? "yes" : "no"}.`);
     }
     add("");
@@ -563,7 +564,7 @@
       add("## Result 1: Ptolemy's coordinates -> modern position");
       if (fw.not_modelled) add(`Not modelled: ${fw.not_modelled}.`);
       fw.results.forEach((r) => add(isNum(r.a_km)
-        ? `- ${r.label}: latitude ${fixed(r.lat, 4)}, longitude ${fixed(r.lon, 4)}; 1-sigma ellipse ${fixed(r.a_km, 0)} x ${fixed(r.b_km, 0)} km (major axis ${fixed(r.azimuth_deg, 0)} degrees from north), 95 % region ${fixed(r.q95, 2)} sigma (${fixed(r.q95 * r.a_km, 0)} x ${fixed(r.q95 * r.b_km, 0)} km); nearest known site ${siteText(r.nearest)}.`
+        ? `- ${r.label}: latitude ${fixed(r.lat, 4)}, longitude ${fixed(r.lon, 4)}; 68 % region ${fixed(r.q68, 2)} sigma (${fixed(r.q68 * r.a_km, 0)} x ${fixed(r.q68 * r.b_km, 0)} km, major axis ${fixed(r.azimuth_deg, 0)} degrees from north), 95 % region ${fixed(r.q95, 2)} sigma (${fixed(r.q95 * r.a_km, 0)} x ${fixed(r.q95 * r.b_km, 0)} km); nearest known site ${siteText(r.nearest)}.`
         : `- ${r.label}: latitude ${fixed(r.lat, 4)}, longitude ${fixed(r.lon, 4)}; nearest known site ${siteText(r.nearest)}.`));
     }
     if (md) {
@@ -576,15 +577,15 @@
       if (cand) {
         add("");
         add(`## Result 2: candidate Ptolemy entries for the modern position (method: ${cand.label}; search space: ${cand.space})`);
-        if (paper) add("Each catalogue entry was converted with the method; entries are ranked by the Mahalanobis distance d of the site from the entry's predicted position under its 1-sigma ellipse. P = exp(-d^2/2) is 1 at the prediction, 0.61 on the 1-sigma ellipse and 0.011 at 3 sigma; 'inside its 95 % region' = inside the entry's 95 % conformal region.");
-        else add("Each catalogue entry was converted with the method; entries are ranked by distance to the site divided by the entry's own error scale. d = Mahalanobis distance of the site from the entry's predicted position under the method's 1-sigma ellipse; 'inside its 95 % region' = inside the method's 95 % conformal region.");
+        if (paper) add("Each catalogue entry was converted with the method; entries are ranked by the Mahalanobis distance d of the site from the entry's predicted position under its zone covariance (in sigma units). P = exp(-d^2/2) is 1 at the prediction, about 0.3 on the boundary of the 68 % region and 0.011 at 3 sigma; 'its 68 % / 95 % region' = the entry's conformal regions.");
+        else add("Each catalogue entry was converted with the method; entries are ranked by distance to the site divided by the entry's own error scale. d = Mahalanobis distance of the site from the entry's predicted position under the method's covariance ellipse (in sigma units); 'its 68 % / 95 % region' = the method's conformal regions.");
         cand.rows.forEach((r) => {
           const ident = r.identified ? `identified as ${r.identification}` + (r.pleiades_url ? ` <${r.pleiades_url}>` : "") : "not identified";
           if (paper) {
-            add(`${r.rank}. ${r.name} [${r.catalogue_id}, ${r.province}, ${r.feature_type.replace(/_/g, " ")}]: Ptolemy ${r.ptol_lon_text} / ${r.ptol_lat_text} (${r.recension}); predicted at ${fixed(r.pred_lat, 4)}, ${fixed(r.pred_lon, 4)}; ${fixed(r.distance_km, 0)} km from the site, d = ${fixed(r.d_sigma, 2)} sigma, P = ${fixed(r.P, 3)}, ${r.in95 ? "inside" : "outside"} its 95 % region; ${ident}.`);
+            add(`${r.rank}. ${r.name} [${r.catalogue_id}, ${r.province}, ${r.feature_type.replace(/_/g, " ")}]: Ptolemy ${r.ptol_lon_text} / ${r.ptol_lat_text} (${r.recension}); predicted at ${fixed(r.pred_lat, 4)}, ${fixed(r.pred_lon, 4)}; ${fixed(r.distance_km, 0)} km from the site, d = ${fixed(r.d_sigma, 2)} sigma, P = ${fixed(r.P, 3)}, ${regionsText(r)}; ${ident}.`);
             return;
           }
-          add(`${r.rank}. ${r.name} [${r.catalogue_id}, ${r.province}, ${r.feature_type.replace(/_/g, " ")}]: Ptolemy ${r.ptol_lon_text} / ${r.ptol_lat_text} (${r.recension}); predicted at ${fixed(r.pred_lat, 4)}, ${fixed(r.pred_lon, 4)}; ${fixed(r.distance_km, 0)} km from the site, d = ${fixed(r.d_sigma, 2)} sigma, ${r.in95 ? "inside" : "outside"} its 95 % region; ${ident}.`);
+          add(`${r.rank}. ${r.name} [${r.catalogue_id}, ${r.province}, ${r.feature_type.replace(/_/g, " ")}]: Ptolemy ${r.ptol_lon_text} / ${r.ptol_lat_text} (${r.recension}); predicted at ${fixed(r.pred_lat, 4)}, ${fixed(r.pred_lon, 4)}; ${fixed(r.distance_km, 0)} km from the site, d = ${fixed(r.d_sigma, 2)} sigma, ${regionsText(r)}; ${ident}.`);
         });
       }
       const inv = md.inverse;
@@ -606,6 +607,12 @@
     add(ctx.question || defaultQuestion(ctx));
     return L.join("\n");
   }
+  /** 'inside its 68 % region' / 'outside its 68 % region, inside its 95 % region' / ... (as src/candidates.py). */
+  function regionsText(r) {
+    if (r.in68) return "inside its 68 % region";
+    if (r.in95) return "outside its 68 % region, inside its 95 % region";
+    return "outside its 95 % region";
+  }
   function defaultQuestion(ctx) {
     if (ctx.modern && ctx.modern.candidates)
       return "Using only the data above, which of these Ptolemy entries could plausibly be the ancient name of the site at the modern position, how strong is each case, and what should I check to confirm or reject them?";
@@ -623,7 +630,7 @@
     return rows.map((r) => ({
       rank: r.rank, catalogue_id: r.catalogue_id, name: r.name, province: r.province, feature_type: r.feature_type,
       ptol_lon_text: r.ptol_lon_text, ptol_lat_text: r.ptol_lat_text, recension: r.recension, pred_lat: r.pred_lat,
-      pred_lon: r.pred_lon, distance_km: r.distance_km, d_sigma: r.d_sigma, in1s: !!r.in1s, in95: !!r.in95,
+      pred_lon: r.pred_lon, distance_km: r.distance_km, d_sigma: r.d_sigma, in68: !!r.in68, in95: !!r.in95,
       identified: r.identified, identification: r.identification, pleiades_url: r.pleiades_url,
     }));
   }
@@ -729,7 +736,7 @@
         area: this.areaText(), n_known: this.places.length,
         methods: ids.map((id) => { const lm = this.methods[id].loo_metrics || {};
           return { label: this.methodLabel(id), mae_km: lm.mae_km === undefined ? null : lm.mae_km,
-            cov1: ellipseCoverage(this.methods[id])[0], cov95: ellipseCoverage(this.methods[id])[1] }; }),
+            cov68: ellipseCoverage(this.methods[id])[0], cov95: ellipseCoverage(this.methods[id])[1] }; }),
         prior_on: prior, name: q.name || "", question: q.question || "", forward: null, modern: null,
       };
       if (q.ptolemy) {
@@ -743,7 +750,7 @@
         else res.forEach((r) => {
           const near = this.nearestKnown(r.lat, r.lon, 1, q.skipKnown)[0];
           fw.results.push({ label: this.methodLabel(r.id), lat: r.lat, lon: r.lon, a_km: r.a_km, b_km: r.b_km, azimuth_deg: r.azimuth_deg,
-            q95: r.q95, nearest: { name: near.name, km: near.km, pleiades: near.pleiades } });
+            q68: r.q68, q95: r.q95, nearest: { name: near.name, km: near.km, pleiades: near.pleiades } });
         });
         ctx.forward = fw;
       }
@@ -896,9 +903,9 @@
   };
   // ------------------------------------------------------------------ the paper method
   // Mirrors src/paper_calculator.py (tests/test_paper_calculator.py runs calculator/check_paper.js).
-  // Order-1 affine map of the JCH paper (orders 2-3 as a comparison), zone-wise 1-sigma covariance
-  // ellipse (the 25 leave-one-out residual vectors whose predictions are nearest, shrunk towards
-  // the global ellipse), 95 % conformal region (q95 sigma) and the score P = exp(-d^2/2).
+  // Order-1 affine map of the JCH paper (orders 2-3 as a comparison), zone-wise covariance (the 25
+  // leave-one-out residual vectors whose predictions are nearest, shrunk towards the global one),
+  // 68 % and 95 % conformal regions (q68, q95 sigma) and the score P = exp(-d^2/2).
   const KM_LAT = 110.57, KM_LON_EQ = 111.32;
   const PAPER_IDS = ["paper1", "paper2", "paper3"];
   const isPaperId = (id) => typeof id === "string" && /^paper[123]$/.test(id);
@@ -968,6 +975,7 @@
     constructor(rec, method, places) {
       this.rec = rec; this.frame = rec.frame; this.centre = rec.centre;
       this.k = method.k_local; this.kappa = method.kappa; this.level = method.conformal_level;
+      this.innerLevel = method.inner_level === undefined ? 0.68 : method.inner_level;
       this.models = {};
       Object.entries(rec.models).forEach(([d, m]) => (this.models[Number(d)] = m));
       this.kr = rec.kriging || null;
@@ -1005,16 +1013,17 @@
       }
       return p;
     }
-    /** {lat, lon, sigma, a_km, b_km, azimuth_deg, q95} of a Ptolemy point. */
+    /** {lat, lon, sigma, a_km, b_km, azimuth_deg, q68, q95} of a Ptolemy point. */
     predict(degree, plat, plon, kriging) {
       const [lat, lon] = this.mapPoint(degree, plat, plon, kriging);
       const sigma = this.sigmaAt(degree, lat, lon), [a, b, az] = ellipseAxes(sigma);
-      return { lat, lon, sigma, a_km: a, b_km: b, azimuth_deg: az, q95: this.models[degree].q95 };
+      const m = this.models[degree];
+      return { lat, lon, sigma, a_km: a, b_km: b, azimuth_deg: az, q68: m.q68, q95: m.q95 };
     }
-    /** Mahalanobis distance d of a site to a prediction, P = exp(-d^2/2) and inside the 95 % region. */
+    /** Mahalanobis distance d of a site to a prediction, P = exp(-d^2/2) and inside the 68 % / 95 % regions. */
     score(pred, lat, lon, degree) {
-      const r = eastNorth(lat - pred.lat, lon - pred.lon, lat), d = mahal2(r, pred.sigma);
-      return { d, P: Math.exp(-0.5 * d * d), inside_95: d <= this.models[degree].q95, dist_km: haversineKm(pred.lat, pred.lon, lat, lon) };
+      const r = eastNorth(lat - pred.lat, lon - pred.lon, lat), d = mahal2(r, pred.sigma), m = this.models[degree];
+      return { d, P: Math.exp(-0.5 * d * d), inside_68: d <= m.q68, inside_95: d <= m.q95, dist_km: haversineKm(pred.lat, pred.lon, lat, lon) };
     }
     /** Ring [lat, lon] of the k-sigma ellipse around a prediction (as src/figures ellipse_ring). */
     ring(pred, k, m) {
@@ -1063,8 +1072,9 @@
     }
     /**
      * Recomputes the validation of the paper from the known places (needs `places`): leave-one-out
-     * errors, 1-sigma coverage with the training covariance, the conformal radius and (nested) the
-     * out-of-sample coverage of the 95 % region; full-fit coefficients and 1-sigma axes.
+     * errors, 1-sigma coverage with the training covariance (normality check), the conformal radii
+     * q68 / q95 and (nested) the out-of-sample coverage of the 68 % and 95 % regions; full-fit
+     * coefficients and 1-sigma axes.
      */
     validate(degree, nested) {
       const P = this.places, n = P.length, g = this.rec.groups;
@@ -1102,19 +1112,23 @@
           return mahal2(pl.resid[j], this.sigmaAtKm(degree, pl.pxy[j], sub));
         });
       };
-      const q95 = conformalQuantile(calScores(all, L0, false), this.level);
-      const out = { coef, loo_mae_km: err / n, cov_1sigma: in1 / n, q95, axes_km: axes };
+      const cal0 = calScores(all, L0, false);
+      const q68 = conformalQuantile(cal0, this.innerLevel), q95 = conformalQuantile(cal0, this.level);
+      const out = { coef, loo_mae_km: err / n, cov_1sigma: in1 / n, q68, q95, axes_km: axes };
       if (nested) {
-        let inside = 0;
+        let in68 = 0, in95 = 0;
         [...new Set(g)].forEach((gr) => {
-          const tr = all.filter((i) => g[i] !== gr), Lx = loo(tr), q = conformalQuantile(calScores(tr, Lx, true), this.level);
+          const tr = all.filter((i) => g[i] !== gr), Lx = loo(tr), cal = calScores(tr, Lx, true);
+          const qa = conformalQuantile(cal, this.innerLevel), qb = conformalQuantile(cal, this.level);
           const c = fitOn(tr), pl = pool(tr, Lx);
           all.filter((i) => g[i] === gr).forEach((i) => {
-            const [r, pr] = res(i, c);
-            if (mahal2(r, this.sigmaAtKm(degree, this.km(pr[0], pr[1]), pl)) <= q) inside += 1;
+            const [r, pr] = res(i, c), d = mahal2(r, this.sigmaAtKm(degree, this.km(pr[0], pr[1]), pl));
+            if (d <= qa) in68 += 1;
+            if (d <= qb) in95 += 1;
           });
         });
-        out.cov_95 = inside / n;
+        out.cov_68 = in68 / n;
+        out.cov_95 = in95 / n;
       }
       return out;
     }
@@ -1181,8 +1195,8 @@
       });
       rows.sort((a, b) => a.s.d - b.s.d || a.i - b.i);
       return rows.slice(0, n === undefined ? 10 : n).map((r, k) => Object.assign({ rank: k + 1, index: r.i }, this.catalogue.entries[r.i], {
-        pred_lat: r.p.lat, pred_lon: r.p.lon, distance_km: r.s.dist_km, d_sigma: r.s.d, P: r.s.P, in1: r.s.d <= 1 + 1e-12, in95: r.s.inside_95,
-        a_km: r.p.a_km, b_km: r.p.b_km, azimuth_deg: r.p.azimuth_deg, q95: r.p.q95, sigma: r.p.sigma, paper: true,
+        pred_lat: r.p.lat, pred_lon: r.p.lon, distance_km: r.s.dist_km, d_sigma: r.s.d, P: r.s.P, in68: r.s.inside_68, in95: r.s.inside_95,
+        a_km: r.p.a_km, b_km: r.p.b_km, azimuth_deg: r.p.azimuth_deg, q68: r.p.q68, q95: r.p.q95, sigma: r.p.sigma, paper: true,
         ptol_lon_text: ptolemyText(this.catalogue.entries[r.i].ptol_lon), ptol_lat_text: ptolemyText(this.catalogue.entries[r.i].ptol_lat),
         pleiades_url: pleiadesUrl(this.catalogue.entries[r.i].pleiades),
       }));
@@ -1197,13 +1211,13 @@
       if (!r.converged) return Object.assign(rec, { modelled: false, why: "not_invertible" });
       return Object.assign(rec, r, { ptol_lon_text: ptolemyText(r.ptol_lon), ptol_lat_text: ptolemyText(r.ptol_lat) });
     },
-    /** Zones of Ptolemy's grid (every second node) of the area(s): [{lat, lon, sigma, q95, ...}]. */
+    /** Zones of Ptolemy's grid (every second node) of the area(s): [{lat, lon, sigma, q68, q95, ...}]. */
     paperZones(id) {
       const degree = paperDegree(id), out = [];
       Object.entries(this.paperAreas).forEach(([k, pm]) => {
         const m = pm.models[degree];
         if (!m) return;
-        m.zones.forEach((z) => out.push(Object.assign({ area: k, sigma: z.s, q95: m.q95 }, z)));
+        m.zones.forEach((z) => out.push(Object.assign({ area: k, sigma: z.s, q68: m.q68, q95: m.q95 }, z)));
       });
       return out;
     },
@@ -1261,11 +1275,11 @@
       const ctx = { area, n_known: this.isEmpire() ? this.places.length : this.paperModel().places.length, methods: [], prior_on: false,
         name: q.name || "", question: q.question || "", forward: null, modern: null, paper: null };
       const first = this.isEmpire() ? null : this.paperModel();
-      ctx.paper = { validated: !!(first && first.rec.validated), kriging, q95_level: 95,
+      ctx.paper = { validated: !!(first && first.rec.validated), kriging, q68_level: 68, q95_level: 95,
         k_local: this.paperBundle.method.k_local, kappa: this.paperBundle.method.kappa };
       ids.forEach((id) => {
         const m = this.paperMetrics(id), rec = { label: this.paperLabel(id) + (kriging && id === "paper1" ? " + kriging" : ""),
-          mae_km: m.loo_mae_km, block_mae_km: m.block_mae_km, cov1: m.cov_1sigma, cov95: m.cov_95, paper: true };
+          mae_km: m.loo_mae_km, block_mae_km: m.block_mae_km, cov68: m.cov_68, cov95: m.cov_95, paper: true };
         if (kriging && id === "paper1") { const kr = (this.paperModel() || Object.values(this.paperAreas)[0]).kr.metrics; rec.mae_km = kr.loo_mae_km; }
         ctx.methods.push(rec);
       });
@@ -1280,7 +1294,7 @@
         else res.forEach((r) => {
           const near = this.nearestKnown(r.lat, r.lon, 1, q.skipKnown)[0];
           fw.results.push({ label: this.paperLabel(r.id) + (r.kriging ? " + kriging" : ""), lat: r.lat, lon: r.lon, a_km: r.a_km, b_km: r.b_km,
-            azimuth_deg: r.azimuth_deg, q95: r.q95, nearest: { name: near.name, km: near.km, pleiades: near.pleiades }, paper: true });
+            azimuth_deg: r.azimuth_deg, q68: r.q68, q95: r.q95, nearest: { name: near.name, km: near.km, pleiades: near.pleiades }, paper: true });
         });
         ctx.forward = fw;
       }
@@ -1295,7 +1309,7 @@
           md.candidates = { label: this.paperLabel(cm), space: types === "sites" ? "settlements and ports" : "all point features", paper: true,
             rows: rows.map((r) => ({ rank: r.rank, catalogue_id: r.catalogue_id, name: r.name, province: r.province, feature_type: r.feature_type,
               ptol_lon_text: r.ptol_lon_text, ptol_lat_text: r.ptol_lat_text, recension: r.recension, pred_lat: r.pred_lat, pred_lon: r.pred_lon,
-              distance_km: r.distance_km, d_sigma: r.d_sigma, P: r.P, in95: r.in95, identified: r.identified, identification: r.identification,
+              distance_km: r.distance_km, d_sigma: r.d_sigma, P: r.P, in68: r.in68, in95: r.in95, identified: r.identified, identification: r.identification,
               pleiades_url: r.pleiades_url })) };
           const ia = this.inverseAssignment(lat, lon, q.inverseOpts);
           md.inverse = ids.map((id) => this.paperInverse(lat, lon, id, ia)).filter((r) => r.modelled).map((r) => ({ label: this.paperLabel(r.method),

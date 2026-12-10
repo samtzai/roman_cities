@@ -83,12 +83,15 @@ def test_h98_is_the_paper_fit(bundles):
 def test_every_area_has_the_three_orders_and_kriging(bundles):
     for kind, b in bundles.items():
         assert b["method"]["k_local"] == 25 and b["method"]["conformal_level"] == 0.95
+        assert b["method"]["inner_level"] == 0.68
         for key, a in b["areas"].items():
             assert set(a["models"]) == {"1", "2", "3"}, (kind, key)
             for d, m in a["models"].items():
                 mt = m["metrics"]
                 assert 0 < mt["loo_mae_km"] < 400 and 0 < mt["block_mae_km"] < 1000, (key, d)
                 assert 0.85 <= mt["cov_95"] <= 1.0, (key, d, mt["cov_95"])
+                assert 0.5 <= mt["cov_68"] <= 0.85, (key, d, mt["cov_68"])
+                assert mt["q68"] < mt["q95"] and m["q68"] == mt["q68"], (key, d)
                 assert len(m["zones"]) == mt["n_zones"] > 0
             assert a["kriging"]["metrics"]["loo_mae_km"] > 0
     assert len(bundles["empire"]["areas"]) == 13
@@ -121,6 +124,7 @@ def test_reference_predictions_of_the_paper(bundles, known):
         np.testing.assert_allclose(pr["a_km"], g.a_km, rtol=1e-6)
         np.testing.assert_allclose(pr["b_km"], g.b_km, rtol=1e-6)
         np.testing.assert_allclose(pr["q95"], g.q95, rtol=1e-6)
+        np.testing.assert_allclose(pr["q68"], g.q68, rtol=1e-6)
 
 
 # ----------------------------------------------------------------------------- JS vs paper
@@ -135,8 +139,11 @@ def test_js_validation_reproduces_the_paper(js, bundles):
         assert v[d]["loo_mae_km"] == pytest.approx(paper[d]["loo_mae_km"], abs=0.05)
         assert v[d]["cov_1sigma"] == pytest.approx(paper[d]["cov_1sigma"], abs=1e-9)
         assert v[d]["q95"] == pytest.approx(paper[d]["q95"], abs=2e-3)
+        assert v[d]["q68"] == pytest.approx(paper[d]["q68"], abs=2e-3)
         np.testing.assert_allclose(v[d]["axes_km"][:2], paper[d]["axes_km"][:2], atol=0.05)
     assert v["1"]["cov_95"] == pytest.approx(paper["1"]["cov_95"], abs=1e-9)
+    assert v["1"]["cov_68"] == pytest.approx(paper["1"]["cov_68"], abs=1e-9)
+    assert round(100 * v["1"]["cov_68"], 1) == 68.4 and round(paper["1"]["q68"], 2) == 1.58
 
 
 @needs_bundle
@@ -149,6 +156,7 @@ def test_js_reference_predictions(js):
     np.testing.assert_allclose(j[:, 3:6], z[["s_ee", "s_en", "s_nn"]], rtol=1e-6, atol=1e-4)
     np.testing.assert_allclose(j[:, 6:8], z[["a_km", "b_km"]], rtol=1e-6)
     np.testing.assert_allclose(j[:, 9], z.q95, rtol=1e-6)
+    np.testing.assert_allclose(j[:, 10], z.q68, rtol=1e-6)
     # the paper's city table holds the leave-one-out predictions: those exported in the bundle
     c = pd.read_csv(PAPER_DIR / "ellipse_maps/cities.csv")
     h98 = json.loads(BUNDLES["hispania"].read_text("utf-8"))["areas"]["h98"]
@@ -160,21 +168,25 @@ def test_js_reference_predictions(js):
 
 @needs_bundle
 def test_js_reproduces_the_identification_example(js):
-    """The calculator gives the paper's Table 3: same prediction, 1-sigma axes, q95 and d."""
+    """The calculator gives the paper's Table 3 (Laminium and Intercatia): same prediction,
+    1-sigma axes, q68, q95, d, P and the 68 % / 95 % flags."""
     m = json.loads((PAPER_DIR / "identification/metrics.json").read_text())
     rows = js["h98"]["identification"]
-    assert rows
+    assert {r["city"] for r in rows} == {"Laminium", "Intercatia"}
     for r in rows:
         p = m["places"][r["city"]]
         np.testing.assert_allclose(
             [r["pred_lat"], r["pred_lon"]], [p["pred_lat"], p["pred_lon"]], atol=1e-7
         )
         np.testing.assert_allclose(
-            [r["a_km"], r["b_km"], r["q95"]], [p["a_km"], p["b_km"], p["q95"]], rtol=1e-6
+            [r["a_km"], r["b_km"], r["q68"], r["q95"]],
+            [p["a_km"], p["b_km"], p["q68"], p["q95"]],
+            rtol=1e-6,
         )
-        c = next(c for c in m["candidates"] if c["candidate"] == r["candidate"])
+        c = next(c for c in m["candidates"]
+                 if c["city"] == r["city"] and c["candidate"] == r["candidate"])  # fmt: skip
         np.testing.assert_allclose([r["d_sigma"], r["P"]], [c["d_sigma"], c["P"]], rtol=1e-6)
-        assert r["in_95"] == c["in_95"]
+        assert r["in_68"] == c["in_68"] and r["in_95"] == c["in_95"]
 
 
 @needs_bundle
@@ -209,6 +221,7 @@ def test_js_finder_matches_python(js, bundles, catalogues, mode):
         np.testing.assert_allclose(py.P, rows[:, 2], rtol=1e-7, atol=1e-12)
         np.testing.assert_allclose(py.distance_km, rows[:, 3], atol=1e-6)
         assert py.in95.tolist() == [r[4] for r in q["rows"]]
+        assert py.in68.tolist() == [r[5] for r in q["rows"]]
 
 
 @needs_bundle
@@ -237,5 +250,6 @@ def test_js_inverse_round_trip(js, known, bundles, mode):
 def test_js_prompt_matches_python(js, mode):
     for ctx, text in zip(js[mode]["contexts"], js[mode]["prompts"], strict=True):
         assert build_prompt(ctx) == text
-        assert "Journal of Cultural Heritage" in text and "1-sigma ellipse" in text
+        assert "Journal of Cultural Heritage" in text and "68 % conformal region" in text
+        assert "1-sigma ellipse" not in text
         assert ("validated in the paper" in text) == (mode == "h98")

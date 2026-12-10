@@ -1,20 +1,20 @@
 """
 Stage ``paper_extension``: the paper method on the 241 places of Hispania, and kriging.
 
-The paper's procedure (order-1 affine map, Gaussian 1σ ellipse, zone-local 95 % conformal
-region) is refitted and evaluated, with exactly the same code as the calculator
-(``src.paper_calculator.fit_area``), on two sets of known places:
+The paper's procedure (order-1 affine map, zone-local 68 % and 95 % conformal regions) is refitted
+and evaluated, with exactly the same code as the calculator (``src.paper_calculator.fit_area``), on
+two sets of known places:
 
 * ``h98``  - the 98 cities selected by the conservative criterion (the paper's data);
 * ``h241`` - the 241 places of *Geography* II.4-6 with an identified modern location (the 98 plus
   143 places from the catalogue of Graßhoff & Defaux, whose identifications are less certain).
 
-For each set: leave-one-out and spatial-block mean error, leave-one-out coverage of the 1σ
-ellipse and of the nested 95 % conformal region, and the GLS + simple-kriging correction of the
-order-1 residuals applied either at each place's *true* site (an oracle: it needs the answer) or
-at its order-1 *predicted* position (what can be done for an unidentified place). For the 241,
-the leave-one-out error is also broken down by origin (the 98 vs the added places) and by the
-identification confidence of the added places.
+For each set: leave-one-out and spatial-block mean error, leave-one-out coverage of the 1σ ellipse
+(normality check) and of the nested 68 % and 95 % conformal regions, and the GLS + simple-kriging
+correction of the order-1 residuals applied either at each place's *true* site (an oracle: it needs
+the answer) or at its order-1 *predicted* position (what can be done for an unidentified place).
+For the 241, the leave-one-out error is also broken down by origin (the 98 vs the added places) and
+by the identification confidence of the added places.
 
 Writes ``metrics.json``, ``by_group.csv``, ``Table_4_extension.tex`` and ``numbers_ext.tex``.
 
@@ -51,12 +51,15 @@ def evaluate(df: pd.DataFrame, cfg: dict, land, seed: int) -> tuple[dict, np.nda
         "loo_median_km": m1["loo_median_km"],
         "block_mae_km": m1["block_mae_km"],
         "cov_1sigma": m1["cov_1sigma"],
+        "cov_68": m1["cov_68"],
         "cov_95": m1["cov_95"],
+        "q68": m1["q68"],
         "q95": m1["q95"],
         "axes_km": m1["axes_km"],
         "kriging_pred_mae_km": kr["loo_mae_km"],
         "kriging_site_mae_km": kr["loo_mae_km_at_site"],
         "kriging_pred_cov_1sigma": kr["cov_1sigma"],
+        "kriging_pred_cov_68": kr["cov_68"],
         "kriging_pred_cov_95": kr["cov_95"],
         "variogram_range_km": rec["kriging"]["range_km"],
         "variogram_nugget_share": rec["kriging"]["nugget_km2"]
@@ -88,8 +91,9 @@ def table(m98: dict, m241: dict) -> str:
     rows = []
     for key, lab in (("loo_mae_km", "Leave-one-out mean error (km)"),
                      ("block_mae_km", "Spatial-block mean error (km)"),
-                     ("cov_1sigma", "1$\\sigma$ ellipse coverage (\\%)"),
+                     ("cov_68", "68\\,\\% region coverage (\\%)"),
                      ("cov_95", "95\\,\\% region coverage (\\%)"),
+                     ("q68", "68\\,\\% radius $q_{68}$ ($\\sigma$ units)"),
                      ("q95", "95\\,\\% radius $q_{95}$ ($\\sigma$ units)"),
                      ("kriging_site_mae_km", "Kriging at the true site, oracle (km)"),
                      ("kriging_pred_mae_km", "Kriging at the predicted position (km)"),
@@ -98,14 +102,14 @@ def table(m98: dict, m241: dict) -> str:
         if key.startswith("cov"):
             a, b, nd = 100 * a, 100 * b, 1
         else:
-            nd = 2 if key == "q95" else (0 if key == "variogram_range_km" else 1)
+            nd = 2 if key in ("q68", "q95") else (0 if key == "variogram_range_km" else 1)
         rows.append(f"{lab} & {_f(a, nd)} & {_f(b, nd)} \\\\")
     cap = (
-        "The paper method (order-1 map, 1$\\sigma$ ellipse, zone-local 95\\,\\% conformal region) "
+        "The paper method (order-1 map, zone-local 68\\,\\% and 95\\,\\% conformal regions) "
         "on the 98 selected cities and on 241 places: the 98 and 143 more places of "
         "\\emph{Geography} II.4--6 whose identifications are less certain. Errors are "
         "leave-one-out except the spatial-block row (10 $k$-means blocks); coverages are "
-        "leave-one-out (1$\\sigma$: 39.3\\,\\% expected). The kriging rows correct the order-1 "
+        "nested leave-one-out. The kriging rows correct the order-1 "
         "position with the residuals of the neighbours; with the weights at the true site the "
         "test needs the answer and cannot be used for an unidentified place."
     )
@@ -125,7 +129,9 @@ def numbers(m98: dict, m241: dict, grp: pd.DataFrame) -> str:
         n[f"{w}LooMed"] = _f(m["loo_median_km"])
         n[f"{w}Block"] = _f(m["block_mae_km"])
         n[f"{w}CovOne"] = _f(100 * m["cov_1sigma"])
+        n[f"{w}CovSixtyEight"] = _f(100 * m["cov_68"])
         n[f"{w}CovNinetyFive"] = _f(100 * m["cov_95"])
+        n[f"{w}QSixtyEight"] = _f(m["q68"], 2)
         n[f"{w}Qnf"] = _f(m["q95"], 2)
         n[f"{w}KrigSite"] = _f(m["kriging_site_mae_km"])
         n[f"{w}KrigPred"] = _f(m["kriging_pred_mae_km"])

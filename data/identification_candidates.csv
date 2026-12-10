@@ -1,12 +1,30 @@
-# Worked identification example of the paper (stage paper_identification): Titulcia, Ptolemy II.6.57
-# (catalogue id 2.06.57.09, Tarraconensis), 10°20' E, 41°20' N in Müller's edition (1883), the edition of the
-# 98 control cities (LacusCurtius transcription, Ptolemy II.5 Carpetani). The Xi and Omega recensions of
-# Grasshoff & Defaux (2019) read 13°0' E (Greek numerals ιγ = 13 against ι γ' = 10 1/3); the stage reports that
-# reading as a sensitivity check (--alt-reading). Titulcia is not among the 98 control cities. Candidates as discussed
-# by Romera et al. (2025), Archaeometry 67(5):1373-1390. WGS84 decimal degrees; source of each point in
-# coord_source (accessed 9 December 2026).
-city,ptol_lon,ptol_lat,candidate,lat,lon,coord_source,proposed_by,status
-Titulcia,10.333333,41.333333,Titulcia,40.136593,-3.570531,"Pleiades 236684 (Titulcia), representative point",Romera et al. (2025),sourced
-Titulcia,10.333333,41.333333,Móstoles,40.32234,-3.86496,"Wikidata Q24012719 (Móstoles, town centre)",Rodríguez Morales & García Romero (2003); Romera et al. (2025),sourced
-Titulcia,10.333333,41.333333,Carranque,40.187912,-3.956478,"Pleiades 642983159 (Carranque, Roman villa), representative point",Romera et al. (2025),sourced
-Titulcia,10.333333,41.333333,Aranjuez,40.032244,-3.601658,"Wikidata Q31910934 (Aranjuez, town centre)",Romera et al. (2025),sourced
+# Worked identification examples of the paper (stage paper_identification), scored with the order-1 map of the 98
+# control cities (Müller's edition). Neither town is among the 98 (out of sample).
+# Laminium: Ptolemy II.6.57, catalogue id 2.06.57.21 (Carpetani), Müller 10°50' E, 39°55' N (= Xi; Omega 10°20' E,
+#   39°45' N, scored as a sensitivity check from data/identification_readings.csv). Candidates: Alhambra, Daimiel and
+#   Villarrobledo(-El Bonillo) as in Romera et al. (2025), Archaeometry 67(5):1373-1390; Fuenllana / Villanueva de los
+#   Infantes (Hübner, Schulten), Ruidera (Müller 1883) and Argamasilla de Alba (Blázquez) as listed by García Alonso
+#   (2003), La Península Ibérica en la Geografía de Claudio Ptolomeo (UPV/EHU).
+# Intercatia (of the Vaccaei): Ptolemy II.6.50, catalogue id 2.06.50.03, 10°15' E, 43°25' N in Müller, Xi and Omega.
+#   Candidates as listed by García Alonso (2003) and by Romera & Pérez-Acebo (2020), J. Cult. Herit., doi:10.1016/j.culher.2019.10.004 (and the authors' summary in The Conversation, 5 October 2020).
+# WGS84 decimal degrees; source of each point in coord_source/url (accessed 9-10 December 2026). Pleiades representative
+# points for the Roman sites, Wikidata coordinates of the town otherwise.
+city,catalogue_id,ptol_lon,ptol_lat,candidate,lat,lon,coord_source,url,proposed_by,status
+Laminium,2.06.57.21,10.833333,39.916667,Alhambra,38.899451,-3.053453,Pleiades 265946 (Laminium),https://pleiades.stoa.org/places/265946,Alföldy (1987); Benítez de Lugo (2013); Romera et al. (2025),sourced
+Laminium,2.06.57.21,10.833333,39.916667,Daimiel,39.072196,-3.614361,Wikidata Q1631261,https://www.wikidata.org/wiki/Q1631261,Rodríguez Morales (2000); Romera et al. (2025),sourced
+Laminium,2.06.57.21,10.833333,39.916667,Villarrobledo,39.266667,-2.6,Wikidata Q82030,https://www.wikidata.org/wiki/Q82030,Arias Bonet (1966); Romera et al. (2025),sourced
+Laminium,2.06.57.21,10.833333,39.916667,El Bonillo,38.95,-2.533056,Wikidata Q54883,https://www.wikidata.org/wiki/Q54883,Plaza Simón (2011) (Villarrobledo-El Bonillo); Romera et al. (2025),sourced
+Laminium,2.06.57.21,10.833333,39.916667,Fuenllana,38.7561,-2.9583,Wikidata Q1642185,https://www.wikidata.org/wiki/Q1642185,Hübner; Schulten (García Alonso 2003),sourced
+Laminium,2.06.57.21,10.833333,39.916667,Villanueva de los Infantes,38.734167,-3.016667,Wikidata Q768433,https://www.wikidata.org/wiki/Q768433,Hübner (García Alonso 2003),sourced
+Laminium,2.06.57.21,10.833333,39.916667,Ruidera,38.97996,-2.893062,Wikidata Q1657922,https://www.wikidata.org/wiki/Q1657922,Müller (1883) (García Alonso 2003),sourced
+Laminium,2.06.57.21,10.833333,39.916667,Argamasilla de Alba,39.129167,-3.088889,Wikidata Q1632537,https://www.wikidata.org/wiki/Q1632537,Blázquez (García Alonso 2003),sourced
+Intercatia,2.06.50.03,10.25,43.416667,Paredes de Nava,42.152778,-4.694444,Wikidata Q919652,https://www.wikidata.org/wiki/Q919652,Romera & Pérez-Acebo (2020); García Alonso (2003),sourced
+Intercatia,2.06.50.03,10.25,43.416667,Villalpando,41.864722,-5.413056,Wikidata Q1646362,https://www.wikidata.org/wiki/Q1646362,García Alonso (2003); Romera & Pérez-Acebo (2020),sourced
+Intercatia,2.06.50.03,10.25,43.416667,Montealegre de Campos,41.9025,-4.899444,Wikidata Q964867,https://www.wikidata.org/wiki/Q964867,Romera & Pérez-Acebo (2020),sourced
+Intercatia,2.06.50.03,10.25,43.416667,Aguilar de Campos,41.982778,-5.183889,Wikidata Q1776875,https://www.wikidata.org/wiki/Q1776875,García Alonso (2003); Romera & Pérez-Acebo (2020),sourced
+Intercatia,2.06.50.03,10.25,43.416667,Villanueva del Campo,41.98634,-5.405021,Pleiades 236490 (Intercatia),https://pleiades.stoa.org/places/236490,García Alonso (2003); Barrington Atlas,sourced
+Intercatia,2.06.50.03,10.25,43.416667,Castroverde de Campos,41.97,-5.303333,Wikidata Q1778086,https://www.wikidata.org/wiki/Q1778086,García Alonso (2003); Romera & Pérez-Acebo (2020),sourced
+Intercatia,2.06.50.03,10.25,43.416667,Medina de Rioseco,41.883056,-5.042778,Wikidata Q1648251,https://www.wikidata.org/wiki/Q1648251,Romera & Pérez-Acebo (2020),sourced
+Intercatia,2.06.50.03,10.25,43.416667,Valverde de Campos,41.834722,-5.036944,Wikidata Q1919588,https://www.wikidata.org/wiki/Q1919588,Romera & Pérez-Acebo (2020),sourced
+Intercatia,2.06.50.03,10.25,43.416667,Ceinos de Campos,42.0325,-5.149167,Wikidata Q1921049,https://www.wikidata.org/wiki/Q1921049,Romera & Pérez-Acebo (2020),sourced
+Intercatia,2.06.50.03,10.25,43.416667,La Mudarra,41.779394,-4.944033,Wikidata Q1919502,https://www.wikidata.org/wiki/Q1919502,García Alonso (2003),sourced

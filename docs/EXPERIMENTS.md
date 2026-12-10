@@ -130,14 +130,17 @@ plus 15 / 20 as sensitivity). Outputs go to `outputs/paper/<stage>/`.
 | `paper_influence` | `influence.py` | leverage, Cook, DFBETAS; Huber / Tukey; HC3, pairs bootstrap, jackknife s.e.; LOO without the influential cities in training |
 | `paper_ellipses` | `ellipses_cov.py` | the 1σ ellipse: LOO coverage (expected 39.3 %) per Σ variant (global, global x (1 + h0), province, local, spatial blocks) and order; 3σ only as a tail check; axes / azimuth with bootstrap intervals; Box's M across provinces |
 | `paper_regions` | `regions.py` | nested-LOO conformal 90 % region (global / local Σ, circle), Gaussian and Student ellipses, calibration curve 0.50-0.99, the same under spatial blocks |
-| `paper_ellipse_maps` | `zones.py` | 1σ ellipse + 90 % region at every second node of Ptolemy's grid (zones), clipped to the hull of the 98 (+25 km) on land, orders 1-3 |
+| `paper_ellipse_maps` | `zones.py` | 68 %, 90 % and 95 % conformal regions at every second node of Ptolemy's grid (zones), clipped to the hull of the 98 (+25 km) on land, orders 1-3 |
 | `paper_figures` | `src/figures/paper_hispania/` | Figure_1-7 (body) and Figure_S1-S4 (supplementary), PDF + 600 dpi PNG |
 | `paper_tables` | `tables.py` | `Table_*.tex` and `numbers.tex` (macros of every number in the text) |
 | `paper_test` | `tests/test_paper*.py` | unit tests and output checks |
 
 `src/paper/site_probability.py` (library, no stage) turns the Mahalanobis distance `d` of any
-candidate site into `P = exp(-d^2 / 2)` (1 at the prediction, 0.61 on the 1σ ellipse, 0.011 at
-3σ), the geographic-fit criterion of a multi-criteria identification matrix.
+candidate site into `P = exp(-d^2 / 2)` (1 at the prediction, about 0.29 on the boundary of the
+68 % conformal region, 0.028 on that of the 95 % region, 0.011 at 3σ), the geographic-fit criterion
+of a multi-criteria identification matrix. Stage `paper_identification` (`identification.py`)
+scores the worked examples of the paper: Laminium (8 proposed sites; Müller = Ξ reading, Ω as a
+sensitivity check) and Intercatia (10 proposed sites; the same reading in every source).
 
 Results (98 cities): the order-1 map is the BIC choice (joint BIC 363.9 / 385.8 / 399.8) and has
 the lowest spatial-block error (71.5 / 78.5 / 86.3 km); order 3 only wins under LOO (65.7 vs
@@ -146,6 +149,10 @@ semi-axes 63.2 x 46.9 km, azimuth 79°, Box's M p = 0.35 (one Σ for the three p
 assumptions hold except RESET³ on latitude (Holm p = 0.024) and Mardia kurtosis (Holm p = 0.010):
 tails heavier than Gaussian (3σ covers 95.9 %, binomial p = 0.024), which is why the 90 % region
 is conformal (radius 2.24σ, 22 zones, 90.8 % nested-LOO coverage, 88.8 % under spatial blocks).
+The paper reports the conformal 68 % region (q68 = 1.58σ; 68.4 % nested LOO, 61.2 % under spatial
+blocks) as the inner region instead of the 1σ ellipse, whose coverage (38.8 % vs 39.3 %) is kept
+only as the check that the core of the residuals is Gaussian, and the 95 % region (q95 = 2.68σ;
+95.9 %).
 The residuals keep a weak short-range dependence (Moran lon I = 0.10, p = 0.02; variogram range
 ~30 km; no LISA cluster after FDR), and GLS + kriging lowers the LOO error to 61.0 km
 (Wilcoxon p = 0.003) - unlike the IDW correction of the 241-place pipeline (`residuals`), the
