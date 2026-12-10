@@ -1,18 +1,18 @@
 {
   "places": {
-    "Titulcia": {
-      "ptol_lon": 10.333333,
-      "ptol_lat": 41.333333,
-      "pred_lat": 40.54043844449283,
-      "pred_lon": -4.352188961249954,
+    "Laminium": {
+      "ptol_lon": 10.833333,
+      "ptol_lat": 39.916667,
+      "pred_lat": 39.44836209469065,
+      "pred_lon": -3.4290943480689022,
       "sigma_local": [
         [
-          4345.674347622557,
-          -358.2970385485626
+          3485.2703973391112,
+          236.29390113062504
         ],
         [
-          -358.2970385485626,
-          1748.2322401254617
+          236.29390113062504,
+          1753.5895427583414
         ]
       ],
       "sigma_global": [
@@ -25,117 +25,975 @@
           2331.762443202
         ]
       ],
-      "a_km": 66.28870473604367,
-      "b_km": 41.22759042395809,
-      "azimuth_deg": 97.71167842893718,
+      "a_km": 59.30374811163543,
+      "b_km": 41.49608897244594,
+      "azimuth_deg": 82.36764889653142,
+      "q68": 1.5840301258494232,
+      "q95": 2.678279494742711,
+      "gauss95": 2.447746830680816
+    },
+    "Intercatia": {
+      "ptol_lon": 10.25,
+      "ptol_lat": 43.416667,
+      "pred_lat": 42.21598334033732,
+      "pred_lon": -5.163586327052544,
+      "sigma_local": [
+        [
+          3468.8968546790384,
+          202.54249600109475
+        ],
+        [
+          202.54249600109475,
+          1695.4735811096562
+        ]
+      ],
+      "sigma_global": [
+        [
+          4043.487477350418,
+          350.30952847055835
+        ],
+        [
+          350.30952847055835,
+          2331.762443202
+        ]
+      ],
+      "a_km": 59.09090539838705,
+      "b_km": 40.89786467515836,
+      "azimuth_deg": 83.5666274803083,
+      "q68": 1.5840301258494232,
       "q95": 2.678279494742711,
       "gauss95": 2.447746830680816
     }
   },
   "candidates": [
     {
-      "city": "Titulcia",
-      "candidate": "M\u00f3stoles",
-      "lat": 40.32234,
-      "lon": -3.86496,
-      "distance_km": 47.870058301267065,
-      "d_sigma": 0.801838068161831,
-      "P": 0.7250808277595372,
+      "city": "Laminium",
+      "candidate": "Daimiel",
+      "lat": 39.072196,
+      "lon": -3.614361,
+      "distance_km": 44.568109796903606,
+      "d_sigma": 1.0089008728658428,
+      "P": 0.6011321496727348,
+      "in_68": true,
+      "in_95": true,
+      "in_1sigma": false,
+      "in_gauss95": true,
+      "d_sigma_global": 0.8750941440490917,
+      "P_global": 0.6818845749016264,
+      "catalogue_id": "2.06.57.21",
+      "coord_source": "Wikidata Q1631261",
+      "url": "https://www.wikidata.org/wiki/Q1631261",
+      "proposed_by": "Rodr\u00edguez Morales (2000); Romera et al. (2025)",
+      "status": "sourced"
+    },
+    {
+      "city": "Laminium",
+      "candidate": "Argamasilla de Alba",
+      "lat": 39.129167,
+      "lon": -3.088889,
+      "distance_km": 45.92048817248315,
+      "d_sigma": 1.0235753764604762,
+      "P": 0.5922341043981139,
+      "in_68": true,
+      "in_95": true,
+      "in_1sigma": false,
+      "in_gauss95": true,
+      "d_sigma_global": 0.9140937924678374,
+      "P_global": 0.658504627351523,
+      "catalogue_id": "2.06.57.21",
+      "coord_source": "Wikidata Q1632537",
+      "url": "https://www.wikidata.org/wiki/Q1632537",
+      "proposed_by": "Bl\u00e1zquez (Garc\u00eda Alonso 2003)",
+      "status": "sourced"
+    },
+    {
+      "city": "Laminium",
+      "candidate": "Villarrobledo",
+      "lat": 39.266667,
+      "lon": -2.6,
+      "distance_km": 74.22590472602428,
+      "d_sigma": 1.350112581028872,
+      "P": 0.40196028421603086,
+      "in_68": true,
+      "in_95": true,
+      "in_1sigma": false,
+      "in_gauss95": true,
+      "d_sigma_global": 1.2501389924511626,
+      "P_global": 0.4577538200331222,
+      "catalogue_id": "2.06.57.21",
+      "coord_source": "Wikidata Q82030",
+      "url": "https://www.wikidata.org/wiki/Q82030",
+      "proposed_by": "Arias Bonet (1966); Romera et al. (2025)",
+      "status": "sourced"
+    },
+    {
+      "city": "Laminium",
+      "candidate": "Ruidera",
+      "lat": 38.97996,
+      "lon": -2.893062,
+      "distance_km": 69.52711318507852,
+      "d_sigma": 1.5343604520076441,
+      "P": 0.30816158765360074,
+      "in_68": true,
+      "in_95": true,
+      "in_1sigma": false,
+      "in_gauss95": true,
+      "d_sigma_global": 1.3731508445008092,
+      "P_global": 0.38954666208836747,
+      "catalogue_id": "2.06.57.21",
+      "coord_source": "Wikidata Q1657922",
+      "url": "https://www.wikidata.org/wiki/Q1657922",
+      "proposed_by": "M\u00fcller (1883) (Garc\u00eda Alonso 2003)",
+      "status": "sourced"
+    },
+    {
+      "city": "Laminium",
+      "candidate": "Alhambra",
+      "lat": 38.899451,
+      "lon": -3.053453,
+      "distance_km": 68.8675292972338,
+      "d_sigma": 1.6064920448350202,
+      "P": 0.27515840057254687,
+      "in_68": false,
+      "in_95": true,
+      "in_1sigma": false,
+      "in_gauss95": true,
+      "d_sigma_global": 1.4193979429883696,
+      "P_global": 0.36518717074259704,
+      "catalogue_id": "2.06.57.21",
+      "coord_source": "Pleiades 265946 (Laminium)",
+      "url": "https://pleiades.stoa.org/places/265946",
+      "proposed_by": "Alf\u00f6ldy (1987); Ben\u00edtez de Lugo (2013); Romera et al. (2025)",
+      "status": "sourced"
+    },
+    {
+      "city": "Laminium",
+      "candidate": "El Bonillo",
+      "lat": 38.95,
+      "lon": -2.533056,
+      "distance_km": 95.15233199099576,
+      "d_sigma": 1.9553966099078217,
+      "P": 0.14781586266566446,
+      "in_68": false,
+      "in_95": true,
+      "in_1sigma": false,
+      "in_gauss95": true,
+      "d_sigma_global": 1.774552021005853,
+      "P_global": 0.20710747084323444,
+      "catalogue_id": "2.06.57.21",
+      "coord_source": "Wikidata Q54883",
+      "url": "https://www.wikidata.org/wiki/Q54883",
+      "proposed_by": "Plaza Sim\u00f3n (2011) (Villarrobledo-El Bonillo); Romera et al. (2025)",
+      "status": "sourced"
+    },
+    {
+      "city": "Laminium",
+      "candidate": "Fuenllana",
+      "lat": 38.7561,
+      "lon": -2.9583,
+      "distance_km": 86.77095086644015,
+      "d_sigma": 2.0247665724507913,
+      "P": 0.12875552387732778,
+      "in_68": false,
+      "in_95": true,
+      "in_1sigma": false,
+      "in_gauss95": true,
+      "d_sigma_global": 1.7888092271098084,
+      "P_global": 0.2019128267442923,
+      "catalogue_id": "2.06.57.21",
+      "coord_source": "Wikidata Q1642185",
+      "url": "https://www.wikidata.org/wiki/Q1642185",
+      "proposed_by": "H\u00fcbner; Schulten (Garc\u00eda Alonso 2003)",
+      "status": "sourced"
+    },
+    {
+      "city": "Laminium",
+      "candidate": "Villanueva de los Infantes",
+      "lat": 38.734167,
+      "lon": -3.016667,
+      "distance_km": 86.71010114555764,
+      "d_sigma": 2.0447599305441186,
+      "P": 0.12362263906442035,
+      "in_68": false,
+      "in_95": true,
+      "in_1sigma": false,
+      "in_gauss95": true,
+      "d_sigma_global": 1.8011019290371266,
+      "P_global": 0.19750644161698733,
+      "catalogue_id": "2.06.57.21",
+      "coord_source": "Wikidata Q768433",
+      "url": "https://www.wikidata.org/wiki/Q768433",
+      "proposed_by": "H\u00fcbner (Garc\u00eda Alonso 2003)",
+      "status": "sourced"
+    },
+    {
+      "city": "Intercatia",
+      "candidate": "Ceinos de Campos",
+      "lat": 42.0325,
+      "lon": -5.149167,
+      "distance_km": 20.322755596629175,
+      "d_sigma": 0.4965434005170177,
+      "P": 0.8840181593551714,
+      "in_68": true,
+      "in_95": true,
       "in_1sigma": true,
-      "in_95": true,
       "in_gauss95": true,
-      "d_sigma_global": 0.8696247557568133,
-      "P_global": 0.6851458059886423,
-      "coord_source": "Wikidata Q24012719 (M\u00f3stoles, town centre)",
+      "d_sigma_global": 0.42546544237487255,
+      "P_global": 0.9134648143352474,
+      "catalogue_id": "2.06.50.03",
+      "coord_source": "Wikidata Q1921049",
+      "url": "https://www.wikidata.org/wiki/Q1921049",
+      "proposed_by": "Romera & P\u00e9rez-Acebo (2020)",
       "status": "sourced"
     },
     {
-      "city": "Titulcia",
-      "candidate": "Carranque",
-      "lat": 40.187912,
-      "lon": -3.956478,
-      "distance_km": 51.4954636206026,
-      "d_sigma": 1.0115500866627112,
-      "P": 0.5995254886445676,
-      "in_1sigma": false,
+      "city": "Intercatia",
+      "candidate": "Aguilar de Campos",
+      "lat": 41.982778,
+      "lon": -5.183889,
+      "distance_km": 25.840186963168446,
+      "d_sigma": 0.6266791833692172,
+      "P": 0.8217135701677802,
+      "in_68": true,
       "in_95": true,
+      "in_1sigma": true,
       "in_gauss95": true,
-      "d_sigma_global": 1.0211242457414327,
-      "P_global": 0.5937200526066033,
-      "coord_source": "Pleiades 642983159 (Carranque, Roman villa), representative point",
+      "d_sigma_global": 0.5351186619724172,
+      "P_global": 0.866601541232791,
+      "catalogue_id": "2.06.50.03",
+      "coord_source": "Wikidata Q1776875",
+      "url": "https://www.wikidata.org/wiki/Q1776875",
+      "proposed_by": "Garc\u00eda Alonso (2003); Romera & P\u00e9rez-Acebo (2020)",
       "status": "sourced"
     },
     {
-      "city": "Titulcia",
-      "candidate": "Titulcia",
-      "lat": 40.136593,
-      "lon": -3.570531,
-      "distance_km": 80.12017121414492,
-      "d_sigma": 1.3823770681450036,
-      "P": 0.38462625621551105,
-      "in_1sigma": false,
+      "city": "Intercatia",
+      "candidate": "Castroverde de Campos",
+      "lat": 41.97,
+      "lon": -5.303333,
+      "distance_km": 29.555541339352907,
+      "d_sigma": 0.6755673326636091,
+      "P": 0.7959685448162039,
+      "in_68": true,
       "in_95": true,
+      "in_1sigma": true,
       "in_gauss95": true,
-      "d_sigma_global": 1.4828672565361658,
-      "P_global": 0.3330549957439717,
-      "coord_source": "Pleiades 236684 (Titulcia), representative point",
+      "d_sigma_global": 0.5755607839937816,
+      "P_global": 0.8473553709509182,
+      "catalogue_id": "2.06.50.03",
+      "coord_source": "Wikidata Q1778086",
+      "url": "https://www.wikidata.org/wiki/Q1778086",
+      "proposed_by": "Garc\u00eda Alonso (2003); Romera & P\u00e9rez-Acebo (2020)",
       "status": "sourced"
     },
     {
-      "city": "Titulcia",
-      "candidate": "Aranjuez",
-      "lat": 40.032244,
-      "lon": -3.601658,
-      "distance_km": 85.14613461872835,
-      "d_sigma": 1.565292707026974,
-      "P": 0.29373695314492704,
-      "in_1sigma": false,
+      "city": "Intercatia",
+      "candidate": "Villanueva del Campo",
+      "lat": 41.98634,
+      "lon": -5.405021,
+      "distance_km": 32.30842158842106,
+      "d_sigma": 0.6808932739382489,
+      "P": 0.7930985221750732,
+      "in_68": true,
       "in_95": true,
+      "in_1sigma": true,
       "in_gauss95": true,
-      "d_sigma_global": 1.6334147464184456,
-      "P_global": 0.2634157051043131,
-      "coord_source": "Wikidata Q31910934 (Aranjuez, town centre)",
+      "d_sigma_global": 0.5847734227428973,
+      "P_global": 0.8428384486366702,
+      "catalogue_id": "2.06.50.03",
+      "coord_source": "Pleiades 236490 (Intercatia)",
+      "url": "https://pleiades.stoa.org/places/236490",
+      "proposed_by": "Garc\u00eda Alonso (2003); Barrington Atlas",
+      "status": "sourced"
+    },
+    {
+      "city": "Intercatia",
+      "candidate": "Paredes de Nava",
+      "lat": 42.152778,
+      "lon": -4.694444,
+      "distance_km": 39.343041850460516,
+      "d_sigma": 0.6949440219749877,
+      "P": 0.7854695423936866,
+      "in_68": true,
+      "in_95": true,
+      "in_1sigma": true,
+      "in_gauss95": true,
+      "d_sigma_global": 0.6459185068063702,
+      "P_global": 0.8117155088921981,
+      "catalogue_id": "2.06.50.03",
+      "coord_source": "Wikidata Q919652",
+      "url": "https://www.wikidata.org/wiki/Q919652",
+      "proposed_by": "Romera & P\u00e9rez-Acebo (2020); Garc\u00eda Alonso (2003)",
+      "status": "sourced"
+    },
+    {
+      "city": "Intercatia",
+      "candidate": "Medina de Rioseco",
+      "lat": 41.883056,
+      "lon": -5.042778,
+      "distance_km": 38.14912652544137,
+      "d_sigma": 0.9271085337488681,
+      "P": 0.6506619064081914,
+      "in_68": true,
+      "in_95": true,
+      "in_1sigma": true,
+      "in_gauss95": true,
+      "d_sigma_global": 0.8010520839177492,
+      "P_global": 0.7255377168838821,
+      "catalogue_id": "2.06.50.03",
+      "coord_source": "Wikidata Q1648251",
+      "url": "https://www.wikidata.org/wiki/Q1648251",
+      "proposed_by": "Romera & P\u00e9rez-Acebo (2020)",
+      "status": "sourced"
+    },
+    {
+      "city": "Intercatia",
+      "candidate": "Montealegre de Campos",
+      "lat": 41.9025,
+      "lon": -4.899444,
+      "distance_km": 40.992713570827796,
+      "d_sigma": 0.9514475490876764,
+      "P": 0.6359557971890156,
+      "in_68": true,
+      "in_95": true,
+      "in_1sigma": true,
+      "in_gauss95": true,
+      "d_sigma_global": 0.836165476971483,
+      "P_global": 0.7049796425238536,
+      "catalogue_id": "2.06.50.03",
+      "coord_source": "Wikidata Q964867",
+      "url": "https://www.wikidata.org/wiki/Q964867",
+      "proposed_by": "Romera & P\u00e9rez-Acebo (2020)",
+      "status": "sourced"
+    },
+    {
+      "city": "Intercatia",
+      "candidate": "Villalpando",
+      "lat": 41.864722,
+      "lon": -5.413056,
+      "distance_km": 44.00223357153487,
+      "d_sigma": 0.982043053230352,
+      "P": 0.6174209226297998,
+      "in_68": true,
+      "in_95": true,
+      "in_1sigma": true,
+      "in_gauss95": true,
+      "d_sigma_global": 0.8379458807879049,
+      "P_global": 0.70392979587528,
+      "catalogue_id": "2.06.50.03",
+      "coord_source": "Wikidata Q1646362",
+      "url": "https://www.wikidata.org/wiki/Q1646362",
+      "proposed_by": "Garc\u00eda Alonso (2003); Romera & P\u00e9rez-Acebo (2020)",
+      "status": "sourced"
+    },
+    {
+      "city": "Intercatia",
+      "candidate": "Valverde de Campos",
+      "lat": 41.834722,
+      "lon": -5.036944,
+      "distance_km": 43.44497324692098,
+      "d_sigma": 1.0574818987025836,
+      "P": 0.5717039548458474,
+      "in_68": true,
+      "in_95": true,
+      "in_1sigma": false,
+      "in_gauss95": true,
+      "d_sigma_global": 0.912785156458326,
+      "P_global": 0.6592922479550064,
+      "catalogue_id": "2.06.50.03",
+      "coord_source": "Wikidata Q1919588",
+      "url": "https://www.wikidata.org/wiki/Q1919588",
+      "proposed_by": "Romera & P\u00e9rez-Acebo (2020)",
+      "status": "sourced"
+    },
+    {
+      "city": "Intercatia",
+      "candidate": "La Mudarra",
+      "lat": 41.779394,
+      "lon": -4.944033,
+      "distance_km": 51.599691054704564,
+      "d_sigma": 1.2415970233022073,
+      "P": 0.462651326026497,
+      "in_68": true,
+      "in_95": true,
+      "in_1sigma": false,
+      "in_gauss95": true,
+      "d_sigma_global": 1.077983835422147,
+      "P_global": 0.5593250026328972,
+      "catalogue_id": "2.06.50.03",
+      "coord_source": "Wikidata Q1919502",
+      "url": "https://www.wikidata.org/wiki/Q1919502",
+      "proposed_by": "Garc\u00eda Alonso (2003)",
       "status": "sourced"
     }
   ],
-  "alt_reading": {
-    "ptol_lon": 13.0,
-    "ptol_lat": 41.333333,
-    "pred_lat": 40.82490915458001,
-    "pred_lon": -2.118536872980144,
-    "q95": 2.678279494742711,
-    "candidates": [
+  "readings": {
+    "Laminium": [
       {
-        "candidate": "Titulcia",
-        "distance_km": 145.12893593153194,
-        "d_sigma": 2.314599989505587,
-        "P": 0.06865326720391197,
-        "in_1sigma": false,
-        "in_95": true
+        "reading": "M\u00fcller",
+        "ptol_lon": 10.833333,
+        "ptol_lat": 39.916667,
+        "pred_lat": 39.44836209469065,
+        "pred_lon": -3.4290943480689022,
+        "shift_km": 0.0,
+        "dlon_arcmin": 0,
+        "dlat_arcmin": 0,
+        "source": "https://penelope.uchicago.edu/Thayer/E/Gazetteer/Periods/Roman/_Texts/Ptolemy/2/5*.html",
+        "candidates": [
+          {
+            "candidate": "Daimiel",
+            "distance_km": 44.568109796903606,
+            "d_sigma": 1.0089008728658428,
+            "P": 0.6011321496727348,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Argamasilla de Alba",
+            "distance_km": 45.92048817248315,
+            "d_sigma": 1.0235753764604762,
+            "P": 0.5922341043981139,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Villarrobledo",
+            "distance_km": 74.22590472602428,
+            "d_sigma": 1.350112581028872,
+            "P": 0.40196028421603086,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Ruidera",
+            "distance_km": 69.52711318507852,
+            "d_sigma": 1.5343604520076441,
+            "P": 0.30816158765360074,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Alhambra",
+            "distance_km": 68.8675292972338,
+            "d_sigma": 1.6064920448350202,
+            "P": 0.27515840057254687,
+            "in_68": false,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "El Bonillo",
+            "distance_km": 95.15233199099576,
+            "d_sigma": 1.9553966099078217,
+            "P": 0.14781586266566446,
+            "in_68": false,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Fuenllana",
+            "distance_km": 86.77095086644015,
+            "d_sigma": 2.0247665724507913,
+            "P": 0.12875552387732778,
+            "in_68": false,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Villanueva de los Infantes",
+            "distance_km": 86.71010114555764,
+            "d_sigma": 2.0447599305441186,
+            "P": 0.12362263906442035,
+            "in_68": false,
+            "in_95": true,
+            "in_1sigma": false
+          }
+        ]
       },
       {
-        "candidate": "Aranjuez",
-        "distance_km": 153.8258569938049,
-        "d_sigma": 2.4702042067090586,
-        "P": 0.04731374605557814,
-        "in_1sigma": false,
-        "in_95": true
+        "reading": "Xi",
+        "ptol_lon": 10.833333,
+        "ptol_lat": 39.916667,
+        "pred_lat": 39.44836209469065,
+        "pred_lon": -3.4290943480689022,
+        "shift_km": 0.0,
+        "dlon_arcmin": 0,
+        "dlat_arcmin": 0,
+        "source": "Grasshoff & Defaux (2019)",
+        "candidates": [
+          {
+            "candidate": "Daimiel",
+            "distance_km": 44.568109796903606,
+            "d_sigma": 1.0089008728658428,
+            "P": 0.6011321496727348,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Argamasilla de Alba",
+            "distance_km": 45.92048817248315,
+            "d_sigma": 1.0235753764604762,
+            "P": 0.5922341043981139,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Villarrobledo",
+            "distance_km": 74.22590472602428,
+            "d_sigma": 1.350112581028872,
+            "P": 0.40196028421603086,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Ruidera",
+            "distance_km": 69.52711318507852,
+            "d_sigma": 1.5343604520076441,
+            "P": 0.30816158765360074,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Alhambra",
+            "distance_km": 68.8675292972338,
+            "d_sigma": 1.6064920448350202,
+            "P": 0.27515840057254687,
+            "in_68": false,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "El Bonillo",
+            "distance_km": 95.15233199099576,
+            "d_sigma": 1.9553966099078217,
+            "P": 0.14781586266566446,
+            "in_68": false,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Fuenllana",
+            "distance_km": 86.77095086644015,
+            "d_sigma": 2.0247665724507913,
+            "P": 0.12875552387732778,
+            "in_68": false,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Villanueva de los Infantes",
+            "distance_km": 86.71010114555764,
+            "d_sigma": 2.0447599305441186,
+            "P": 0.12362263906442035,
+            "in_68": false,
+            "in_95": true,
+            "in_1sigma": false
+          }
+        ]
       },
       {
-        "candidate": "M\u00f3stoles",
-        "distance_km": 158.29684336577026,
-        "d_sigma": 2.5498899982595864,
-        "P": 0.03873663439141835,
-        "in_1sigma": false,
-        "in_95": true
+        "reading": "Omega",
+        "ptol_lon": 10.333333,
+        "ptol_lat": 39.75,
+        "pred_lat": 39.26026885131948,
+        "pred_lon": -3.7885762805197367,
+        "shift_km": 37.24826934545048,
+        "dlon_arcmin": -30,
+        "dlat_arcmin": -10,
+        "source": "Grasshoff & Defaux (2019)",
+        "candidates": [
+          {
+            "candidate": "Daimiel",
+            "distance_km": 25.673589721014416,
+            "d_sigma": 0.593596059169498,
+            "P": 0.8384686046222896,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Argamasilla de Alba",
+            "distance_km": 62.13519274941976,
+            "d_sigma": 1.1767668879701283,
+            "P": 0.5003786564325932,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Alhambra",
+            "distance_km": 75.15130421200934,
+            "d_sigma": 1.5718145706034357,
+            "P": 0.2907473732027103,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Ruidera",
+            "distance_km": 83.46269130123576,
+            "d_sigma": 1.6504197891394659,
+            "P": 0.2561626357826784,
+            "in_68": false,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Villarrobledo",
+            "distance_km": 102.43976715265286,
+            "d_sigma": 1.840158309727492,
+            "P": 0.18394999908057805,
+            "in_68": false,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Villanueva de los Infantes",
+            "distance_km": 88.75150533840628,
+            "d_sigma": 1.9427249098416577,
+            "P": 0.15151206236069517,
+            "in_68": false,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "Fuenllana",
+            "distance_km": 91.11816764077146,
+            "d_sigma": 1.962951924715166,
+            "P": 0.14564397985720676,
+            "in_68": false,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "El Bonillo",
+            "distance_km": 113.97959572409044,
+            "d_sigma": 2.2029520425118294,
+            "P": 0.08834560287805528,
+            "in_68": false,
+            "in_95": true,
+            "in_1sigma": false
+          }
+        ]
+      }
+    ],
+    "Intercatia": [
+      {
+        "reading": "M\u00fcller",
+        "ptol_lon": 10.25,
+        "ptol_lat": 43.416667,
+        "pred_lat": 42.21598334033732,
+        "pred_lon": -5.163586327052544,
+        "shift_km": 0.0,
+        "dlon_arcmin": 0,
+        "dlat_arcmin": 0,
+        "source": "https://penelope.uchicago.edu/Thayer/E/Gazetteer/Periods/Roman/_Texts/Ptolemy/2/5*.html",
+        "candidates": [
+          {
+            "candidate": "Ceinos de Campos",
+            "distance_km": 20.322755596629175,
+            "d_sigma": 0.4965434005170177,
+            "P": 0.8840181593551714,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Aguilar de Campos",
+            "distance_km": 25.840186963168446,
+            "d_sigma": 0.6266791833692172,
+            "P": 0.8217135701677802,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Castroverde de Campos",
+            "distance_km": 29.555541339352907,
+            "d_sigma": 0.6755673326636091,
+            "P": 0.7959685448162039,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Villanueva del Campo",
+            "distance_km": 32.30842158842106,
+            "d_sigma": 0.6808932739382489,
+            "P": 0.7930985221750732,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Paredes de Nava",
+            "distance_km": 39.343041850460516,
+            "d_sigma": 0.6949440219749877,
+            "P": 0.7854695423936866,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Medina de Rioseco",
+            "distance_km": 38.14912652544137,
+            "d_sigma": 0.9271085337488681,
+            "P": 0.6506619064081914,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Montealegre de Campos",
+            "distance_km": 40.992713570827796,
+            "d_sigma": 0.9514475490876764,
+            "P": 0.6359557971890156,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Villalpando",
+            "distance_km": 44.00223357153487,
+            "d_sigma": 0.982043053230352,
+            "P": 0.6174209226297998,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Valverde de Campos",
+            "distance_km": 43.44497324692098,
+            "d_sigma": 1.0574818987025836,
+            "P": 0.5717039548458474,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "La Mudarra",
+            "distance_km": 51.599691054704564,
+            "d_sigma": 1.2415970233022073,
+            "P": 0.462651326026497,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          }
+        ]
       },
       {
-        "candidate": "Carranque",
-        "distance_km": 171.43668248292502,
-        "d_sigma": 2.735996725148355,
-        "P": 0.023686759922348977,
-        "in_1sigma": false,
-        "in_95": false
+        "reading": "Xi",
+        "ptol_lon": 10.25,
+        "ptol_lat": 43.416667,
+        "pred_lat": 42.21598334033732,
+        "pred_lon": -5.163586327052544,
+        "shift_km": 0.0,
+        "dlon_arcmin": 0,
+        "dlat_arcmin": 0,
+        "source": "Grasshoff & Defaux (2019)",
+        "candidates": [
+          {
+            "candidate": "Ceinos de Campos",
+            "distance_km": 20.322755596629175,
+            "d_sigma": 0.4965434005170177,
+            "P": 0.8840181593551714,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Aguilar de Campos",
+            "distance_km": 25.840186963168446,
+            "d_sigma": 0.6266791833692172,
+            "P": 0.8217135701677802,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Castroverde de Campos",
+            "distance_km": 29.555541339352907,
+            "d_sigma": 0.6755673326636091,
+            "P": 0.7959685448162039,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Villanueva del Campo",
+            "distance_km": 32.30842158842106,
+            "d_sigma": 0.6808932739382489,
+            "P": 0.7930985221750732,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Paredes de Nava",
+            "distance_km": 39.343041850460516,
+            "d_sigma": 0.6949440219749877,
+            "P": 0.7854695423936866,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Medina de Rioseco",
+            "distance_km": 38.14912652544137,
+            "d_sigma": 0.9271085337488681,
+            "P": 0.6506619064081914,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Montealegre de Campos",
+            "distance_km": 40.992713570827796,
+            "d_sigma": 0.9514475490876764,
+            "P": 0.6359557971890156,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Villalpando",
+            "distance_km": 44.00223357153487,
+            "d_sigma": 0.982043053230352,
+            "P": 0.6174209226297998,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Valverde de Campos",
+            "distance_km": 43.44497324692098,
+            "d_sigma": 1.0574818987025836,
+            "P": 0.5717039548458474,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "La Mudarra",
+            "distance_km": 51.599691054704564,
+            "d_sigma": 1.2415970233022073,
+            "P": 0.462651326026497,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          }
+        ]
+      },
+      {
+        "reading": "Omega",
+        "ptol_lon": 10.25,
+        "ptol_lat": 43.416667,
+        "pred_lat": 42.21598334033732,
+        "pred_lon": -5.163586327052544,
+        "shift_km": 0.0,
+        "dlon_arcmin": 0,
+        "dlat_arcmin": 0,
+        "source": "Grasshoff & Defaux (2019)",
+        "candidates": [
+          {
+            "candidate": "Ceinos de Campos",
+            "distance_km": 20.322755596629175,
+            "d_sigma": 0.4965434005170177,
+            "P": 0.8840181593551714,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Aguilar de Campos",
+            "distance_km": 25.840186963168446,
+            "d_sigma": 0.6266791833692172,
+            "P": 0.8217135701677802,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Castroverde de Campos",
+            "distance_km": 29.555541339352907,
+            "d_sigma": 0.6755673326636091,
+            "P": 0.7959685448162039,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Villanueva del Campo",
+            "distance_km": 32.30842158842106,
+            "d_sigma": 0.6808932739382489,
+            "P": 0.7930985221750732,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Paredes de Nava",
+            "distance_km": 39.343041850460516,
+            "d_sigma": 0.6949440219749877,
+            "P": 0.7854695423936866,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Medina de Rioseco",
+            "distance_km": 38.14912652544137,
+            "d_sigma": 0.9271085337488681,
+            "P": 0.6506619064081914,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Montealegre de Campos",
+            "distance_km": 40.992713570827796,
+            "d_sigma": 0.9514475490876764,
+            "P": 0.6359557971890156,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Villalpando",
+            "distance_km": 44.00223357153487,
+            "d_sigma": 0.982043053230352,
+            "P": 0.6174209226297998,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": true
+          },
+          {
+            "candidate": "Valverde de Campos",
+            "distance_km": 43.44497324692098,
+            "d_sigma": 1.0574818987025836,
+            "P": 0.5717039548458474,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          },
+          {
+            "candidate": "La Mudarra",
+            "distance_km": 51.599691054704564,
+            "d_sigma": 1.2415970233022073,
+            "P": 0.462651326026497,
+            "in_68": true,
+            "in_95": true,
+            "in_1sigma": false
+          }
+        ]
       }
     ]
   }
