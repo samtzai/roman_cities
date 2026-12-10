@@ -2,7 +2,7 @@
 Stage ``paper_figures``: the figures of the Hispania paper (98 cities), journal artwork.
 
 Body: Figure_1 the data (the 98), Figure_2 the problem, Figure_3 the three orders, Figure_4
-residual diagnostics, Figure_5 residual vectors and semivariogram, Figure_6 the 1σ ellipse and 95 %
+residual diagnostics, Figure_5 residual vectors and semivariogram, Figure_6 the 68 % and 95 %
 conformal region by zones (order 1), Figure_7 the zones of orders 2 and 3. Supplementary:
 Figure_S1 influence/robust coefficients, Figure_S2 LISA, Figure_S3 calibration curve, Figure_S4
 tails of the kσ ellipse. Each figure is a vector PDF plus a ``figures.paper.dpi`` PNG.

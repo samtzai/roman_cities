@@ -1,0 +1,10 @@
+# Readings of the worked examples (degrees, decimal). Müller: Müller (1883) as transcribed on LacusCurtius (Ptolemy II.5
+# in Stevenson's numbering = II.6), the transcription of the 98 control cities. Xi, Omega: Grasshoff & Defaux (2019),
+# data/ptolemy_catalogue_points.csv. The Müller reading is the one of the paper; the others are sensitivity checks.
+city,catalogue_id,reading,ptol_lon,ptol_lat,source
+Laminium,2.06.57.21,Müller,10.833333,39.916667,https://penelope.uchicago.edu/Thayer/E/Gazetteer/Periods/Roman/_Texts/Ptolemy/2/5*.html
+Laminium,2.06.57.21,Xi,10.833333,39.916667,Grasshoff & Defaux (2019)
+Laminium,2.06.57.21,Omega,10.333333,39.75,Grasshoff & Defaux (2019)
+Intercatia,2.06.50.03,Müller,10.25,43.416667,https://penelope.uchicago.edu/Thayer/E/Gazetteer/Periods/Roman/_Texts/Ptolemy/2/5*.html
+Intercatia,2.06.50.03,Xi,10.25,43.416667,Grasshoff & Defaux (2019)
+Intercatia,2.06.50.03,Omega,10.25,43.416667,Grasshoff & Defaux (2019)

@@ -1,14 +1,15 @@
 """
 Generic geographic fit of a candidate site to a Ptolemaic position (library, no stage).
 
-Given Ptolemy's (lon, lat) of a city, the order-``degree`` map and the 1σ shape Σ (east, north
-km) of the zone where it falls, the Mahalanobis distance ``d`` of a candidate modern site to the
+Given Ptolemy's (lon, lat) of a city, the order-``degree`` map and the 1σ shape Σ (east, north km)
+of the zone where it falls, the Mahalanobis distance ``d`` of a candidate modern site to the
 predicted position measures how well the site fits the coordinates: ``P = exp(-d² / 2)`` is 1 at
-the prediction, 0.61 on the 1σ ellipse and 0.011 at 3σ (the probability of a Gaussian error
-falling *farther* than the site, Romera et al. 2025's P_out). ``inside_95`` says whether the site
-lies in the 95 % conformal region (radius ``q95`` in σ units). It is the geographic-probability
-criterion of a multi-criteria identification (see ``src/paper/identification.py`` for the worked
-example of the paper).
+the prediction, about 0.29 on the boundary of the 68 % conformal region (1.58σ), 0.028 on that of
+the 95 % region and 0.011 at 3σ (the probability of a Gaussian error falling *farther* than the
+site, Romera et al. 2025's P_out). ``inside_95`` says whether the site lies in the 95 % conformal
+region (radius ``q95`` in σ units); the 68 % region is the same test with ``q68``. It is the
+geographic-probability criterion of a multi-criteria identification (see
+``src/paper/identification.py`` for the worked example of the paper).
 """
 
 from __future__ import annotations

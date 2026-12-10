@@ -1,0 +1,20 @@
+{
+  "title": "Ptolemy's Hispania: code, data and calculator for locating Roman towns with conformal uncertainty regions",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "publication_date": "2026-12-10",
+  "creators": [
+    {"name": "Romera, Jesús M.", "affiliation": "University of the Basque Country UPV/EHU"},
+    {"name": "Álvarez, Irantzu", "affiliation": "University of the Basque Country UPV/EHU"},
+    {"name": "Picón, Artzai", "affiliation": "University of the Basque Country UPV/EHU; TECNALIA, Basque Research and Technology Alliance (BRTA)"}
+  ],
+  "description": "<p>Reproducible DVC pipeline, data and static online calculator that convert the coordinates of Ptolemy's <em>Geography</em> for Roman Hispania (and, as a labelled extension, 13 regions of the Roman Empire) into modern coordinates with calibrated uncertainty. An order-1 (affine) map is fitted on 98 securely identified towns; leave-one-out and spatial-block validation, regression-assumption tests and zone-local conformal 68 % and 95 % regions give the expected error of any Ptolemaic entry. The calculator converts a coordinate pair into a modern position with both regions and ranks the Ptolemaic entries closest to a modern site. The worked examples are Laminium and Intercatia.</p><p>Calculator: https://samtzai.github.io/roman_cities/. Code: https://github.com/samtzai/roman_cities.</p>",
+  "keywords": ["Ptolemy", "Geography", "Roman Hispania", "Roman Empire", "historical cartography", "georeferencing", "conformal prediction", "uncertainty quantification", "Mahalanobis distance", "cultural heritage"],
+  "license": "MIT",
+  "access_right": "open",
+  "related_identifiers": [
+    {"identifier": "https://github.com/samtzai/roman_cities/tree/v1.0.0", "relation": "isSupplementTo", "resource_type": "software", "scheme": "url"},
+    {"identifier": "https://samtzai.github.io/roman_cities/", "relation": "isSupplementedBy", "resource_type": "software", "scheme": "url"}
+  ],
+  "notes": "Software accompanying the paper 'Assessing the positional uncertainty of Ptolemy's Hispania: calibrated error ellipses' by J.M. Romera, I. Álvarez and A. Picón, in preparation for the Journal of Cultural Heritage."
+}
