@@ -472,7 +472,7 @@ class EmpireCalculator(Calculator):
                     "label": self.method_label(r["method"]),
                     "lat": r["pred_lat"],
                     "lon": r["pred_lon"],
-                    **{k: r[k] for k in ("a_km", "b_km", "azimuth_deg", "q95")},
+                    **{k: r[k] for k in ("a_km", "b_km", "azimuth_deg", "q68", "q95")},
                     "nearest": {k: near[k] for k in ("name", "km", "pleiades")},
                 }
             )
