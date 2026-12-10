@@ -4,12 +4,12 @@ The paper method in the online calculator (stages ``export_paper_calculator`` an
 
 The paper (Romera, J.M., Álvarez, I., Picon, A., in preparation, "Assessing the positional
 uncertainty of Ptolemy's Hispania: calibrated error ellipses", Journal of Cultural Heritage; 98
-curated cities of Hispania) recommends one procedure: the order-1 affine map of
-Ptolemy's coordinates, the zone-wise 1σ covariance ellipse of its residuals (the residual vectors
-of the 25 places whose leave-one-out predictions are nearest, shrunk towards the global ellipse
-with weight ``kappa``), the 95 % conformal region (radius ``q95`` in σ units, the conformal
-quantile of the leave-one-out scores) and, for a candidate site, the score ``P = exp(-d²/2)`` of
-its Mahalanobis distance ``d``. This module fits that procedure (and the orders 2 and 3 as a
+curated cities of Hispania) recommends one procedure: the order-1 affine map of Ptolemy's
+coordinates, the zone-wise covariance Σ of its residuals (the residual vectors of the 25 places
+whose leave-one-out predictions are nearest, shrunk towards the global Σ with weight ``kappa``),
+the 68 % and 95 % conformal regions (radii ``q68`` and ``q95`` in σ units, the conformal quantiles
+of the leave-one-out scores) and, for a candidate site, the score ``P = exp(-d²/2)`` of its
+Mahalanobis distance ``d``. This module fits that procedure (and the orders 2 and 3 as a
 comparison, and the GLS + kriging correction of the order-1 residuals) on any set of known places
 with the code of ``src/paper`` re-written for a generic projection and leave-one-group-out:
 
@@ -156,9 +156,10 @@ def zone_core(xd, y, groups, frame, cfg) -> dict[str, Any]:
     nb = knn_rows(xy, xy, k, same_group(groups))
     d_local = mahal(r, local_sigmas(r, nb, s_g, kappa))
     q = conformal_quantile(d_local, cfg["conformal_level"])
+    q68 = conformal_quantile(d_local, cfg["inner_level"])
     beta = np.linalg.lstsq(xd, y, rcond=None)[0]
     return {"pred": pr, "resid": r, "xy": xy, "s_global": s_g, "d_local": d_local, "q": q,
-            "beta": beta, "d_global": mahal(r, s_g)}  # fmt: skip
+            "q68": q68, "beta": beta, "d_global": mahal(r, s_g)}  # fmt: skip
 
 
 def sigma_at(core: dict, at: np.ndarray, k: int, kappa: float) -> np.ndarray:
@@ -166,12 +167,14 @@ def sigma_at(core: dict, at: np.ndarray, k: int, kappa: float) -> np.ndarray:
     return local_sigmas(core["resid"], nb, core["s_global"], kappa)
 
 
-def nested_cov95(xd, y, groups, frame, cfg) -> float:
-    """Nested leave-one-group-out coverage of the 95 % conformal region (``paper_regions``)."""
+def nested_cov(xd, y, groups, frame, cfg) -> dict[str, float]:
+    """Nested leave-one-group-out coverage of the 68 % and 95 % conformal regions
+    (``paper_regions``): ``{"cov_68": ..., "cov_95": ...}``."""
     n = len(y)
-    k, kappa, level = int(cfg["k_local"]), float(cfg["kappa"]), cfg["conformal_level"]
+    k, kappa = int(cfg["k_local"]), float(cfg["kappa"])
+    levels = {"cov_68": cfg["inner_level"], "cov_95": cfg["conformal_level"]}
     labels = np.unique(groups)
-    inside = np.zeros(n, bool)
+    inside = {key: np.zeros(n, bool) for key in levels}
     for g in labels:
         te = np.flatnonzero(groups == g)
         tr = np.flatnonzero(groups != g)
@@ -191,14 +194,16 @@ def nested_cov95(xd, y, groups, frame, cfg) -> float:
         rn = rc[nb]
         s_loc = np.einsum("mki,mkj->mij", rn, rn) / k
         cal = mahal(rc, (k * s_loc + kappa * s_o) / (k + kappa))
-        q = conformal_quantile(cal, level)
+        qs = {key: conformal_quantile(cal, lv) for key, lv in levels.items()}
         b = np.linalg.lstsq(xd[tr], y[tr], rcond=None)[0]
         pred = xd[te] @ b
         r0 = resid_en(y[te], pred)
         s_l = sigma_at({"xy": xy_c, "resid": rc, "s_global": s_g},
                        frame_km(frame, pred[:, 0], pred[:, 1]), k, kappa)  # fmt: skip
-        inside[te] = mahal(r0, s_l) <= q
-    return float(inside.mean())
+        d0 = mahal(r0, s_l)
+        for key, q in qs.items():
+            inside[key][te] = d0 <= q
+    return {key: float(v.mean()) for key, v in inside.items()}
 
 
 def cov1_loo(xd, y, groups) -> float:
@@ -355,7 +360,8 @@ def fit_area(
             "loo_median_km": float(np.median(err)),
             "block_mae_km": block_mae(xd, y, labels),
             "cov_1sigma": cov1_loo(xd, y, groups),
-            "cov_95": nested_cov95(xd, y, groups, frame, cfg),
+            **nested_cov(xd, y, groups, frame, cfg),
+            "q68": float(core["q68"]),
             "q95": float(core["q"]),
             "axes_km": [a, b, az],
         }
@@ -367,6 +373,7 @@ def fit_area(
             "resid": np.round(core["resid"], 6).tolist(),
             "pxy": np.round(core["xy"], 6).tolist(),
             "s_global": core["s_global"].tolist(),
+            "q68": float(core["q68"]),
             "q95": float(core["q"]),
             "zones": zones,
             "loo": np.round(core["pred"], 6).tolist(),
@@ -390,6 +397,7 @@ def fit_area(
         "loo_median_km": float(np.median(ek)),
         "ols_loo_mae_km": core1["metrics"]["loo_mae_km"],
         "cov_1sigma": float((dk <= 1).mean()),
+        "cov_68": float((dk <= core1["q68"]).mean()),
         "cov_95": float((dk <= core1["q95"]).mean()),
         "at": "order-1 prediction of the place",
     }
@@ -430,7 +438,7 @@ class PaperModel:
         return sigma_at(core, frame_km(self.frame, lat, lon), self.k, self.kappa)
 
     def predict(self, degree: int, plat, plon, kriging: bool = False) -> dict[str, np.ndarray]:
-        """(lat, lon), local Σ (km²) and its 1σ axes of Ptolemy points (vectorised)."""
+        """(lat, lon), local Σ (km²), its 1σ axes and the radii q68 / q95 (vectorised)."""
         plat, plon = np.atleast_1d(np.asarray(plat, float)), np.atleast_1d(np.asarray(plon, float))
         x = design(plon, plat, degree, self.centre)
         pred = x @ self.coef(degree)
@@ -444,15 +452,18 @@ class PaperModel:
         ax = np.array([ellipse_axes(si) for si in s])
         return {"lat": pred[:, 0], "lon": pred[:, 1], "sigma": s, "a_km": ax[:, 0],
                 "b_km": ax[:, 1], "azimuth_deg": ax[:, 2],
+                "q68": np.full(len(pred), self.models[degree]["q68"]),
                 "q95": np.full(len(pred), self.models[degree]["q95"])}  # fmt: skip
 
     def score(self, pred_lat, pred_lon, sigma, site_lat, site_lon, degree: int) -> dict:
-        """Mahalanobis distance of sites to predictions, ``P = exp(-d²/2)`` and in-95 %."""
+        """Mahalanobis distance of sites to predictions, ``P = exp(-d²/2)``, in-68 % and in-95 %."""
         site_lat = np.atleast_1d(site_lat).astype(float)
         site_lon = np.atleast_1d(site_lon).astype(float)
         r = east_north_km(site_lat - pred_lat, site_lon - pred_lon, site_lat)
         d = mahal(r, sigma)
-        return {"d": d, "P": np.exp(-0.5 * d * d), "inside_95": d <= self.models[degree]["q95"],
+        m = self.models[degree]
+        return {"d": d, "P": np.exp(-0.5 * d * d), "inside_68": d <= m["q68"],
+                "inside_95": d <= m["q95"],
                 "dist_km": haversine(pred_lat, pred_lon, site_lat, site_lon)}  # fmt: skip
 
 
@@ -488,7 +499,8 @@ def paper_find(
         sc = pm.score(pr["lat"], pr["lon"], pr["sigma"], np.full(len(idx), lat),
                       np.full(len(idx), lon), degree)  # fmt: skip
         rows.append(pd.DataFrame({"index": idx, "pred_lat": pr["lat"], "pred_lon": pr["lon"],
-                                  "d_sigma": sc["d"], "P": sc["P"], "in95": sc["inside_95"],
+                                  "d_sigma": sc["d"], "P": sc["P"], "in68": sc["inside_68"],
+                                  "in95": sc["inside_95"],
                                   "distance_km": sc["dist_km"], "a_km": pr["a_km"],
                                   "b_km": pr["b_km"]}))  # fmt: skip
     out = pd.concat(rows).sort_values(["d_sigma", "index"], kind="stable").head(n)
@@ -527,16 +539,17 @@ def finder_validation(model: PaperModel, df, cat: pd.DataFrame, known_index, gro
             idx = np.flatnonzero(keep)
             order = idx[np.lexsort((idx, d[idx]))]
             rank = int(np.flatnonzero(order == ent[0])[0]) + 1
-            out[space].append((rank, bool(d[ent[0]] <= m["q95"])))
+            out[space].append((rank, bool(d[ent[0]] <= m["q68"]), bool(d[ent[0]] <= m["q95"])))
     res = {}
     for space, v in out.items():
         if not v:
             continue
-        rk = np.array([a for a, _ in v])
+        rk = np.array([a for a, _, _ in v])
         res[space] = {"n": len(rk), "top1": float((rk <= 1).mean()),
                       "top5": float((rk <= 5).mean()), "top10": float((rk <= 10).mean()),
                       "median_rank": float(np.median(rk)),
-                      "true_entry_in95": float(np.mean([b for _, b in v]))}  # fmt: skip
+                      "true_entry_in68": float(np.mean([b for _, b, _ in v])),
+                      "true_entry_in95": float(np.mean([c for _, _, c in v]))}  # fmt: skip
     return res
 
 
@@ -564,6 +577,7 @@ def paper_numbers(paper_dir: Path) -> dict[str, Any]:
     pc = read_json(paper_dir / "poly_compare/metrics.json")["by_degree"]
     el = read_json(paper_dir / "ellipses/metrics.json")
     rg = read_json(paper_dir / "regions/metrics.json")
+    rc = pd.read_csv(paper_dir / "regions/coverage.csv")
     sp = read_json(paper_dir / "spatial/metrics.json")
     zm = read_json(paper_dir / "ellipse_maps/metrics.json")
     out: dict[str, Any] = {"kriging_loo_mae_km": sp["loo"]["gls_mae_km"],
@@ -573,13 +587,17 @@ def paper_numbers(paper_dir: Path) -> dict[str, Any]:
                 if c["degree"] == int(d) and c["sigma"] == "global" and c["k"] == 1.0]  # fmt: skip
         cov95 = [c["observed"] for c in rg["at_level"] if c["split"] == "loo"
                  and c["degree"] == int(d) and c["region"] == "conformal_local"]  # fmt: skip
+        cov68 = rc[(rc.split == "loo") & (rc.degree == int(d)) & (rc.region == "conformal_local")
+                   & np.isclose(rc.level, 0.68)].observed.tolist()  # fmt: skip
         ax = [a for a in el["axes"] if a["degree"] == int(d)]
         out[d] = {
             "loo_mae_km": pc[d]["loo_mae_km"],
             "block_mae_km": pc[d]["spatial_mae_km"],
             "bic": pc[d]["bic_joint"],
             "cov_1sigma": cov1[0] if cov1 else None,
+            "cov_68": cov68[0] if cov68 else None,
             "cov_95": cov95[0] if cov95 else None,
+            "q68": zm[f"degree_{d}"]["q68_sigma"],
             "q95": zm[f"degree_{d}"]["q95_sigma"],
             "n_zones": zm[f"degree_{d}"]["n_zones"],
             "axes_km": [ax[0]["a_km"], ax[0]["b_km"], ax[0]["azimuth_deg"]] if ax else None,
@@ -593,6 +611,7 @@ def method_cfg(params: dict) -> dict[str, Any]:
         "k_local": int(em["k_local"]),
         "kappa": float(em["kappa"]),
         "conformal_level": float(em["conformal_level"]),
+        "inner_level": float(em["inner_level"]),
         "grid_step": int(em["grid_step"]),
         "hull_buffer_km": float(em["hull_buffer_km"]),
         "degrees": [int(d) for d in em["degrees"]],
@@ -606,7 +625,7 @@ def _compare(fit: dict, paper: dict) -> dict[str, float]:
     diff = {}
     for d in ("1", "2", "3"):
         m = fit["models"][d]["metrics"]
-        for k in ("loo_mae_km", "block_mae_km", "cov_1sigma", "cov_95", "q95"):
+        for k in ("loo_mae_km", "block_mae_km", "cov_1sigma", "cov_68", "cov_95", "q68", "q95"):
             diff[f"{k}_{d}"] = abs(m[k] - paper[d][k])
         diff[f"n_zones_{d}"] = abs(m["n_zones"] - paper[d]["n_zones"])
         diff[f"axes_{d}"] = float(np.max(np.abs(np.subtract(m["axes_km"], paper[d]["axes_km"]))))
@@ -628,12 +647,15 @@ def export_hispania(args, params) -> None:
     cat = load_catalogue(Path(args.bundle))
     paper = paper_numbers(Path(args.paper_dir))
     out = {"name": "Ptolemy calculator - the paper method", "version": __version__,
-           "method": {k: cfg[k] for k in ("k_local", "kappa", "conformal_level", "grid_step",
+           "method": {k: cfg[k] for k in ("k_local", "kappa", "conformal_level", "inner_level",
+                                          "grid_step",
                                           "hull_buffer_km", "degrees")},
            "areas": {}}  # fmt: skip
     metrics: dict[str, Any] = {}
-    datasets = (("h98", args.data98, "Hispania, 98 cities (validated, JCH paper)"),
-                ("h241", args.data241, "Hispania, 241 places (less certain identifications)"))
+    datasets = (
+        ("h98", args.data98, "Hispania, 98 cities (validated, JCH paper)"),
+        ("h241", args.data241, "Hispania, 241 places (less certain identifications)"),
+    )
     for key, path, label in datasets:
         df = pd.read_csv(path)
         groups = np.arange(len(df))
@@ -696,7 +718,8 @@ def export_empire(args, params) -> None:
     places = pd.read_csv(args.data)
     regions = pd.read_csv(args.regions)
     out = {"name": "Ptolemy calculator - the paper method (Roman Empire)", "version": __version__,
-           "method": {k: cfg[k] for k in ("k_local", "kappa", "conformal_level", "grid_step",
+           "method": {k: cfg[k] for k in ("k_local", "kappa", "conformal_level", "inner_level",
+                                          "grid_step",
                                           "hull_buffer_km", "degrees")},
            "areas": {}}  # fmt: skip
     metrics: dict[str, Any] = {}
@@ -739,7 +762,7 @@ def _report(metrics: dict) -> None:
         if "n" not in met:  # e.g. other_models
             continue
         row = {k: (round(v["loo_mae_km"], 1), round(v.get("block_mae_km", float("nan")), 1),
-                   round(v["cov_1sigma"], 3), round(v["cov_95"], 3))
+                   round(v["cov_1sigma"], 3), round(v["cov_68"], 3), round(v["cov_95"], 3))
                for k, v in met.items() if k.startswith("degree") or k == "kriging"}  # fmt: skip
         print(key, met["n"], row)
 
