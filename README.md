@@ -1,5 +1,7 @@
 # Roman cities: from Ptolemy's coordinates to modern Hispania
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25027782.svg)](https://doi.org/10.5281/zenodo.25027782)
+
 Ptolemy's *Geography* (c. 150 AD) lists the latitude and longitude of hundreds of places of Roman
 Hispania. Read literally, his numbers put Spain about 1,200 km too far east and tilted. This
 repository learns the correction from the places whose modern site is known, and says how much
@@ -332,10 +334,11 @@ and the software (archived on Zenodo, DOI [10.5281/zenodo.25027782](https://doi.
 
 > Romera, J.M., Álvarez, I., Picón, A. (2026). Ptolemy's Hispania: code, data and calculator for
 > locating Roman towns with conformal uncertainty regions (Version 1.0.0) [Software]. Zenodo.
-> https://doi.org/10.5281/zenodo.25027782
+> https://doi.org/10.5281/zenodo.25027782. Code: https://github.com/samtzai/roman_cities;
+> calculator: https://samtzai.github.io/roman_cities/
 
- GitHub's *Cite this
-repository* button reads [`CITATION.cff`](CITATION.cff).
+GitHub's *Cite this repository* button reads [`CITATION.cff`](CITATION.cff); Zenodo reads
+[`.zenodo.json`](.zenodo.json).
 
 ```bibtex
 @article{romera_ptolemy_hispania,
@@ -366,6 +369,12 @@ make test lint
 dvc repro empire_test     # Roman Empire extension (pipeline outputs + calculator, JS vs Python)
 dvc metrics show          # baseline / reference / best, confidence coverage
 ```
+
+**Note on `dvc.lock` (v1.0.0).** The outputs committed in `outputs/`, `calculator/` and the paper
+tables were regenerated stage by stage for v1.0.0 (paper stages, identification, calculators) and are
+checked by the tests, but `dvc.lock` was not rewritten: a full `dvc repro` of the 45 stages
+(including the geodata download, the cross-validation experiments and the Empire calculator) takes
+well over 20 minutes, so `dvc status` reports the stages as changed. Run `dvc repro` to reconcile it.
 
 Geodata (land mask + DEM, ~50 MB) is downloaded once by the stage `download_geodata`.
 Design and conventions: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md), [AGENTS.md](AGENTS.md).
