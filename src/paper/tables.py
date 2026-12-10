@@ -18,7 +18,8 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-LEVEL = 0.95  # the conformal region of the paper (params: paper.regions.level)
+LEVEL = 0.95  # the outer conformal region of the paper (params: paper.regions.level)
+INNER = 0.68  # the inner conformal region (params: paper.ellipse_maps.inner_level)
 
 
 def _p(p: float) -> str:
@@ -110,45 +111,39 @@ def table_assumptions(tests: pd.DataFrame) -> str:
 
 
 def table_ellipse(axes: pd.DataFrame, cov: pd.DataFrame, reg: pd.DataFrame, zm: dict) -> str:
+    def rg(d, split, level):
+        return reg[(reg.degree == d) & (reg.split == split) & (reg.region == "conformal_local")
+                   & np.isclose(reg.level, level)].iloc[0]  # fmt: skip
+
     rows = []
     for d in (1, 2, 3):
         a = axes[axes.degree == d].iloc[0]
         c1 = cov[(cov.degree == d) & (cov.sigma == "global") & (cov.role == "paper")].iloc[0]
-        cb = cov[(cov.degree == d) & (cov.sigma == "spatial") & (cov.role == "paper")].iloc[0]
-        r = reg[
-            (reg.degree == d)
-            & (reg.split == "loo")
-            & (reg.region == "conformal_local")
-            & np.isclose(reg.level, LEVEL)
-        ].iloc[0]
-        rb = reg[
-            (reg.degree == d)
-            & (reg.split == "spatial")
-            & (reg.region == "conformal_local")
-            & np.isclose(reg.level, LEVEL)
-        ].iloc[0]
+        r6, b6 = rg(d, "loo", INNER), rg(d, "spatial", INNER)
+        r, rb = rg(d, "loo", LEVEL), rg(d, "spatial", LEVEL)
         z = zm[f"degree_{d}"]
         rows.append(
             f"{d} & {a.a_km:.1f} [{a.a_lo:.1f}, {a.a_hi:.1f}] & {a.b_km:.1f} "
-            f"[{a.b_lo:.1f}, {a.b_hi:.1f}] & {a.azimuth_deg:.0f} & "
-            f"{_pct(c1.observed)} [{_pct(c1.lo)}, {_pct(c1.hi)}] & {_pct(cb.observed)} & "
+            f"[{a.b_lo:.1f}, {a.b_hi:.1f}] & {a.azimuth_deg:.0f} & {_pct(c1.observed)} & "
+            f"{z['q68_sigma']:.2f} & {_pct(r6.observed)} [{_pct(r6.lo)}, {_pct(r6.hi)}] & "
+            f"{_pct(b6.observed)} & "
             f"{z['q95_sigma']:.2f} & {_pct(r.observed)} [{_pct(r.lo)}, {_pct(r.hi)}] & "
             f"{_pct(rb.observed)} & {z['n_zones']} \\\\"
         )
     cap = (
-        "The 1$\\sigma$ error ellipse and the 95\\,\\% conformal region by polynomial order. "
-        "$a$, $b$: semi-axes "
+        "The conformal 68\\,\\% and 95\\,\\% regions by polynomial order. $a$, $b$: semi-axes "
         "(km) of the 1$\\sigma$ ellipse of the full fit with 95\\,\\% pairs-bootstrap "
-        "intervals; Az: azimuth of the major axis (degrees from north). Coverage: \\% of held-"
-        "out cities inside (Wilson 95\\,\\% interval), expected 39.3\\,\\% at 1$\\sigma$ and "
-        "$\\geq$95\\,\\% for the conformal region (radius $q$ in $\\sigma$ units, local "
-        "$\\Sigma$); LOO and spatial blocks. Zones: nodes of Ptolemy's grid inside the hull "
-        "of the 98."
+        "intervals; Az: azimuth of the major axis (degrees from north); 1$\\sigma$: leave-one-out "
+        "coverage of the 1$\\sigma$ ellipse (global $\\Sigma$; 39.3\\,\\% expected under "
+        "normality). Coverage: \\% of held-out cities inside the conformal region (radius $q$ in "
+        "$\\sigma$ units, zone $\\Sigma$; Wilson 95\\,\\% interval), expected $\\geq$68\\,\\% "
+        "and $\\geq$95\\,\\%; LOO and spatial blocks. Zones: nodes of Ptolemy's grid inside the "
+        "hull of the 98."
     )
     return _tab(
-        "rrrrrrrrrr",
-        "Order & $a$ (km) & $b$ (km) & Az & 1$\\sigma$ LOO & "
-        "1$\\sigma$ blocks & $q_{95}$ & 95\\,\\% LOO & 95\\,\\% blocks & Zones",
+        "rrrrrrrrrrrr",
+        "Order & $a$ (km) & $b$ (km) & Az & 1$\\sigma$ LOO & $q_{68}$ & 68\\,\\% LOO & "
+        "68\\,\\% blocks & $q_{95}$ & 95\\,\\% LOO & 95\\,\\% blocks & Zones",
         rows,
         cap,
         "tab:s-ellipse-orders",
@@ -158,9 +153,9 @@ def table_ellipse(axes: pd.DataFrame, cov: pd.DataFrame, reg: pd.DataFrame, zm: 
 def table_coverage(cov: pd.DataFrame, reg: pd.DataFrame, zm: dict) -> str:
     """Table 2: leave-one-out and spatial-block coverage of the regions (order 1, the 98)."""
 
-    def r_(split, region):
+    def r_(split, region, level=LEVEL):
         return reg[(reg.degree == 1) & (reg.split == split) & (reg.region == region)
-                   & np.isclose(reg.level, LEVEL)].iloc[0]  # fmt: skip
+                   & np.isclose(reg.level, level)].iloc[0]  # fmt: skip
 
     def c_(sigma, role="paper"):
         return cov[(cov.degree == 1) & (cov.sigma == sigma) & (cov.role == role)].iloc[0]
@@ -171,9 +166,12 @@ def table_coverage(cov: pd.DataFrame, reg: pd.DataFrame, zm: dict) -> str:
     g95 = float(np.sqrt(stats.chi2.ppf(0.95, 2)))
     one = 100 * (1 - np.exp(-0.5))
     rows = [
-        f"1$\\sigma$ ellipse, global $\\Sigma$ (Gaussian) & 1 & {one:.1f} & {ci(c_('global'))} & "
-        f"{_pct(c_('spatial').observed)} \\\\",
-        f"1$\\sigma$ ellipse, zone $\\Sigma$ & 1 & {one:.1f} & {ci(c_('local'))} & -- \\\\",
+        f"1$\\sigma$ ellipse, global $\\Sigma$ (normality check) & 1 & {one:.1f} & "
+        f"{ci(c_('global'))} & {_pct(c_('spatial').observed)} \\\\",
+        f"\\textbf{{68\\,\\% conformal region, zone $\\Sigma$}} & "
+        f"{zm['degree_1']['q68_sigma']:.2f} & $\\geq$68.0 & "
+        f"{ci(r_('loo', 'conformal_local', INNER))} & "
+        f"{_pct(r_('spatial', 'conformal_local', INNER).observed)} \\\\",
         f"\\textbf{{95\\,\\% conformal region, zone $\\Sigma$}} & "
         f"{zm['degree_1']['q95_sigma']:.2f} & $\\geq$95.0 & {ci(r_('loo', 'conformal_local'))} & "
         f"{_pct(r_('spatial', 'conformal_local').observed)} \\\\",
@@ -195,10 +193,10 @@ def table_coverage(cov: pd.DataFrame, reg: pd.DataFrame, zm: dict) -> str:
         "Coverage of the regions of the order-1 map on the 98 cities: percentage of held-out "
         "cities whose real site falls inside the region of their own prediction (Wilson 95\\,\\% "
         "interval). Radius in $\\sigma$ units (Mahalanobis) or km. Expected: 39.3\\,\\% for the "
-        "1$\\sigma$ ellipse of a bivariate normal error, at least 95\\,\\% for a conformal region. "
-        "LOO: leave-one-out; blocks: 10 spatial blocks held out in turn. The region used in the "
-        "paper and in the calculator is in bold; the Gaussian 95\\,\\% ellipse is shown for "
-        "comparison."
+        "1$\\sigma$ ellipse of a bivariate normal error, at least the nominal level for a "
+        "conformal region. LOO: leave-one-out; blocks: 10 spatial blocks held out in turn. The "
+        "regions used in the paper and in the calculator are in bold; the 1$\\sigma$ ellipse and "
+        "the Gaussian 95\\,\\% ellipse are shown for comparison."
     )
     return _tab("lrrrr", "Region & Radius & Expected (\\%) & LOO (\\%) & Blocks (\\%)", rows, cap,
                 "tab:coverage")  # fmt: skip
@@ -345,6 +343,10 @@ def numbers(d: dict) -> str:
         g5 = reg[(reg.degree == deg) & (reg.split == "loo") & (reg.region == "gaussian")
                  & np.isclose(reg.level, LEVEL)].iloc[0]  # fmt: skip
         n[f"CovGaussNinetyFive{w}"] = _pct(g5.observed)
+        r6 = reg[(reg.degree == deg) & (reg.split == "loo") & (reg.region == "conformal_local")
+                 & np.isclose(reg.level, INNER)].iloc[0]  # fmt: skip
+        n[f"QSixtyEight{w}"] = f"{z['q68_sigma']:.2f}"
+        n[f"CovSixtyEight{w}"] = _pct(r6.observed)
     n["AdjRlat"], n["AdjRlon"] = f"{r1.adj_r2_lat:.3f}", f"{r1.adj_r2_lon:.3f}"
     n["LooMedA"], n["LooPninetyA"] = f"{r1.loo_median_km:.1f}", f"{r1.loo_q90_km:.0f}"
     nt = d["nested"]
@@ -421,9 +423,9 @@ def numbers(d: dict) -> str:
     n["OutNinetyFive"] = ", ".join(c.title() for c in z1["outside_95"])
     n["GaussK"] = f"{g95:.3f}"
 
-    def sel(split, region):
+    def sel(split, region, level=LEVEL):
         return reg[(reg.degree == 1) & (reg.split == split) & (reg.region == region)
-                   & np.isclose(reg.level, LEVEL)].iloc[0]  # fmt: skip
+                   & np.isclose(reg.level, level)].iloc[0]  # fmt: skip
 
     n["CovNinetyFiveBlocks"] = _pct(sel("spatial", "conformal_local").observed)
     n["CovGaussNinetyFiveBlocks"] = _pct(sel("spatial", "gaussian").observed)
@@ -438,6 +440,20 @@ def numbers(d: dict) -> str:
     n["CovOneLocal"] = _pct(one.loc["local", "observed"])
     n["CovOneBlocks"] = _pct(one.loc["spatial", "observed"])
     n["NCovOne"] = str(int(one.loc["global", "n_in"]))
+    s68 = sel("spatial", "conformal_local", INNER)
+    l68 = sel("loo", "conformal_local", INNER)
+    q68 = z1["q68_sigma"]
+    g68 = float(np.sqrt(stats.chi2.ppf(INNER, 2)))
+    n["CovSixtyEightBlocks"] = _pct(s68.observed)
+    n["CovSixtyEightLo"], n["CovSixtyEightHi"] = _pct(l68.lo), _pct(l68.hi)
+    n["NCovSixtyEight"] = str(int(l68.n_in))
+    n["NCovSixtyEightBlocks"] = str(int(s68.n_in))
+    n["GaussSixtyEightK"] = f"{g68:.2f}"
+    n["PSixtyEight"] = f"{np.exp(-0.5 * q68**2):.2f}"
+    n["AreaRatioSixtyEight"] = f"{q68**2:.1f}"
+    n["NOutSixtyEight"] = str(len(z1["outside_68"]))
+    n["AxisASixtyEight"] = f"{q68 * a1.a_km:.0f}"
+    n["AxisBSixtyEight"] = f"{q68 * a1.b_km:.0f}"
     return "\n".join(f"\\newcommand{{\\num{k}}}{{{v}}}" for k, v in n.items()) + "\n"
 
 

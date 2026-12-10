@@ -1,16 +1,16 @@
 """
-Global-Σ ellipses of the circle methods of the calculator (1σ ellipse + 95 % conformal region).
+Global-Σ ellipses of the circle methods of the calculator (68 % and 95 % conformal regions).
 
 The calculator used to draw 80 % and 90 % conformal circles around the predictions of the
-baseline / reference / best methods. Following the paper (Gaussian 1σ ellipse, c = 1, and a
-conformal 95 % region), every method now gets an ellipse of the same kind:
+baseline / reference / best methods. Following the paper (conformal 68 % and 95 % regions on
+the shape of the residual covariance), every method now gets an ellipse of the same kind:
 
 * ``Σ`` is the uncentred second-moment matrix of the method's leave-one-out residual vectors
   (true site minus prediction, east / north km at the true latitude) over its evaluation places;
-* the 1σ ellipse is ``rᵀ Σ⁻¹ r ≤ 1``;
-* the 95 % region is ``rᵀ Σ⁻¹ r ≤ q95²`` with ``q95`` the finite-sample conformal quantile of the
-  leave-one-out Mahalanobis scores, each place scored with the Σ of the *other* places (no
-  place helps to define the shape on which it is scored).
+* the 1σ ellipse is ``rᵀ Σ⁻¹ r ≤ 1`` (its coverage is kept as a normality diagnostic);
+* the 68 % and 95 % regions are ``rᵀ Σ⁻¹ r ≤ q²`` with ``q68`` / ``q95`` the finite-sample conformal
+  quantiles of the leave-one-out Mahalanobis scores, each place scored with the Σ of the *other*
+  places (no place helps to define the shape on which it is scored).
 
 One Σ per method in Hispania; one per region in the Empire (``group`` column).
 """
@@ -25,6 +25,7 @@ import pandas as pd
 from src.paper.core import conformal_quantile, east_north_km, ellipse_axes
 
 LEVEL = 0.95
+INNER = 0.68
 
 
 def residuals(df: pd.DataFrame) -> np.ndarray:
@@ -32,8 +33,8 @@ def residuals(df: pd.DataFrame) -> np.ndarray:
     return east_north_km(df.true_lat - df.pred_lat, df.true_lon - df.pred_lon, df.true_lat)
 
 
-def global_ellipse(r: np.ndarray, level: float = LEVEL) -> dict[str, Any]:
-    """Σ, its 1σ axes, the conformal ``q95`` and the leave-one-out coverages of residuals ``r``."""
+def global_ellipse(r: np.ndarray, level: float = LEVEL, inner: float = INNER) -> dict[str, Any]:
+    """Σ, its 1σ axes, the conformal ``q68``/``q95`` and the leave-one-out coverages of ``r``."""
     r = np.asarray(r, float)
     n = len(r)
     tot = r.T @ r
@@ -42,6 +43,7 @@ def global_ellipse(r: np.ndarray, level: float = LEVEL) -> dict[str, Any]:
     inv = np.linalg.inv(s_o)
     d = np.sqrt(np.einsum("ni,nij,nj->n", r, inv, r))
     q = conformal_quantile(d, level)
+    q68 = conformal_quantile(d, inner)
     s = tot / n
     a, b, az = ellipse_axes(s)
     return {
@@ -49,10 +51,13 @@ def global_ellipse(r: np.ndarray, level: float = LEVEL) -> dict[str, Any]:
         "a_km": a,
         "b_km": b,
         "azimuth_deg": az,
+        "q68": float(q68),
         "q95": float(q),
         "level": level,
+        "inner_level": inner,
         "n": int(n),
         "cov_1sigma": float((d <= 1.0).mean()),
+        "cov_68": float((d <= q68).mean()),
         "cov_95": float((d <= q).mean()),
     }
 
@@ -74,7 +79,7 @@ def mahal(r: np.ndarray, sigma) -> np.ndarray:
     return np.sqrt(np.einsum("ni,ij,nj->n", np.atleast_2d(r), np.linalg.inv(s), np.atleast_2d(r)))
 
 
-ELLIPSE_COLS = ("a_km", "b_km", "azimuth_deg", "q95", "s_ee", "s_en", "s_nn")
+ELLIPSE_COLS = ("a_km", "b_km", "azimuth_deg", "q68", "q95", "s_ee", "s_en", "s_nn")
 
 
 def ellipse_of(method: dict[str, Any], region: str | None = None) -> dict[str, Any] | None:
@@ -88,7 +93,7 @@ def ellipse_of(method: dict[str, Any], region: str | None = None) -> dict[str, A
 
 
 def ellipse_columns(method: dict[str, Any], regions=None, n: int | None = None) -> pd.DataFrame:
-    """Per-row ellipse columns (1σ axes, azimuth, q95, Σ) of a method's predictions."""
+    """Per-row ellipse columns (1σ axes, azimuth, q68, q95, Σ) of a method's predictions."""
     keys = list(regions) if regions is not None else [None] * int(n or 0)
     rows = []
     for r in keys:
@@ -98,6 +103,6 @@ def ellipse_columns(method: dict[str, Any], regions=None, n: int | None = None) 
             continue
         s = e["sigma"]
         rows.append({"a_km": e["a_km"], "b_km": e["b_km"], "azimuth_deg": e["azimuth_deg"],
-                     "q95": e["q95"], "s_ee": s[0][0], "s_en": s[0][1],
+                     "q68": e.get("q68", np.nan), "q95": e["q95"], "s_ee": s[0][0], "s_en": s[0][1],
                      "s_nn": s[1][1]})  # fmt: skip
     return pd.DataFrame(rows, columns=list(ELLIPSE_COLS))

@@ -1,16 +1,17 @@
 """
-Stage ``paper_ellipse_maps``: the 1σ ellipse and the 95 % conformal region by zones.
+Stage ``paper_ellipse_maps``: the 68 % and 95 % conformal regions by zones.
 
 One ellipse per zone, not per city: the zones are the nodes of Ptolemy's own graticule (every
 ``grid_step``-th meridian of 2°–21° E and parallel of 35°–46° N), mapped to modern coordinates by
 the full fit of each order. Only nodes inside the convex hull of the 98 cities (buffered by
 ``hull_buffer_km``) and on land are kept: nothing is extrapolated. At every node the shape is the
 local Σ of the leave-one-out residual vectors of the ``k_local`` cities whose predictions are
-nearest to the node, shrunk to the global Σ with ``kappa`` (as in ``paper_regions``). The 90 %
+nearest to the node, shrunk to the global Σ with ``kappa`` (as in ``paper_regions``). Each
 radius is the conformal quantile of the 98 leave-one-out scores (each city scored with the local
-Σ of its neighbours without itself), at every level of ``conformal_levels`` (90 % and 95 %; the
-paper reports the 95 % region, ``q95``); its out-of-sample coverage is reported by
-``paper_regions``.
+Σ of its neighbours without itself), at every level of ``conformal_levels`` (68 %, 90 % and 95 %;
+the paper reports the 68 % region, ``q68``, as the inner region and the 95 % region, ``q95``);
+their out-of-sample coverage is reported by ``paper_regions``. The 1σ ellipse (Σ itself) is kept
+only as a normality diagnostic.
 
     python3 -m src.paper.zones --data outputs/paper/data/places98.csv \\
         --geodata data/geodata --output-dir outputs/paper/ellipse_maps

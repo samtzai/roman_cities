@@ -208,7 +208,7 @@ def draw_zones(ax, bm, places, zones, cities, degree, cov_label=True):
             zorder=3,
         )
         ax.fill(
-            *ellipse_ring(z.lat, z.lon, s, 1.0),
+            *ellipse_ring(z.lat, z.lon, s, z.q68),
             fc=C_1S,
             alpha=0.4,
             ec=C_1S_EDGE,
@@ -225,15 +225,23 @@ def draw_zones(ax, bm, places, zones, cities, degree, cov_label=True):
 
 
 def fig_zones(bm, places, zones, cities, out):
-    """Fig. 3: 1σ ellipse and 95 % conformal region at the nodes of Ptolemy's grid (order 1)."""
+    """Fig. 3: 68 % and 95 % conformal regions at the nodes of Ptolemy's grid (order 1)."""
     fig = new_figure("Figure_6_ellipse_zones")
     gs = fig.add_gridspec(1, 2, width_ratios=[1.45, 1])
     a, b = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
     zd, out_ = draw_zones(a, bm, places, zones, cities, 1)
     q = float(zd.q95.iloc[0])
+    q68 = float(zd.q68.iloc[0])
     a.legend(
         handles=[
-            Line2D([], [], color=C_1S_EDGE, lw=4, alpha=0.5, label="1σ ellipse (39.3 % expected)"),
+            Line2D(
+                [],
+                [],
+                color=C_1S_EDGE,
+                lw=4,
+                alpha=0.5,
+                label=f"68 % conformal region ({q68:.2f}σ)",
+            ),
             Line2D(
                 [], [], color=C_90_EDGE, lw=4, alpha=0.3, label=f"95 % conformal region ({q:.2f}σ)"
             ),
@@ -266,7 +274,8 @@ def fig_zones(bm, places, zones, cities, out):
     t = np.linspace(0, 2 * np.pi, 200)
     g95 = float(np.sqrt(stats.chi2.ppf(0.95, 2)))
     for k, col, ls, lab in (
-        (1.0, C_1S_EDGE, "-", "1σ ellipse (global Σ)"),
+        (1.0, "#777777", ":", "1σ ellipse (global Σ)"),
+        (q68, C_1S_EDGE, "-", f"{q68:.2f}σ: 68 % conformal radius"),
         (q, C_90_EDGE, "-", f"{q:.2f}σ: 95 % conformal radius"),
         (g95, C_90_EDGE, "--", f"{g95:.2f}σ: Gaussian 95 % ellipse"),
     ):
@@ -375,7 +384,7 @@ def fig_lisa(bm, places, lisa, out):
 
 
 def fig_calibration(cov, ell_city, out):
-    """Fig. 4: calibration of the 1σ ellipse and of the 95 % region (order 1, leave-one-out)."""
+    """Fig. 4: calibration of the 68 % and 95 % regions and of the 1σ ellipse (order 1, LOO)."""
     fig = new_figure("Figure_S3_calibration")
     ax = fig.add_subplot()
     c = cov[(cov.degree == 1) & (cov.split == "loo")]
@@ -394,6 +403,10 @@ def fig_calibration(cov, ell_city, out):
     ax.scatter([one], [(d <= 1).mean()], s=14, c=OI["orange"], ec="k", lw=0.4, zorder=5)
     ax.annotate("1σ", (one, (d <= 1).mean()), xytext=(4, -8), textcoords="offset points",
                 fontsize=current().font_pt - 1)  # fmt: skip
+    r68 = c[(c.region == "conformal_local") & np.isclose(c.level, 0.68)]
+    ax.scatter([0.68], r68.observed, s=14, c="#0072B2", ec="k", lw=0.4, zorder=5)
+    ax.annotate("68 %", (0.68, float(r68.observed.iloc[0])), xytext=(-22, 4),
+                textcoords="offset points", fontsize=current().font_pt - 1)  # fmt: skip
     r95 = c[(c.region == "conformal_local") & np.isclose(c.level, 0.95)]
     g95 = c[(c.region == "gaussian") & np.isclose(c.level, 0.95)]
     ax.scatter([0.95], r95.observed, s=14, c="#0072B2", ec="k", lw=0.4, zorder=5)
