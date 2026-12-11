@@ -14,7 +14,8 @@
   "access_right": "open",
   "related_identifiers": [
     {"identifier": "https://github.com/samtzai/roman_cities/tree/v1.0.0", "relation": "isSupplementTo", "resource_type": "software", "scheme": "url"},
-    {"identifier": "https://samtzai.github.io/roman_cities/", "relation": "isSupplementedBy", "resource_type": "software", "scheme": "url"}
+    {"identifier": "https://samtzai.github.io/roman_cities/", "relation": "isSupplementedBy", "resource_type": "software", "scheme": "url"},
+    {"identifier": "arXiv:2612.16494", "relation": "isSupplementTo", "scheme": "arxiv", "resource_type": "publication-preprint"}
   ],
-  "notes": "Software accompanying the paper 'Assessing the positional uncertainty of Ptolemy's Hispania: calibrated error ellipses' by J.M. Romera, I. Álvarez and A. Picón, in preparation for the Journal of Cultural Heritage."
+  "notes": "Software accompanying the paper 'Assessing the positional uncertainty of Ptolemy's Hispania: calibrated error ellipses' by J.M. Romera, I. Álvarez and A. Picón, arXiv:2612.16494 (https://doi.org/10.48550/arXiv.2612.16494)."
 }

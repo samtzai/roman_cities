@@ -2,8 +2,9 @@
 The paper method in the online calculator (stages ``export_paper_calculator`` and
 ``empire_export_paper_calculator``).
 
-The paper (Romera, J.M., Álvarez, I., Picon, A., in preparation, "Assessing the positional
-uncertainty of Ptolemy's Hispania: calibrated error ellipses", Journal of Cultural Heritage; 98
+The paper (Romera, J.M., Álvarez, I., Picón, A., 2026, "Assessing the positional uncertainty of
+Ptolemy's Hispania: calibrated error ellipses", arXiv:2612.16494,
+https://doi.org/10.48550/arXiv.2612.16494; 98
 curated cities of Hispania) recommends one procedure: the order-1 affine map of Ptolemy's
 coordinates, the zone-wise covariance Σ of its residuals (the residual vectors of the 25 places
 whose leave-one-out predictions are nearest, shrunk towards the global Σ with weight ``kappa``),

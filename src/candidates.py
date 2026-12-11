@@ -450,9 +450,10 @@ def build_prompt(ctx: dict[str, Any]) -> str:
         "gazetteer, https://pleiades.stoa.org (links above)."
     )
     add(
-        "- Model and calculator: Romera, J.M., Alvarez, I., Picon, A. (in preparation), "
+        "- Model and calculator: Romera, J.M., Alvarez, I., Picon, A. (2026), "
         "Assessing the positional uncertainty of Ptolemy's Hispania: calibrated error ellipses, "
-        "Journal of Cultural Heritage; software: https://github.com/samtzai/roman_cities."
+        "arXiv:2612.16494, https://doi.org/10.48550/arXiv.2612.16494; "
+        "software: https://github.com/samtzai/roman_cities."
     )
     add("")
     add("## Question")
