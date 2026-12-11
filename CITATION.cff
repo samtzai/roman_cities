@@ -1,7 +1,8 @@
 cff-version: 1.2.0
 message: >-
-  If you use this software, the data of the 241 places or the online calculator, please cite the
-  paper (in preparation, Journal of Cultural Heritage; preferred citation) and the software.
+  If you use this software, the data of the 241 places or the online calculator, please cite both
+  the paper (arXiv:2612.16494, https://doi.org/10.48550/arXiv.2612.16494; preferred citation) and
+  the software.
 type: software
 title: "Ptolemy's Hispania: code, data and calculator for locating Roman towns with conformal uncertainty regions"
 abstract: >-
@@ -44,8 +45,21 @@ preferred-citation:
       given-names: Jesús M.
     - family-names: Álvarez
       given-names: Irantzu
-    - family-names: Picon
+    - family-names: Picón
       given-names: Artzai
-  journal: Journal of Cultural Heritage
-  status: in-preparation
-  notes: "In preparation."
+  year: 2026
+  journal: arXiv
+  status: preprint
+  doi: 10.48550/arXiv.2612.16494
+  identifiers:
+    - type: doi
+      value: 10.48550/arXiv.2612.16494
+      description: arXiv DOI of the preprint
+    - type: other
+      value: "arXiv:2612.16494"
+      description: arXiv identifier (primary category cs.DL)
+    - type: url
+      value: "https://arxiv.org/abs/2612.16494"
+      description: arXiv abstract page
+  url: "https://arxiv.org/abs/2612.16494"
+  notes: "arXiv preprint arXiv:2612.16494."

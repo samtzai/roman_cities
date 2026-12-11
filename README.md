@@ -326,11 +326,15 @@ set `BRANCH` in its first code cell and replace `main` in the badge link.
 
 ## How to cite
 
-If you use the code, the data of the 241 places or the online calculator, please cite the paper
-and the software (archived on Zenodo, DOI [10.5281/zenodo.25027782](https://doi.org/10.5281/zenodo.25027782)):
+If you use this software, please cite both the paper and the software.
 
-> Romera, J.M., Álvarez, I., Picon, A. (in preparation). Assessing the positional uncertainty of
-> Ptolemy's Hispania: calibrated error ellipses. *Journal of Cultural Heritage*.
+The paper is on arXiv ([2612.16494](https://arxiv.org/abs/2612.16494)); the software (code, the data
+of the 241 places and the online calculator) is archived on Zenodo, DOI
+[10.5281/zenodo.25027782](https://doi.org/10.5281/zenodo.25027782):
+
+> Romera, J. M., Álvarez, I., & Picón, A. (2026). Assessing the positional uncertainty of
+> Ptolemy's Hispania: calibrated error ellipses. arXiv:2612.16494.
+> https://doi.org/10.48550/arXiv.2612.16494
 
 > Picón, A., Romera, J.M., Álvarez, I. (2026). Ptolemy's Hispania: code, data and calculator for
 > locating Roman towns with conformal uncertainty regions (Version 1.0.0) [Software]. Zenodo.
@@ -341,22 +345,25 @@ GitHub's *Cite this repository* button reads [`CITATION.cff`](CITATION.cff); Zen
 [`.zenodo.json`](.zenodo.json).
 
 ```bibtex
-@article{romera_ptolemy_hispania,
-  author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
-  title   = {Assessing the positional uncertainty of {Ptolemy's} {Hispania}: calibrated error ellipses},
-  journal = {Journal of Cultural Heritage},
-  note    = {In preparation}
+@misc{Romera2026Ptolemy,
+  author        = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Pic{\'o}n, Artzai},
+  title         = {Assessing the positional uncertainty of {Ptolemy}'s {Hispania}: calibrated error ellipses},
+  year          = {2026},
+  eprint        = {2612.16494},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DL},
+  doi           = {10.48550/arXiv.2612.16494},
+  url           = {https://arxiv.org/abs/2612.16494}
 }
 
-@software{picon2026romancities,
+@software{Picon2026RomanCities,
   author    = {Pic{\'o}n, Artzai and Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu},
   title     = {{Ptolemy's} {Hispania}: code, data and calculator for locating {Roman} towns with conformal uncertainty regions},
   year      = {2026},
   version   = {1.0.0},
   publisher = {Zenodo},
   doi       = {10.5281/zenodo.25027782},
-  url       = {https://doi.org/10.5281/zenodo.25027782},
-  license   = {MIT}
+  url       = {https://doi.org/10.5281/zenodo.25027782}
 }
 ```
 
