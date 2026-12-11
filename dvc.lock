@@ -18,8 +18,8 @@ stages:
     deps:
     - path: data/roman_places_hispania_expanded.xlsx
       hash: md5
-      md5: e303dedafd222fccce945a6c8a00e7e4
-      size: 37546
+      md5: 641bb401fde0b6e8766e582dcb3cb6d8
+      size: 36722
     - path: src/places.py
       hash: md5
       md5: db354a8c372f8b3bd2db665bf16eb67a
@@ -36,16 +36,16 @@ stages:
     outs:
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
   make_splits:
     cmd: python3 -m src.splits --data outputs/data/places.csv --output-dir 
       outputs/splits
     deps:
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: src/splits.py
       hash: md5
       md5: a9d2eddf2338ef55ee8e9945115f84e9
@@ -53,16 +53,16 @@ stages:
     outs:
     - path: outputs/splits/splits.json
       hash: md5
-      md5: c69b989a0f3331053edc231143dd71fd
-      size: 25325
+      md5: eb09ffe0fc0281795b9d1e830cce3863
+      size: 25374
   suspects:
     cmd: python3 -m src.suspects --data outputs/data/places.csv --output 
       outputs/reports/suspect_places.csv
     deps:
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: src/model.py
       hash: md5
       md5: 523ac9a86cd1c665b953456c25f89e3d
@@ -88,8 +88,8 @@ stages:
     outs:
     - path: outputs/reports/suspect_places.csv
       hash: md5
-      md5: b71c2ca45b27818d7c7199cce038a671
-      size: 22232
+      md5: f4c2d2d2d9e840ad0b0885f1df84a361
+      size: 22281
   cv_raw@random:
     cmd: python3 -m src.run_cv --raw --split random --data 
       outputs/data/places.csv --splits outputs/splits/splits.json --output-dir 
@@ -4398,13 +4398,13 @@ stages:
     deps:
     - path: outputs/cv
       hash: md5
-      md5: 624d03848c5958d913ca4123b8c73ad8.dir
-      size: 1483163
+      md5: 08d59381a1014766077e4093ec05c79f.dir
+      size: 1483800
       nfiles: 19
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: src/aggregate.py
       hash: md5
       md5: d920bcb3e7a40dc306a7ecf31c8935fc
@@ -4450,8 +4450,8 @@ stages:
       size: 553
     - path: outputs/reports/paired_tests.csv
       hash: md5
-      md5: b880bad436304dfee2ddee7088fbf43c
-      size: 1332
+      md5: a3d44b3ff6f06a7f0725fa621f0b2180
+      size: 1333
     - path: outputs/reports/results_E98.md
       hash: md5
       md5: acb1fb6111627c0ee52cb10f813781f8
@@ -4466,8 +4466,8 @@ stages:
     deps:
     - path: outputs/cv
       hash: md5
-      md5: 624d03848c5958d913ca4123b8c73ad8.dir
-      size: 1483163
+      md5: 08d59381a1014766077e4093ec05c79f.dir
+      size: 1483800
       nfiles: 19
     - path: outputs/reports/best.json
       hash: md5
@@ -4475,8 +4475,8 @@ stages:
       size: 508
     - path: outputs/reports/suspect_places.csv
       hash: md5
-      md5: b71c2ca45b27818d7c7199cce038a671
-      size: 22232
+      md5: f4c2d2d2d9e840ad0b0885f1df84a361
+      size: 22281
     - path: src/aggregate.py
       hash: md5
       md5: d920bcb3e7a40dc306a7ecf31c8935fc
@@ -4497,8 +4497,8 @@ stages:
       size: 5572
     - path: outputs/reports/confidence/city_confidence.csv
       hash: md5
-      md5: c06c53e3266f0068de5f694d6e8c25c6
-      size: 48715
+      md5: f1acb1e79e425f598c48de31db0869d0
+      size: 48764
     - path: outputs/reports/confidence/metrics.json
       hash: md5
       md5: b1d1f46577436acb8387518daf252c2e
@@ -4518,25 +4518,25 @@ stages:
       nfiles: 375
     - path: data/roman_places_hispania_expanded.xlsx
       hash: md5
-      md5: e303dedafd222fccce945a6c8a00e7e4
-      size: 37546
+      md5: 641bb401fde0b6e8766e582dcb3cb6d8
+      size: 36722
     - path: outputs/cv
       hash: md5
-      md5: 624d03848c5958d913ca4123b8c73ad8.dir
-      size: 1483163
+      md5: 08d59381a1014766077e4093ec05c79f.dir
+      size: 1483800
       nfiles: 19
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/reports/best.json
       hash: md5
       md5: e1d2a547db16a841dde02e66eb0f3a9f
       size: 508
     - path: outputs/reports/confidence/city_confidence.csv
       hash: md5
-      md5: c06c53e3266f0068de5f694d6e8c25c6
-      size: 48715
+      md5: f1acb1e79e425f598c48de31db0869d0
+      size: 48764
     - path: outputs/reports/confidence/metrics.json
       hash: md5
       md5: b1d1f46577436acb8387518daf252c2e
@@ -4551,8 +4551,8 @@ stages:
       size: 11803
     - path: outputs/reports/paired_tests.csv
       hash: md5
-      md5: b880bad436304dfee2ddee7088fbf43c
-      size: 1332
+      md5: a3d44b3ff6f06a7f0725fa621f0b2180
+      size: 1333
     - path: outputs/reports/residuals/metrics.json
       hash: md5
       md5: cd0bfa04147619a7bb2d327985635952
@@ -4567,13 +4567,13 @@ stages:
       size: 8043
     - path: outputs/reports/suspect_places.csv
       hash: md5
-      md5: b71c2ca45b27818d7c7199cce038a671
-      size: 22232
+      md5: f4c2d2d2d9e840ad0b0885f1df84a361
+      size: 22281
     - path: src/figures
       hash: md5
-      md5: 3ca6c869a7ca58fd78e923148094972c.dir
-      size: 199844
-      nfiles: 22
+      md5: 7e2f3741d28adefaeba98cfee72655e5.dir
+      size: 221969
+      nfiles: 25
     - path: src/jackknife.py
       hash: md5
       md5: 98cfab1410ae6f0b36c924ca40b82efa
@@ -4603,8 +4603,8 @@ stages:
     outs:
     - path: outputs/figures
       hash: md5
-      md5: 3977c2de52a9ffe67654747a0ad6464c.dir
-      size: 33431061
+      md5: d67b81674763b474ab86c16f600c6eb3.dir
+      size: 33436539
       nfiles: 28
   fit_final:
     cmd: python3 -m src.fit_final --data outputs/data/places.csv --cv-dir 
@@ -4617,13 +4617,13 @@ stages:
       nfiles: 375
     - path: outputs/cv
       hash: md5
-      md5: 624d03848c5958d913ca4123b8c73ad8.dir
-      size: 1483163
+      md5: 08d59381a1014766077e4093ec05c79f.dir
+      size: 1483800
       nfiles: 19
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/reports/best.json
       hash: md5
       md5: e1d2a547db16a841dde02e66eb0f3a9f
@@ -4704,23 +4704,23 @@ stages:
       size: 262
     - path: outputs/final/model.json
       hash: md5
-      md5: eb367e81b204992a850930f311c148bc
+      md5: 03871d189d308e5fc8086990b4e4baff
       size: 36440
     - path: outputs/final/predictions.csv
       hash: md5
-      md5: 0886f1fe55072b67fd18b00b16d77b36
-      size: 40798
+      md5: 6d26ba9f3327bd9d0c70cdcc2c6aba31
+      size: 40847
   test_stage:
     cmd: python3 -m pytest -q tests/test_pipeline_outputs.py
     deps:
     - path: outputs/figures
       hash: md5
-      md5: 75ae6388ef908d5bf1aef8bd63016e12.dir
-      size: 34214770
-      nfiles: 26
+      md5: d67b81674763b474ab86c16f600c6eb3.dir
+      size: 33436539
+      nfiles: 28
     - path: outputs/final/model.json
       hash: md5
-      md5: eb367e81b204992a850930f311c148bc
+      md5: 03871d189d308e5fc8086990b4e4baff
       size: 36440
     - path: outputs/reports/best.json
       hash: md5
@@ -4740,8 +4740,8 @@ stages:
       size: 8043
     - path: tests/test_pipeline_outputs.py
       hash: md5
-      md5: c1b8e4ca5ec557cb73769df7bb6355ae
-      size: 2981
+      md5: 32e5bad22ef44c4145c8d8000dae47a3
+      size: 3080
   cv_raw@loo:
     cmd: python3 -m src.run_cv --raw --split loo --data outputs/data/places.csv 
       --splits outputs/splits/splits.json --output-dir outputs/cv/loo/raw
@@ -5509,13 +5509,13 @@ stages:
     deps:
     - path: outputs/cv
       hash: md5
-      md5: 624d03848c5958d913ca4123b8c73ad8.dir
-      size: 1483163
+      md5: 08d59381a1014766077e4093ec05c79f.dir
+      size: 1483800
       nfiles: 19
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/reports/best.json
       hash: md5
       md5: e1d2a547db16a841dde02e66eb0f3a9f
@@ -5578,8 +5578,8 @@ stages:
       size: 2627
     - path: outputs/reports/residuals/residuals.csv
       hash: md5
-      md5: 4d47c72d78e84f1f38ae59013b61a71d
-      size: 49416
+      md5: 0de674f71c5f27943bc98985558ca2a1
+      size: 49514
     - path: outputs/reports/residuals/variogram.csv
       hash: md5
       md5: 71e09603cb2bb657df2a016c18d8200a
@@ -5590,12 +5590,12 @@ stages:
     deps:
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/splits/splits.json
       hash: md5
-      md5: c69b989a0f3331053edc231143dd71fd
-      size: 25325
+      md5: eb09ffe0fc0281795b9d1e830cce3863
+      size: 25374
     - path: src/metrics.py
       hash: md5
       md5: 98cce1cb24fb4c0764531850e9998db9
@@ -5618,8 +5618,8 @@ stages:
       size: 1306
     - path: outputs/cv/loo/raw/predictions.csv
       hash: md5
-      md5: 4e698c9b658498cd2310fa5441eb5d59
-      size: 31768
+      md5: b7f754f23631c7286ef279f2114dc9c5
+      size: 31817
   cv@d0_98-linear:
     cmd: python3 -m src.run_cv --split loo --train-data d0_98 --model linear 
       --data outputs/data/places.csv --splits outputs/splits/splits.json 
@@ -5632,12 +5632,12 @@ stages:
       nfiles: 375
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/splits/splits.json
       hash: md5
-      md5: c69b989a0f3331053edc231143dd71fd
-      size: 25325
+      md5: eb09ffe0fc0281795b9d1e830cce3863
+      size: 25374
     - path: src/metrics.py
       hash: md5
       md5: 98cce1cb24fb4c0764531850e9998db9
@@ -5699,16 +5699,16 @@ stages:
     outs:
     - path: outputs/cv/loo/d0_98/linear/maps.json
       hash: md5
-      md5: b5c77430925f5714494d3d4f5fb8662a
-      size: 99642
+      md5: 4049d372ae9483a1638d99931e25ca96
+      size: 99691
     - path: outputs/cv/loo/d0_98/linear/metrics.json
       hash: md5
       md5: 1703f4fea88dbd8b4b73ba99aee54cfb
       size: 4145
     - path: outputs/cv/loo/d0_98/linear/predictions.csv
       hash: md5
-      md5: a20e2c6ec111278071dbe05ff3b0e9d9
-      size: 138947
+      md5: f8237b4261aa17435466dfa29d2ed48f
+      size: 139045
   cv@d0_98-province_pooled:
     cmd: python3 -m src.run_cv --split loo --train-data d0_98 --model 
       province_pooled --data outputs/data/places.csv --splits 
@@ -5722,12 +5722,12 @@ stages:
       nfiles: 375
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/splits/splits.json
       hash: md5
-      md5: c69b989a0f3331053edc231143dd71fd
-      size: 25325
+      md5: eb09ffe0fc0281795b9d1e830cce3863
+      size: 25374
     - path: src/metrics.py
       hash: md5
       md5: 98cce1cb24fb4c0764531850e9998db9
@@ -5791,16 +5791,16 @@ stages:
     outs:
     - path: outputs/cv/loo/d0_98/province_pooled/maps.json
       hash: md5
-      md5: 259a9e6188b42df09d04dfac71ce48e7
-      size: 335092
+      md5: be495edce255a447438b96d6c3dafc6e
+      size: 335141
     - path: outputs/cv/loo/d0_98/province_pooled/metrics.json
       hash: md5
       md5: 3f1213e37336ac7a1e2a888a88bd9819
       size: 4158
     - path: outputs/cv/loo/d0_98/province_pooled/predictions.csv
       hash: md5
-      md5: a1d49030156bc1f2ec57fb6386bcd037
-      size: 143176
+      md5: 31663712d81816f7e15052ef01da680b
+      size: 143274
   cv@d1_241-linear:
     cmd: python3 -m src.run_cv --split loo --train-data d1_241 --model linear 
       --data outputs/data/places.csv --splits outputs/splits/splits.json 
@@ -5813,12 +5813,12 @@ stages:
       nfiles: 375
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/splits/splits.json
       hash: md5
-      md5: c69b989a0f3331053edc231143dd71fd
-      size: 25325
+      md5: eb09ffe0fc0281795b9d1e830cce3863
+      size: 25374
     - path: src/metrics.py
       hash: md5
       md5: 98cce1cb24fb4c0764531850e9998db9
@@ -5880,16 +5880,16 @@ stages:
     outs:
     - path: outputs/cv/loo/d1_241/linear/maps.json
       hash: md5
-      md5: 86a387fa9647078ab49cad6b23828d46
-      size: 99665
+      md5: 22e9e04709011422b20d3f26873785a0
+      size: 99714
     - path: outputs/cv/loo/d1_241/linear/metrics.json
       hash: md5
       md5: 977921e61db1fd23981e6d59eaab37f4
       size: 4160
     - path: outputs/cv/loo/d1_241/linear/predictions.csv
       hash: md5
-      md5: ee082f9c08e6f416b04a75edef63d22d
-      size: 138100
+      md5: b5f096cfbc3528f2b33fd052ef22ae25
+      size: 138198
   cv@d1_241-province_pooled:
     cmd: python3 -m src.run_cv --split loo --train-data d1_241 --model 
       province_pooled --data outputs/data/places.csv --splits 
@@ -5903,12 +5903,12 @@ stages:
       nfiles: 375
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/splits/splits.json
       hash: md5
-      md5: c69b989a0f3331053edc231143dd71fd
-      size: 25325
+      md5: eb09ffe0fc0281795b9d1e830cce3863
+      size: 25374
     - path: src/metrics.py
       hash: md5
       md5: 98cce1cb24fb4c0764531850e9998db9
@@ -5972,16 +5972,16 @@ stages:
     outs:
     - path: outputs/cv/loo/d1_241/province_pooled/maps.json
       hash: md5
-      md5: 388dcf8b8046cf8247358aa0a290ebc4
-      size: 336339
+      md5: a797719a3d8aa5479dded0b27e86a60f
+      size: 336388
     - path: outputs/cv/loo/d1_241/province_pooled/metrics.json
       hash: md5
       md5: 6c1c13b1a4a03f670a358789639fc113
       size: 4160
     - path: outputs/cv/loo/d1_241/province_pooled/predictions.csv
       hash: md5
-      md5: a1c2129cfcc1015f68d6ce4657edfa95
-      size: 142458
+      md5: 93d3a1a8a99af58ecb59f410187dd09b
+      size: 142556
   export_calculator:
     cmd: python3 -m src.export_calculator --data outputs/data/places.csv 
       --cv-dir outputs/cv --reports outputs/reports --output-dir calculator 
@@ -5994,13 +5994,13 @@ stages:
       nfiles: 375
     - path: outputs/cv
       hash: md5
-      md5: 624d03848c5958d913ca4123b8c73ad8.dir
-      size: 1483163
+      md5: 08d59381a1014766077e4093ec05c79f.dir
+      size: 1483800
       nfiles: 19
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/reports/best.json
       hash: md5
       md5: e1d2a547db16a841dde02e66eb0f3a9f
@@ -6015,8 +6015,8 @@ stages:
       size: 21887
     - path: src/candidates.py
       hash: md5
-      md5: 45c3c41f23b356ce8051d086c9d03b82
-      size: 35242
+      md5: 37ff2ffa62ee10079ff9d029f9f7bc66
+      size: 35771
     - path: src/export_calculator.py
       hash: md5
       md5: 5588b7412e0b8983df978ae466d42499
@@ -6035,8 +6035,8 @@ stages:
       size: 2271
     - path: src/method_ellipse.py
       hash: md5
-      md5: 44c54fa3d0cb5485cea8930e26aca179
-      size: 4147
+      md5: 6d215f785b8507c0aa5dd0c97192ec4a
+      size: 4462
     - path: src/model.py
       hash: md5
       md5: 523ac9a86cd1c665b953456c25f89e3d
@@ -6108,16 +6108,16 @@ stages:
     outs:
     - path: calculator/models.json
       hash: md5
-      md5: dca08d396cbc9a4f107fe5efb85ba50d
-      size: 192443
+      md5: a07045f4e1b108d82c68d4c9ee7334a1
+      size: 192796
     - path: calculator/prior_grid.bin
       hash: md5
       md5: 30b1a1494b05d61ab659845c230327ec
       size: 1218000
     - path: calculator/reference_predictions.json
       hash: md5
-      md5: 99b3a831066fa4b297874776d6bc144e
-      size: 95477
+      md5: 86bf6c3799e8cb20b2cdf62557820dda
+      size: 95526
     - path: outputs/calculator/metrics.json
       hash: md5
       md5: 10a3ec193b1fb126d55aa33eac7bb6aa
@@ -6128,8 +6128,8 @@ stages:
     deps:
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: src/site_prior.py
       hash: md5
       md5: 7f5ac3dbb550ca6c7dae17eba759c73a
@@ -6146,8 +6146,8 @@ stages:
     outs:
     - path: outputs/splits/spatial.json
       hash: md5
-      md5: 2381af2279b5117e2aeba4692aeb1cd0
-      size: 11250
+      md5: 17002df701f9323cd0cce26fd669adde
+      size: 11299
   cv_spatial@d0_98-linear:
     cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model linear
       --data outputs/data/places.csv --splits outputs/splits/spatial.json 
@@ -6160,12 +6160,12 @@ stages:
       nfiles: 375
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/splits/spatial.json
       hash: md5
-      md5: 2381af2279b5117e2aeba4692aeb1cd0
-      size: 11250
+      md5: 17002df701f9323cd0cce26fd669adde
+      size: 11299
     - path: src/metrics.py
       hash: md5
       md5: 98cce1cb24fb4c0764531850e9998db9
@@ -6231,16 +6231,16 @@ stages:
     outs:
     - path: outputs/cv_spatial/d0_98/linear/maps.json
       hash: md5
-      md5: 1975550bf7d8951ace245f6354a545a3
-      size: 14828
+      md5: 31ebd32ed0b8ffa2c7457ff9042211d7
+      size: 14877
     - path: outputs/cv_spatial/d0_98/linear/metrics.json
       hash: md5
       md5: 5fb0eb953cc014eae49b3dc6b2152647
       size: 4163
     - path: outputs/cv_spatial/d0_98/linear/predictions.csv
       hash: md5
-      md5: b209c457d7809e00c6f641c25acae6fa
-      size: 139685
+      md5: 1a799038c41713f0889eeb947f915a5c
+      size: 139783
   cv_spatial@d0_98-province_pooled:
     cmd: python3 -m src.run_cv --split spatial --train-data d0_98 --model 
       province_pooled --data outputs/data/places.csv --splits 
@@ -6254,12 +6254,12 @@ stages:
       nfiles: 375
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/splits/spatial.json
       hash: md5
-      md5: 2381af2279b5117e2aeba4692aeb1cd0
-      size: 11250
+      md5: 17002df701f9323cd0cce26fd669adde
+      size: 11299
     - path: src/metrics.py
       hash: md5
       md5: 98cce1cb24fb4c0764531850e9998db9
@@ -6327,16 +6327,16 @@ stages:
     outs:
     - path: outputs/cv_spatial/d0_98/province_pooled/maps.json
       hash: md5
-      md5: 5699f1d34b273331ffa36172714fe3c1
-      size: 39338
+      md5: 5cf858e4f41a8606b257438333a85949
+      size: 39387
     - path: outputs/cv_spatial/d0_98/province_pooled/metrics.json
       hash: md5
       md5: 8f29c0da735ab9e4c7c11853e52ce654
       size: 4164
     - path: outputs/cv_spatial/d0_98/province_pooled/predictions.csv
       hash: md5
-      md5: 26de03b89e2381e5343b89dc02ac4ac9
-      size: 144240
+      md5: 6d762951e9b4a096985826096da85f1f
+      size: 144338
   cv_spatial@d1_241-linear:
     cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
       linear --data outputs/data/places.csv --splits outputs/splits/spatial.json
@@ -6349,12 +6349,12 @@ stages:
       nfiles: 375
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/splits/spatial.json
       hash: md5
-      md5: 2381af2279b5117e2aeba4692aeb1cd0
-      size: 11250
+      md5: 17002df701f9323cd0cce26fd669adde
+      size: 11299
     - path: src/metrics.py
       hash: md5
       md5: 98cce1cb24fb4c0764531850e9998db9
@@ -6420,16 +6420,16 @@ stages:
     outs:
     - path: outputs/cv_spatial/d1_241/linear/maps.json
       hash: md5
-      md5: 5ca9c452c0fdb0751d55994a59ec56fc
-      size: 14809
+      md5: ff01e8b432b830d92b3b710456454714
+      size: 14858
     - path: outputs/cv_spatial/d1_241/linear/metrics.json
       hash: md5
       md5: 2d80b8ae0265e33f407eb914274714a1
       size: 4167
     - path: outputs/cv_spatial/d1_241/linear/predictions.csv
       hash: md5
-      md5: d71b574bd16d5e7f580e3f85c361d4f8
-      size: 141589
+      md5: ff4c2b0c7fba7bc203b2e21eacb1f426
+      size: 141687
   cv_spatial@d1_241-province_pooled:
     cmd: python3 -m src.run_cv --split spatial --train-data d1_241 --model 
       province_pooled --data outputs/data/places.csv --splits 
@@ -6443,12 +6443,12 @@ stages:
       nfiles: 375
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/splits/spatial.json
       hash: md5
-      md5: 2381af2279b5117e2aeba4692aeb1cd0
-      size: 11250
+      md5: 17002df701f9323cd0cce26fd669adde
+      size: 11299
     - path: src/metrics.py
       hash: md5
       md5: 98cce1cb24fb4c0764531850e9998db9
@@ -6516,16 +6516,16 @@ stages:
     outs:
     - path: outputs/cv_spatial/d1_241/province_pooled/maps.json
       hash: md5
-      md5: 84569be1ae57ce61946a37bccfb7543c
-      size: 39358
+      md5: ad66eb6c5b2815a15af1ee1c715ff005
+      size: 39407
     - path: outputs/cv_spatial/d1_241/province_pooled/metrics.json
       hash: md5
       md5: 6e4e591c6db1ddcddc162ac996164a9b
       size: 4179
     - path: outputs/cv_spatial/d1_241/province_pooled/predictions.csv
       hash: md5
-      md5: 0f745dd78895f37d856851c74b7676e9
-      size: 145777
+      md5: 8651d2f6dae678a8c2d1cc02761f1cfe
+      size: 145875
   robustness_spatial:
     cmd: python3 -m src.robustness --cv-dir outputs/cv_spatial --splits 
       outputs/splits/spatial.json --loo-summary outputs/reports/summary.csv 
@@ -6533,21 +6533,21 @@ stages:
     deps:
     - path: outputs/cv_spatial
       hash: md5
-      md5: ca4c43bd148b6c9f359274429a4174c4.dir
-      size: 696409
+      md5: 14710c7653aab59c3c0fa20ea0324608.dir
+      size: 696997
       nfiles: 16
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/reports/summary.csv
       hash: md5
       md5: 787ef48fa4dee578e6ef0e02ad3ad387
       size: 8043
     - path: outputs/splits/spatial.json
       hash: md5
-      md5: 2381af2279b5117e2aeba4692aeb1cd0
-      size: 11250
+      md5: 17002df701f9323cd0cce26fd669adde
+      size: 11299
     - path: src/aggregate.py
       hash: md5
       md5: d920bcb3e7a40dc306a7ecf31c8935fc
@@ -6581,15 +6581,15 @@ stages:
     outs:
     - path: outputs/reports/spatial/metrics.json
       hash: md5
-      md5: a1a8e01364985e5413a958c632696dc3
-      size: 2602
+      md5: bbf6008c985051a6b49ceb1597886f3f
+      size: 2598
     - path: outputs/reports/spatial/paired_tests.csv
       hash: md5
-      md5: 25ac7a3ae118f05cf18d8f8898aa663e
-      size: 1343
+      md5: c3b7d6d40470aefe7132fe722bfda6e9
+      size: 1342
     - path: outputs/reports/spatial/results_spatial_E98.md
       hash: md5
-      md5: 8883fc638a7a4458cacf978c360bf1c3
+      md5: 2d7add46a8269fa7aa64ad0dc4c48c94
       size: 1422
     - path: outputs/reports/spatial/summary.csv
       hash: md5
@@ -6627,8 +6627,8 @@ stages:
     deps:
     - path: data/ptolemy_oikoumene_places.csv
       hash: md5
-      md5: c3fc535244633a61a75f65fafd4c254b
-      size: 736393
+      md5: b12d0d9e92e0d51af5cbf54a197dbc6d
+      size: 736118
     - path: src/empire/prepare.py
       hash: md5
       md5: fbbec46abdbcf79922351e065d736ee4
@@ -6652,8 +6652,8 @@ stages:
       size: 2946
     - path: outputs/empire/data/places.csv
       hash: md5
-      md5: ccadf3a49eec3facc5b14236ef5d920a
-      size: 661894
+      md5: 544a255b4b5a51f8452c4a68e726cab0
+      size: 661667
     - path: outputs/empire/data/regions.csv
       hash: md5
       md5: 19101ae546333b53df1600e2f9d62ee2
@@ -6664,8 +6664,8 @@ stages:
     deps:
     - path: outputs/empire/data/places.csv
       hash: md5
-      md5: ccadf3a49eec3facc5b14236ef5d920a
-      size: 661894
+      md5: 544a255b4b5a51f8452c4a68e726cab0
+      size: 661667
     - path: src/empire/splits.py
       hash: md5
       md5: f8025ba55d37e10d867746e326bf3e23
@@ -6673,8 +6673,8 @@ stages:
     outs:
     - path: outputs/empire/splits/splits.json
       hash: md5
-      md5: 53bf00f6310a423cba6a21f6e919c87e
-      size: 228440
+      md5: 3d3bbf349091025f5f561c940090df7c
+      size: 228133
   empire_cv@region:
     cmd: python3 -m src.empire.run_cv --model region --data 
       outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv 
@@ -6688,16 +6688,16 @@ stages:
       nfiles: 438
     - path: outputs/empire/data/places.csv
       hash: md5
-      md5: ccadf3a49eec3facc5b14236ef5d920a
-      size: 661894
+      md5: 544a255b4b5a51f8452c4a68e726cab0
+      size: 661667
     - path: outputs/empire/data/regions.csv
       hash: md5
       md5: 19101ae546333b53df1600e2f9d62ee2
       size: 1085
     - path: outputs/empire/splits/splits.json
       hash: md5
-      md5: 53bf00f6310a423cba6a21f6e919c87e
-      size: 228440
+      md5: 3d3bbf349091025f5f561c940090df7c
+      size: 228133
     - path: src/empire/geo.py
       hash: md5
       md5: 0179f7a54f535115319afc171a4baace
@@ -6780,16 +6780,16 @@ stages:
     outs:
     - path: outputs/empire/cv/region/maps.json
       hash: md5
-      md5: eae7d646f1de80634df1602fd6fc0081
-      size: 4261554
+      md5: 6d96d6c6f7cea5afd43089b5511e08c0
+      size: 4261247
     - path: outputs/empire/cv/region/metrics.json
       hash: md5
       md5: 4ece9c7c6d943cc4346a496869cf1d3f
       size: 948
     - path: outputs/empire/cv/region/predictions.csv
       hash: md5
-      md5: 44267619f160f99122ce69566dcc4db2
-      size: 1269516
+      md5: e8919e9d2addc9355de065a1f9f7731e
+      size: 1269062
   empire_cv@global:
     cmd: python3 -m src.empire.run_cv --model global --data 
       outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv 
@@ -6803,16 +6803,16 @@ stages:
       nfiles: 438
     - path: outputs/empire/data/places.csv
       hash: md5
-      md5: ccadf3a49eec3facc5b14236ef5d920a
-      size: 661894
+      md5: 544a255b4b5a51f8452c4a68e726cab0
+      size: 661667
     - path: outputs/empire/data/regions.csv
       hash: md5
       md5: 19101ae546333b53df1600e2f9d62ee2
       size: 1085
     - path: outputs/empire/splits/splits.json
       hash: md5
-      md5: 53bf00f6310a423cba6a21f6e919c87e
-      size: 228440
+      md5: 3d3bbf349091025f5f561c940090df7c
+      size: 228133
     - path: src/empire/geo.py
       hash: md5
       md5: 0179f7a54f535115319afc171a4baace
@@ -6892,16 +6892,16 @@ stages:
     outs:
     - path: outputs/empire/cv/global/maps.json
       hash: md5
-      md5: 6b5c0597bce67e3d28d0027133fbf663
-      size: 651637
+      md5: 36aa91d3f1f3e2f387accdb90437c554
+      size: 651330
     - path: outputs/empire/cv/global/metrics.json
       hash: md5
       md5: f4002683e7d6229c38ddfd8ee2d47af6
       size: 954
     - path: outputs/empire/cv/global/predictions.csv
       hash: md5
-      md5: 68e8760d3563ec94d0abd8362f80e92b
-      size: 1264095
+      md5: 070b4fbdda410de680c87509d32a4be7
+      size: 1263641
   empire_cv@province_pooled:
     cmd: python3 -m src.empire.run_cv --model province_pooled --data 
       outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv 
@@ -6915,16 +6915,16 @@ stages:
       nfiles: 438
     - path: outputs/empire/data/places.csv
       hash: md5
-      md5: ccadf3a49eec3facc5b14236ef5d920a
-      size: 661894
+      md5: 544a255b4b5a51f8452c4a68e726cab0
+      size: 661667
     - path: outputs/empire/data/regions.csv
       hash: md5
       md5: 19101ae546333b53df1600e2f9d62ee2
       size: 1085
     - path: outputs/empire/splits/splits.json
       hash: md5
-      md5: 53bf00f6310a423cba6a21f6e919c87e
-      size: 228440
+      md5: 3d3bbf349091025f5f561c940090df7c
+      size: 228133
     - path: src/empire/geo.py
       hash: md5
       md5: 0179f7a54f535115319afc171a4baace
@@ -7010,16 +7010,16 @@ stages:
     outs:
     - path: outputs/empire/cv/province_pooled/maps.json
       hash: md5
-      md5: 7517e2565ea6d652c886359c3cb0ccd0
-      size: 17182767
+      md5: 663fc37bc220fa274e6c653099e694e9
+      size: 17182460
     - path: outputs/empire/cv/province_pooled/metrics.json
       hash: md5
       md5: 3e3e6253dc57a663bd880018e87b945a
       size: 957
     - path: outputs/empire/cv/province_pooled/predictions.csv
       hash: md5
-      md5: d767e76aaaedbbe1be272b9add9dbc50
-      size: 1301221
+      md5: a6d9de13afd70d10b0918ae9701c5229
+      size: 1300767
   empire_aggregate:
     cmd: python3 -m src.empire.aggregate --cv-dir outputs/empire/cv --output-dir
       outputs/empire/reports --data outputs/empire/data/places.csv --regions 
@@ -7027,13 +7027,13 @@ stages:
     deps:
     - path: outputs/empire/cv
       hash: md5
-      md5: 4207b4bb8220b28eb1b77f25c30e9d02.dir
-      size: 25933733
+      md5: cfb987eefdcf2752c90fc2f670b9263d.dir
+      size: 25931450
       nfiles: 12
     - path: outputs/empire/data/places.csv
       hash: md5
-      md5: ccadf3a49eec3facc5b14236ef5d920a
-      size: 661894
+      md5: 544a255b4b5a51f8452c4a68e726cab0
+      size: 661667
     - path: outputs/empire/data/regions.csv
       hash: md5
       md5: 19101ae546333b53df1600e2f9d62ee2
@@ -7108,17 +7108,17 @@ stages:
       nfiles: 438
     - path: data/ptolemy_oikoumene_places.csv
       hash: md5
-      md5: c3fc535244633a61a75f65fafd4c254b
-      size: 736393
+      md5: b12d0d9e92e0d51af5cbf54a197dbc6d
+      size: 736118
     - path: outputs/empire/cv
       hash: md5
-      md5: 4207b4bb8220b28eb1b77f25c30e9d02.dir
-      size: 25933733
+      md5: cfb987eefdcf2752c90fc2f670b9263d.dir
+      size: 25931450
       nfiles: 12
     - path: outputs/empire/data/places.csv
       hash: md5
-      md5: ccadf3a49eec3facc5b14236ef5d920a
-      size: 661894
+      md5: 544a255b4b5a51f8452c4a68e726cab0
+      size: 661667
     - path: outputs/empire/data/regions.csv
       hash: md5
       md5: 19101ae546333b53df1600e2f9d62ee2
@@ -7142,8 +7142,8 @@ stages:
       size: 2554
     - path: src/figures/basemap.py
       hash: md5
-      md5: c6e0ea7df97b213c7bb9dc72c57424d5
-      size: 15396
+      md5: 2e79fe7e244ae6f4b618cbc3516153cc
+      size: 17600
     params:
       params.yaml:
         empire.dataset: data/ptolemy_oikoumene_places.csv
@@ -7153,17 +7153,18 @@ stages:
     outs:
     - path: outputs/empire/figures
       hash: md5
-      md5: f446e89eaf115ba7b7dfd2664f0db688.dir
-      size: 24935943
+      md5: 310028f2fa07c29a4905266f147916c2.dir
+      size: 24917254
       nfiles: 16
   empire_test:
     cmd: python3 -m pytest -q tests/test_empire_outputs.py 
-      tests/test_empire_calculator.py tests/test_candidates.py
+      tests/test_empire_calculator.py tests/test_candidates.py 
+      tests/test_grid.py
     deps:
     - path: calculator/candidates.json
       hash: md5
-      md5: e2f2184cd50d81e9ae7627b2eddf354c
-      size: 82241
+      md5: 8171d3fdd16a934ec505e4b41d7e53b1
+      size: 82283
     - path: calculator/check_candidates.js
       hash: md5
       md5: f6e4d97ee724ccddc6f5acadfbccfe2f
@@ -7172,34 +7173,38 @@ stages:
       hash: md5
       md5: e3e00a23d55ba457348181113ff58b48
       size: 2004
+    - path: calculator/check_grid.js
+      hash: md5
+      md5: 540919adbc8badb93b55e8d193e1d527
+      size: 1492
     - path: calculator/empire/candidates.json
       hash: md5
-      md5: 4d5115b4d17800b8925e0a93cf1d9158
-      size: 674923
+      md5: 85d37afbfbffff3fbdb524e811537d6e
+      size: 674707
     - path: calculator/empire/models.json
       hash: md5
-      md5: af244692cec4015f1cbdc37659374ce7
-      size: 846438
+      md5: 27b778e0cbd5a3df36354e553b908557
+      size: 860106
     - path: calculator/empire/prior_grids.bin
       hash: md5
       md5: 502540356aac7da1ab13c9c661a79ae4
       size: 1294800
     - path: calculator/empire/reference_predictions.json
       hash: md5
-      md5: 7545f7cf7c64d5e3d169385c3c1b114e
-      size: 478164
+      md5: 02b26ab2ec6e8ec09a7ff21ac809109a
+      size: 477857
     - path: outputs/empire/calculator/metrics.json
       hash: md5
-      md5: 649e5f180263480c2891ee00ef25241e
+      md5: 5d34e8b21ec51fb6d83a36e498ead3d3
       size: 1340
     - path: outputs/empire/data/places.csv
       hash: md5
-      md5: ccadf3a49eec3facc5b14236ef5d920a
-      size: 661894
+      md5: 544a255b4b5a51f8452c4a68e726cab0
+      size: 661667
     - path: outputs/empire/figures
       hash: md5
-      md5: f446e89eaf115ba7b7dfd2664f0db688.dir
-      size: 24935943
+      md5: 310028f2fa07c29a4905266f147916c2.dir
+      size: 24917254
       nfiles: 16
     - path: outputs/empire/reports/best.json
       hash: md5
@@ -7213,10 +7218,14 @@ stages:
       hash: md5
       md5: da84607449e39c37e51765995ddc99f9
       size: 1447
+    - path: src/grid.py
+      hash: md5
+      md5: a7bf8dbc2ddde8eddb78d6ac74819c73
+      size: 4999
     - path: tests/test_candidates.py
       hash: md5
-      md5: 8d7435b0a29a747faf62e21c363b2b6b
-      size: 10612
+      md5: 79c048cb0fc01e472874ffcbc770b11c
+      size: 10744
     - path: tests/test_empire_calculator.py
       hash: md5
       md5: e29264bc10a3d1e33f43299288fd37ee
@@ -7225,6 +7234,10 @@ stages:
       hash: md5
       md5: 0a03873626cba47cda1bcf2b2a220e52
       size: 2010
+    - path: tests/test_grid.py
+      hash: md5
+      md5: 354b25a3791f589b7bcafad9495347f7
+      size: 11940
   empire_export:
     cmd: python3 -m src.empire.export --data outputs/empire/data/places.csv 
       --regions outputs/empire/data/regions.csv --cv-dir outputs/empire/cv 
@@ -7238,17 +7251,17 @@ stages:
       nfiles: 438
     - path: data/ptolemy_oikoumene_places.csv
       hash: md5
-      md5: c3fc535244633a61a75f65fafd4c254b
-      size: 736393
+      md5: b12d0d9e92e0d51af5cbf54a197dbc6d
+      size: 736118
     - path: outputs/empire/cv
       hash: md5
-      md5: 4207b4bb8220b28eb1b77f25c30e9d02.dir
-      size: 25933733
+      md5: cfb987eefdcf2752c90fc2f670b9263d.dir
+      size: 25931450
       nfiles: 12
     - path: outputs/empire/data/places.csv
       hash: md5
-      md5: ccadf3a49eec3facc5b14236ef5d920a
-      size: 661894
+      md5: 544a255b4b5a51f8452c4a68e726cab0
+      size: 661667
     - path: outputs/empire/data/regions.csv
       hash: md5
       md5: 19101ae546333b53df1600e2f9d62ee2
@@ -7271,12 +7284,12 @@ stages:
       size: 21887
     - path: src/candidates.py
       hash: md5
-      md5: 45c3c41f23b356ce8051d086c9d03b82
-      size: 35242
+      md5: 37ff2ffa62ee10079ff9d029f9f7bc66
+      size: 35771
     - path: src/empire/calculator.py
       hash: md5
-      md5: 3fb7b4a86ba467d5d94edfc812ad4f07
-      size: 22561
+      md5: a9cdf4a2e59a9121c4d848fb98eb3f92
+      size: 22568
     - path: src/empire/export.py
       hash: md5
       md5: 77a4d7a1d9059a63e07dcbf37d07082a
@@ -7299,8 +7312,8 @@ stages:
       size: 2554
     - path: src/method_ellipse.py
       hash: md5
-      md5: 44c54fa3d0cb5485cea8930e26aca179
-      size: 4147
+      md5: 6d215f785b8507c0aa5dd0c97192ec4a
+      size: 4462
     - path: src/oof.py
       hash: md5
       md5: d16122c30b0a6ba0ebb6f6cf49bae5e1
@@ -7380,19 +7393,19 @@ stages:
     outs:
     - path: calculator/empire/models.json
       hash: md5
-      md5: f3542f88cc87963cc9b973bd7b1e6e42
-      size: 857633
+      md5: 27b778e0cbd5a3df36354e553b908557
+      size: 860106
     - path: calculator/empire/prior_grids.bin
       hash: md5
       md5: 502540356aac7da1ab13c9c661a79ae4
       size: 1294800
     - path: calculator/empire/reference_predictions.json
       hash: md5
-      md5: 7545f7cf7c64d5e3d169385c3c1b114e
-      size: 478164
+      md5: 02b26ab2ec6e8ec09a7ff21ac809109a
+      size: 477857
     - path: outputs/empire/calculator/metrics.json
       hash: md5
-      md5: a8d40937ad8fa756c2af5bb0fb77bd05
+      md5: 5d34e8b21ec51fb6d83a36e498ead3d3
       size: 1340
   export_candidates:
     cmd: python3 -m src.export_candidates --catalogue 
@@ -7402,36 +7415,36 @@ stages:
     deps:
     - path: calculator/models.json
       hash: md5
-      md5: dca08d396cbc9a4f107fe5efb85ba50d
-      size: 192443
+      md5: a07045f4e1b108d82c68d4c9ee7334a1
+      size: 192796
     - path: calculator/prior_grid.bin
       hash: md5
       md5: 30b1a1494b05d61ab659845c230327ec
       size: 1218000
     - path: data/ptolemy_catalogue_points.csv
       hash: md5
-      md5: a6a5dfe876262b0baa69a2ba9f2e9878
-      size: 1376780
+      md5: 14d7f112534328713078e0b1a09aa1da
+      size: 1376442
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: src/calculator.py
       hash: md5
       md5: 18c3cd79517e0acff2c372a08821cb20
       size: 21887
     - path: src/candidates.py
       hash: md5
-      md5: 45c3c41f23b356ce8051d086c9d03b82
-      size: 35242
+      md5: 37ff2ffa62ee10079ff9d029f9f7bc66
+      size: 35771
     - path: src/export_candidates.py
       hash: md5
       md5: c27e27f4aa8b97a12a850e3ef1d826c2
       size: 14325
     - path: src/method_ellipse.py
       hash: md5
-      md5: 44c54fa3d0cb5485cea8930e26aca179
-      size: 4147
+      md5: 6d215f785b8507c0aa5dd0c97192ec4a
+      size: 4462
     params:
       params.yaml:
         candidates:
@@ -7456,16 +7469,16 @@ stages:
     outs:
     - path: calculator/candidates.json
       hash: md5
-      md5: e2f2184cd50d81e9ae7627b2eddf354c
-      size: 82241
+      md5: 8171d3fdd16a934ec505e4b41d7e53b1
+      size: 82283
     - path: outputs/calculator/candidates/metrics.json
       hash: md5
-      md5: ee8b7816a646c5260689e87648ecfd68
+      md5: 0ec93d314c93f6ee1db077da6c616a78
       size: 1850
     - path: outputs/calculator/candidates/ranks.csv
       hash: md5
-      md5: 3706f04009a4900202759b89cbcb4b37
-      size: 100920
+      md5: cc8fb4816beba9ef2cc2b69ec885a8ca
+      size: 101232
   empire_export_candidates:
     cmd: python3 -m src.empire.export_candidates --catalogue 
       data/ptolemy_catalogue_points.csv --data outputs/empire/data/places.csv 
@@ -7475,36 +7488,36 @@ stages:
     deps:
     - path: calculator/empire/models.json
       hash: md5
-      md5: f3542f88cc87963cc9b973bd7b1e6e42
-      size: 857633
+      md5: 27b778e0cbd5a3df36354e553b908557
+      size: 860106
     - path: calculator/empire/prior_grids.bin
       hash: md5
       md5: 502540356aac7da1ab13c9c661a79ae4
       size: 1294800
     - path: data/ptolemy_catalogue_points.csv
       hash: md5
-      md5: a6a5dfe876262b0baa69a2ba9f2e9878
-      size: 1376780
+      md5: 14d7f112534328713078e0b1a09aa1da
+      size: 1376442
     - path: data/ptolemy_oikoumene_places.csv
       hash: md5
-      md5: c3fc535244633a61a75f65fafd4c254b
-      size: 736393
+      md5: b12d0d9e92e0d51af5cbf54a197dbc6d
+      size: 736118
     - path: outputs/empire/data/places.csv
       hash: md5
-      md5: ccadf3a49eec3facc5b14236ef5d920a
-      size: 661894
+      md5: 544a255b4b5a51f8452c4a68e726cab0
+      size: 661667
     - path: src/calculator.py
       hash: md5
       md5: 18c3cd79517e0acff2c372a08821cb20
       size: 21887
     - path: src/candidates.py
       hash: md5
-      md5: 45c3c41f23b356ce8051d086c9d03b82
-      size: 35242
+      md5: 37ff2ffa62ee10079ff9d029f9f7bc66
+      size: 35771
     - path: src/empire/calculator.py
       hash: md5
-      md5: 3fb7b4a86ba467d5d94edfc812ad4f07
-      size: 22561
+      md5: a9cdf4a2e59a9121c4d848fb98eb3f92
+      size: 22568
     - path: src/empire/export_candidates.py
       hash: md5
       md5: dbc8f5b4410e350a301e77a1c685f830
@@ -7515,8 +7528,8 @@ stages:
       size: 14325
     - path: src/method_ellipse.py
       hash: md5
-      md5: 44c54fa3d0cb5485cea8930e26aca179
-      size: 4147
+      md5: 6d215f785b8507c0aa5dd0c97192ec4a
+      size: 4462
     params:
       params.yaml:
         candidates.catalogue: data/ptolemy_catalogue_points.csv
@@ -7540,16 +7553,16 @@ stages:
     outs:
     - path: calculator/empire/candidates.json
       hash: md5
-      md5: 4d5115b4d17800b8925e0a93cf1d9158
-      size: 674923
+      md5: 85d37afbfbffff3fbdb524e811537d6e
+      size: 674707
     - path: outputs/empire/calculator/candidates/metrics.json
       hash: md5
-      md5: a948b091d976472fc525369b1c598cac
+      md5: e77138ebddd614202c2812539e8b7699
       size: 27002
     - path: outputs/empire/calculator/candidates/ranks.csv
       hash: md5
-      md5: c602b91da2432aa80dbdd0348fe2dd72
-      size: 1126832
+      md5: 4410c6d7f3ff752c8d5513e3144e368c
+      size: 1125812
   ellipses@d0_98-linear:
     cmd: python3 -m src.run_ellipses --train-data d0_98 --model linear --data 
       outputs/data/places.csv --splits outputs/splits/splits.json --cv-dir 
@@ -7557,16 +7570,16 @@ stages:
     deps:
     - path: outputs/cv/loo/d0_98/linear/predictions.csv
       hash: md5
-      md5: a20e2c6ec111278071dbe05ff3b0e9d9
-      size: 138947
+      md5: f8237b4261aa17435466dfa29d2ed48f
+      size: 139045
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/splits/splits.json
       hash: md5
-      md5: c69b989a0f3331053edc231143dd71fd
-      size: 25325
+      md5: eb09ffe0fc0281795b9d1e830cce3863
+      size: 25374
     - path: src/ellipses.py
       hash: md5
       md5: cf6061bd0b4bde91cba5614f97a6bcd2
@@ -7628,8 +7641,8 @@ stages:
     outs:
     - path: outputs/ellipses/d0_98/linear/predictions.csv
       hash: md5
-      md5: ca6204dba1d5f367eb9fbc8cf6c5fc8f
-      size: 627048
+      md5: 6fb2f1e5543ff5bae30ba8ef21a3f117
+      size: 627636
   ellipses@d0_98-province_pooled:
     cmd: python3 -m src.run_ellipses --train-data d0_98 --model province_pooled 
       --data outputs/data/places.csv --splits outputs/splits/splits.json 
@@ -7637,16 +7650,16 @@ stages:
     deps:
     - path: outputs/cv/loo/d0_98/province_pooled/predictions.csv
       hash: md5
-      md5: a1d49030156bc1f2ec57fb6386bcd037
-      size: 143176
+      md5: 31663712d81816f7e15052ef01da680b
+      size: 143274
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/splits/splits.json
       hash: md5
-      md5: c69b989a0f3331053edc231143dd71fd
-      size: 25325
+      md5: eb09ffe0fc0281795b9d1e830cce3863
+      size: 25374
     - path: src/ellipses.py
       hash: md5
       md5: cf6061bd0b4bde91cba5614f97a6bcd2
@@ -7710,8 +7723,8 @@ stages:
     outs:
     - path: outputs/ellipses/d0_98/province_pooled/predictions.csv
       hash: md5
-      md5: 88159d9ea36d6681560870287cb8438f
-      size: 653420
+      md5: e90498da47d3ec4ac54909bafc051a49
+      size: 654008
   ellipses@d1_241-linear:
     cmd: python3 -m src.run_ellipses --train-data d1_241 --model linear --data 
       outputs/data/places.csv --splits outputs/splits/splits.json --cv-dir 
@@ -7719,16 +7732,16 @@ stages:
     deps:
     - path: outputs/cv/loo/d1_241/linear/predictions.csv
       hash: md5
-      md5: ee082f9c08e6f416b04a75edef63d22d
-      size: 138100
+      md5: b5f096cfbc3528f2b33fd052ef22ae25
+      size: 138198
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/splits/splits.json
       hash: md5
-      md5: c69b989a0f3331053edc231143dd71fd
-      size: 25325
+      md5: eb09ffe0fc0281795b9d1e830cce3863
+      size: 25374
     - path: src/ellipses.py
       hash: md5
       md5: cf6061bd0b4bde91cba5614f97a6bcd2
@@ -7790,8 +7803,8 @@ stages:
     outs:
     - path: outputs/ellipses/d1_241/linear/predictions.csv
       hash: md5
-      md5: a333b6e95bb463fb631e49935868dd64
-      size: 627870
+      md5: 4336a42814ae25ba26059f32264824a2
+      size: 628458
   ellipses@d1_241-province_pooled:
     cmd: python3 -m src.run_ellipses --train-data d1_241 --model province_pooled
       --data outputs/data/places.csv --splits outputs/splits/splits.json 
@@ -7799,16 +7812,16 @@ stages:
     deps:
     - path: outputs/cv/loo/d1_241/province_pooled/predictions.csv
       hash: md5
-      md5: a1c2129cfcc1015f68d6ce4657edfa95
-      size: 142458
+      md5: 93d3a1a8a99af58ecb59f410187dd09b
+      size: 142556
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/splits/splits.json
       hash: md5
-      md5: c69b989a0f3331053edc231143dd71fd
-      size: 25325
+      md5: eb09ffe0fc0281795b9d1e830cce3863
+      size: 25374
     - path: src/ellipses.py
       hash: md5
       md5: cf6061bd0b4bde91cba5614f97a6bcd2
@@ -7872,8 +7885,8 @@ stages:
     outs:
     - path: outputs/ellipses/d1_241/province_pooled/predictions.csv
       hash: md5
-      md5: 8b8c483be16f4acbf29db55cfa8e2d83
-      size: 656022
+      md5: e7a264fe71dc4e19222a481bb30d85d0
+      size: 656610
   ellipse_report:
     cmd: python3 -m src.ellipse_report --ellipses-dir outputs/ellipses --cv-dir 
       outputs/cv --best outputs/reports/best.json --output-dir 
@@ -7881,13 +7894,13 @@ stages:
     deps:
     - path: outputs/cv/loo
       hash: md5
-      md5: 75f5ea34ae5c332f98dfbb8937709afc.dir
-      size: 1483163
+      md5: ff085d855c026e586b070b05f83e91e9.dir
+      size: 1483800
       nfiles: 19
     - path: outputs/ellipses
       hash: md5
-      md5: 649e30e2b2e1e67753296bf3efae1664.dir
-      size: 2564428
+      md5: ea560e19c7374a21b4c9b16b35b4c153.dir
+      size: 2566780
       nfiles: 8
     - path: outputs/reports/best.json
       hash: md5
@@ -7949,21 +7962,21 @@ stages:
     deps:
     - path: outputs/cv/loo
       hash: md5
-      md5: 75f5ea34ae5c332f98dfbb8937709afc.dir
-      size: 1483163
+      md5: ff085d855c026e586b070b05f83e91e9.dir
+      size: 1483800
       nfiles: 19
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/reports/best.json
       hash: md5
       md5: e1d2a547db16a841dde02e66eb0f3a9f
       size: 508
     - path: outputs/splits/splits.json
       hash: md5
-      md5: c69b989a0f3331053edc231143dd71fd
-      size: 25325
+      md5: eb09ffe0fc0281795b9d1e830cce3863
+      size: 25374
     - path: src/calibration_curve.py
       hash: md5
       md5: f00787334dc47b5d7506cc1ed1ceec9f
@@ -8043,8 +8056,8 @@ stages:
     deps:
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: src/paper/data.py
       hash: md5
       md5: e3b9daf27675ca5d489d5cc5f27c39c7
@@ -8065,16 +8078,16 @@ stages:
       size: 102
     - path: outputs/paper/data/places98.csv
       hash: md5
-      md5: c8eb47fe302e4febeec93325f0943968
-      size: 8644
+      md5: eb99ff23fd627fd045092b4020b3d871
+      size: 8667
   paper_influence:
     cmd: python3 -m src.paper.influence --data outputs/paper/data/places98.csv 
       --output-dir outputs/paper/influence
     deps:
     - path: outputs/paper/data/places98.csv
       hash: md5
-      md5: c8eb47fe302e4febeec93325f0943968
-      size: 8644
+      md5: eb99ff23fd627fd045092b4020b3d871
+      size: 8667
     - path: src/paper/core.py
       hash: md5
       md5: 7aef18fe44414145522d707ca0318043
@@ -8095,20 +8108,20 @@ stages:
       size: 1329
     - path: outputs/paper/influence/metrics.json
       hash: md5
-      md5: 7a9fe9eb7e3eefdacc1295ec5eb29faa
-      size: 1014
+      md5: 3d9d902a9203f892635a4ab0cbb14134
+      size: 1011
     - path: outputs/paper/influence/per_city.csv
       hash: md5
-      md5: eb1dad58d3ed8700cc923bea0814099a
-      size: 11715
+      md5: 53cd8383c740b72068c39c4b8f1fbb90
+      size: 11738
   paper_spatial:
     cmd: python3 -m src.paper.spatial_autocorr --data 
       outputs/paper/data/places98.csv --output-dir outputs/paper/spatial
     deps:
     - path: outputs/paper/data/places98.csv
       hash: md5
-      md5: c8eb47fe302e4febeec93325f0943968
-      size: 8644
+      md5: eb99ff23fd627fd045092b4020b3d871
+      size: 8667
     - path: src/paper/core.py
       hash: md5
       md5: 7aef18fe44414145522d707ca0318043
@@ -8144,8 +8157,8 @@ stages:
     outs:
     - path: outputs/paper/spatial/lisa.csv
       hash: md5
-      md5: 6fa53a5dbe5c639f44ed5bac255b4d75
-      size: 13715
+      md5: e583687fc90ab11510a976b583c032c7
+      size: 13738
     - path: outputs/paper/spatial/metrics.json
       hash: md5
       md5: bde09b8fd4f6f11cf1a43194e097f429
@@ -8164,8 +8177,8 @@ stages:
     deps:
     - path: outputs/paper/data/places98.csv
       hash: md5
-      md5: c8eb47fe302e4febeec93325f0943968
-      size: 8644
+      md5: eb99ff23fd627fd045092b4020b3d871
+      size: 8667
     - path: src/paper/splits.py
       hash: md5
       md5: 52f12030aaea6f059a1fa7d0f1cad0d2
@@ -8189,8 +8202,8 @@ stages:
     outs:
     - path: outputs/paper/splits/splits.json
       hash: md5
-      md5: 0f449edd7b76148209674e7378f47afa
-      size: 33391
+      md5: 4a0d9a8d00bd05d560091a91cd5accc2
+      size: 33414
   paper_poly_compare:
     cmd: python3 -m src.paper.poly_compare --data 
       outputs/paper/data/places98.csv --splits outputs/paper/splits/splits.json 
@@ -8198,12 +8211,12 @@ stages:
     deps:
     - path: outputs/paper/data/places98.csv
       hash: md5
-      md5: c8eb47fe302e4febeec93325f0943968
-      size: 8644
+      md5: eb99ff23fd627fd045092b4020b3d871
+      size: 8667
     - path: outputs/paper/splits/splits.json
       hash: md5
-      md5: 0f449edd7b76148209674e7378f47afa
-      size: 33391
+      md5: 4a0d9a8d00bd05d560091a91cd5accc2
+      size: 33414
     - path: src/paper/core.py
       hash: md5
       md5: 7aef18fe44414145522d707ca0318043
@@ -8237,8 +8250,8 @@ stages:
       size: 507
     - path: outputs/paper/poly_compare/predictions.csv
       hash: md5
-      md5: 8e3528bd88dedc1d3eb9fe0a4e0f05da
-      size: 65209
+      md5: 264c6deb7937671d369fd9105ab5d4ae
+      size: 65347
     - path: outputs/paper/poly_compare/table.csv
       hash: md5
       md5: 90c75a7af04743976fa8f5cf83b9d20c
@@ -8258,8 +8271,8 @@ stages:
       nfiles: 375
     - path: outputs/paper/data/places98.csv
       hash: md5
-      md5: c8eb47fe302e4febeec93325f0943968
-      size: 8644
+      md5: eb99ff23fd627fd045092b4020b3d871
+      size: 8667
     - path: src/paper/core.py
       hash: md5
       md5: 7aef18fe44414145522d707ca0318043
@@ -8274,15 +8287,17 @@ stages:
       size: 7810
     - path: src/paper/zones.py
       hash: md5
-      md5: 9ed76ed454e355c0cff53b52a8ad8508
-      size: 7036
+      md5: 87b0f05d32d58276c431d4886cdea558
+      size: 7148
     params:
       params.yaml:
         paper.ellipse_maps:
           k:
           - 1
           conformal_level: 0.95
+          inner_level: 0.68
           conformal_levels:
+          - 0.68
           - 0.9
           - 0.95
           sigma: local
@@ -8298,16 +8313,16 @@ stages:
     outs:
     - path: outputs/paper/ellipse_maps/cities.csv
       hash: md5
-      md5: 81c011642e9dc3ea3d4100772d152975
-      size: 39573
+      md5: 1f4f76513adb68c260b510163dbeac22
+      size: 41212
     - path: outputs/paper/ellipse_maps/metrics.json
       hash: md5
-      md5: 60f4a09852749239c42fb357395c62cd
-      size: 2735
+      md5: 07c5a28f73a6c7c4d57b477c8affc1db
+      size: 4644
     - path: outputs/paper/ellipse_maps/zones.csv
       hash: md5
-      md5: c36e49bb709318c55db46905d4ff3f8f
-      size: 36243
+      md5: 123f9563ab40bd3819d83f8b32303c38
+      size: 39667
   paper_regions:
     cmd: python3 -m src.paper.regions --data outputs/paper/data/places98.csv 
       --splits outputs/paper/splits/splits.json --output-dir 
@@ -8315,12 +8330,12 @@ stages:
     deps:
     - path: outputs/paper/data/places98.csv
       hash: md5
-      md5: c8eb47fe302e4febeec93325f0943968
-      size: 8644
+      md5: eb99ff23fd627fd045092b4020b3d871
+      size: 8667
     - path: outputs/paper/splits/splits.json
       hash: md5
-      md5: 0f449edd7b76148209674e7378f47afa
-      size: 33391
+      md5: 4a0d9a8d00bd05d560091a91cd5accc2
+      size: 33414
     - path: src/paper/core.py
       hash: md5
       md5: 7aef18fe44414145522d707ca0318043
@@ -8354,20 +8369,20 @@ stages:
       size: 151778
     - path: outputs/paper/regions/metrics.json
       hash: md5
-      md5: a270952c5b4b64e46bd64bec19537eba
-      size: 8355
+      md5: bf550bd1bfced638f91ad1c2385db630
+      size: 8354
     - path: outputs/paper/regions/per_city.csv
       hash: md5
-      md5: 8748e80643767c40668942fd4973accb
-      size: 26812
+      md5: c03ff2b00493ce35d043a66b3f13aad7
+      size: 26881
   paper_assumptions:
     cmd: python3 -m src.paper.assumptions --data outputs/paper/data/places98.csv
       --output-dir outputs/paper/assumptions
     deps:
     - path: outputs/paper/data/places98.csv
       hash: md5
-      md5: c8eb47fe302e4febeec93325f0943968
-      size: 8644
+      md5: eb99ff23fd627fd045092b4020b3d871
+      size: 8667
     - path: src/paper/assumptions.py
       hash: md5
       md5: 9195e0df7ad2e4699d94e38c87799124
@@ -8394,8 +8409,8 @@ stages:
     outs:
     - path: outputs/paper/assumptions/diagnostics.csv
       hash: md5
-      md5: e556cb86e76564678843f0ebde23f78d
-      size: 20478
+      md5: d5e74f71616114795f299e0a74d06977
+      size: 20501
     - path: outputs/paper/assumptions/metrics.json
       hash: md5
       md5: 59f4c56a9a395a488689d2f0f6c892bf
@@ -8411,12 +8426,12 @@ stages:
     deps:
     - path: outputs/paper/data/places98.csv
       hash: md5
-      md5: c8eb47fe302e4febeec93325f0943968
-      size: 8644
+      md5: eb99ff23fd627fd045092b4020b3d871
+      size: 8667
     - path: outputs/paper/splits/splits.json
       hash: md5
-      md5: 0f449edd7b76148209674e7378f47afa
-      size: 33391
+      md5: 4a0d9a8d00bd05d560091a91cd5accc2
+      size: 33414
     - path: src/paper/core.py
       hash: md5
       md5: 7aef18fe44414145522d707ca0318043
@@ -8457,12 +8472,12 @@ stages:
       size: 3715
     - path: outputs/paper/ellipses/metrics.json
       hash: md5
-      md5: 552373d8359311cb147107005583ea74
-      size: 12510
+      md5: 86bb53fe9d600fd4d008b452ce852c4b
+      size: 12509
     - path: outputs/paper/ellipses/per_city.csv
       hash: md5
-      md5: 757aae8e62980ea4fd73d5eef7540cdd
-      size: 59166
+      md5: 822a87d8e4c928bf11504f74e7ec588d
+      size: 59235
   paper_tables:
     cmd: python3 -m src.paper.tables --paper-dir outputs/paper --output-dir 
       outputs/paper/tables
@@ -8473,8 +8488,8 @@ stages:
       size: 4125
     - path: outputs/paper/ellipse_maps/metrics.json
       hash: md5
-      md5: 60f4a09852749239c42fb357395c62cd
-      size: 2735
+      md5: 07c5a28f73a6c7c4d57b477c8affc1db
+      size: 4644
     - path: outputs/paper/ellipses/axes.csv
       hash: md5
       md5: 37e26b580b75ca5604d1d40f2114e39d
@@ -8485,16 +8500,16 @@ stages:
       size: 3715
     - path: outputs/paper/ellipses/metrics.json
       hash: md5
-      md5: 552373d8359311cb147107005583ea74
-      size: 12510
+      md5: 86bb53fe9d600fd4d008b452ce852c4b
+      size: 12509
     - path: outputs/paper/influence/coefficients.csv
       hash: md5
       md5: a5daa7e14727aa1c9c40519c1191f582
       size: 1329
     - path: outputs/paper/influence/metrics.json
       hash: md5
-      md5: 7a9fe9eb7e3eefdacc1295ec5eb29faa
-      size: 1014
+      md5: 3d9d902a9203f892635a4ab0cbb14134
+      size: 1011
     - path: outputs/paper/poly_compare/nested_tests.csv
       hash: md5
       md5: 5909b57caaa0b023c60200078d2c9daa
@@ -8513,13 +8528,13 @@ stages:
       size: 3543
     - path: src/paper/tables.py
       hash: md5
-      md5: 822e500ac86318c1f9d80ccf35af44f3
-      size: 20375
+      md5: 5694b4868125c3ad02d29d0fcaf429bc
+      size: 21678
     outs:
     - path: outputs/paper/tables
       hash: md5
-      md5: 13da083382f6bd1a21e4eadcba6ec026.dir
-      size: 16734
+      md5: b3aee0def28f8692615d2e69f6da3fca.dir
+      size: 17598
       nfiles: 12
   paper_figures:
     cmd: python3 -m src.figures.paper_hispania --paper-dir outputs/paper 
@@ -8532,36 +8547,36 @@ stages:
       nfiles: 375
     - path: outputs/paper/assumptions/diagnostics.csv
       hash: md5
-      md5: e556cb86e76564678843f0ebde23f78d
-      size: 20478
+      md5: d5e74f71616114795f299e0a74d06977
+      size: 20501
     - path: outputs/paper/data/places98.csv
       hash: md5
-      md5: c8eb47fe302e4febeec93325f0943968
-      size: 8644
+      md5: eb99ff23fd627fd045092b4020b3d871
+      size: 8667
     - path: outputs/paper/ellipse_maps/cities.csv
       hash: md5
-      md5: 81c011642e9dc3ea3d4100772d152975
-      size: 39573
+      md5: 1f4f76513adb68c260b510163dbeac22
+      size: 41212
     - path: outputs/paper/ellipse_maps/zones.csv
       hash: md5
-      md5: c36e49bb709318c55db46905d4ff3f8f
-      size: 36243
+      md5: 123f9563ab40bd3819d83f8b32303c38
+      size: 39667
     - path: outputs/paper/ellipses/per_city.csv
       hash: md5
-      md5: 757aae8e62980ea4fd73d5eef7540cdd
-      size: 59166
+      md5: 822a87d8e4c928bf11504f74e7ec588d
+      size: 59235
     - path: outputs/paper/influence/coefficients.csv
       hash: md5
       md5: a5daa7e14727aa1c9c40519c1191f582
       size: 1329
     - path: outputs/paper/influence/per_city.csv
       hash: md5
-      md5: eb1dad58d3ed8700cc923bea0814099a
-      size: 11715
+      md5: 53cd8383c740b72068c39c4b8f1fbb90
+      size: 11738
     - path: outputs/paper/poly_compare/predictions.csv
       hash: md5
-      md5: 8e3528bd88dedc1d3eb9fe0a4e0f05da
-      size: 65209
+      md5: 264c6deb7937671d369fd9105ab5d4ae
+      size: 65347
     - path: outputs/paper/poly_compare/table.csv
       hash: md5
       md5: 90c75a7af04743976fa8f5cf83b9d20c
@@ -8572,8 +8587,8 @@ stages:
       size: 151778
     - path: outputs/paper/spatial/lisa.csv
       hash: md5
-      md5: 6fa53a5dbe5c639f44ed5bac255b4d75
-      size: 13715
+      md5: e583687fc90ab11510a976b583c032c7
+      size: 13738
     - path: outputs/paper/spatial/metrics.json
       hash: md5
       md5: bde09b8fd4f6f11cf1a43194e097f429
@@ -8588,16 +8603,16 @@ stages:
       size: 17600
     - path: src/figures/clear.py
       hash: md5
-      md5: 499dbd53a6145da5c07f2506e1c7f642
-      size: 11250
+      md5: 879459485b2aaec21b4bb5930240d81c
+      size: 11258
     - path: src/figures/data.py
       hash: md5
       md5: 06a180861c1bcddf5ed0b62148b2b58f
       size: 4518
     - path: src/figures/paper_hispania
       hash: md5
-      md5: ac646536ba237b9be95ef1ff76035a3b.dir
-      size: 59117
+      md5: e9c9c1821d2a2e2495578dc74dc0c997.dir
+      size: 60330
       nfiles: 6
     - path: src/figures/style.py
       hash: md5
@@ -8613,35 +8628,43 @@ stages:
     outs:
     - path: outputs/paper/figures
       hash: md5
-      md5: 2b35cc2833d1fadad7c7617571168d65.dir
-      size: 9418983
+      md5: 1a775e8e0952dd6acc029337394db2a5.dir
+      size: 9614207
       nfiles: 22
   paper_test:
     cmd: python3 -m pytest -q tests/test_paper.py tests/test_paper_outputs.py
     deps:
+    - path: outputs/paper/extension/metrics.json
+      hash: md5
+      md5: f37a7aa8ffcc0f0e9fa8e2a5792c3f83
+      size: 2179
     - path: outputs/paper/figures
       hash: md5
-      md5: b99f0c56fd2ed541ea20b26455652bda.dir
-      size: 9105690
+      md5: 1a775e8e0952dd6acc029337394db2a5.dir
+      size: 9614207
       nfiles: 22
+    - path: outputs/paper/identification/metrics.json
+      hash: md5
+      md5: 1d9f733301b396ce245134a3d1c6f70c
+      size: 30433
     - path: outputs/paper/tables
       hash: md5
-      md5: 09a360b64278f77bf3ee0dd07e59aa45.dir
-      size: 14445
-      nfiles: 11
+      md5: b3aee0def28f8692615d2e69f6da3fca.dir
+      size: 17598
+      nfiles: 12
     - path: src/paper
       hash: md5
-      md5: bd02ff661387a2aa89c2a72296e15f29.dir
-      size: 229287
-      nfiles: 26
+      md5: 1c048a29bdb1a7cbe48a34fd52589130.dir
+      size: 340036
+      nfiles: 32
     - path: tests/test_paper.py
       hash: md5
-      md5: 9ef5792f1bd5898faaf25ed5bc6ba532
+      md5: a41b1b9c753c0d27b1427178681e5848
       size: 4653
     - path: tests/test_paper_outputs.py
       hash: md5
-      md5: b922ba90c86ed241099db8a5c7684b69
-      size: 1551
+      md5: dd2d65e1e2738dded1e9b3ad11e3e9a0
+      size: 5313
   export_paper_calculator:
     cmd: python3 -m src.paper_calculator --data98 
       outputs/paper/data/places98.csv --data241 outputs/data/places.csv 
@@ -8651,12 +8674,12 @@ stages:
     deps:
     - path: calculator/candidates.json
       hash: md5
-      md5: e2f2184cd50d81e9ae7627b2eddf354c
-      size: 82241
+      md5: 8171d3fdd16a934ec505e4b41d7e53b1
+      size: 82283
     - path: calculator/models.json
       hash: md5
-      md5: dca08d396cbc9a4f107fe5efb85ba50d
-      size: 192443
+      md5: a07045f4e1b108d82c68d4c9ee7334a1
+      size: 192796
     - path: data/geodata
       hash: md5
       md5: b4948e1c03e9daa54a3b34e2191746b4.dir
@@ -8676,28 +8699,28 @@ stages:
       size: 4179
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/paper/data/places98.csv
       hash: md5
-      md5: c8eb47fe302e4febeec93325f0943968
-      size: 8644
+      md5: eb99ff23fd627fd045092b4020b3d871
+      size: 8667
     - path: outputs/paper/ellipse_maps/metrics.json
       hash: md5
-      md5: 60f4a09852749239c42fb357395c62cd
-      size: 2735
+      md5: 07c5a28f73a6c7c4d57b477c8affc1db
+      size: 4644
     - path: outputs/paper/ellipses/metrics.json
       hash: md5
-      md5: 552373d8359311cb147107005583ea74
-      size: 12510
+      md5: 86bb53fe9d600fd4d008b452ce852c4b
+      size: 12509
     - path: outputs/paper/poly_compare/metrics.json
       hash: md5
       md5: 763763886a3db2a78016bdc384541143
       size: 4907
     - path: outputs/paper/regions/metrics.json
       hash: md5
-      md5: a270952c5b4b64e46bd64bec19537eba
-      size: 8355
+      md5: bf550bd1bfced638f91ad1c2385db630
+      size: 8354
     - path: outputs/paper/spatial/metrics.json
       hash: md5
       md5: bde09b8fd4f6f11cf1a43194e097f429
@@ -8720,12 +8743,12 @@ stages:
       size: 9138
     - path: src/paper/zones.py
       hash: md5
-      md5: 9ed76ed454e355c0cff53b52a8ad8508
-      size: 7036
+      md5: 87b0f05d32d58276c431d4886cdea558
+      size: 7148
     - path: src/paper_calculator.py
       hash: md5
-      md5: 4cf06d5fc430b600761a4101ecc6b1d5
-      size: 35761
+      md5: 57dafc32fd53e4ade950992380027356
+      size: 37268
     params:
       params.yaml:
         cv.spatial.n_blocks: 25
@@ -8733,7 +8756,9 @@ stages:
           k:
           - 1
           conformal_level: 0.95
+          inner_level: 0.68
           conformal_levels:
+          - 0.68
           - 0.9
           - 0.95
           sigma: local
@@ -8760,12 +8785,12 @@ stages:
     outs:
     - path: calculator/paper_models.json
       hash: md5
-      md5: cef1f21dfbb43ce64f194f55b1bcf688
-      size: 147271
+      md5: 58bb610a575977c4c26dd1b3529aa931
+      size: 148115
     - path: outputs/calculator/paper/metrics.json
       hash: md5
-      md5: e7b33a69af0418af15cff18c0c15a7f8
-      size: 6397
+      md5: 7ba2e82dc21658d5480acdbf2d387b5e
+      size: 7471
   empire_export_paper_calculator:
     cmd: python3 -m src.paper_calculator --empire --data 
       outputs/empire/data/places.csv --regions outputs/empire/data/regions.csv 
@@ -8775,20 +8800,20 @@ stages:
     deps:
     - path: calculator/empire/candidates.json
       hash: md5
-      md5: 4d5115b4d17800b8925e0a93cf1d9158
-      size: 674923
+      md5: 85d37afbfbffff3fbdb524e811537d6e
+      size: 674707
     - path: calculator/empire/models.json
       hash: md5
-      md5: f3542f88cc87963cc9b973bd7b1e6e42
-      size: 857633
+      md5: 27b778e0cbd5a3df36354e553b908557
+      size: 860106
     - path: data/geodata/ne_10m_land.geojson
       hash: md5
       md5: 24846ec719e08158ef49593f8b97ca21
       size: 10157965
     - path: outputs/empire/data/places.csv
       hash: md5
-      md5: ccadf3a49eec3facc5b14236ef5d920a
-      size: 661894
+      md5: 544a255b4b5a51f8452c4a68e726cab0
+      size: 661667
     - path: outputs/empire/data/regions.csv
       hash: md5
       md5: 19101ae546333b53df1600e2f9d62ee2
@@ -8803,19 +8828,21 @@ stages:
       size: 9138
     - path: src/paper/zones.py
       hash: md5
-      md5: 9ed76ed454e355c0cff53b52a8ad8508
-      size: 7036
+      md5: 87b0f05d32d58276c431d4886cdea558
+      size: 7148
     - path: src/paper_calculator.py
       hash: md5
-      md5: 4cf06d5fc430b600761a4101ecc6b1d5
-      size: 35761
+      md5: 57dafc32fd53e4ade950992380027356
+      size: 37268
     params:
       params.yaml:
         paper.ellipse_maps:
           k:
           - 1
           conformal_level: 0.95
+          inner_level: 0.68
           conformal_levels:
+          - 0.68
           - 0.9
           - 0.95
           sigma: local
@@ -8842,12 +8869,12 @@ stages:
     outs:
     - path: calculator/empire/paper_models.json
       hash: md5
-      md5: 26becbffc3d148e8f378ee2363452593
-      size: 910566
+      md5: 70541484981eeba9a4c0b83310cdb425
+      size: 914894
     - path: outputs/empire/calculator/paper/metrics.json
       hash: md5
-      md5: f03bb50f4a7b918e57db84b79ee5edfe
-      size: 25426
+      md5: 1c6a104d9be077bb30633e02beaab3b7
+      size: 29758
   paper_extension:
     cmd: python3 -m src.paper.extension --data98 outputs/paper/data/places98.csv
       --data241 outputs/data/places.csv --geodata data/geodata --output-dir 
@@ -8859,28 +8886,28 @@ stages:
       size: 10157965
     - path: outputs/data/places.csv
       hash: md5
-      md5: 4706ffd00c478adbb52943addc9742d7
-      size: 27024
+      md5: f7c871ddfae36554c46d685f19963d86
+      size: 27073
     - path: outputs/paper/data/places98.csv
       hash: md5
-      md5: c8eb47fe302e4febeec93325f0943968
-      size: 8644
+      md5: eb99ff23fd627fd045092b4020b3d871
+      size: 8667
     - path: src/paper/core.py
       hash: md5
       md5: 7aef18fe44414145522d707ca0318043
       size: 6819
     - path: src/paper/extension.py
       hash: md5
-      md5: 854666fe718a0264d08c1e577941653e
-      size: 8331
+      md5: 4ea4f9ea9423cbec42dce11bdcd8c7a9
+      size: 8597
     - path: src/paper/spatial_autocorr.py
       hash: md5
       md5: 66b71466f04b49b42902664fbf593be3
       size: 9138
     - path: src/paper_calculator.py
       hash: md5
-      md5: 8817d966e3c43d7c787764c43a0b2a38
-      size: 35759
+      md5: 57dafc32fd53e4ade950992380027356
+      size: 37268
     - path: src/splits.py
       hash: md5
       md5: a9d2eddf2338ef55ee8e9945115f84e9
@@ -8891,7 +8918,9 @@ stages:
           k:
           - 1
           conformal_level: 0.95
+          inner_level: 0.68
           conformal_levels:
+          - 0.68
           - 0.9
           - 0.95
           sigma: local
@@ -8918,25 +8947,25 @@ stages:
     outs:
     - path: outputs/paper/extension/Table_4_extension.tex
       hash: md5
-      md5: 3561acf9746e1f91ee67227a6587c8e5
-      size: 1120
+      md5: 7fb3259bebb8094d9e214ba424853969
+      size: 1142
     - path: outputs/paper/extension/by_group.csv
       hash: md5
       md5: fd35fe23549cae15caf127748dbb6d95
       size: 291
     - path: outputs/paper/extension/metrics.json
       hash: md5
-      md5: 9ea1fa074f2ab078b8424f33a69991ee
-      size: 1956
+      md5: f37a7aa8ffcc0f0e9fa8e2a5792c3f83
+      size: 2179
     - path: outputs/paper/extension/numbers_ext.tex
       hash: md5
-      md5: f714655deb06c8ced904507e3ed1e0ad
-      size: 1133
+      md5: 253fcf6d4a0dfabbfe7d928d316b86ef
+      size: 1305
   paper_identification:
     cmd: python3 -m src.paper.identification --data 
       outputs/paper/data/places98.csv --candidates 
       data/identification_candidates.csv --geodata data/geodata --output-dir 
-      outputs/paper/identification --alt-reading 13.0,41.333333
+      outputs/paper/identification --readings data/identification_readings.csv
     deps:
     - path: data/geodata
       hash: md5
@@ -8945,32 +8974,36 @@ stages:
       nfiles: 375
     - path: data/identification_candidates.csv
       hash: md5
-      md5: f5aefe8bbb4d98e051f9c5ef7f072cb2
-      size: 1377
+      md5: f6ebddb63e65d08b1b377cae33c356c1
+      size: 4609
+    - path: data/identification_readings.csv
+      hash: md5
+      md5: e94cd852c5454d21d44dca4c0cd504fe
+      size: 953
     - path: outputs/paper/data/places98.csv
       hash: md5
-      md5: c8eb47fe302e4febeec93325f0943968
-      size: 8644
+      md5: eb99ff23fd627fd045092b4020b3d871
+      size: 8667
     - path: src/figures/basemap.py
       hash: md5
       md5: 2e79fe7e244ae6f4b618cbc3516153cc
       size: 17600
     - path: src/figures/paper_hispania/figs.py
       hash: md5
-      md5: 50ad995247a7bec9a19f14b55a4907cf
-      size: 18706
+      md5: 49acc6e507c5fa71e26304fbd5b115d2
+      size: 19244
     - path: src/paper/core.py
       hash: md5
       md5: 7aef18fe44414145522d707ca0318043
       size: 6819
     - path: src/paper/identification.py
       hash: md5
-      md5: dc4603b821fed9d0c1a2da84b246a3e1
-      size: 17991
+      md5: 758f88baa5d9679be8c2cd92b8d2ee6a
+      size: 21747
     - path: src/paper/zones.py
       hash: md5
-      md5: 9ed76ed454e355c0cff53b52a8ad8508
-      size: 7036
+      md5: 87b0f05d32d58276c431d4886cdea558
+      size: 7148
     params:
       params.yaml:
         figures.paper:
@@ -8982,7 +9015,9 @@ stages:
           k:
           - 1
           conformal_level: 0.95
+          inner_level: 0.68
           conformal_levels:
+          - 0.68
           - 0.9
           - 0.95
           sigma: local
@@ -8998,29 +9033,29 @@ stages:
     outs:
     - path: outputs/paper/identification/Figure_5_identification.pdf
       hash: md5
-      md5: c02f21a42af8b5fd14667d31e731463a
-      size: 62985
+      md5: fba9bc75cba9ba8b44099e17d7771f19
+      size: 120216
     - path: outputs/paper/identification/Figure_5_identification.png
       hash: md5
-      md5: ee3c09fda08fc396b1b34f3ec6b2843c
-      size: 474982
+      md5: ff4c61048cef1dd65076e6014b71decb
+      size: 1132714
     - path: outputs/paper/identification/Table_3_identification.tex
       hash: md5
-      md5: f4d8b7c9c92d4c9ee83756eb13574a39
-      size: 1469
+      md5: d4fabca6260644c2dea4288febe98cba
+      size: 2116
     - path: outputs/paper/identification/Table_S11_identification_sources.tex
       hash: md5
-      md5: f59021fc650934382ec4929388b5d630
-      size: 1197
+      md5: 217c216b6459e94269145f4ab0eaafb7
+      size: 3307
     - path: outputs/paper/identification/candidates.csv
       hash: md5
-      md5: ed494c73815e4aaed6fb50623ea6711f
-      size: 949
+      md5: 3712260e901f780bd2117a069f9502e9
+      size: 5147
     - path: outputs/paper/identification/metrics.json
       hash: md5
-      md5: 0058b0d2d48b9b551fbad41f4c0561d9
-      size: 3756
+      md5: 1d9f733301b396ce245134a3d1c6f70c
+      size: 30433
     - path: outputs/paper/identification/numbers_ident.tex
       hash: md5
-      md5: 421320d0f3b4a0e06b84289d47024e8a
-      size: 1201
+      md5: 2688500e1ec9a679ea339cb6c4c2dc84
+      size: 5516
