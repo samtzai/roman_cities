@@ -162,7 +162,7 @@ kriging uses an exponential covariance fitted in each training fold.
 
 `suspects` lists places whose mean out-of-fold error with the global linear map has a robust
 z-score (median / MAD) above 3: possible copying errors in the manuscripts or wrong
-identifications (e.g. Turmogum, 315 km; ARUNDA, TUDAE, SEGOVIA among the originals). It is a
+identifications (e.g. Turmogum, 315 km; Arunda, Tude, Segovia among the originals). It is a
 review list for a human; no experiment trains on cleaned data.
 
 ## Residual analysis (stage `residuals`)

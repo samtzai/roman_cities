@@ -193,7 +193,7 @@
     buildKnown(data.models);
     $("examples").innerHTML = key === "empire"
       ? 'Examples: <a href="#" data-ex="Roma">Roma</a> · <a href="#" data-ex="Alexandreia [4.05.09.03]">Alexandria</a> · <a href="#" data-ex="Lugdunum Metropolis">Lugdunum (Lyon)</a> · <a href="#" data-ex="Athenai">Athens</a> · <a href="#" data-ex="Carthago Nova">Carthago Nova</a>'
-      : 'Examples: <a href="#" data-ex="TOLETUM">Toletum</a> · <a href="#" data-ex="CORDUBA">Corduba</a> · <a href="#" data-ex="EMERITA AUGUSTA">Emerita</a> · <a href="#" data-ex="TARRACO">Tarraco</a>';
+      : 'Examples: <a href="#" data-ex="Toletum">Toletum</a> · <a href="#" data-ex="Corduba">Corduba</a> · <a href="#" data-ex="Augusta Emerita">Augusta Emerita</a> · <a href="#" data-ex="Tarraco">Tarraco</a>';
     document.querySelectorAll("[data-ex]").forEach((a) =>
       a.addEventListener("click", (e) => { e.preventDefault(); setTab("forward"); loadKnown(a.dataset.ex); }));
     if (kind === "empire") { buildRegionSelect(data.models); fillAbout(data.models); }
@@ -495,8 +495,17 @@
     const v = $("known").value;
     if (v !== "") { setTab("forward"); loadKnown(Number(v)); }
   }
+  // exact name first, then case-insensitive, then ignoring the " [catalogue id]" of homonyms
+  function findPlace(name) {
+    const places = calc.places, key = (n) => n.replace(/ \[[^\]]*\]$/, "").trim().toLowerCase();
+    let i = places.findIndex((p) => p.name === name);
+    if (i < 0) i = places.findIndex((p) => p.name.toLowerCase() === String(name).trim().toLowerCase());
+    if (i < 0) i = places.findIndex((p) => key(p.name) === key(String(name)));
+    return i;
+  }
+
   function loadKnown(ref) {
-    const idx = typeof ref === "number" ? ref : calc.places.findIndex((p) => p.name === ref);
+    const idx = typeof ref === "number" ? ref : findPlace(ref);
     if (idx < 0) return;
     const p = calc.places[idx];
     $("known").value = String(idx);

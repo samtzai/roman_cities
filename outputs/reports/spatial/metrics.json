@@ -24,8 +24,8 @@
       "coverage_90": 0.9286,
       "loo_mae_km": 65.5804,
       "delta_mean_km": -2.5656,
-      "ci95_low": -4.5605,
-      "ci95_high": -0.7408,
+      "ci95_low": -4.5789,
+      "ci95_high": -0.735,
       "holm_p": 0.118882
     },
     "d0_98/province_pooled/none": {
@@ -36,8 +36,8 @@
       "coverage_90": 0.9082,
       "loo_mae_km": 64.5474,
       "delta_mean_km": -0.3783,
-      "ci95_low": -4.6096,
-      "ci95_high": 4.0461,
+      "ci95_low": -4.6435,
+      "ci95_high": 4.1328,
       "holm_p": 0.58682
     },
     "d0_98/province_pooled/prior": {
@@ -48,8 +48,8 @@
       "coverage_90": 0.9184,
       "loo_mae_km": 62.4277,
       "delta_mean_km": -2.9231,
-      "ci95_low": -7.5776,
-      "ci95_high": 1.7222,
+      "ci95_low": -7.5143,
+      "ci95_high": 1.8779,
       "holm_p": 0.121629
     },
     "d1_241/linear/none": {
@@ -60,8 +60,8 @@
       "coverage_90": 0.9184,
       "loo_mae_km": 67.0041,
       "delta_mean_km": -0.7454,
-      "ci95_low": -1.6952,
-      "ci95_high": 0.1896,
+      "ci95_low": -1.7046,
+      "ci95_high": 0.1911,
       "holm_p": 0.58682
     },
     "d1_241/linear/prior": {
@@ -72,8 +72,8 @@
       "coverage_90": 0.9286,
       "loo_mae_km": 64.6739,
       "delta_mean_km": -2.9033,
-      "ci95_low": -4.9785,
-      "ci95_high": -0.8511,
+      "ci95_low": -5.0202,
+      "ci95_high": -0.9227,
       "holm_p": 0.115637
     },
     "d1_241/province_pooled/none": {
@@ -84,8 +84,8 @@
       "coverage_90": 0.8878,
       "loo_mae_km": 62.211,
       "delta_mean_km": -0.8634,
-      "ci95_low": -5.5553,
-      "ci95_high": 4.0881,
+      "ci95_low": -5.57,
+      "ci95_high": 4.1596,
       "holm_p": 0.492809
     },
     "d1_241/province_pooled/prior": {
@@ -96,8 +96,8 @@
       "coverage_90": 0.8878,
       "loo_mae_km": 59.6891,
       "delta_mean_km": -2.5617,
-      "ci95_low": -7.4282,
-      "ci95_high": 2.5113,
+      "ci95_low": -7.4195,
+      "ci95_high": 2.523,
       "holm_p": 0.124251
     }
   }

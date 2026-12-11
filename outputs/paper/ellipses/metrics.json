@@ -507,19 +507,19 @@
   },
   "beyond_tail_k": [
     {
-      "City": "ARUNDA",
+      "City": "Arunda",
       "d_global": 4.531751371640187
     },
     {
-      "City": "TUDAE",
+      "City": "Tude",
       "d_global": 3.5364940588731693
     },
     {
-      "City": "SEGOVIA",
+      "City": "Segovia",
       "d_global": 3.360334514318106
     },
     {
-      "City": "ACINIPPO",
+      "City": "Acinippo",
       "d_global": 3.2644690222198935
     }
   ]

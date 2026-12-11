@@ -1,99 +1,99 @@
 City,catalogue_id,catalogue_locality,editors_modern,ftype,name_sim,modern_dist_km,ptolemy_dist_deg
-ONUBA LISTURIA,2.04.05.04,Onoba Ästuaria,Huelva,mouth,0.79,0.0,0.0
-BAELO,2.04.05.13,Baelo,Bolonia,settlement,1.0,1.0,0.0
-CARTAIA,2.04.06.05,Carteia,El Rocadillo,settlement,0.86,0.7,0.0
-MALACA,2.04.07.05,Malaca,Málaga,settlement,1.0,0.5,0.0
-SEX,2.04.07.07,Sexi,Almuñécar,settlement,0.86,0.7,0.75
-ABDARA,2.04.07.10,Abdara,Adra,settlement,1.0,0.6,0.0
-BARIA,2.04.08.03,Baria,Vera,settlement,1.0,8.1,0.0
-CORDUBA,2.04.11.01,Corduba*,Córdoba,settlement,1.0,1.1,0.0
-OBULCUM,2.04.11.03,Obulco,Porcuna,settlement,0.77,0.4,0.0
-TUCCI,2.04.11.08,Tucci,Martos,settlement,1.0,1.6,0.0
-ILIBERRIS,2.04.11.22,Iliberri,Granada,settlement,0.94,0.8,0.0
-ASTA,2.04.12.14,Asta,Mesas de Asta,settlement,1.0,1.1,0.0
-ITALICA,2.04.13.01,Italica,Santiponce,settlement,1.0,1.3,0.0
-REGINA,2.04.13.11,Regina,bei Casas de Reina,settlement,1.0,0.3,0.0
-ILIPA MAGNA,2.04.13.15,Ilipa Magna,Alcála del Río,settlement,1.0,0.5,0.0
-HISPALIS,2.04.14.01,Hispalis*,Sevilla,settlement,1.0,1.1,0.0
-URSONE,2.04.14.05,Urso,Osuna,settlement,0.8,1.5,0.0
-ASTIGIS,2.04.14.10,Astigi,Écija,settlement,0.92,0.9,0.0
-CARMONIA,2.04.14.11,Carmo,Carmona,settlement,0.77,0.5,0.0
-ARUNDA,2.04.15.03,Arunda,Ronda,settlement,1.0,0.9,0.0
-ACINIPPO,2.04.15.05,Acinippo,Ronda la Vieja,settlement,1.0,0.9,0.0
-GADIRA,2.04.16.03,Gades*,Cádiz,settlement,0.55,1.7,0.0
-OSSONOBA,2.05.03.05,Ossonoba,Faro,settlement,1.0,4.2,0.0
-OLIOSIPUM,2.05.04.03,Olisipo,Lissabon,settlement,0.75,0.8,0.0
-PAX JULIA,2.05.05.04,Pax Iulia,Beja,settlement,0.89,2.2,0.0
-MYRTILIS IULIA,2.05.05.05,Iulia Myrtilis,Mértola,settlement,0.57,1.3,0.0
-AEMINIUM,2.05.07.09,Aeminium,Coimbra,settlement,1.0,0.9,0.0
-SCALABIS,2.05.07.12,Scalabis,Santarém,settlement,1.0,2.7,0.0
-CAURIUM,2.05.08.02,Caurium,Coria,settlement,1.0,0.5,0.0
-AMMAIA,2.05.08.07,Ammaea,bei Aramenha,settlement,0.83,1.6,0.0
-EBURA,2.05.08.08,Ebora,Évora,settlement,0.8,0.9,0.0
-NORBA CAESARINA,2.05.08.09,Norba Caesarina*,Cáceres,settlement,1.0,1.5,0.0
-EMERITA,2.05.08.11,Augusta Emerita*,Mérida,settlement,0.64,1.1,0.0
-METELLINUM gemellina,2.05.08.14,Caecilia Metellina,Medellín,settlement,0.47,0.6,0.0
-SALMANTICA,2.05.09.04,Salmantica,Salamanca,settlement,1.0,0.4,0.0
-AUGUSTOBRIGA,2.05.09.05,Augustobriga,Talavera la Vieja,settlement,1.0,0.8,0.0
-CAPARA,2.05.09.07,Capara,Ventas de Cáparra,settlement,1.0,0.1,0.0
-LUCENTUM,2.06.14.02,Lucentum,Alicante,settlement,1.0,4.2,0.0
-CARTAGO NOVA,2.06.14.03,Carthago Nova*,Cartagena,settlement,0.96,1.1,0.0
-DIANIUM,2.06.15.04,Dianium,Dénia,settlement,1.0,1.2,0.0
-TARRACO,2.06.17.02,Tarraco*,Tarragona,settlement,1.0,0.7,0.0
-BARCINO,2.06.18.02,Barcino,Barcelona,settlement,1.0,0.5,0.0
-EMPORIAE,2.06.20.03,Emporiae,Empúries,settlement,1.0,1.9,0.0
-IRIA FLAVIA,2.06.24.02,Iria Flavia,Padrón,settlement,1.0,0.5,0.0
-LUCUS AUGUSTA,2.06.24.03,Lucus Augusti,Lugo,settlement,0.92,3.1,0.0
-LUCUS ASTURUM,2.06.28.02,Lucus Asturum,La Castañera,settlement,1.0,1.8,0.0
-LANCIATI,2.06.29.01,Lancia,Cerro de Villasabariego,settlement,0.86,0.4,0.0
-BERGIDUM FLAVIUM,2.06.29.04,Bergidum Flavium,Cacabelos,settlement,1.0,0.6,0.0
-INTERAMNIO FLAVIO,2.06.29.05,Interamnium Flavium,Xano de Arriba,settlement,0.83,8.5,0.0
-LEGIO,2.06.29.06,Legio VII Gemina,León,settlement,0.48,0.3,0.0
-BEDUNIA,2.06.31.02,Baedunia,San Martín de Torres,settlement,0.93,13.4,0.0
-ASTURICA AUGUSTA,2.06.36.02,Asturica Augusta*,Astorga,settlement,1.0,1.5,0.0
-BRACARA AUGUSTA,2.06.39.04,Bracara Augusta,Braga,settlement,1.0,0.9,0.0
-AQUA FLAVIAE,2.06.40.02,Aquae Flaviae,Chaves,settlement,0.96,1.8,0.0
-TUDAE,2.06.45.02,Tude,Túy,settlement,0.89,0.6,0.0
-LACOBRIGA,2.06.50.07,Lacobriga,bei Carrión de los Condes,settlement,1.0,0.6,0.33
-RAUDA,2.06.50.12,Rauda,Roa de Duero,settlement,1.0,0.5,0.0
-CAUCA,2.06.50.17,Cauca,Coca,settlement,1.0,0.3,0.0
-JULIOBRIGA,2.06.51.09,Iuliobriga,Retortillo,settlement,0.9,0.4,0.0
-PISORACA,2.06.52.03,Sisaraca,,settlement,0.75,,0.0
-DEOBRIGULA,2.06.52.04,Deobrigula,Castro de Tardajos,settlement,1.0,3.7,0.0
-SEGISAMON,2.06.52.06,Segisamo,Sasamón,settlement,0.94,0.6,0.0
-SEGISAMUNCULUM,2.06.53.04,Segisamonculum,Cerezo de Riotirón,settlement,0.93,0.9,0.0
-BIROVESCA,2.06.53.05,Virovesca,Briviesca,settlement,0.89,0.6,0.0
-CLUNIA,2.06.56.05,Clunia*,Peñalba de Castro,settlement,1.0,0.4,0.0
-TERMES,2.06.56.06,Termes,Tiermes,settlement,1.0,0.4,0.0
-UXAMA ARGAILA,2.06.56.07,Uxama Argaela,Burgo de Osma,settlement,0.92,1.0,0.0
-NUMANTIA,2.06.56.11,Numantia,Muela de Garray,settlement,1.0,0.9,0.0
-SEGOVIA,2.06.56.12,Segovia,Segovia,settlement,1.0,1.6,0.0
-TOLETUM,2.06.57.11,Toletum,Toledo,settlement,1.0,1.3,0.0
-COMPLUTUM,2.06.57.12,Complutum,Alcalá de Henares,settlement,1.0,2.1,0.0
-TURIASSO,2.06.58.03,Turiasso,Tarazona,settlement,1.0,0.8,0.0
-BILBILIS,2.06.58.05,Bilbilis,Cerro de la Bámbola,settlement,1.0,0.3,0.0
-ERCAVICA,2.06.58.10,Ercavica,bei Cañaveruelas,settlement,1.0,0.3,0.0
-SEGOBRIGA,2.06.58.11,Segobriga,Cabeza del Griego,settlement,1.0,3.7,0.0
-VALERIA,2.06.58.15,Valeria,Valeria de Arriba,settlement,1.0,0.7,0.0
-SISAPONE,2.06.59.04,Sisapo,La Bienvenida,settlement,0.86,0.5,0.0
-LIBISOSA,2.06.59.09,Libisosa,Lezuza,settlement,1.0,1.0,0.0
-CASTULO,2.06.59.10,Castulo,Cazlona,settlement,1.0,1.7,0.0
-MENTESA ORETANA,2.06.59.12,Mentesa,Villanueva de la Fuente,settlement,0.64,1.0,0.0
-SALTIGA,2.06.61.06,Saltigi,Chinchilla,settlement,0.86,0.6,0.0
-ACCI,2.06.61.17,Acci,Guadix,settlement,1.0,0.1,0.0
-VALENTIA,2.06.62.03,Valentia,Valencia,settlement,1.0,1.0,0.0
-SAITABIS,2.06.62.04,Saetabis,Xátiva,settlement,0.88,0.6,0.0
-ILLICIS,2.06.62.06,Ilici,Alcudia de Elche,settlement,0.83,3.0,0.0
-CAESARAUGUSTA,2.06.63.04,Caesaraugusta*,Zaragoza,settlement,1.0,0.7,0.0
-SAGUNTUM,2.06.63.15,Saguntum,Sagunto,settlement,1.0,1.1,0.0
-DERTOSA,2.06.64.08,Dertosa,Tortosa,settlement,1.0,0.7,0.0
-POMPAELO,2.06.67.03,Pompaelo,Pamplona,settlement,1.0,0.5,0.0
-IACCA,2.06.67.08,Iacca,Jaca,settlement,1.0,1.4,0.0
-GRACURRIS,2.06.67.09,Gracurris,Alfaro,settlement,1.0,1.9,0.0
-CALAGORINA,2.06.67.10,Calagurris,Calahorra,settlement,0.7,0.4,0.0
-CASCANTUM,2.06.67.11,Cascantum,Cascante,settlement,1.0,0.4,0.0
-CELSA,2.06.68.03,Celsa,Velilla del Ebro,settlement,1.0,0.4,0.0
-OSCA,2.06.68.07,Osca,Huesca,settlement,1.0,1.0,0.0
-ILERDA,2.06.68.11,Ilerda,Lleida,settlement,1.0,0.6,0.0
-GERUNDA,2.06.70.05,Gerunda,Girona,settlement,1.0,0.9,0.0
-IUNCARIA,2.06.73.03,Iuncaria,bei Figueres,settlement,1.0,17.2,0.0
+Onoba Aestuaria,2.04.05.04,Onoba Ästuaria,Huelva,mouth,0.79,0.0,0.0
+Baelo,2.04.05.13,Baelo,Bolonia,settlement,1.0,1.0,0.0
+Carteia,2.04.06.05,Carteia,El Rocadillo,settlement,0.86,0.7,0.0
+Malaca,2.04.07.05,Malaca,Málaga,settlement,1.0,0.5,0.0
+Sexi,2.04.07.07,Sexi,Almuñécar,settlement,0.86,0.7,0.75
+Abdara,2.04.07.10,Abdara,Adra,settlement,1.0,0.6,0.0
+Baria,2.04.08.03,Baria,Vera,settlement,1.0,8.1,0.0
+Corduba,2.04.11.01,Corduba*,Córdoba,settlement,1.0,1.1,0.0
+Obulco,2.04.11.03,Obulco,Porcuna,settlement,0.77,0.4,0.0
+Tucci,2.04.11.08,Tucci,Martos,settlement,1.0,1.6,0.0
+Iliberri,2.04.11.22,Iliberri,Granada,settlement,0.94,0.8,0.0
+Asta,2.04.12.14,Asta,Mesas de Asta,settlement,1.0,1.1,0.0
+Italica,2.04.13.01,Italica,Santiponce,settlement,1.0,1.3,0.0
+Regina,2.04.13.11,Regina,bei Casas de Reina,settlement,1.0,0.3,0.0
+Ilipa Magna,2.04.13.15,Ilipa Magna,Alcála del Río,settlement,1.0,0.5,0.0
+Hispalis,2.04.14.01,Hispalis*,Sevilla,settlement,1.0,1.1,0.0
+Urso,2.04.14.05,Urso,Osuna,settlement,0.8,1.5,0.0
+Astigi,2.04.14.10,Astigi,Écija,settlement,0.92,0.9,0.0
+Carmo,2.04.14.11,Carmo,Carmona,settlement,0.77,0.5,0.0
+Arunda,2.04.15.03,Arunda,Ronda,settlement,1.0,0.9,0.0
+Acinippo,2.04.15.05,Acinippo,Ronda la Vieja,settlement,1.0,0.9,0.0
+Gades,2.04.16.03,Gades*,Cádiz,settlement,0.55,1.7,0.0
+Ossonoba,2.05.03.05,Ossonoba,Faro,settlement,1.0,4.2,0.0
+Olisipo,2.05.04.03,Olisipo,Lissabon,settlement,0.75,0.8,0.0
+Pax Iulia,2.05.05.04,Pax Iulia,Beja,settlement,0.89,2.2,0.0
+Iulia Myrtilis,2.05.05.05,Iulia Myrtilis,Mértola,settlement,0.57,1.3,0.0
+Aeminium,2.05.07.09,Aeminium,Coimbra,settlement,1.0,0.9,0.0
+Scalabis,2.05.07.12,Scalabis,Santarém,settlement,1.0,2.7,0.0
+Caurium,2.05.08.02,Caurium,Coria,settlement,1.0,0.5,0.0
+Ammaia,2.05.08.07,Ammaea,bei Aramenha,settlement,0.83,1.6,0.0
+Ebora,2.05.08.08,Ebora,Évora,settlement,0.8,0.9,0.0
+Norba Caesarina,2.05.08.09,Norba Caesarina*,Cáceres,settlement,1.0,1.5,0.0
+Augusta Emerita,2.05.08.11,Augusta Emerita*,Mérida,settlement,0.64,1.1,0.0
+Metellinum,2.05.08.14,Caecilia Metellina,Medellín,settlement,0.47,0.6,0.0
+Salmantica,2.05.09.04,Salmantica,Salamanca,settlement,1.0,0.4,0.0
+Augustobriga,2.05.09.05,Augustobriga,Talavera la Vieja,settlement,1.0,0.8,0.0
+Capara,2.05.09.07,Capara,Ventas de Cáparra,settlement,1.0,0.1,0.0
+Lucentum,2.06.14.02,Lucentum,Alicante,settlement,1.0,4.2,0.0
+Carthago Nova,2.06.14.03,Carthago Nova*,Cartagena,settlement,0.96,1.1,0.0
+Dianium,2.06.15.04,Dianium,Dénia,settlement,1.0,1.2,0.0
+Tarraco,2.06.17.02,Tarraco*,Tarragona,settlement,1.0,0.7,0.0
+Barcino,2.06.18.02,Barcino,Barcelona,settlement,1.0,0.5,0.0
+Emporiae,2.06.20.03,Emporiae,Empúries,settlement,1.0,1.9,0.0
+Iria Flavia,2.06.24.02,Iria Flavia,Padrón,settlement,1.0,0.5,0.0
+Lucus Augusti,2.06.24.03,Lucus Augusti,Lugo,settlement,0.92,3.1,0.0
+Lucus Asturum,2.06.28.02,Lucus Asturum,La Castañera,settlement,1.0,1.8,0.0
+Lancia,2.06.29.01,Lancia,Cerro de Villasabariego,settlement,0.86,0.4,0.0
+Bergidum Flavium,2.06.29.04,Bergidum Flavium,Cacabelos,settlement,1.0,0.6,0.0
+Interamnium Flavium,2.06.29.05,Interamnium Flavium,Xano de Arriba,settlement,0.83,8.5,0.0
+Legio VII Gemina,2.06.29.06,Legio VII Gemina,León,settlement,0.48,0.3,0.0
+Baedunia,2.06.31.02,Baedunia,San Martín de Torres,settlement,0.93,13.4,0.0
+Asturica Augusta,2.06.36.02,Asturica Augusta*,Astorga,settlement,1.0,1.5,0.0
+Bracara Augusta,2.06.39.04,Bracara Augusta,Braga,settlement,1.0,0.9,0.0
+Aquae Flaviae,2.06.40.02,Aquae Flaviae,Chaves,settlement,0.96,1.8,0.0
+Tude,2.06.45.02,Tude,Túy,settlement,0.89,0.6,0.0
+Lacobriga,2.06.50.07,Lacobriga,bei Carrión de los Condes,settlement,1.0,0.6,0.33
+Rauda,2.06.50.12,Rauda,Roa de Duero,settlement,1.0,0.5,0.0
+Cauca,2.06.50.17,Cauca,Coca,settlement,1.0,0.3,0.0
+Iuliobriga,2.06.51.09,Iuliobriga,Retortillo,settlement,0.9,0.4,0.0
+Pisoraca,2.06.52.03,Sisaraca,,settlement,0.75,,0.0
+Deobrigula,2.06.52.04,Deobrigula,Castro de Tardajos,settlement,1.0,3.7,0.0
+Segisamo,2.06.52.06,Segisamo,Sasamón,settlement,0.94,0.6,0.0
+Segisamunculum,2.06.53.04,Segisamonculum,Cerezo de Riotirón,settlement,0.93,0.9,0.0
+Virovesca,2.06.53.05,Virovesca,Briviesca,settlement,0.89,0.6,0.0
+Clunia,2.06.56.05,Clunia*,Peñalba de Castro,settlement,1.0,0.4,0.0
+Termes,2.06.56.06,Termes,Tiermes,settlement,1.0,0.4,0.0
+Uxama Argaela,2.06.56.07,Uxama Argaela,Burgo de Osma,settlement,0.92,1.0,0.0
+Numantia,2.06.56.11,Numantia,Muela de Garray,settlement,1.0,0.9,0.0
+Segovia,2.06.56.12,Segovia,Segovia,settlement,1.0,1.6,0.0
+Toletum,2.06.57.11,Toletum,Toledo,settlement,1.0,1.3,0.0
+Complutum,2.06.57.12,Complutum,Alcalá de Henares,settlement,1.0,2.1,0.0
+Turiasso,2.06.58.03,Turiasso,Tarazona,settlement,1.0,0.8,0.0
+Bilbilis,2.06.58.05,Bilbilis,Cerro de la Bámbola,settlement,1.0,0.3,0.0
+Ercavica,2.06.58.10,Ercavica,bei Cañaveruelas,settlement,1.0,0.3,0.0
+Segobriga,2.06.58.11,Segobriga,Cabeza del Griego,settlement,1.0,3.7,0.0
+Valeria,2.06.58.15,Valeria,Valeria de Arriba,settlement,1.0,0.7,0.0
+Sisapo,2.06.59.04,Sisapo,La Bienvenida,settlement,0.86,0.5,0.0
+Libisosa,2.06.59.09,Libisosa,Lezuza,settlement,1.0,1.0,0.0
+Castulo,2.06.59.10,Castulo,Cazlona,settlement,1.0,1.7,0.0
+Mentesa Oretana,2.06.59.12,Mentesa,Villanueva de la Fuente,settlement,0.64,1.0,0.0
+Saltigi,2.06.61.06,Saltigi,Chinchilla,settlement,0.86,0.6,0.0
+Acci,2.06.61.17,Acci,Guadix,settlement,1.0,0.1,0.0
+Valentia,2.06.62.03,Valentia,Valencia,settlement,1.0,1.0,0.0
+Saetabis,2.06.62.04,Saetabis,Xátiva,settlement,0.88,0.6,0.0
+Ilici,2.06.62.06,Ilici,Alcudia de Elche,settlement,0.83,3.0,0.0
+Caesaraugusta,2.06.63.04,Caesaraugusta*,Zaragoza,settlement,1.0,0.7,0.0
+Saguntum,2.06.63.15,Saguntum,Sagunto,settlement,1.0,1.1,0.0
+Dertosa,2.06.64.08,Dertosa,Tortosa,settlement,1.0,0.7,0.0
+Pompaelo,2.06.67.03,Pompaelo,Pamplona,settlement,1.0,0.5,0.0
+Iacca,2.06.67.08,Iacca,Jaca,settlement,1.0,1.4,0.0
+Gracurris,2.06.67.09,Gracurris,Alfaro,settlement,1.0,1.9,0.0
+Calagurris,2.06.67.10,Calagurris,Calahorra,settlement,0.7,0.4,0.0
+Cascantum,2.06.67.11,Cascantum,Cascante,settlement,1.0,0.4,0.0
+Celsa,2.06.68.03,Celsa,Velilla del Ebro,settlement,1.0,0.4,0.0
+Osca,2.06.68.07,Osca,Huesca,settlement,1.0,1.0,0.0
+Ilerda,2.06.68.11,Ilerda,Lleida,settlement,1.0,0.6,0.0
+Gerunda,2.06.70.05,Gerunda,Girona,settlement,1.0,0.9,0.0
+Iuncaria,2.06.73.03,Iuncaria,bei Figueres,settlement,1.0,17.2,0.0

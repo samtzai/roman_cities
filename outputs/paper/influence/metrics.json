@@ -18,21 +18,21 @@
     "lon": 0.08445198590706111
   },
   "max_cooks_city": {
-    "lat": "ARUNDA",
-    "lon": "TUDAE"
+    "lat": "Arunda",
+    "lon": "Tude"
   },
   "influential": [
-    "ARUNDA",
-    "ACINIPPO",
-    "GADIRA",
-    "OSSONOBA",
-    "DIANIUM",
-    "TUDAE",
-    "RAUDA",
-    "SEGOVIA",
-    "DERTOSA",
-    "CELSA",
-    "GERUNDA"
+    "Arunda",
+    "Acinippo",
+    "Gades",
+    "Ossonoba",
+    "Dianium",
+    "Tude",
+    "Rauda",
+    "Segovia",
+    "Dertosa",
+    "Celsa",
+    "Gerunda"
   ],
   "loo_mae_km": 68.07772216553201,
   "loo_mae_km_without_influential_in_training": 67.8896907947472,
