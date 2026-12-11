@@ -196,8 +196,8 @@
 
 <section class="about paper-about" id="paperAbout">
   <h2>The paper's method</h2>
-  <p>By default the calculator uses the method of the paper (Romera, J.M., Álvarez, I., Picon, A., in preparation, <i>Assessing the positional
-    uncertainty of Ptolemy's Hispania: calibrated error ellipses</i>, Journal of Cultural Heritage): an <b>order-1 (affine) map</b> of Ptolemy's coordinates fitted by least squares; the uncertainty of each
+  <p>By default the calculator uses the method of the paper (Romera, J.M., Álvarez, I., Picón, A., 2026, <i>Assessing the positional
+    uncertainty of Ptolemy's Hispania: calibrated error ellipses</i>, <a href="https://arxiv.org/abs/2612.16494">arXiv:2612.16494</a>): an <b>order-1 (affine) map</b> of Ptolemy's coordinates fitted by least squares; the uncertainty of each
     estimate comes from the covariance of the leave-one-out residuals of the 25 known places whose predictions are nearest,
     shrunk towards the global covariance (κ = 10), scaled to two <b>conformal regions</b> by radii in σ units calibrated on the
     leave-one-out scores: the <b>68 % region</b> (1.58σ for the 98) and the <b>95 % region</b> (2.68σ). The 68 % region is the
@@ -341,35 +341,41 @@
 
 <section class="about cite" id="cite">
   <h2>Cite</h2>
-  <p>If you use this calculator, please cite the paper and the software:</p>
-  <p class="ref"><b>Paper.</b> Romera, J. M., Álvarez, I., &amp; Picon, A. (in preparation). Assessing the positional uncertainty of Ptolemy's Hispania: calibrated error ellipses. <i>Journal of Cultural Heritage</i>.</p>
+  <p><b>Please cite the paper.</b> If you use this software, please cite both the paper and the software.</p>
+  <p class="ref"><b>Paper.</b> Romera, J. M., Álvarez, I., &amp; Picón, A. (2026). Assessing the positional uncertainty of Ptolemy's Hispania: calibrated error ellipses. arXiv:2612.16494. <a href="https://doi.org/10.48550/arXiv.2612.16494">https://doi.org/10.48550/arXiv.2612.16494</a> · <a href="https://arxiv.org/abs/2612.16494" target="_blank" rel="noopener">arXiv:2612.16494</a></p>
   <p class="ref"><b>Software.</b> Picón, A., Romera, J. M., &amp; Álvarez, I. (2026). <i>Ptolemy's Hispania: code, data and calculator for locating Roman towns with conformal uncertainty regions</i> (Version 1.0.0) [Software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.25027782">https://doi.org/10.5281/zenodo.25027782</a></p>
   <p class="ref only-empire" hidden><b>Empire mode.</b> The 13-region extension is part of the same software; there is no separate paper yet.
     Please cite the software and, for the method (affine correction, leave-one-out evaluation, conformal 68 % and 95 % regions), the paper above.</p>
   <div class="actions">
     <button type="button" data-copy="bib-paper">Copy BibTeX (paper)</button>
     <button type="button" data-copy="bib-software">Copy BibTeX (software)</button>
+    <a href="https://arxiv.org/abs/2612.16494" target="_blank" rel="noopener">Paper on arXiv</a>
     <a href="https://github.com/samtzai/roman_cities" target="_blank" rel="noopener">github.com/samtzai/roman_cities</a>
     <span id="citeCopied" class="hint"></span>
   </div>
-  <details><summary>BibTeX</summary>
-<pre id="bib-paper">@article{romera_ptolemy_hispania,
-  author  = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Picon, Artzai},
-  title   = {Assessing the positional uncertainty of {Ptolemy's} {Hispania}: calibrated error ellipses},
-  journal = {Journal of Cultural Heritage},
-  note    = {In preparation}
-}</pre>
-<pre id="bib-software">@software{picon2026romancities,
+  <div class="bibs" style="display:flex;flex-wrap:wrap;gap:1em;align-items:flex-start">
+  <div style="flex:1 1 22em;min-width:0"><p><b>BibTeX (paper)</b></p>
+<pre id="bib-paper" style="white-space:pre-wrap">@misc{Romera2026Ptolemy,
+  author        = {Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu and Pic{\'o}n, Artzai},
+  title         = {Assessing the positional uncertainty of {Ptolemy}'s {Hispania}: calibrated error ellipses},
+  year          = {2026},
+  eprint        = {2612.16494},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.DL},
+  doi           = {10.48550/arXiv.2612.16494},
+  url           = {https://arxiv.org/abs/2612.16494}
+}</pre></div>
+  <div style="flex:1 1 22em;min-width:0"><p><b>BibTeX (software)</b></p>
+<pre id="bib-software" style="white-space:pre-wrap">@software{Picon2026RomanCities,
   author    = {Pic{\'o}n, Artzai and Romera, Jes{\'u}s M. and {\'A}lvarez, Irantzu},
   title     = {{Ptolemy's} {Hispania}: code, data and calculator for locating {Roman} towns with conformal uncertainty regions},
   year      = {2026},
   version   = {1.0.0},
   publisher = {Zenodo},
   doi       = {10.5281/zenodo.25027782},
-  url       = {https://doi.org/10.5281/zenodo.25027782},
-  license   = {MIT}
-}</pre>
-  </details>
+  url       = {https://doi.org/10.5281/zenodo.25027782}
+}</pre></div>
+  </div>
 </section>
 
 <script src="vendor/leaflet/leaflet.js"></script>

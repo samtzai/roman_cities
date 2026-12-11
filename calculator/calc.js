@@ -601,7 +601,7 @@
     add("## Sources");
     add("- Ptolemaic coordinates and catalogue numbers (book.chapter.section.entry): Grasshoff, G. & Defaux, O. (2019), Catalog of Ptolemy's Geography, main books, Zenodo, doi:10.5281/zenodo.3585758.");
     add("- Identifications: Hotham, T. (2026), Ptolemy's world, measured, https://github.com/Tristan-Hotham/ptolemy (doi:10.5281/zenodo.23882603); Pleiades gazetteer, https://pleiades.stoa.org (links above).");
-    add("- Model and calculator: Romera, J.M., Alvarez, I., Picon, A. (in preparation), Assessing the positional uncertainty of Ptolemy's Hispania: calibrated error ellipses, Journal of Cultural Heritage; software: https://github.com/samtzai/roman_cities.");
+    add("- Model and calculator: Romera, J.M., Alvarez, I., Picon, A. (2026), Assessing the positional uncertainty of Ptolemy's Hispania: calibrated error ellipses, arXiv:2612.16494, https://doi.org/10.48550/arXiv.2612.16494; software: https://github.com/samtzai/roman_cities.");
     add("");
     add("## Question");
     add(ctx.question || defaultQuestion(ctx));

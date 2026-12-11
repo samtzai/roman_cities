@@ -246,7 +246,7 @@ def test_js_prompt_is_identical(calcs, js, mode):
             types=q.get("types", "sites"),
         )
         assert py == text
-        assert "Journal of Cultural Heritage" in text  # the citation of the JCH paper
+        assert "arXiv:2612.16494" in text  # the citation of the arXiv preprint
         assert "Archaeological Science" not in text
 
 

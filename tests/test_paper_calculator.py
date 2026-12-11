@@ -250,6 +250,6 @@ def test_js_inverse_round_trip(js, known, bundles, mode):
 def test_js_prompt_matches_python(js, mode):
     for ctx, text in zip(js[mode]["contexts"], js[mode]["prompts"], strict=True):
         assert build_prompt(ctx) == text
-        assert "Journal of Cultural Heritage" in text and "68 % conformal region" in text
+        assert "arXiv:2612.16494" in text and "68 % conformal region" in text
         assert "1-sigma ellipse" not in text
         assert ("validated in the paper" in text) == (mode == "h98")
