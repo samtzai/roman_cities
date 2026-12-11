@@ -203,7 +203,7 @@ def build() -> pd.DataFrame:
         rows.append(
             {
                 "catalogue_id": cid,
-                "City": hisp.readable_name(c.Locality),
+                "City": hisp.readable_name(c.Locality, cid),
                 "Ptolemy_Lon": lon,
                 "Ptolemy_Lat": lat,
                 "Modern_Lon": mlon,

@@ -77,7 +77,7 @@ def build() -> pd.DataFrame:
         province, region, status = emp.CHAPTERS[cid[:4]]
         rec = {
             "catalogue_id": cid,
-            "name": hisp.readable_name(c.Locality),
+            "name": hisp.readable_name(c.Locality, cid),
             "catalogue_locality": c.Locality,
             "editors_modern_name": c.Modern_location if pd.notna(c.Modern_location) else "",
             "chapter": cid[:4],

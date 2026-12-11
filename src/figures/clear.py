@@ -39,16 +39,16 @@ from src.figures.style import current
 from src.splits import SPLITS
 
 FAMOUS = {
-    "EMERITA": ("Emerita Augusta\n(Mérida)", (-6, -4), "right"),
-    "CORDUBA": ("Corduba (Córdoba)", (6, 3), "left"),
-    "HISPALIS": ("Hispalis (Sevilla)", (-6, 4), "right"),
-    "GADIRA": ("Gades (Cádiz)", (-6, -4), "right"),
-    "CARTAGO NOVA": ("Carthago Nova\n(Cartagena)", (6, -4), "left"),
-    "TOLETUM": ("Toletum (Toledo)", (6, 3), "left"),
-    "CAESARAUGUSTA": ("Caesaraugusta\n(Zaragoza)", (6, 4), "left"),
-    "TARRACO": ("Tarraco\n(Tarragona)", (-6, 6), "right"),
-    "BRACARA AUGUSTA": ("Bracara Augusta\n(Braga)", (6, 3), "left"),
-    "ASTURICA AUGUSTA": ("Asturica Augusta\n(Astorga)", (6, 3), "left"),
+    "Augusta Emerita": ("Augusta Emerita\n(Mérida)", (-6, -4), "right"),
+    "Corduba": ("Corduba (Córdoba)", (6, 3), "left"),
+    "Hispalis": ("Hispalis (Sevilla)", (-6, 4), "right"),
+    "Gades": ("Gades (Cádiz)", (-6, -4), "right"),
+    "Carthago Nova": ("Carthago Nova\n(Cartagena)", (6, -4), "left"),
+    "Toletum": ("Toletum (Toledo)", (6, 3), "left"),
+    "Caesaraugusta": ("Caesaraugusta\n(Zaragoza)", (6, 4), "left"),
+    "Tarraco": ("Tarraco\n(Tarragona)", (-6, 6), "right"),
+    "Bracara Augusta": ("Bracara Augusta\n(Braga)", (6, 3), "left"),
+    "Asturica Augusta": ("Asturica Augusta\n(Astorga)", (6, 3), "left"),
 }
 ERR_CMAP = LinearSegmentedColormap.from_list(
     "err", ["#2166ac", "#4393c3", "#f4a582", "#d6604d", "#8e0b21"]
@@ -62,7 +62,7 @@ def halo():
 
 
 def short_name(city: str) -> str:
-    """Latin name only (paper look), e.g. 'Emerita Augusta'."""
+    """Latin name only (paper look), e.g. 'Augusta Emerita'."""
     return FAMOUS[city][0].split("\n")[0].split(" (")[0]
 
 

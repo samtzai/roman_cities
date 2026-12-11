@@ -401,19 +401,19 @@
       "ellipse": {
         "sigma": [
           [
-            4454.120377553046,
+            4454.120377553044,
             367.6534594517167
           ],
           [
             367.6534594517167,
-            2893.667297332402
+            2893.6672973324016
           ]
         ],
-        "a_km": 67.35282673619561,
+        "a_km": 67.3528267361956,
         "b_km": 53.02248962024945,
-        "azimuth_deg": 77.38477136160648,
+        "azimuth_deg": 77.38477136160647,
         "q68": 1.3509287489543,
-        "q95": 2.874501621805831,
+        "q95": 2.8745016218058317,
         "level": 0.95,
         "inner_level": 0.68,
         "n": 241,
@@ -652,18 +652,18 @@
         "sigma": [
           [
             3816.1632434268095,
-            122.42805686045432
+            122.42805686045425
           ],
           [
-            122.42805686045432,
-            2881.455860673088
+            122.42805686045425,
+            2881.4558606730875
           ]
         ],
         "a_km": 61.90260762085746,
-        "b_km": 53.53210507572122,
+        "b_km": 53.53210507572121,
         "azimuth_deg": 82.66031776501342,
         "q68": 1.2994525022153032,
-        "q95": 2.7556281038624935,
+        "q95": 2.755628103862494,
         "level": 0.95,
         "inner_level": 0.68,
         "n": 241,
@@ -2441,7 +2441,7 @@
   },
   "places": [
     {
-      "name": "ONUBA LISTURIA",
+      "name": "Onoba Aestuaria",
       "ptol_lat": 37.33333333333334,
       "ptol_lon": 4.666666666666667,
       "lat": 37.25,
@@ -2470,7 +2470,7 @@
       }
     },
     {
-      "name": "BAELO",
+      "name": "Baelo",
       "ptol_lat": 36.08333333333334,
       "ptol_lon": 6.25,
       "lat": 36.083333,
@@ -2499,7 +2499,7 @@
       }
     },
     {
-      "name": "CARTAIA",
+      "name": "Carteia",
       "ptol_lat": 36.16666666666666,
       "ptol_lon": 7.5,
       "lat": 36.183333,
@@ -2528,7 +2528,7 @@
       }
     },
     {
-      "name": "MALACA",
+      "name": "Malaca",
       "ptol_lat": 37.5,
       "ptol_lon": 8.833333333333334,
       "lat": 36.716667,
@@ -2557,7 +2557,7 @@
       }
     },
     {
-      "name": "SEX",
+      "name": "Sexi",
       "ptol_lat": 37.25,
       "ptol_lon": 9.75,
       "lat": 36.733333,
@@ -2586,7 +2586,7 @@
       }
     },
     {
-      "name": "ABDARA",
+      "name": "Abdara",
       "ptol_lat": 37.16666666666666,
       "ptol_lon": 10.75,
       "lat": 36.75,
@@ -2615,7 +2615,7 @@
       }
     },
     {
-      "name": "BARIA",
+      "name": "Baria",
       "ptol_lat": 37.16666666666666,
       "ptol_lon": 11.75,
       "lat": 37.25,
@@ -2644,7 +2644,7 @@
       }
     },
     {
-      "name": "CORDUBA",
+      "name": "Corduba",
       "ptol_lat": 38.08333333333334,
       "ptol_lon": 9.333333333333334,
       "lat": 37.883333,
@@ -2673,7 +2673,7 @@
       }
     },
     {
-      "name": "OBULCUM",
+      "name": "Obulco",
       "ptol_lat": 38.0,
       "ptol_lon": 10.16666666666667,
       "lat": 37.87,
@@ -2702,7 +2702,7 @@
       }
     },
     {
-      "name": "TUCCI",
+      "name": "Tucci",
       "ptol_lat": 37.16666666666666,
       "ptol_lon": 8.0,
       "lat": 37.716667,
@@ -2731,7 +2731,7 @@
       }
     },
     {
-      "name": "ILIBERRIS",
+      "name": "Iliberri",
       "ptol_lat": 37.66666666666666,
       "ptol_lon": 11.0,
       "lat": 37.183333,
@@ -2760,7 +2760,7 @@
       }
     },
     {
-      "name": "ASTA",
+      "name": "Asta",
       "ptol_lat": 37.0,
       "ptol_lon": 6.0,
       "lat": 36.783333,
@@ -2789,7 +2789,7 @@
       }
     },
     {
-      "name": "ITALICA",
+      "name": "Italica",
       "ptol_lat": 38.0,
       "ptol_lon": 7.0,
       "lat": 37.433333,
@@ -2818,7 +2818,7 @@
       }
     },
     {
-      "name": "REGINA",
+      "name": "Regina",
       "ptol_lat": 38.91666666666666,
       "ptol_lon": 7.166666666666667,
       "lat": 38.2,
@@ -2847,7 +2847,7 @@
       }
     },
     {
-      "name": "ILIPA MAGNA",
+      "name": "Ilipa Magna",
       "ptol_lat": 38.16666666666666,
       "ptol_lon": 7.666666666666667,
       "lat": 37.516667,
@@ -2876,7 +2876,7 @@
       }
     },
     {
-      "name": "HISPALIS",
+      "name": "Hispalis",
       "ptol_lat": 37.83333333333334,
       "ptol_lon": 7.25,
       "lat": 37.383333,
@@ -2905,7 +2905,7 @@
       }
     },
     {
-      "name": "URSONE",
+      "name": "Urso",
       "ptol_lat": 37.08333333333334,
       "ptol_lon": 7.5,
       "lat": 37.233333,
@@ -2934,7 +2934,7 @@
       }
     },
     {
-      "name": "ASTIGIS",
+      "name": "Astigi",
       "ptol_lat": 38.33333333333334,
       "ptol_lon": 8.25,
       "lat": 37.533333,
@@ -2963,7 +2963,7 @@
       }
     },
     {
-      "name": "CARMONIA",
+      "name": "Carmo",
       "ptol_lat": 38.0,
       "ptol_lon": 8.166666666666666,
       "lat": 37.466667,
@@ -2992,7 +2992,7 @@
       }
     },
     {
-      "name": "ARUNDA",
+      "name": "Arunda",
       "ptol_lat": 38.83333333333334,
       "ptol_lon": 6.5,
       "lat": 36.75,
@@ -3021,7 +3021,7 @@
       }
     },
     {
-      "name": "ACINIPPO",
+      "name": "Acinippo",
       "ptol_lat": 38.41666666666666,
       "ptol_lon": 6.5,
       "lat": 36.83,
@@ -3050,7 +3050,7 @@
       }
     },
     {
-      "name": "GADIRA",
+      "name": "Gades",
       "ptol_lat": 36.16666666666666,
       "ptol_lon": 5.166666666666667,
       "lat": 36.516667,
@@ -3079,7 +3079,7 @@
       }
     },
     {
-      "name": "OSSONOBA",
+      "name": "Ossonoba",
       "ptol_lat": 37.83333333333334,
       "ptol_lon": 3.0,
       "lat": 37.05,
@@ -3108,7 +3108,7 @@
       }
     },
     {
-      "name": "OLIOSIPUM",
+      "name": "Olisipo",
       "ptol_lat": 40.25,
       "ptol_lon": 5.166666666666667,
       "lat": 38.7,
@@ -3137,7 +3137,7 @@
       }
     },
     {
-      "name": "PAX JULIA",
+      "name": "Pax Iulia",
       "ptol_lat": 39.0,
       "ptol_lon": 5.333333333333333,
       "lat": 38.0,
@@ -3166,7 +3166,7 @@
       }
     },
     {
-      "name": "MYRTILIS IULIA",
+      "name": "Iulia Myrtilis",
       "ptol_lat": 38.75,
       "ptol_lon": 5.25,
       "lat": 37.633333,
@@ -3195,7 +3195,7 @@
       }
     },
     {
-      "name": "AEMINIUM",
+      "name": "Aeminium",
       "ptol_lat": 41.0,
       "ptol_lon": 7.333333333333333,
       "lat": 40.216667,
@@ -3224,7 +3224,7 @@
       }
     },
     {
-      "name": "SCALABIS",
+      "name": "Scalabis",
       "ptol_lat": 40.91666666666666,
       "ptol_lon": 6.0,
       "lat": 39.25,
@@ -3253,7 +3253,7 @@
       }
     },
     {
-      "name": "CAURIUM",
+      "name": "Caurium",
       "ptol_lat": 40.0,
       "ptol_lon": 6.666666666666667,
       "lat": 39.983333,
@@ -3282,7 +3282,7 @@
       }
     },
     {
-      "name": "AMMAIA",
+      "name": "Ammaia",
       "ptol_lat": 39.33333333333334,
       "ptol_lon": 7.0,
       "lat": 39.366667,
@@ -3311,7 +3311,7 @@
       }
     },
     {
-      "name": "EBURA",
+      "name": "Ebora [2.05.08.08]",
       "ptol_lat": 39.08333333333334,
       "ptol_lon": 7.0,
       "lat": 38.566667,
@@ -3340,7 +3340,7 @@
       }
     },
     {
-      "name": "NORBA CAESARINA",
+      "name": "Norba Caesarina",
       "ptol_lat": 39.91666666666666,
       "ptol_lon": 7.833333333333333,
       "lat": 39.483333,
@@ -3369,7 +3369,7 @@
       }
     },
     {
-      "name": "EMERITA",
+      "name": "Augusta Emerita",
       "ptol_lat": 39.5,
       "ptol_lon": 8.0,
       "lat": 38.916667,
@@ -3398,7 +3398,7 @@
       }
     },
     {
-      "name": "METELLINUM gemellina",
+      "name": "Metellinum",
       "ptol_lat": 39.5,
       "ptol_lon": 8.5,
       "lat": 38.966667,
@@ -3427,7 +3427,7 @@
       }
     },
     {
-      "name": "SALMANTICA",
+      "name": "Salmantica",
       "ptol_lat": 41.83333333333334,
       "ptol_lon": 8.833333333333334,
       "lat": 40.966667,
@@ -3456,7 +3456,7 @@
       }
     },
     {
-      "name": "AUGUSTOBRIGA",
+      "name": "Augustobriga [2.05.09.05]",
       "ptol_lat": 41.25,
       "ptol_lon": 8.0,
       "lat": 39.8,
@@ -3485,7 +3485,7 @@
       }
     },
     {
-      "name": "CAPARA",
+      "name": "Capara",
       "ptol_lat": 41.0,
       "ptol_lon": 8.5,
       "lat": 40.166667,
@@ -3514,7 +3514,7 @@
       }
     },
     {
-      "name": "LUCENTUM",
+      "name": "Lucentum",
       "ptol_lat": 37.5,
       "ptol_lon": 12.16666666666667,
       "lat": 38.35,
@@ -3543,7 +3543,7 @@
       }
     },
     {
-      "name": "CARTAGO NOVA",
+      "name": "Carthago Nova",
       "ptol_lat": 37.91666666666666,
       "ptol_lon": 12.25,
       "lat": 37.6,
@@ -3572,7 +3572,7 @@
       }
     },
     {
-      "name": "DIANIUM",
+      "name": "Dianium",
       "ptol_lat": 39.5,
       "ptol_lon": 15.75,
       "lat": 38.833333,
@@ -3601,7 +3601,7 @@
       }
     },
     {
-      "name": "TARRACO",
+      "name": "Tarraco",
       "ptol_lat": 40.66666666666666,
       "ptol_lon": 16.33333333333333,
       "lat": 41.116667,
@@ -3630,7 +3630,7 @@
       }
     },
     {
-      "name": "BARCINO",
+      "name": "Barcino",
       "ptol_lat": 41.0,
       "ptol_lon": 17.25,
       "lat": 41.383333,
@@ -3659,7 +3659,7 @@
       }
     },
     {
-      "name": "EMPORIAE",
+      "name": "Emporiae",
       "ptol_lat": 42.33333333333334,
       "ptol_lon": 18.75,
       "lat": 42.116667,
@@ -3688,7 +3688,7 @@
       }
     },
     {
-      "name": "IRIA FLAVIA",
+      "name": "Iria Flavia",
       "ptol_lat": 44.5,
       "ptol_lon": 6.416666666666667,
       "lat": 42.75,
@@ -3717,7 +3717,7 @@
       }
     },
     {
-      "name": "LUCUS AUGUSTA",
+      "name": "Lucus Augusti",
       "ptol_lat": 44.41666666666666,
       "ptol_lon": 7.416666666666667,
       "lat": 42.983333,
@@ -3746,7 +3746,7 @@
       }
     },
     {
-      "name": "LUCUS ASTURUM",
+      "name": "Lucus Asturum",
       "ptol_lat": 45.0,
       "ptol_lon": 11.0,
       "lat": 43.433333,
@@ -3775,7 +3775,7 @@
       }
     },
     {
-      "name": "LANCIATI",
+      "name": "Lancia",
       "ptol_lat": 43.5,
       "ptol_lon": 9.333333333333334,
       "lat": 42.533333,
@@ -3804,7 +3804,7 @@
       }
     },
     {
-      "name": "BERGIDUM FLAVIUM",
+      "name": "Bergidum Flavium",
       "ptol_lat": 44.16666666666666,
       "ptol_lon": 8.5,
       "lat": 42.6,
@@ -3833,7 +3833,7 @@
       }
     },
     {
-      "name": "INTERAMNIO FLAVIO",
+      "name": "Interamnium Flavium",
       "ptol_lat": 44.0,
       "ptol_lon": 9.0,
       "lat": 42.616667,
@@ -3862,7 +3862,7 @@
       }
     },
     {
-      "name": "LEGIO",
+      "name": "Legio VII Gemina",
       "ptol_lat": 43.5,
       "ptol_lon": 9.0,
       "lat": 42.6,
@@ -3891,7 +3891,7 @@
       }
     },
     {
-      "name": "BEDUNIA",
+      "name": "Baedunia",
       "ptol_lat": 44.41666666666666,
       "ptol_lon": 9.833333333333334,
       "lat": 42.3,
@@ -3920,7 +3920,7 @@
       }
     },
     {
-      "name": "ASTURICA AUGUSTA",
+      "name": "Asturica Augusta",
       "ptol_lat": 44.0,
       "ptol_lon": 9.5,
       "lat": 42.45,
@@ -3949,7 +3949,7 @@
       }
     },
     {
-      "name": "BRACARA AUGUSTA",
+      "name": "Bracara Augusta",
       "ptol_lat": 43.66666666666666,
       "ptol_lon": 6.0,
       "lat": 41.55,
@@ -3978,7 +3978,7 @@
       }
     },
     {
-      "name": "AQUA FLAVIAE",
+      "name": "Aquae Flaviae",
       "ptol_lat": 43.41666666666666,
       "ptol_lon": 6.5,
       "lat": 41.733333,
@@ -4007,7 +4007,7 @@
       }
     },
     {
-      "name": "TUDAE",
+      "name": "Tude",
       "ptol_lat": 42.75,
       "ptol_lon": 8.333333333333334,
       "lat": 42.05,
@@ -4036,7 +4036,7 @@
       }
     },
     {
-      "name": "LACOBRIGA",
+      "name": "Lacobriga",
       "ptol_lat": 43.33333333333334,
       "ptol_lon": 10.33333333333333,
       "lat": 42.333333,
@@ -4065,7 +4065,7 @@
       }
     },
     {
-      "name": "RAUDA",
+      "name": "Rauda",
       "ptol_lat": 42.58333333333334,
       "ptol_lon": 9.333333333333334,
       "lat": 41.7,
@@ -4094,7 +4094,7 @@
       }
     },
     {
-      "name": "CAUCA",
+      "name": "Cauca",
       "ptol_lat": 42.33333333333334,
       "ptol_lon": 10.0,
       "lat": 41.216667,
@@ -4123,7 +4123,7 @@
       }
     },
     {
-      "name": "JULIOBRIGA",
+      "name": "Iuliobriga",
       "ptol_lat": 44.0,
       "ptol_lon": 12.16666666666667,
       "lat": 42.983333,
@@ -4152,7 +4152,7 @@
       }
     },
     {
-      "name": "PISORACA",
+      "name": "Pisoraca",
       "ptol_lat": 43.5,
       "ptol_lon": 11.5,
       "lat": 42.6,
@@ -4181,7 +4181,7 @@
       }
     },
     {
-      "name": "DEOBRIGULA",
+      "name": "Deobrigula",
       "ptol_lat": 43.41666666666666,
       "ptol_lon": 11.83333333333333,
       "lat": 42.383333,
@@ -4210,7 +4210,7 @@
       }
     },
     {
-      "name": "SEGISAMON",
+      "name": "Segisamo",
       "ptol_lat": 43.16666666666666,
       "ptol_lon": 12.0,
       "lat": 42.416667,
@@ -4239,7 +4239,7 @@
       }
     },
     {
-      "name": "SEGISAMUNCULUM",
+      "name": "Segisamunculum",
       "ptol_lat": 43.91666666666666,
       "ptol_lon": 13.0,
       "lat": 42.483333,
@@ -4268,7 +4268,7 @@
       }
     },
     {
-      "name": "BIROVESCA",
+      "name": "Virovesca",
       "ptol_lat": 43.5,
       "ptol_lon": 12.5,
       "lat": 42.55,
@@ -4297,7 +4297,7 @@
       }
     },
     {
-      "name": "CLUNIA",
+      "name": "Clunia",
       "ptol_lat": 42.0,
       "ptol_lon": 11.0,
       "lat": 41.783333,
@@ -4326,7 +4326,7 @@
       }
     },
     {
-      "name": "TERMES",
+      "name": "Termes",
       "ptol_lat": 42.41666666666666,
       "ptol_lon": 11.5,
       "lat": 41.333333,
@@ -4355,7 +4355,7 @@
       }
     },
     {
-      "name": "UXAMA ARGAILA",
+      "name": "Uxama Argaela",
       "ptol_lat": 42.0,
       "ptol_lon": 11.5,
       "lat": 41.583333,
@@ -4384,7 +4384,7 @@
       }
     },
     {
-      "name": "NUMANTIA",
+      "name": "Numantia",
       "ptol_lat": 41.83333333333334,
       "ptol_lon": 12.5,
       "lat": 41.816667,
@@ -4413,7 +4413,7 @@
       }
     },
     {
-      "name": "SEGOVIA",
+      "name": "Segovia",
       "ptol_lat": 42.41666666666666,
       "ptol_lon": 13.5,
       "lat": 40.95,
@@ -4442,7 +4442,7 @@
       }
     },
     {
-      "name": "TOLETUM",
+      "name": "Toletum",
       "ptol_lat": 41.0,
       "ptol_lon": 10.0,
       "lat": 39.866667,
@@ -4471,7 +4471,7 @@
       }
     },
     {
-      "name": "COMPLUTUM",
+      "name": "Complutum",
       "ptol_lat": 41.08333333333334,
       "ptol_lon": 10.83333333333333,
       "lat": 40.483333,
@@ -4500,7 +4500,7 @@
       }
     },
     {
-      "name": "TURIASSO",
+      "name": "Turiasso",
       "ptol_lat": 41.83333333333334,
       "ptol_lon": 13.5,
       "lat": 41.9,
@@ -4529,7 +4529,7 @@
       }
     },
     {
-      "name": "BILBILIS",
+      "name": "Bilbilis",
       "ptol_lat": 41.5,
       "ptol_lon": 13.75,
       "lat": 41.383333,
@@ -4558,7 +4558,7 @@
       }
     },
     {
-      "name": "ERCAVICA",
+      "name": "Ercavica",
       "ptol_lat": 40.75,
       "ptol_lon": 12.33333333333333,
       "lat": 40.433333,
@@ -4587,7 +4587,7 @@
       }
     },
     {
-      "name": "SEGOBRIGA",
+      "name": "Segobriga",
       "ptol_lat": 40.66666666666666,
       "ptol_lon": 13.5,
       "lat": 39.916667,
@@ -4616,7 +4616,7 @@
       }
     },
     {
-      "name": "VALERIA",
+      "name": "Valeria",
       "ptol_lat": 40.41666666666666,
       "ptol_lon": 12.5,
       "lat": 39.816667,
@@ -4645,7 +4645,7 @@
       }
     },
     {
-      "name": "SISAPONE",
+      "name": "Sisapo",
       "ptol_lat": 39.91666666666666,
       "ptol_lon": 10.0,
       "lat": 38.65,
@@ -4674,7 +4674,7 @@
       }
     },
     {
-      "name": "LIBISOSA",
+      "name": "Libisosa",
       "ptol_lat": 39.5,
       "ptol_lon": 11.41666666666667,
       "lat": 38.933333,
@@ -4703,7 +4703,7 @@
       }
     },
     {
-      "name": "CASTULO",
+      "name": "Castulo",
       "ptol_lat": 39.0,
       "ptol_lon": 9.5,
       "lat": 38.05,
@@ -4732,7 +4732,7 @@
       }
     },
     {
-      "name": "MENTESA ORETANA",
+      "name": "Mentesa Oretana",
       "ptol_lat": 39.0,
       "ptol_lon": 10.41666666666667,
       "lat": 38.7,
@@ -4761,7 +4761,7 @@
       }
     },
     {
-      "name": "SALTIGA",
+      "name": "Saltigi",
       "ptol_lat": 39.5,
       "ptol_lon": 12.0,
       "lat": 38.92,
@@ -4790,7 +4790,7 @@
       }
     },
     {
-      "name": "ACCI",
+      "name": "Acci",
       "ptol_lat": 37.58333333333334,
       "ptol_lon": 11.75,
       "lat": 37.3,
@@ -4819,7 +4819,7 @@
       }
     },
     {
-      "name": "VALENTIA",
+      "name": "Valentia",
       "ptol_lat": 39.08333333333334,
       "ptol_lon": 14.0,
       "lat": 39.466667,
@@ -4848,7 +4848,7 @@
       }
     },
     {
-      "name": "SAITABIS",
+      "name": "Saetabis",
       "ptol_lat": 39.0,
       "ptol_lon": 13.16666666666667,
       "lat": 38.983333,
@@ -4877,7 +4877,7 @@
       }
     },
     {
-      "name": "ILLICIS",
+      "name": "Ilici",
       "ptol_lat": 38.5,
       "ptol_lon": 12.33333333333333,
       "lat": 38.266667,
@@ -4906,7 +4906,7 @@
       }
     },
     {
-      "name": "CAESARAUGUSTA",
+      "name": "Caesaraugusta",
       "ptol_lat": 41.5,
       "ptol_lon": 14.5,
       "lat": 41.65,
@@ -4935,7 +4935,7 @@
       }
     },
     {
-      "name": "SAGUNTUM",
+      "name": "Saguntum",
       "ptol_lat": 39.33333333333334,
       "ptol_lon": 14.58333333333333,
       "lat": 39.683333,
@@ -4964,7 +4964,7 @@
       }
     },
     {
-      "name": "DERTOSA",
+      "name": "Dertosa",
       "ptol_lat": 40.0,
       "ptol_lon": 15.25,
       "lat": 40.816667,
@@ -4993,7 +4993,7 @@
       }
     },
     {
-      "name": "POMPAELO",
+      "name": "Pompaelo",
       "ptol_lat": 43.75,
       "ptol_lon": 15.0,
       "lat": 42.816667,
@@ -5022,7 +5022,7 @@
       }
     },
     {
-      "name": "IACCA",
+      "name": "Iacca",
       "ptol_lat": 43.25,
       "ptol_lon": 15.5,
       "lat": 42.566667,
@@ -5051,7 +5051,7 @@
       }
     },
     {
-      "name": "GRACURRIS",
+      "name": "Gracurris",
       "ptol_lat": 43.0,
       "ptol_lon": 15.0,
       "lat": 42.166667,
@@ -5080,7 +5080,7 @@
       }
     },
     {
-      "name": "CALAGORINA",
+      "name": "Calagurris",
       "ptol_lat": 42.91666666666666,
       "ptol_lon": 14.66666666666667,
       "lat": 42.3,
@@ -5109,7 +5109,7 @@
       }
     },
     {
-      "name": "CASCANTUM",
+      "name": "Cascantum",
       "ptol_lat": 42.75,
       "ptol_lon": 15.0,
       "lat": 42.0,
@@ -5138,7 +5138,7 @@
       }
     },
     {
-      "name": "CELSA",
+      "name": "Celsa",
       "ptol_lat": 42.75,
       "ptol_lon": 16.0,
       "lat": 41.37,
@@ -5167,7 +5167,7 @@
       }
     },
     {
-      "name": "OSCA",
+      "name": "Osca",
       "ptol_lat": 42.5,
       "ptol_lon": 16.0,
       "lat": 42.133333,
@@ -5196,7 +5196,7 @@
       }
     },
     {
-      "name": "ILERDA",
+      "name": "Ilerda",
       "ptol_lat": 41.41666666666666,
       "ptol_lon": 15.58333333333333,
       "lat": 41.616667,
@@ -5225,7 +5225,7 @@
       }
     },
     {
-      "name": "GERUNDA",
+      "name": "Gerunda",
       "ptol_lat": 42.25,
       "ptol_lon": 17.91666666666667,
       "lat": 41.983333,
@@ -5254,7 +5254,7 @@
       }
     },
     {
-      "name": "IUNCARIA",
+      "name": "Iuncaria",
       "ptol_lat": 42.33333333333334,
       "ptol_lon": 18.5,
       "lat": 42.416667,
@@ -5689,7 +5689,7 @@
       }
     },
     {
-      "name": "des Charidemus (cape)",
+      "name": "Charidemus (cape)",
       "ptol_lat": 36.8333333333333,
       "ptol_lon": 11.5,
       "lat": 36.72,
@@ -5892,7 +5892,7 @@
       }
     },
     {
-      "name": "Ebora",
+      "name": "Ebora [2.04.11.11]",
       "ptol_lat": 36.5,
       "ptol_lon": 6.75,
       "lat": 36.779174,
@@ -6617,7 +6617,7 @@
       }
     },
     {
-      "name": "Heiliges Kap",
+      "name": "Sacrum Promontorium (cape)",
       "ptol_lat": 38.25,
       "ptol_lon": 2.5,
       "lat": 37.02,
@@ -6646,7 +6646,7 @@
       }
     },
     {
-      "name": "Callipus (river mouth) (Calopus (river mouth))",
+      "name": "Callipus / Calopus (river mouth)",
       "ptol_lat": 39.0,
       "ptol_lon": 5.0,
       "lat": 38.48,
@@ -7371,7 +7371,7 @@
       }
     },
     {
-      "name": "Lapatia Coru bzw. Trileucum (cape)",
+      "name": "Lapatia Coru / Trileucum (cape)",
       "ptol_lat": 45.8333333333333,
       "ptol_lon": 8.25,
       "lat": 43.77,
@@ -8038,7 +8038,7 @@
       }
     },
     {
-      "name": "Heiligtum der Venus",
+      "name": "Templum Veneris (Aphrodisium)",
       "ptol_lat": 42.3333333333333,
       "ptol_lon": 20.3333333333333,
       "lat": 42.51,
@@ -8473,7 +8473,7 @@
       }
     },
     {
-      "name": "Augustobriga",
+      "name": "Augustobriga [2.06.54.04]",
       "ptol_lat": 42.6666666666667,
       "ptol_lon": 11.5,
       "lat": 41.8314,
@@ -8995,7 +8995,7 @@
       }
     },
     {
-      "name": "Edeta bzw. Liria",
+      "name": "Edeta / Liria",
       "ptol_lat": 39.4166666666667,
       "ptol_lon": 14.4166666666667,
       "lat": 39.624587,

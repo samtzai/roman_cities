@@ -1,101 +1,101 @@
 method,space,place,catalogue_id,region,rank,pool,distance_km,level,in80,in90
-baseline,sites,BAELO,2.04.05.13,,4,442,29.189956460499705,0.16,True,True
-baseline,sites,CARTAIA,2.04.06.05,,7,441,51.932316942527606,0.36,True,True
-baseline,sites,MALACA,2.04.07.05,,5,442,66.41856130398301,0.46,True,True
-baseline,sites,SEX,2.04.07.07,,2,442,57.67089710907289,0.34,True,True
-baseline,sites,ABDARA,2.04.07.10,,5,442,70.51681786652571,0.58,True,True
-baseline,sites,BARIA,2.04.08.03,,2,442,18.950536857896335,0.04,True,True
-baseline,sites,CORDUBA,2.04.11.01,,13,442,66.4279229215935,0.55,True,True
-baseline,sites,OBULCUM,2.04.11.03,,22,442,78.7756794777697,0.66,True,True
-baseline,sites,TUCCI,2.04.11.08,,47,442,119.18528756114762,0.89,False,True
-baseline,sites,ILIBERRIS,2.04.11.22,,27,442,114.20632176466769,0.81,False,True
-baseline,sites,ASTA,2.04.12.14,,4,442,33.93013491124453,0.17,True,True
-baseline,sites,ITALICA,2.04.13.01,,1,442,9.414162853309504,0.03,True,True
-baseline,sites,REGINA,2.04.13.11,,1,442,18.209365478348545,0.03,True,True
-baseline,sites,ILIPA MAGNA,2.04.13.15,,10,442,51.52128019094084,0.38,True,True
-baseline,sites,HISPALIS,2.04.14.01,,4,442,26.73625047068225,0.17,True,True
-baseline,sites,URSONE,2.04.14.05,,7,442,50.70970621398375,0.35,True,True
-baseline,sites,ASTIGIS,2.04.14.10,,6,442,41.07503462520017,0.27,True,True
-baseline,sites,CARMONIA,2.04.14.11,,16,442,62.72652384808596,0.6,True,True
-baseline,sites,ARUNDA,2.04.15.03,,56,442,206.5721408119709,0.96,False,False
-baseline,sites,ACINIPPO,2.04.15.05,,44,442,159.56144244488476,0.89,False,True
-baseline,sites,GADIRA,2.04.16.03,,24,442,98.35945111169883,0.78,True,True
-baseline,sites,OSSONOBA,2.05.03.05,,22,442,126.67238876307647,0.89,False,True
-baseline,sites,OLIOSIPUM,2.05.04.03,,3,442,89.12846745561608,0.76,True,True
-baseline,sites,PAX JULIA,2.05.05.04,,2,442,18.79778844586126,0.04,True,True
-baseline,sites,MYRTILIS IULIA,2.05.05.05,,2,442,32.00687696728432,0.16,True,True
-baseline,sites,AEMINIUM,2.05.07.09,,18,442,149.73021989584163,0.89,False,True
-baseline,sites,SCALABIS,2.05.07.12,,7,442,95.22295389346553,0.69,True,True
-baseline,sites,CAURIUM,2.05.08.02,,20,442,110.00811397432042,0.79,True,True
-baseline,sites,AMMAIA,2.05.08.07,,29,442,123.63356142758829,0.81,False,True
-baseline,sites,EBURA,2.05.08.08,,28,442,140.3788213993592,0.86,False,True
-baseline,sites,NORBA CAESARINA,2.05.08.09,,7,442,54.67865660801938,0.33,True,True
-baseline,sites,EMERITA,2.05.08.11,,13,442,60.99200962030612,0.5,True,True
-baseline,sites,METELLINUM gemellina,2.05.08.14,,13,442,63.83281274284933,0.49,True,True
-baseline,sites,SALMANTICA,2.05.09.04,,2,442,23.021442395856266,0.09,True,True
-baseline,sites,AUGUSTOBRIGA,2.05.09.05,,16,442,83.97781703398371,0.75,True,True
-baseline,sites,CAPARA,2.05.09.07,,2,442,30.366138430484508,0.16,True,True
-baseline,sites,LUCENTUM,2.06.14.02,,12,442,120.69181477107031,0.86,False,True
-baseline,sites,CARTAGO NOVA,2.06.14.03,,6,442,65.19981127249929,0.45,True,True
-baseline,sites,DIANIUM,2.06.15.04,,8,442,114.66937359533259,0.81,False,True
-baseline,sites,TARRACO,2.06.17.02,,9,442,62.71917465284623,0.38,True,True
-baseline,sites,BARCINO,2.06.18.02,,6,442,70.40128552890388,0.55,True,True
-baseline,sites,EMPORIAE,2.06.20.03,,3,442,70.25204857406794,0.58,True,True
-baseline,sites,IRIA FLAVIA,2.06.24.02,,1,442,12.59363166766536,0.04,True,True
-baseline,sites,LUCUS AUGUSTA,2.06.24.03,,5,442,42.87897645554449,0.38,True,True
-baseline,sites,LUCUS ASTURUM,2.06.28.02,,6,442,63.02239726487949,0.64,True,True
-baseline,sites,LANCIATI,2.06.29.01,,10,442,60.01328127236692,0.6,True,True
-baseline,sites,BERGIDUM FLAVIUM,2.06.29.04,,1,442,14.602861122570312,0.04,True,True
-baseline,sites,INTERAMNIO FLAVIO,2.06.29.05,,1,442,7.233169463486507,0.02,True,True
-baseline,sites,LEGIO,2.06.29.06,,16,442,77.20245507368504,0.8,True,True
-baseline,sites,BEDUNIA,2.06.31.02,,18,442,79.03562586940531,0.78,True,True
-baseline,sites,ASTURICA AUGUSTA,2.06.36.02,,1,442,18.71883662112719,0.1,True,True
-baseline,sites,BRACARA AUGUSTA,2.06.39.04,,7,442,60.34671389253265,0.58,True,True
-baseline,sites,AQUA FLAVIAE,2.06.40.02,,8,442,75.42321818939611,0.53,True,True
-baseline,sites,TUDAE,2.06.45.02,,29,442,192.58247779715091,0.96,False,False
-baseline,sites,LACOBRIGA,2.06.50.07,,6,442,44.056908487455225,0.36,True,True
-baseline,sites,RAUDA,2.06.50.12,,39,442,147.57197608925,0.91,False,False
-baseline,sites,CAUCA,2.06.50.17,,4,442,41.50669594740684,0.23,True,True
-baseline,sites,JULIOBRIGA,2.06.51.09,,5,442,31.2801064281642,0.26,True,True
-baseline,sites,PISORACA,2.06.52.03,,3,442,26.175119188769603,0.21,True,True
-baseline,sites,DEOBRIGULA,2.06.52.04,,1,442,1.7507948181508513,0.01,True,True
-baseline,sites,SEGISAMON,2.06.52.06,,8,442,44.50557005076512,0.49,True,True
-baseline,sites,SEGISAMUNCULUM,2.06.53.04,,9,442,50.00544369878975,0.56,True,True
-baseline,sites,BIROVESCA,2.06.53.05,,1,442,3.112224792096312,0.01,True,True
-baseline,sites,CLUNIA,2.06.56.05,,21,442,90.78029724102151,0.8,True,True
-baseline,sites,TERMES,2.06.56.06,,7,442,56.79990333277082,0.39,True,True
-baseline,sites,UXAMA ARGAILA,2.06.56.07,,10,442,61.904487020794825,0.51,True,True
-baseline,sites,NUMANTIA,2.06.56.11,,9,442,75.7271498416026,0.37,True,True
-baseline,sites,SEGOVIA,2.06.56.12,,54,442,194.39444741534803,0.96,False,False
-baseline,sites,TOLETUM,2.06.57.11,,11,442,58.483861992776795,0.59,True,True
-baseline,sites,COMPLUTUM,2.06.57.12,,3,442,42.144812880012374,0.22,True,True
-baseline,sites,TURIASSO,2.06.58.03,,13,442,71.27088515722367,0.41,True,True
-baseline,sites,BILBILIS,2.06.58.05,,6,442,39.199676878454895,0.19,True,True
-baseline,sites,ERCAVICA,2.06.58.10,,2,442,24.030539483323295,0.13,True,True
-baseline,sites,SEGOBRIGA,2.06.58.11,,38,442,125.38573018711102,0.91,False,False
-baseline,sites,VALERIA,2.06.58.15,,2,442,24.68949166576897,0.14,True,True
-baseline,sites,SISAPONE,2.06.59.04,,14,442,86.84211899378788,0.63,True,True
-baseline,sites,LIBISOSA,2.06.59.09,,5,442,47.28771410597416,0.23,True,True
-baseline,sites,CASTULO,2.06.59.10,,20,442,77.93529211281195,0.66,True,True
-baseline,sites,MENTESA ORETANA,2.06.59.12,,10,442,66.40225818310067,0.53,True,True
-baseline,sites,SALTIGA,2.06.61.06,,8,442,61.71718196172857,0.58,True,True
-baseline,sites,ACCI,2.06.61.17,,29,442,125.94350321819714,0.79,True,True
-baseline,sites,VALENTIA,2.06.62.03,,5,442,41.91459248433266,0.22,True,True
-baseline,sites,SAITABIS,2.06.62.04,,6,442,56.17377528503024,0.43,True,True
-baseline,sites,ILLICIS,2.06.62.06,,6,442,89.53532160810957,0.64,True,True
-baseline,sites,CAESARAUGUSTA,2.06.63.04,,11,442,60.49759087655591,0.38,True,True
-baseline,sites,SAGUNTUM,2.06.63.15,,4,442,38.99399364221295,0.2,True,True
-baseline,sites,DERTOSA,2.06.64.08,,27,442,98.67686956634417,0.79,True,True
-baseline,sites,POMPAELO,2.06.67.03,,4,442,35.60257865522,0.22,True,True
-baseline,sites,IACCA,2.06.67.08,,1,442,17.052375623022474,0.04,True,True
-baseline,sites,GRACURRIS,2.06.67.09,,11,442,64.28515218845108,0.38,True,True
-baseline,sites,CALAGORINA,2.06.67.10,,15,442,57.66059776235338,0.57,True,True
-baseline,sites,CASCANTUM,2.06.67.11,,19,442,66.02240828961676,0.59,True,True
-baseline,sites,CELSA,2.06.68.03,,45,442,109.82757501481686,0.88,False,True
-baseline,sites,OSCA,2.06.68.07,,3,442,34.28258879822393,0.18,True,True
-baseline,sites,ILERDA,2.06.68.11,,17,442,74.14583845465575,0.66,True,True
-baseline,sites,GERUNDA,2.06.70.05,,7,442,100.91199436897395,0.67,True,True
-baseline,sites,IUNCARIA,2.06.73.03,,4,441,70.0300868466893,0.5,True,True
+baseline,sites,Baelo,2.04.05.13,,4,442,29.189956460499705,0.16,True,True
+baseline,sites,Carteia,2.04.06.05,,7,441,51.932316942527606,0.36,True,True
+baseline,sites,Malaca,2.04.07.05,,5,442,66.41856130398301,0.46,True,True
+baseline,sites,Sexi,2.04.07.07,,2,442,57.67089710907289,0.34,True,True
+baseline,sites,Abdara,2.04.07.10,,5,442,70.51681786652571,0.58,True,True
+baseline,sites,Baria,2.04.08.03,,2,442,18.950536857896335,0.04,True,True
+baseline,sites,Corduba,2.04.11.01,,13,442,66.4279229215935,0.55,True,True
+baseline,sites,Obulco,2.04.11.03,,22,442,78.7756794777697,0.66,True,True
+baseline,sites,Tucci,2.04.11.08,,47,442,119.18528756114762,0.89,False,True
+baseline,sites,Iliberri,2.04.11.22,,27,442,114.20632176466769,0.81,False,True
+baseline,sites,Asta,2.04.12.14,,4,442,33.93013491124453,0.17,True,True
+baseline,sites,Italica,2.04.13.01,,1,442,9.414162853309504,0.03,True,True
+baseline,sites,Regina,2.04.13.11,,1,442,18.209365478348545,0.03,True,True
+baseline,sites,Ilipa Magna,2.04.13.15,,10,442,51.52128019094084,0.38,True,True
+baseline,sites,Hispalis,2.04.14.01,,4,442,26.73625047068225,0.17,True,True
+baseline,sites,Urso,2.04.14.05,,7,442,50.70970621398375,0.35,True,True
+baseline,sites,Astigi,2.04.14.10,,6,442,41.07503462520017,0.27,True,True
+baseline,sites,Carmo,2.04.14.11,,16,442,62.72652384808596,0.6,True,True
+baseline,sites,Arunda,2.04.15.03,,56,442,206.5721408119709,0.96,False,False
+baseline,sites,Acinippo,2.04.15.05,,44,442,159.56144244488476,0.89,False,True
+baseline,sites,Gades,2.04.16.03,,24,442,98.35945111169883,0.78,True,True
+baseline,sites,Ossonoba,2.05.03.05,,22,442,126.67238876307647,0.89,False,True
+baseline,sites,Olisipo,2.05.04.03,,3,442,89.12846745561608,0.76,True,True
+baseline,sites,Pax Iulia,2.05.05.04,,2,442,18.79778844586126,0.04,True,True
+baseline,sites,Iulia Myrtilis,2.05.05.05,,2,442,32.00687696728432,0.16,True,True
+baseline,sites,Aeminium,2.05.07.09,,18,442,149.73021989584163,0.89,False,True
+baseline,sites,Scalabis,2.05.07.12,,7,442,95.22295389346553,0.69,True,True
+baseline,sites,Caurium,2.05.08.02,,20,442,110.00811397432042,0.79,True,True
+baseline,sites,Ammaia,2.05.08.07,,29,442,123.63356142758829,0.81,False,True
+baseline,sites,Ebora [2.05.08.08],2.05.08.08,,28,442,140.3788213993592,0.86,False,True
+baseline,sites,Norba Caesarina,2.05.08.09,,7,442,54.67865660801938,0.33,True,True
+baseline,sites,Augusta Emerita,2.05.08.11,,13,442,60.99200962030612,0.5,True,True
+baseline,sites,Metellinum,2.05.08.14,,13,442,63.83281274284933,0.49,True,True
+baseline,sites,Salmantica,2.05.09.04,,2,442,23.021442395856266,0.09,True,True
+baseline,sites,Augustobriga [2.05.09.05],2.05.09.05,,16,442,83.97781703398371,0.75,True,True
+baseline,sites,Capara,2.05.09.07,,2,442,30.366138430484508,0.16,True,True
+baseline,sites,Lucentum,2.06.14.02,,12,442,120.69181477107031,0.86,False,True
+baseline,sites,Carthago Nova,2.06.14.03,,6,442,65.19981127249929,0.45,True,True
+baseline,sites,Dianium,2.06.15.04,,8,442,114.66937359533259,0.81,False,True
+baseline,sites,Tarraco,2.06.17.02,,9,442,62.71917465284623,0.38,True,True
+baseline,sites,Barcino,2.06.18.02,,6,442,70.40128552890388,0.55,True,True
+baseline,sites,Emporiae,2.06.20.03,,3,442,70.25204857406794,0.58,True,True
+baseline,sites,Iria Flavia,2.06.24.02,,1,442,12.59363166766536,0.04,True,True
+baseline,sites,Lucus Augusti,2.06.24.03,,5,442,42.87897645554449,0.38,True,True
+baseline,sites,Lucus Asturum,2.06.28.02,,6,442,63.02239726487949,0.64,True,True
+baseline,sites,Lancia,2.06.29.01,,10,442,60.01328127236692,0.6,True,True
+baseline,sites,Bergidum Flavium,2.06.29.04,,1,442,14.602861122570312,0.04,True,True
+baseline,sites,Interamnium Flavium,2.06.29.05,,1,442,7.233169463486507,0.02,True,True
+baseline,sites,Legio VII Gemina,2.06.29.06,,16,442,77.20245507368504,0.8,True,True
+baseline,sites,Baedunia,2.06.31.02,,18,442,79.03562586940531,0.78,True,True
+baseline,sites,Asturica Augusta,2.06.36.02,,1,442,18.71883662112719,0.1,True,True
+baseline,sites,Bracara Augusta,2.06.39.04,,7,442,60.34671389253265,0.58,True,True
+baseline,sites,Aquae Flaviae,2.06.40.02,,8,442,75.42321818939611,0.53,True,True
+baseline,sites,Tude,2.06.45.02,,29,442,192.58247779715091,0.96,False,False
+baseline,sites,Lacobriga,2.06.50.07,,6,442,44.056908487455225,0.36,True,True
+baseline,sites,Rauda,2.06.50.12,,39,442,147.57197608925,0.91,False,False
+baseline,sites,Cauca,2.06.50.17,,4,442,41.50669594740684,0.23,True,True
+baseline,sites,Iuliobriga,2.06.51.09,,5,442,31.2801064281642,0.26,True,True
+baseline,sites,Pisoraca,2.06.52.03,,3,442,26.175119188769603,0.21,True,True
+baseline,sites,Deobrigula,2.06.52.04,,1,442,1.7507948181508513,0.01,True,True
+baseline,sites,Segisamo,2.06.52.06,,8,442,44.50557005076512,0.49,True,True
+baseline,sites,Segisamunculum,2.06.53.04,,9,442,50.00544369878975,0.56,True,True
+baseline,sites,Virovesca,2.06.53.05,,1,442,3.112224792096312,0.01,True,True
+baseline,sites,Clunia,2.06.56.05,,21,442,90.78029724102151,0.8,True,True
+baseline,sites,Termes,2.06.56.06,,7,442,56.79990333277082,0.39,True,True
+baseline,sites,Uxama Argaela,2.06.56.07,,10,442,61.904487020794825,0.51,True,True
+baseline,sites,Numantia,2.06.56.11,,9,442,75.7271498416026,0.37,True,True
+baseline,sites,Segovia,2.06.56.12,,54,442,194.39444741534803,0.96,False,False
+baseline,sites,Toletum,2.06.57.11,,11,442,58.483861992776795,0.59,True,True
+baseline,sites,Complutum,2.06.57.12,,3,442,42.144812880012374,0.22,True,True
+baseline,sites,Turiasso,2.06.58.03,,13,442,71.27088515722367,0.41,True,True
+baseline,sites,Bilbilis,2.06.58.05,,6,442,39.199676878454895,0.19,True,True
+baseline,sites,Ercavica,2.06.58.10,,2,442,24.030539483323295,0.13,True,True
+baseline,sites,Segobriga,2.06.58.11,,38,442,125.38573018711102,0.91,False,False
+baseline,sites,Valeria,2.06.58.15,,2,442,24.68949166576897,0.14,True,True
+baseline,sites,Sisapo,2.06.59.04,,14,442,86.84211899378788,0.63,True,True
+baseline,sites,Libisosa,2.06.59.09,,5,442,47.28771410597416,0.23,True,True
+baseline,sites,Castulo,2.06.59.10,,20,442,77.93529211281195,0.66,True,True
+baseline,sites,Mentesa Oretana,2.06.59.12,,10,442,66.40225818310067,0.53,True,True
+baseline,sites,Saltigi,2.06.61.06,,8,442,61.71718196172857,0.58,True,True
+baseline,sites,Acci,2.06.61.17,,29,442,125.94350321819714,0.79,True,True
+baseline,sites,Valentia,2.06.62.03,,5,442,41.91459248433266,0.22,True,True
+baseline,sites,Saetabis,2.06.62.04,,6,442,56.17377528503024,0.43,True,True
+baseline,sites,Ilici,2.06.62.06,,6,442,89.53532160810957,0.64,True,True
+baseline,sites,Caesaraugusta,2.06.63.04,,11,442,60.49759087655591,0.38,True,True
+baseline,sites,Saguntum,2.06.63.15,,4,442,38.99399364221295,0.2,True,True
+baseline,sites,Dertosa,2.06.64.08,,27,442,98.67686956634417,0.79,True,True
+baseline,sites,Pompaelo,2.06.67.03,,4,442,35.60257865522,0.22,True,True
+baseline,sites,Iacca,2.06.67.08,,1,442,17.052375623022474,0.04,True,True
+baseline,sites,Gracurris,2.06.67.09,,11,442,64.28515218845108,0.38,True,True
+baseline,sites,Calagurris,2.06.67.10,,15,442,57.66059776235338,0.57,True,True
+baseline,sites,Cascantum,2.06.67.11,,19,442,66.02240828961676,0.59,True,True
+baseline,sites,Celsa,2.06.68.03,,45,442,109.82757501481686,0.88,False,True
+baseline,sites,Osca,2.06.68.07,,3,442,34.28258879822393,0.18,True,True
+baseline,sites,Ilerda,2.06.68.11,,17,442,74.14583845465575,0.66,True,True
+baseline,sites,Gerunda,2.06.70.05,,7,442,100.91199436897395,0.67,True,True
+baseline,sites,Iuncaria,2.06.73.03,,4,441,70.0300868466893,0.5,True,True
 baseline,sites,Menestheus (port),2.04.05.10,,12,442,62.81593638400376,0.59,True,True
 baseline,sites,Mellaria,2.04.06.02,,2,442,13.016149024170684,0.03,True,True
 baseline,sites,Iulia Traducta,2.04.06.03,,2,442,23.25649165487153,0.12,True,True
@@ -110,7 +110,7 @@ baseline,sites,Ulia,2.04.11.02,,2,442,18.483095325168275,0.04,True,True
 baseline,sites,Detumo,2.04.11.05,,14,442,76.75368377721749,0.6,True,True
 baseline,sites,Murgi,2.04.11.06,,40,442,168.91340105088042,0.96,False,False
 baseline,sites,Singili Barba,2.04.11.10,,28,442,102.65615698156353,0.86,False,True
-baseline,sites,Ebora,2.04.11.11,,17,442,87.24197852295815,0.7,True,True
+baseline,sites,Ebora [2.04.11.11],2.04.11.11,,17,442,87.24197852295815,0.7,True,True
 baseline,sites,Onoba,2.04.11.12,,7,442,48.44916487775522,0.3,True,True
 baseline,sites,Osqua,2.04.11.16,,24,442,114.98458270930881,0.84,False,True
 baseline,sites,Calecula,2.04.11.18,,13,442,62.91882141647113,0.47,True,True
@@ -154,7 +154,7 @@ baseline,sites,Baetulo,2.06.19.01,,1,442,29.17807638102812,0.16,True,True
 baseline,sites,Iluro,2.06.19.03,,1,442,47.07596546880699,0.25,True,True
 baseline,sites,Blanda,2.06.19.04,,1,442,68.12230069062971,0.56,True,True
 baseline,sites,Rhode,2.06.20.05,,1,442,30.753466842612525,0.16,True,True
-baseline,sites,Heiligtum der Venus,2.06.20.06,,2,442,44.56539976234536,0.23,True,True
+baseline,sites,Templum Veneris (Aphrodisium),2.06.20.06,,2,442,44.56539976234536,0.23,True,True
 baseline,sites,Caronium,2.06.23.07,,2,442,45.57184422647652,0.36,True,True
 baseline,sites,Aquae Quintinae,2.06.27.03,,11,442,66.58325741290963,0.73,True,True
 baseline,sites,Brigaecium,2.06.30.02,,38,442,125.97737401634433,0.94,False,False
@@ -169,7 +169,7 @@ baseline,sites,Palantia,2.06.50.14,,5,442,57.38180908994844,0.38,True,True
 baseline,sites,Uxama Barca,2.06.53.03,,4,442,33.35410629556565,0.27,True,True
 baseline,sites,Vindeleia,2.06.53.08,,5,442,35.08762871574874,0.33,True,True
 baseline,sites,Salionca,2.06.53.09,,11,442,78.25541824901721,0.65,True,True
-baseline,sites,Augustobriga,2.06.54.04,,69,442,154.91866336987852,0.96,False,False
+baseline,sites,Augustobriga [2.06.54.04],2.06.54.04,,69,442,154.91866336987852,0.96,False,False
 baseline,sites,Tritium Magallum,2.06.55.03,,3,442,40.79518564554263,0.2,True,True
 baseline,sites,Vareia,2.06.55.05,,6,442,51.51133565572177,0.24,True,True
 baseline,sites,Titulcia,2.06.57.09,,43,442,144.70095525711113,0.96,False,False
@@ -187,7 +187,7 @@ baseline,sites,Asso,2.06.61.09,,26,442,108.03664731394194,0.87,False,True
 baseline,sites,Vergilia,2.06.61.16,,37,442,131.9692409046655,0.86,False,True
 baseline,sites,Iaspis,2.06.62.07,,3,442,71.32633346090404,0.38,True,True
 baseline,sites,Etobesa,2.06.63.12,,8,442,65.51850159743735,0.44,True,True
-baseline,sites,Edeta bzw. Liria,2.06.63.14,,2,442,36.9059527899169,0.2,True,True
+baseline,sites,Edeta / Liria,2.06.63.14,,2,442,36.9059527899169,0.2,True,True
 baseline,sites,Adeba,2.06.64.05,,1,442,6.623039671258388,0.01,True,True
 baseline,sites,Suestatium,2.06.65.05,,2,442,25.489611485115788,0.16,True,True
 baseline,sites,Veleia,2.06.65.07,,11,442,68.14166193460497,0.52,True,True
@@ -202,104 +202,104 @@ baseline,sites,Aeso,2.06.72.02,,9,442,67.01472974832498,0.47,True,True
 baseline,sites,Setelsis,2.06.72.05,,16,442,83.9102123149617,0.7,True,True
 baseline,sites,Iessus,2.06.72.09,,35,442,146.61617111877578,0.94,False,False
 baseline,sites,Deciana,2.06.73.02,,6,441,114.28217891963654,0.78,True,True
-baseline,all,ONUBA LISTURIA,2.04.05.04,,28,508,92.96496206747251,0.76,True,True
-baseline,all,BAELO,2.04.05.13,,4,507,29.189956460499705,0.16,True,True
-baseline,all,CARTAIA,2.04.06.05,,7,507,51.932316942527606,0.36,True,True
-baseline,all,MALACA,2.04.07.05,,7,508,66.41856130398301,0.46,True,True
-baseline,all,SEX,2.04.07.07,,2,508,57.67089710907289,0.34,True,True
-baseline,all,ABDARA,2.04.07.10,,5,508,70.51681786652571,0.58,True,True
-baseline,all,BARIA,2.04.08.03,,2,508,18.950536857896335,0.04,True,True
-baseline,all,CORDUBA,2.04.11.01,,13,508,66.4279229215935,0.55,True,True
-baseline,all,OBULCUM,2.04.11.03,,22,508,78.7756794777697,0.66,True,True
-baseline,all,TUCCI,2.04.11.08,,48,508,119.18528756114762,0.89,False,True
-baseline,all,ILIBERRIS,2.04.11.22,,28,508,114.20632176466769,0.81,False,True
-baseline,all,ASTA,2.04.12.14,,4,508,33.93013491124453,0.17,True,True
-baseline,all,ITALICA,2.04.13.01,,1,508,9.414162853309504,0.03,True,True
-baseline,all,REGINA,2.04.13.11,,1,508,18.209365478348545,0.03,True,True
-baseline,all,ILIPA MAGNA,2.04.13.15,,10,508,51.52128019094084,0.38,True,True
-baseline,all,HISPALIS,2.04.14.01,,4,508,26.73625047068225,0.17,True,True
-baseline,all,URSONE,2.04.14.05,,8,508,50.70970621398375,0.35,True,True
-baseline,all,ASTIGIS,2.04.14.10,,6,508,41.07503462520017,0.27,True,True
-baseline,all,CARMONIA,2.04.14.11,,17,508,62.72652384808596,0.6,True,True
-baseline,all,ARUNDA,2.04.15.03,,61,508,206.5721408119709,0.96,False,False
-baseline,all,ACINIPPO,2.04.15.05,,48,508,159.56144244488476,0.89,False,True
-baseline,all,GADIRA,2.04.16.03,,28,508,98.35945111169883,0.78,True,True
-baseline,all,OSSONOBA,2.05.03.05,,29,508,126.67238876307647,0.89,False,True
-baseline,all,OLIOSIPUM,2.05.04.03,,4,508,89.12846745561608,0.76,True,True
-baseline,all,PAX JULIA,2.05.05.04,,3,508,18.79778844586126,0.04,True,True
-baseline,all,MYRTILIS IULIA,2.05.05.05,,2,508,32.00687696728432,0.16,True,True
-baseline,all,AEMINIUM,2.05.07.09,,27,508,149.73021989584163,0.89,False,True
-baseline,all,SCALABIS,2.05.07.12,,11,508,95.22295389346553,0.69,True,True
-baseline,all,CAURIUM,2.05.08.02,,20,508,110.00811397432042,0.79,True,True
-baseline,all,AMMAIA,2.05.08.07,,32,508,123.63356142758829,0.81,False,True
-baseline,all,EBURA,2.05.08.08,,32,508,140.3788213993592,0.86,False,True
-baseline,all,NORBA CAESARINA,2.05.08.09,,7,508,54.67865660801938,0.33,True,True
-baseline,all,EMERITA,2.05.08.11,,13,508,60.99200962030612,0.5,True,True
-baseline,all,METELLINUM gemellina,2.05.08.14,,13,508,63.83281274284933,0.49,True,True
-baseline,all,SALMANTICA,2.05.09.04,,2,508,23.021442395856266,0.09,True,True
-baseline,all,AUGUSTOBRIGA,2.05.09.05,,16,508,83.97781703398371,0.75,True,True
-baseline,all,CAPARA,2.05.09.07,,2,508,30.366138430484508,0.16,True,True
-baseline,all,LUCENTUM,2.06.14.02,,18,508,120.69181477107031,0.86,False,True
-baseline,all,CARTAGO NOVA,2.06.14.03,,7,508,65.19981127249929,0.45,True,True
-baseline,all,DIANIUM,2.06.15.04,,13,508,114.66937359533259,0.81,False,True
-baseline,all,TARRACO,2.06.17.02,,10,508,62.71917465284623,0.38,True,True
-baseline,all,BARCINO,2.06.18.02,,8,508,70.40128552890388,0.55,True,True
-baseline,all,EMPORIAE,2.06.20.03,,4,507,70.25204857406794,0.58,True,True
-baseline,all,IRIA FLAVIA,2.06.24.02,,1,508,12.59363166766536,0.04,True,True
-baseline,all,LUCUS AUGUSTA,2.06.24.03,,5,508,42.87897645554449,0.38,True,True
-baseline,all,LUCUS ASTURUM,2.06.28.02,,6,508,63.02239726487949,0.64,True,True
-baseline,all,LANCIATI,2.06.29.01,,10,508,60.01328127236692,0.6,True,True
-baseline,all,BERGIDUM FLAVIUM,2.06.29.04,,1,508,14.602861122570312,0.04,True,True
-baseline,all,INTERAMNIO FLAVIO,2.06.29.05,,1,508,7.233169463486507,0.02,True,True
-baseline,all,LEGIO,2.06.29.06,,16,508,77.20245507368504,0.8,True,True
-baseline,all,BEDUNIA,2.06.31.02,,18,508,79.03562586940531,0.78,True,True
-baseline,all,ASTURICA AUGUSTA,2.06.36.02,,1,508,18.71883662112719,0.1,True,True
-baseline,all,BRACARA AUGUSTA,2.06.39.04,,9,508,60.34671389253265,0.58,True,True
-baseline,all,AQUA FLAVIAE,2.06.40.02,,8,508,75.42321818939611,0.53,True,True
-baseline,all,TUDAE,2.06.45.02,,40,508,192.58247779715091,0.96,False,False
-baseline,all,LACOBRIGA,2.06.50.07,,6,508,44.056908487455225,0.36,True,True
-baseline,all,RAUDA,2.06.50.12,,39,508,147.57197608925,0.91,False,False
-baseline,all,CAUCA,2.06.50.17,,4,508,41.50669594740684,0.23,True,True
-baseline,all,JULIOBRIGA,2.06.51.09,,6,508,31.2801064281642,0.26,True,True
-baseline,all,PISORACA,2.06.52.03,,3,508,26.175119188769603,0.21,True,True
-baseline,all,DEOBRIGULA,2.06.52.04,,1,508,1.7507948181508513,0.01,True,True
-baseline,all,SEGISAMON,2.06.52.06,,8,508,44.50557005076512,0.49,True,True
-baseline,all,SEGISAMUNCULUM,2.06.53.04,,9,508,50.00544369878975,0.56,True,True
-baseline,all,BIROVESCA,2.06.53.05,,1,508,3.112224792096312,0.01,True,True
-baseline,all,CLUNIA,2.06.56.05,,21,508,90.78029724102151,0.8,True,True
-baseline,all,TERMES,2.06.56.06,,7,508,56.79990333277082,0.39,True,True
-baseline,all,UXAMA ARGAILA,2.06.56.07,,10,508,61.904487020794825,0.51,True,True
-baseline,all,NUMANTIA,2.06.56.11,,9,508,75.7271498416026,0.37,True,True
-baseline,all,SEGOVIA,2.06.56.12,,56,508,194.39444741534803,0.96,False,False
-baseline,all,TOLETUM,2.06.57.11,,11,508,58.483861992776795,0.59,True,True
-baseline,all,COMPLUTUM,2.06.57.12,,3,508,42.144812880012374,0.22,True,True
-baseline,all,TURIASSO,2.06.58.03,,14,508,71.27088515722367,0.41,True,True
-baseline,all,BILBILIS,2.06.58.05,,6,508,39.199676878454895,0.19,True,True
-baseline,all,ERCAVICA,2.06.58.10,,2,508,24.030539483323295,0.13,True,True
-baseline,all,SEGOBRIGA,2.06.58.11,,39,508,125.38573018711102,0.91,False,False
-baseline,all,VALERIA,2.06.58.15,,2,508,24.68949166576897,0.14,True,True
-baseline,all,SISAPONE,2.06.59.04,,14,508,86.84211899378788,0.63,True,True
-baseline,all,LIBISOSA,2.06.59.09,,5,508,47.28771410597416,0.23,True,True
-baseline,all,CASTULO,2.06.59.10,,20,508,77.93529211281195,0.66,True,True
-baseline,all,MENTESA ORETANA,2.06.59.12,,10,508,66.40225818310067,0.53,True,True
-baseline,all,SALTIGA,2.06.61.06,,11,508,61.71718196172857,0.58,True,True
-baseline,all,ACCI,2.06.61.17,,29,508,125.94350321819714,0.79,True,True
-baseline,all,VALENTIA,2.06.62.03,,6,508,41.91459248433266,0.22,True,True
-baseline,all,SAITABIS,2.06.62.04,,9,508,56.17377528503024,0.43,True,True
-baseline,all,ILLICIS,2.06.62.06,,10,508,89.53532160810957,0.64,True,True
-baseline,all,CAESARAUGUSTA,2.06.63.04,,12,508,60.49759087655591,0.38,True,True
-baseline,all,SAGUNTUM,2.06.63.15,,4,508,38.99399364221295,0.2,True,True
-baseline,all,DERTOSA,2.06.64.08,,28,508,98.67686956634417,0.79,True,True
-baseline,all,POMPAELO,2.06.67.03,,4,508,35.60257865522,0.22,True,True
-baseline,all,IACCA,2.06.67.08,,1,508,17.052375623022474,0.04,True,True
-baseline,all,GRACURRIS,2.06.67.09,,12,508,64.28515218845108,0.38,True,True
-baseline,all,CALAGORINA,2.06.67.10,,15,508,57.66059776235338,0.57,True,True
-baseline,all,CASCANTUM,2.06.67.11,,20,508,66.02240828961676,0.59,True,True
-baseline,all,CELSA,2.06.68.03,,47,508,109.82757501481686,0.88,False,True
-baseline,all,OSCA,2.06.68.07,,3,508,34.28258879822393,0.18,True,True
-baseline,all,ILERDA,2.06.68.11,,17,508,74.14583845465575,0.66,True,True
-baseline,all,GERUNDA,2.06.70.05,,10,508,100.91199436897395,0.67,True,True
-baseline,all,IUNCARIA,2.06.73.03,,6,507,70.0300868466893,0.5,True,True
+baseline,all,Onoba Aestuaria,2.04.05.04,,28,508,92.96496206747251,0.76,True,True
+baseline,all,Baelo,2.04.05.13,,4,507,29.189956460499705,0.16,True,True
+baseline,all,Carteia,2.04.06.05,,7,507,51.932316942527606,0.36,True,True
+baseline,all,Malaca,2.04.07.05,,7,508,66.41856130398301,0.46,True,True
+baseline,all,Sexi,2.04.07.07,,2,508,57.67089710907289,0.34,True,True
+baseline,all,Abdara,2.04.07.10,,5,508,70.51681786652571,0.58,True,True
+baseline,all,Baria,2.04.08.03,,2,508,18.950536857896335,0.04,True,True
+baseline,all,Corduba,2.04.11.01,,13,508,66.4279229215935,0.55,True,True
+baseline,all,Obulco,2.04.11.03,,22,508,78.7756794777697,0.66,True,True
+baseline,all,Tucci,2.04.11.08,,48,508,119.18528756114762,0.89,False,True
+baseline,all,Iliberri,2.04.11.22,,28,508,114.20632176466769,0.81,False,True
+baseline,all,Asta,2.04.12.14,,4,508,33.93013491124453,0.17,True,True
+baseline,all,Italica,2.04.13.01,,1,508,9.414162853309504,0.03,True,True
+baseline,all,Regina,2.04.13.11,,1,508,18.209365478348545,0.03,True,True
+baseline,all,Ilipa Magna,2.04.13.15,,10,508,51.52128019094084,0.38,True,True
+baseline,all,Hispalis,2.04.14.01,,4,508,26.73625047068225,0.17,True,True
+baseline,all,Urso,2.04.14.05,,8,508,50.70970621398375,0.35,True,True
+baseline,all,Astigi,2.04.14.10,,6,508,41.07503462520017,0.27,True,True
+baseline,all,Carmo,2.04.14.11,,17,508,62.72652384808596,0.6,True,True
+baseline,all,Arunda,2.04.15.03,,61,508,206.5721408119709,0.96,False,False
+baseline,all,Acinippo,2.04.15.05,,48,508,159.56144244488476,0.89,False,True
+baseline,all,Gades,2.04.16.03,,28,508,98.35945111169883,0.78,True,True
+baseline,all,Ossonoba,2.05.03.05,,29,508,126.67238876307647,0.89,False,True
+baseline,all,Olisipo,2.05.04.03,,4,508,89.12846745561608,0.76,True,True
+baseline,all,Pax Iulia,2.05.05.04,,3,508,18.79778844586126,0.04,True,True
+baseline,all,Iulia Myrtilis,2.05.05.05,,2,508,32.00687696728432,0.16,True,True
+baseline,all,Aeminium,2.05.07.09,,27,508,149.73021989584163,0.89,False,True
+baseline,all,Scalabis,2.05.07.12,,11,508,95.22295389346553,0.69,True,True
+baseline,all,Caurium,2.05.08.02,,20,508,110.00811397432042,0.79,True,True
+baseline,all,Ammaia,2.05.08.07,,32,508,123.63356142758829,0.81,False,True
+baseline,all,Ebora [2.05.08.08],2.05.08.08,,32,508,140.3788213993592,0.86,False,True
+baseline,all,Norba Caesarina,2.05.08.09,,7,508,54.67865660801938,0.33,True,True
+baseline,all,Augusta Emerita,2.05.08.11,,13,508,60.99200962030612,0.5,True,True
+baseline,all,Metellinum,2.05.08.14,,13,508,63.83281274284933,0.49,True,True
+baseline,all,Salmantica,2.05.09.04,,2,508,23.021442395856266,0.09,True,True
+baseline,all,Augustobriga [2.05.09.05],2.05.09.05,,16,508,83.97781703398371,0.75,True,True
+baseline,all,Capara,2.05.09.07,,2,508,30.366138430484508,0.16,True,True
+baseline,all,Lucentum,2.06.14.02,,18,508,120.69181477107031,0.86,False,True
+baseline,all,Carthago Nova,2.06.14.03,,7,508,65.19981127249929,0.45,True,True
+baseline,all,Dianium,2.06.15.04,,13,508,114.66937359533259,0.81,False,True
+baseline,all,Tarraco,2.06.17.02,,10,508,62.71917465284623,0.38,True,True
+baseline,all,Barcino,2.06.18.02,,8,508,70.40128552890388,0.55,True,True
+baseline,all,Emporiae,2.06.20.03,,4,507,70.25204857406794,0.58,True,True
+baseline,all,Iria Flavia,2.06.24.02,,1,508,12.59363166766536,0.04,True,True
+baseline,all,Lucus Augusti,2.06.24.03,,5,508,42.87897645554449,0.38,True,True
+baseline,all,Lucus Asturum,2.06.28.02,,6,508,63.02239726487949,0.64,True,True
+baseline,all,Lancia,2.06.29.01,,10,508,60.01328127236692,0.6,True,True
+baseline,all,Bergidum Flavium,2.06.29.04,,1,508,14.602861122570312,0.04,True,True
+baseline,all,Interamnium Flavium,2.06.29.05,,1,508,7.233169463486507,0.02,True,True
+baseline,all,Legio VII Gemina,2.06.29.06,,16,508,77.20245507368504,0.8,True,True
+baseline,all,Baedunia,2.06.31.02,,18,508,79.03562586940531,0.78,True,True
+baseline,all,Asturica Augusta,2.06.36.02,,1,508,18.71883662112719,0.1,True,True
+baseline,all,Bracara Augusta,2.06.39.04,,9,508,60.34671389253265,0.58,True,True
+baseline,all,Aquae Flaviae,2.06.40.02,,8,508,75.42321818939611,0.53,True,True
+baseline,all,Tude,2.06.45.02,,40,508,192.58247779715091,0.96,False,False
+baseline,all,Lacobriga,2.06.50.07,,6,508,44.056908487455225,0.36,True,True
+baseline,all,Rauda,2.06.50.12,,39,508,147.57197608925,0.91,False,False
+baseline,all,Cauca,2.06.50.17,,4,508,41.50669594740684,0.23,True,True
+baseline,all,Iuliobriga,2.06.51.09,,6,508,31.2801064281642,0.26,True,True
+baseline,all,Pisoraca,2.06.52.03,,3,508,26.175119188769603,0.21,True,True
+baseline,all,Deobrigula,2.06.52.04,,1,508,1.7507948181508513,0.01,True,True
+baseline,all,Segisamo,2.06.52.06,,8,508,44.50557005076512,0.49,True,True
+baseline,all,Segisamunculum,2.06.53.04,,9,508,50.00544369878975,0.56,True,True
+baseline,all,Virovesca,2.06.53.05,,1,508,3.112224792096312,0.01,True,True
+baseline,all,Clunia,2.06.56.05,,21,508,90.78029724102151,0.8,True,True
+baseline,all,Termes,2.06.56.06,,7,508,56.79990333277082,0.39,True,True
+baseline,all,Uxama Argaela,2.06.56.07,,10,508,61.904487020794825,0.51,True,True
+baseline,all,Numantia,2.06.56.11,,9,508,75.7271498416026,0.37,True,True
+baseline,all,Segovia,2.06.56.12,,56,508,194.39444741534803,0.96,False,False
+baseline,all,Toletum,2.06.57.11,,11,508,58.483861992776795,0.59,True,True
+baseline,all,Complutum,2.06.57.12,,3,508,42.144812880012374,0.22,True,True
+baseline,all,Turiasso,2.06.58.03,,14,508,71.27088515722367,0.41,True,True
+baseline,all,Bilbilis,2.06.58.05,,6,508,39.199676878454895,0.19,True,True
+baseline,all,Ercavica,2.06.58.10,,2,508,24.030539483323295,0.13,True,True
+baseline,all,Segobriga,2.06.58.11,,39,508,125.38573018711102,0.91,False,False
+baseline,all,Valeria,2.06.58.15,,2,508,24.68949166576897,0.14,True,True
+baseline,all,Sisapo,2.06.59.04,,14,508,86.84211899378788,0.63,True,True
+baseline,all,Libisosa,2.06.59.09,,5,508,47.28771410597416,0.23,True,True
+baseline,all,Castulo,2.06.59.10,,20,508,77.93529211281195,0.66,True,True
+baseline,all,Mentesa Oretana,2.06.59.12,,10,508,66.40225818310067,0.53,True,True
+baseline,all,Saltigi,2.06.61.06,,11,508,61.71718196172857,0.58,True,True
+baseline,all,Acci,2.06.61.17,,29,508,125.94350321819714,0.79,True,True
+baseline,all,Valentia,2.06.62.03,,6,508,41.91459248433266,0.22,True,True
+baseline,all,Saetabis,2.06.62.04,,9,508,56.17377528503024,0.43,True,True
+baseline,all,Ilici,2.06.62.06,,10,508,89.53532160810957,0.64,True,True
+baseline,all,Caesaraugusta,2.06.63.04,,12,508,60.49759087655591,0.38,True,True
+baseline,all,Saguntum,2.06.63.15,,4,508,38.99399364221295,0.2,True,True
+baseline,all,Dertosa,2.06.64.08,,28,508,98.67686956634417,0.79,True,True
+baseline,all,Pompaelo,2.06.67.03,,4,508,35.60257865522,0.22,True,True
+baseline,all,Iacca,2.06.67.08,,1,508,17.052375623022474,0.04,True,True
+baseline,all,Gracurris,2.06.67.09,,12,508,64.28515218845108,0.38,True,True
+baseline,all,Calagurris,2.06.67.10,,15,508,57.66059776235338,0.57,True,True
+baseline,all,Cascantum,2.06.67.11,,20,508,66.02240828961676,0.59,True,True
+baseline,all,Celsa,2.06.68.03,,47,508,109.82757501481686,0.88,False,True
+baseline,all,Osca,2.06.68.07,,3,508,34.28258879822393,0.18,True,True
+baseline,all,Ilerda,2.06.68.11,,17,508,74.14583845465575,0.66,True,True
+baseline,all,Gerunda,2.06.70.05,,10,508,100.91199436897395,0.67,True,True
+baseline,all,Iuncaria,2.06.73.03,,6,507,70.0300868466893,0.5,True,True
 baseline,all,"Anas (river mouth, western)",2.04.03.01,,22,507,83.49488217544766,0.74,True,True
 baseline,all,"Anas (river mouth, eastern)",2.04.03.02,,13,507,68.20111618437322,0.55,True,True
 baseline,all,"Baetis (river mouth, western)",2.04.05.05,,19,506,82.35190939838812,0.74,True,True
@@ -314,14 +314,14 @@ baseline,all,Salduba (river mouth),2.04.07.04,,1,508,21.202936715384777,0.09,Tru
 baseline,all,Maenoba,2.04.07.06,,3,508,42.21591393318763,0.22,True,True
 baseline,all,Selambina,2.04.07.08,,8,508,76.90082096015946,0.63,True,True
 baseline,all,Portus Magnus,2.04.07.11,,3,508,59.3465859373905,0.35,True,True
-baseline,all,des Charidemus (cape),2.04.07.12,,1,508,50.36620160898257,0.23,True,True
+baseline,all,Charidemus (cape),2.04.07.12,,1,508,50.36620160898257,0.23,True,True
 baseline,all,Segida Augurina,2.04.10.03,,46,508,106.78747988406145,0.86,False,True
 baseline,all,Iliturgi,2.04.10.04,,7,508,44.45179827931674,0.25,True,True
 baseline,all,Ulia,2.04.11.02,,2,508,18.483095325168275,0.04,True,True
 baseline,all,Detumo,2.04.11.05,,14,508,76.75368377721749,0.6,True,True
 baseline,all,Murgi,2.04.11.06,,43,508,168.91340105088042,0.96,False,False
 baseline,all,Singili Barba,2.04.11.10,,31,508,102.65615698156353,0.86,False,True
-baseline,all,Ebora,2.04.11.11,,18,506,87.24197852295815,0.7,True,True
+baseline,all,Ebora [2.04.11.11],2.04.11.11,,18,506,87.24197852295815,0.7,True,True
 baseline,all,Onoba,2.04.11.12,,8,508,48.44916487775522,0.3,True,True
 baseline,all,Osqua,2.04.11.16,,27,508,114.98458270930881,0.84,False,True
 baseline,all,Calecula,2.04.11.18,,13,508,62.91882141647113,0.47,True,True
@@ -346,8 +346,8 @@ baseline,all,Curiga,2.04.15.04,,16,508,68.91507364081602,0.39,True,True
 baseline,all,Vama,2.04.15.06,,23,508,82.85693020018866,0.64,True,True
 baseline,all,Durius (river mouth) [2.05.01.04],2.05.01.04,,12,507,81.12739407578162,0.62,True,True
 baseline,all,Balsa,2.05.03.04,,23,508,92.28678619125913,0.79,True,True
-baseline,all,Heiliges Kap,2.05.03.06,,4,508,76.28157665900346,0.64,True,True
-baseline,all,Callipus (river mouth) (Calopus (river mouth)),2.05.03.07,,4,508,90.8504061389945,0.66,True,True
+baseline,all,Sacrum Promontorium (cape),2.05.03.06,,4,508,76.28157665900346,0.64,True,True
+baseline,all,Callipus / Calopus (river mouth),2.05.03.07,,4,508,90.8504061389945,0.66,True,True
 baseline,all,Salacia,2.05.03.08,,1,508,39.94766884136062,0.2,True,True
 baseline,all,Caetobriga,2.05.03.09,,2,508,52.99916881390645,0.26,True,True
 baseline,all,Barbarium (cape),2.05.04.02,,1,508,77.76329800252499,0.59,True,True
@@ -372,7 +372,7 @@ baseline,all,Ulla (river mouth),2.06.02.03,,4,508,48.43584746648462,0.39,True,Tr
 baseline,all,Tamaris (river mouth),2.06.02.05,,4,508,39.59867171808825,0.27,True,True
 baseline,all,Nerium (cape),2.06.02.07,,9,508,55.05049500816742,0.55,True,True
 baseline,all,Flavium Brigantium,2.06.04.03,,1,508,34.90219986905261,0.21,True,True
-baseline,all,Lapatia Coru bzw. Trileucum (cape),2.06.04.04,,1,508,24.86313690332306,0.18,True,True
+baseline,all,Lapatia Coru / Trileucum (cape),2.06.04.04,,1,508,24.86313690332306,0.18,True,True
 baseline,all,Nabius (river mouth),2.06.04.06,,18,508,106.39723629378626,0.92,False,False
 baseline,all,Navia (river mouth),2.06.04.07,,37,508,172.75387410690905,0.97,False,False
 baseline,all,Flavionavia,2.06.05.02,,17,508,115.7673043434319,0.91,False,False
@@ -395,7 +395,7 @@ baseline,all,Lunarium (cape),2.06.19.02,,6,508,85.8891226793821,0.67,True,True
 baseline,all,Iluro,2.06.19.03,,2,508,47.07596546880699,0.25,True,True
 baseline,all,Blanda,2.06.19.04,,3,508,68.12230069062971,0.56,True,True
 baseline,all,Rhode,2.06.20.05,,1,508,30.753466842612525,0.16,True,True
-baseline,all,Heiligtum der Venus,2.06.20.06,,3,508,44.56539976234536,0.23,True,True
+baseline,all,Templum Veneris (Aphrodisium),2.06.20.06,,3,508,44.56539976234536,0.23,True,True
 baseline,all,Caronium,2.06.23.07,,2,508,45.57184422647652,0.36,True,True
 baseline,all,Aquae Quintinae,2.06.27.03,,11,508,66.58325741290963,0.73,True,True
 baseline,all,Brigaecium,2.06.30.02,,38,508,125.97737401634433,0.94,False,False
@@ -410,7 +410,7 @@ baseline,all,Palantia,2.06.50.14,,5,508,57.38180908994844,0.38,True,True
 baseline,all,Uxama Barca,2.06.53.03,,4,508,33.35410629556565,0.27,True,True
 baseline,all,Vindeleia,2.06.53.08,,5,508,35.08762871574874,0.33,True,True
 baseline,all,Salionca,2.06.53.09,,12,508,78.25541824901721,0.65,True,True
-baseline,all,Augustobriga,2.06.54.04,,73,508,154.91866336987852,0.96,False,False
+baseline,all,Augustobriga [2.06.54.04],2.06.54.04,,73,508,154.91866336987852,0.96,False,False
 baseline,all,Tritium Magallum,2.06.55.03,,3,508,40.79518564554263,0.2,True,True
 baseline,all,Vareia,2.06.55.05,,6,508,51.51133565572177,0.24,True,True
 baseline,all,Titulcia,2.06.57.09,,44,508,144.70095525711113,0.96,False,False
@@ -428,7 +428,7 @@ baseline,all,Asso,2.06.61.09,,32,508,108.03664731394194,0.87,False,True
 baseline,all,Vergilia,2.06.61.16,,37,508,131.9692409046655,0.86,False,True
 baseline,all,Iaspis,2.06.62.07,,4,508,71.32633346090404,0.38,True,True
 baseline,all,Etobesa,2.06.63.12,,9,508,65.51850159743735,0.44,True,True
-baseline,all,Edeta bzw. Liria,2.06.63.14,,4,508,36.9059527899169,0.2,True,True
+baseline,all,Edeta / Liria,2.06.63.14,,4,508,36.9059527899169,0.2,True,True
 baseline,all,Adeba,2.06.64.05,,1,508,6.623039671258388,0.01,True,True
 baseline,all,Suestatium,2.06.65.05,,2,508,25.489611485115788,0.16,True,True
 baseline,all,Veleia,2.06.65.07,,12,508,68.14166193460497,0.52,True,True
@@ -443,103 +443,103 @@ baseline,all,Aeso,2.06.72.02,,9,508,67.01472974832498,0.47,True,True
 baseline,all,Setelsis,2.06.72.05,,18,508,83.9102123149617,0.7,True,True
 baseline,all,Iessus,2.06.72.09,,41,508,146.61617111877578,0.94,False,False
 baseline,all,Deciana,2.06.73.02,,9,507,114.28217891963654,0.78,True,True
-reference,sites,BAELO,2.04.05.13,,1,442,18.49335139232069,0.1,True,True
-reference,sites,CARTAIA,2.04.06.05,,2,441,19.358132957283797,0.12,True,True
-reference,sites,MALACA,2.04.07.05,,7,442,71.06009140927905,0.58,True,True
-reference,sites,SEX,2.04.07.07,,1,442,65.46501732789217,0.37,True,True
-reference,sites,ABDARA,2.04.07.10,,8,442,78.12019453193903,0.55,True,True
-reference,sites,BARIA,2.04.08.03,,2,442,26.162040215062536,0.13,True,True
-reference,sites,CORDUBA,2.04.11.01,,13,442,60.72932181424221,0.41,True,True
-reference,sites,OBULCUM,2.04.11.03,,23,442,71.23195659995746,0.66,True,True
-reference,sites,TUCCI,2.04.11.08,,44,442,108.23665760060274,0.87,False,True
-reference,sites,ILIBERRIS,2.04.11.22,,23,442,114.1394019280116,0.74,True,True
-reference,sites,ASTA,2.04.12.14,,1,442,5.24118557556044,0.01,True,True
-reference,sites,ITALICA,2.04.13.01,,1,442,8.046179439095365,0.02,True,True
-reference,sites,REGINA,2.04.13.11,,1,442,18.902998673536114,0.06,True,True
-reference,sites,ILIPA MAGNA,2.04.13.15,,10,442,48.61863362682197,0.41,True,True
-reference,sites,HISPALIS,2.04.14.01,,5,442,23.88866875500571,0.22,True,True
-reference,sites,URSONE,2.04.14.05,,5,442,39.42850394288182,0.26,True,True
-reference,sites,ASTIGIS,2.04.14.10,,11,442,38.492694342792845,0.38,True,True
-reference,sites,CARMONIA,2.04.14.11,,27,442,58.516161377321694,0.7,True,True
-reference,sites,ARUNDA,2.04.15.03,,67,442,207.1687833012634,0.95,False,False
-reference,sites,ACINIPPO,2.04.15.05,,40,442,153.172957739617,0.88,False,True
-reference,sites,GADIRA,2.04.16.03,,22,442,89.612296722529,0.77,True,True
-reference,sites,OSSONOBA,2.05.03.05,,8,442,74.85213283938577,0.63,True,True
-reference,sites,OLIOSIPUM,2.05.04.03,,2,442,85.38716074168278,0.72,True,True
-reference,sites,PAX JULIA,2.05.05.04,,2,442,19.149749689104915,0.12,True,True
-reference,sites,MYRTILIS IULIA,2.05.05.05,,7,442,34.365611224671476,0.29,True,True
-reference,sites,AEMINIUM,2.05.07.09,,21,442,147.52046467175688,0.91,False,False
-reference,sites,SCALABIS,2.05.07.12,,8,442,90.40552029616994,0.73,True,True
-reference,sites,CAURIUM,2.05.08.02,,31,442,107.4577928960465,0.85,False,True
-reference,sites,AMMAIA,2.05.08.07,,37,442,118.5883975316734,0.91,False,False
-reference,sites,EBURA,2.05.08.08,,46,442,138.31017782631096,0.93,False,False
-reference,sites,NORBA CAESARINA,2.05.08.09,,10,442,53.08257259406543,0.54,True,True
-reference,sites,EMERITA,2.05.08.11,,19,442,58.81057777971664,0.63,True,True
-reference,sites,METELLINUM gemellina,2.05.08.14,,10,442,60.89147612170035,0.46,True,True
-reference,sites,SALMANTICA,2.05.09.04,,2,442,19.011503542800728,0.06,True,True
-reference,sites,AUGUSTOBRIGA,2.05.09.05,,15,442,84.35426205069106,0.75,True,True
-reference,sites,CAPARA,2.05.09.07,,2,442,30.20028456407989,0.17,True,True
-reference,sites,LUCENTUM,2.06.14.02,,11,442,109.93263726534579,0.83,False,True
-reference,sites,CARTAGO NOVA,2.06.14.03,,6,442,61.14566288099899,0.43,True,True
-reference,sites,DIANIUM,2.06.15.04,,4,442,108.0273195019823,0.77,True,True
-reference,sites,TARRACO,2.06.17.02,,19,442,68.60766192381212,0.67,True,True
-reference,sites,BARCINO,2.06.18.02,,10,442,73.46705603493055,0.74,True,True
-reference,sites,EMPORIAE,2.06.20.03,,3,442,55.45418905258332,0.45,True,True
-reference,sites,IRIA FLAVIA,2.06.24.02,,1,442,6.45263195213561,0.01,True,True
-reference,sites,LUCUS AUGUSTA,2.06.24.03,,6,442,42.45533968527457,0.24,True,True
-reference,sites,LUCUS ASTURUM,2.06.28.02,,3,442,40.44527277695479,0.2,True,True
-reference,sites,LANCIATI,2.06.29.01,,16,442,60.29639720895087,0.76,True,True
-reference,sites,BERGIDUM FLAVIUM,2.06.29.04,,1,442,26.90332065311855,0.1,True,True
-reference,sites,INTERAMNIO FLAVIO,2.06.29.05,,1,442,22.225756253856538,0.19,True,True
-reference,sites,LEGIO,2.06.29.06,,31,442,77.18208313752166,0.85,False,True
-reference,sites,BEDUNIA,2.06.31.02,,16,442,72.92480507181878,0.7,True,True
-reference,sites,ASTURICA AUGUSTA,2.06.36.02,,1,442,11.301328153458561,0.05,True,True
-reference,sites,BRACARA AUGUSTA,2.06.39.04,,5,442,46.601854145507204,0.39,True,True
-reference,sites,AQUA FLAVIAE,2.06.40.02,,15,442,70.64083677611121,0.64,True,True
-reference,sites,TUDAE,2.06.45.02,,35,442,191.30687297512708,0.96,False,False
-reference,sites,LACOBRIGA,2.06.50.07,,7,442,45.40142047551839,0.55,True,True
-reference,sites,RAUDA,2.06.50.12,,44,442,148.09350311835783,0.91,False,False
-reference,sites,CAUCA,2.06.50.17,,5,442,43.235576314722934,0.32,True,True
-reference,sites,JULIOBRIGA,2.06.51.09,,11,442,33.42966705583877,0.42,True,True
-reference,sites,PISORACA,2.06.52.03,,6,442,29.36644586575376,0.32,True,True
-reference,sites,DEOBRIGULA,2.06.52.04,,1,442,8.224261052977738,0.04,True,True
-reference,sites,SEGISAMON,2.06.52.06,,8,442,38.513004262157295,0.57,True,True
-reference,sites,SEGISAMUNCULUM,2.06.53.04,,8,442,41.13273656363817,0.44,True,True
-reference,sites,BIROVESCA,2.06.53.05,,1,442,5.782734136724843,0.01,True,True
-reference,sites,CLUNIA,2.06.56.05,,17,442,91.80245113720268,0.77,True,True
-reference,sites,TERMES,2.06.56.06,,9,442,63.67974630027121,0.51,True,True
-reference,sites,UXAMA ARGAILA,2.06.56.07,,10,442,63.01580650812461,0.5,True,True
-reference,sites,NUMANTIA,2.06.56.11,,8,442,75.73981915623004,0.44,True,True
-reference,sites,SEGOVIA,2.06.56.12,,69,442,193.64421371786713,0.96,False,False
-reference,sites,TOLETUM,2.06.57.11,,10,442,49.59013720192098,0.36,True,True
-reference,sites,COMPLUTUM,2.06.57.12,,4,442,43.85949530658228,0.24,True,True
-reference,sites,TURIASSO,2.06.58.03,,15,442,69.35206443980522,0.51,True,True
-reference,sites,BILBILIS,2.06.58.05,,6,442,33.516933695180036,0.26,True,True
-reference,sites,ERCAVICA,2.06.58.10,,2,442,22.12372519309395,0.08,True,True
-reference,sites,SEGOBRIGA,2.06.58.11,,20,442,122.22131459913902,0.75,True,True
-reference,sites,VALERIA,2.06.58.15,,3,442,23.00360684504917,0.08,True,True
-reference,sites,SISAPONE,2.06.59.04,,13,442,87.2310421311297,0.51,True,True
-reference,sites,LIBISOSA,2.06.59.09,,6,442,47.34700186748016,0.25,True,True
-reference,sites,CASTULO,2.06.59.10,,32,442,79.94384573238784,0.74,True,True
-reference,sites,MENTESA ORETANA,2.06.59.12,,12,442,67.6268844711242,0.61,True,True
-reference,sites,SALTIGA,2.06.61.06,,12,442,61.99574081969745,0.64,True,True
-reference,sites,ACCI,2.06.61.17,,24,442,127.17639312854004,0.77,True,True
-reference,sites,VALENTIA,2.06.62.03,,6,442,44.932985546296905,0.47,True,True
-reference,sites,SAITABIS,2.06.62.04,,6,442,56.64428923326239,0.56,True,True
-reference,sites,ILLICIS,2.06.62.06,,6,442,82.46413981086785,0.66,True,True
-reference,sites,CAESARAUGUSTA,2.06.63.04,,16,442,53.80767795582478,0.53,True,True
-reference,sites,SAGUNTUM,2.06.63.15,,5,442,39.02634566383272,0.29,True,True
-reference,sites,DERTOSA,2.06.64.08,,33,442,96.03561122394092,0.83,False,True
-reference,sites,POMPAELO,2.06.67.03,,3,442,30.296245523720263,0.22,True,True
-reference,sites,IACCA,2.06.67.08,,2,442,32.424988108586106,0.22,True,True
-reference,sites,GRACURRIS,2.06.67.09,,5,442,48.30283222820159,0.22,True,True
-reference,sites,CALAGORINA,2.06.67.10,,14,442,52.019859842332515,0.5,True,True
-reference,sites,CASCANTUM,2.06.67.11,,19,442,54.94206683397849,0.62,True,True
-reference,sites,CELSA,2.06.68.03,,24,442,80.13635482797989,0.72,True,True
-reference,sites,OSCA,2.06.68.07,,4,442,33.52620322804166,0.15,True,True
-reference,sites,ILERDA,2.06.68.11,,22,442,72.39445024304952,0.64,True,True
-reference,sites,GERUNDA,2.06.70.05,,6,442,104.60762320745057,0.68,True,True
-reference,sites,IUNCARIA,2.06.73.03,,4,441,77.13858289203647,0.58,True,True
+reference,sites,Baelo,2.04.05.13,,1,442,18.49335139232069,0.1,True,True
+reference,sites,Carteia,2.04.06.05,,2,441,19.358132957283797,0.12,True,True
+reference,sites,Malaca,2.04.07.05,,7,442,71.06009140927905,0.58,True,True
+reference,sites,Sexi,2.04.07.07,,1,442,65.46501732789217,0.37,True,True
+reference,sites,Abdara,2.04.07.10,,8,442,78.12019453193903,0.55,True,True
+reference,sites,Baria,2.04.08.03,,2,442,26.162040215062536,0.13,True,True
+reference,sites,Corduba,2.04.11.01,,13,442,60.72932181424221,0.41,True,True
+reference,sites,Obulco,2.04.11.03,,23,442,71.23195659995746,0.66,True,True
+reference,sites,Tucci,2.04.11.08,,44,442,108.23665760060274,0.87,False,True
+reference,sites,Iliberri,2.04.11.22,,23,442,114.1394019280116,0.74,True,True
+reference,sites,Asta,2.04.12.14,,1,442,5.24118557556044,0.01,True,True
+reference,sites,Italica,2.04.13.01,,1,442,8.046179439095365,0.02,True,True
+reference,sites,Regina,2.04.13.11,,1,442,18.902998673536114,0.06,True,True
+reference,sites,Ilipa Magna,2.04.13.15,,10,442,48.61863362682197,0.41,True,True
+reference,sites,Hispalis,2.04.14.01,,5,442,23.88866875500571,0.22,True,True
+reference,sites,Urso,2.04.14.05,,5,442,39.42850394288182,0.26,True,True
+reference,sites,Astigi,2.04.14.10,,11,442,38.492694342792845,0.38,True,True
+reference,sites,Carmo,2.04.14.11,,27,442,58.516161377321694,0.7,True,True
+reference,sites,Arunda,2.04.15.03,,67,442,207.1687833012634,0.95,False,False
+reference,sites,Acinippo,2.04.15.05,,40,442,153.172957739617,0.88,False,True
+reference,sites,Gades,2.04.16.03,,22,442,89.612296722529,0.77,True,True
+reference,sites,Ossonoba,2.05.03.05,,8,442,74.85213283938577,0.63,True,True
+reference,sites,Olisipo,2.05.04.03,,2,442,85.38716074168278,0.72,True,True
+reference,sites,Pax Iulia,2.05.05.04,,2,442,19.149749689104915,0.12,True,True
+reference,sites,Iulia Myrtilis,2.05.05.05,,7,442,34.365611224671476,0.29,True,True
+reference,sites,Aeminium,2.05.07.09,,21,442,147.52046467175688,0.91,False,False
+reference,sites,Scalabis,2.05.07.12,,8,442,90.40552029616994,0.73,True,True
+reference,sites,Caurium,2.05.08.02,,31,442,107.4577928960465,0.85,False,True
+reference,sites,Ammaia,2.05.08.07,,37,442,118.5883975316734,0.91,False,False
+reference,sites,Ebora [2.05.08.08],2.05.08.08,,46,442,138.31017782631096,0.93,False,False
+reference,sites,Norba Caesarina,2.05.08.09,,10,442,53.08257259406543,0.54,True,True
+reference,sites,Augusta Emerita,2.05.08.11,,19,442,58.81057777971664,0.63,True,True
+reference,sites,Metellinum,2.05.08.14,,10,442,60.89147612170035,0.46,True,True
+reference,sites,Salmantica,2.05.09.04,,2,442,19.011503542800728,0.06,True,True
+reference,sites,Augustobriga [2.05.09.05],2.05.09.05,,15,442,84.35426205069106,0.75,True,True
+reference,sites,Capara,2.05.09.07,,2,442,30.20028456407989,0.17,True,True
+reference,sites,Lucentum,2.06.14.02,,11,442,109.93263726534579,0.83,False,True
+reference,sites,Carthago Nova,2.06.14.03,,6,442,61.14566288099899,0.43,True,True
+reference,sites,Dianium,2.06.15.04,,4,442,108.0273195019823,0.77,True,True
+reference,sites,Tarraco,2.06.17.02,,19,442,68.60766192381212,0.67,True,True
+reference,sites,Barcino,2.06.18.02,,10,442,73.46705603493055,0.74,True,True
+reference,sites,Emporiae,2.06.20.03,,3,442,55.45418905258332,0.45,True,True
+reference,sites,Iria Flavia,2.06.24.02,,1,442,6.45263195213561,0.01,True,True
+reference,sites,Lucus Augusti,2.06.24.03,,6,442,42.45533968527457,0.24,True,True
+reference,sites,Lucus Asturum,2.06.28.02,,3,442,40.44527277695479,0.2,True,True
+reference,sites,Lancia,2.06.29.01,,16,442,60.29639720895087,0.76,True,True
+reference,sites,Bergidum Flavium,2.06.29.04,,1,442,26.90332065311855,0.1,True,True
+reference,sites,Interamnium Flavium,2.06.29.05,,1,442,22.225756253856538,0.19,True,True
+reference,sites,Legio VII Gemina,2.06.29.06,,31,442,77.18208313752166,0.85,False,True
+reference,sites,Baedunia,2.06.31.02,,16,442,72.92480507181878,0.7,True,True
+reference,sites,Asturica Augusta,2.06.36.02,,1,442,11.301328153458561,0.05,True,True
+reference,sites,Bracara Augusta,2.06.39.04,,5,442,46.601854145507204,0.39,True,True
+reference,sites,Aquae Flaviae,2.06.40.02,,15,442,70.64083677611121,0.64,True,True
+reference,sites,Tude,2.06.45.02,,35,442,191.30687297512708,0.96,False,False
+reference,sites,Lacobriga,2.06.50.07,,7,442,45.40142047551839,0.55,True,True
+reference,sites,Rauda,2.06.50.12,,44,442,148.09350311835783,0.91,False,False
+reference,sites,Cauca,2.06.50.17,,5,442,43.235576314722934,0.32,True,True
+reference,sites,Iuliobriga,2.06.51.09,,11,442,33.42966705583877,0.42,True,True
+reference,sites,Pisoraca,2.06.52.03,,6,442,29.36644586575376,0.32,True,True
+reference,sites,Deobrigula,2.06.52.04,,1,442,8.224261052977738,0.04,True,True
+reference,sites,Segisamo,2.06.52.06,,8,442,38.513004262157295,0.57,True,True
+reference,sites,Segisamunculum,2.06.53.04,,8,442,41.13273656363817,0.44,True,True
+reference,sites,Virovesca,2.06.53.05,,1,442,5.782734136724843,0.01,True,True
+reference,sites,Clunia,2.06.56.05,,17,442,91.80245113720268,0.77,True,True
+reference,sites,Termes,2.06.56.06,,9,442,63.67974630027121,0.51,True,True
+reference,sites,Uxama Argaela,2.06.56.07,,10,442,63.01580650812461,0.5,True,True
+reference,sites,Numantia,2.06.56.11,,8,442,75.73981915623004,0.44,True,True
+reference,sites,Segovia,2.06.56.12,,69,442,193.64421371786713,0.96,False,False
+reference,sites,Toletum,2.06.57.11,,10,442,49.59013720192098,0.36,True,True
+reference,sites,Complutum,2.06.57.12,,4,442,43.85949530658228,0.24,True,True
+reference,sites,Turiasso,2.06.58.03,,15,442,69.35206443980522,0.51,True,True
+reference,sites,Bilbilis,2.06.58.05,,6,442,33.516933695180036,0.26,True,True
+reference,sites,Ercavica,2.06.58.10,,2,442,22.12372519309395,0.08,True,True
+reference,sites,Segobriga,2.06.58.11,,20,442,122.22131459913902,0.75,True,True
+reference,sites,Valeria,2.06.58.15,,3,442,23.00360684504917,0.08,True,True
+reference,sites,Sisapo,2.06.59.04,,13,442,87.2310421311297,0.51,True,True
+reference,sites,Libisosa,2.06.59.09,,6,442,47.34700186748016,0.25,True,True
+reference,sites,Castulo,2.06.59.10,,32,442,79.94384573238784,0.74,True,True
+reference,sites,Mentesa Oretana,2.06.59.12,,12,442,67.6268844711242,0.61,True,True
+reference,sites,Saltigi,2.06.61.06,,12,442,61.99574081969745,0.64,True,True
+reference,sites,Acci,2.06.61.17,,24,442,127.17639312854004,0.77,True,True
+reference,sites,Valentia,2.06.62.03,,6,442,44.932985546296905,0.47,True,True
+reference,sites,Saetabis,2.06.62.04,,6,442,56.64428923326239,0.56,True,True
+reference,sites,Ilici,2.06.62.06,,6,442,82.46413981086785,0.66,True,True
+reference,sites,Caesaraugusta,2.06.63.04,,16,442,53.80767795582478,0.53,True,True
+reference,sites,Saguntum,2.06.63.15,,5,442,39.02634566383272,0.29,True,True
+reference,sites,Dertosa,2.06.64.08,,33,442,96.03561122394092,0.83,False,True
+reference,sites,Pompaelo,2.06.67.03,,3,442,30.296245523720263,0.22,True,True
+reference,sites,Iacca,2.06.67.08,,2,442,32.424988108586106,0.22,True,True
+reference,sites,Gracurris,2.06.67.09,,5,442,48.30283222820159,0.22,True,True
+reference,sites,Calagurris,2.06.67.10,,14,442,52.019859842332515,0.5,True,True
+reference,sites,Cascantum,2.06.67.11,,19,442,54.94206683397849,0.62,True,True
+reference,sites,Celsa,2.06.68.03,,24,442,80.13635482797989,0.72,True,True
+reference,sites,Osca,2.06.68.07,,4,442,33.52620322804166,0.15,True,True
+reference,sites,Ilerda,2.06.68.11,,22,442,72.39445024304952,0.64,True,True
+reference,sites,Gerunda,2.06.70.05,,6,442,104.60762320745057,0.68,True,True
+reference,sites,Iuncaria,2.06.73.03,,4,441,77.13858289203647,0.58,True,True
 reference,sites,Menestheus (port),2.04.05.10,,13,442,55.138092193451044,0.58,True,True
 reference,sites,Mellaria,2.04.06.02,,1,442,3.740643406212626,0.01,True,True
 reference,sites,Iulia Traducta,2.04.06.03,,1,442,21.600207171418052,0.12,True,True
@@ -554,7 +554,7 @@ reference,sites,Ulia,2.04.11.02,,2,442,13.777455824579278,0.02,True,True
 reference,sites,Detumo,2.04.11.05,,9,442,67.33987800411502,0.37,True,True
 reference,sites,Murgi,2.04.11.06,,34,442,178.8123341411785,0.94,False,False
 reference,sites,Singili Barba,2.04.11.10,,34,442,105.99715867391564,0.87,False,True
-reference,sites,Ebora,2.04.11.11,,13,442,72.78405473896319,0.62,True,True
+reference,sites,Ebora [2.04.11.11],2.04.11.11,,13,442,72.78405473896319,0.62,True,True
 reference,sites,Onoba,2.04.11.12,,9,442,36.14247263063936,0.3,True,True
 reference,sites,Osqua,2.04.11.16,,17,442,117.91385080417409,0.73,True,True
 reference,sites,Calecula,2.04.11.18,,13,442,65.71845129524843,0.39,True,True
@@ -598,7 +598,7 @@ reference,sites,Baetulo,2.06.19.01,,3,442,44.28674572383038,0.34,True,True
 reference,sites,Iluro,2.06.19.03,,3,442,57.836050673433185,0.43,True,True
 reference,sites,Blanda,2.06.19.04,,3,442,70.85452419526735,0.61,True,True
 reference,sites,Rhode,2.06.20.05,,2,442,32.72379370658546,0.19,True,True
-reference,sites,Heiligtum der Venus,2.06.20.06,,1,442,24.269746455055678,0.12,True,True
+reference,sites,Templum Veneris (Aphrodisium),2.06.20.06,,1,442,24.269746455055678,0.12,True,True
 reference,sites,Caronium,2.06.23.07,,9,442,45.020095340966094,0.46,True,True
 reference,sites,Aquae Quintinae,2.06.27.03,,9,442,48.917143184117414,0.55,True,True
 reference,sites,Brigaecium,2.06.30.02,,43,442,126.37538252561409,0.91,False,False
@@ -613,7 +613,7 @@ reference,sites,Palantia,2.06.50.14,,5,442,59.10457317225951,0.41,True,True
 reference,sites,Uxama Barca,2.06.53.03,,4,442,20.775257486093537,0.15,True,True
 reference,sites,Vindeleia,2.06.53.08,,5,442,31.283085918910636,0.22,True,True
 reference,sites,Salionca,2.06.53.09,,21,442,75.861139976256,0.74,True,True
-reference,sites,Augustobriga,2.06.54.04,,67,442,161.1835590354693,0.93,False,False
+reference,sites,Augustobriga [2.06.54.04],2.06.54.04,,67,442,161.1835590354693,0.93,False,False
 reference,sites,Tritium Magallum,2.06.55.03,,3,442,44.44452333459372,0.19,True,True
 reference,sites,Vareia,2.06.55.05,,7,442,54.817494208993885,0.29,True,True
 reference,sites,Titulcia,2.06.57.09,,50,442,142.91947957179542,0.92,False,False
@@ -631,7 +631,7 @@ reference,sites,Asso,2.06.61.09,,29,442,110.87798086085859,0.82,False,True
 reference,sites,Vergilia,2.06.61.16,,38,442,137.47507111630583,0.81,False,True
 reference,sites,Iaspis,2.06.62.07,,2,442,65.99324601294059,0.37,True,True
 reference,sites,Etobesa,2.06.63.12,,18,442,78.44716440995879,0.77,True,True
-reference,sites,Edeta bzw. Liria,2.06.63.14,,4,442,25.398795663308245,0.15,True,True
+reference,sites,Edeta / Liria,2.06.63.14,,4,442,25.398795663308245,0.15,True,True
 reference,sites,Adeba,2.06.64.05,,1,442,23.354784514540682,0.1,True,True
 reference,sites,Suestatium,2.06.65.05,,1,442,8.262727291352514,0.02,True,True
 reference,sites,Veleia,2.06.65.07,,21,442,71.4883134813122,0.77,True,True
@@ -646,104 +646,104 @@ reference,sites,Aeso,2.06.72.02,,9,442,78.140911518907,0.6,True,True
 reference,sites,Setelsis,2.06.72.05,,17,442,90.61412223202285,0.77,True,True
 reference,sites,Iessus,2.06.72.09,,36,442,143.8671198572301,0.93,False,False
 reference,sites,Deciana,2.06.73.02,,5,441,130.77652596126265,0.8,True,True
-reference,all,ONUBA LISTURIA,2.04.05.04,,16,508,71.43550138757135,0.51,True,True
-reference,all,BAELO,2.04.05.13,,1,507,18.49335139232069,0.1,True,True
-reference,all,CARTAIA,2.04.06.05,,2,507,19.358132957283797,0.12,True,True
-reference,all,MALACA,2.04.07.05,,8,508,71.06009140927905,0.58,True,True
-reference,all,SEX,2.04.07.07,,1,508,65.46501732789217,0.37,True,True
-reference,all,ABDARA,2.04.07.10,,8,508,78.12019453193903,0.55,True,True
-reference,all,BARIA,2.04.08.03,,3,508,26.162040215062536,0.13,True,True
-reference,all,CORDUBA,2.04.11.01,,13,508,60.72932181424221,0.41,True,True
-reference,all,OBULCUM,2.04.11.03,,23,508,71.23195659995746,0.66,True,True
-reference,all,TUCCI,2.04.11.08,,45,508,108.23665760060274,0.87,False,True
-reference,all,ILIBERRIS,2.04.11.22,,24,508,114.1394019280116,0.74,True,True
-reference,all,ASTA,2.04.12.14,,1,508,5.24118557556044,0.01,True,True
-reference,all,ITALICA,2.04.13.01,,1,508,8.046179439095365,0.02,True,True
-reference,all,REGINA,2.04.13.11,,1,508,18.902998673536114,0.06,True,True
-reference,all,ILIPA MAGNA,2.04.13.15,,12,508,48.61863362682197,0.41,True,True
-reference,all,HISPALIS,2.04.14.01,,6,508,23.88866875500571,0.22,True,True
-reference,all,URSONE,2.04.14.05,,5,508,39.42850394288182,0.26,True,True
-reference,all,ASTIGIS,2.04.14.10,,11,508,38.492694342792845,0.38,True,True
-reference,all,CARMONIA,2.04.14.11,,29,508,58.516161377321694,0.7,True,True
-reference,all,ARUNDA,2.04.15.03,,73,508,207.1687833012634,0.95,False,False
-reference,all,ACINIPPO,2.04.15.05,,46,508,153.172957739617,0.88,False,True
-reference,all,GADIRA,2.04.16.03,,25,508,89.612296722529,0.77,True,True
-reference,all,OSSONOBA,2.05.03.05,,12,508,74.85213283938577,0.63,True,True
-reference,all,OLIOSIPUM,2.05.04.03,,3,508,85.38716074168278,0.72,True,True
-reference,all,PAX JULIA,2.05.05.04,,3,508,19.149749689104915,0.12,True,True
-reference,all,MYRTILIS IULIA,2.05.05.05,,7,508,34.365611224671476,0.29,True,True
-reference,all,AEMINIUM,2.05.07.09,,30,508,147.52046467175688,0.91,False,False
-reference,all,SCALABIS,2.05.07.12,,12,508,90.40552029616994,0.73,True,True
-reference,all,CAURIUM,2.05.08.02,,31,508,107.4577928960465,0.85,False,True
-reference,all,AMMAIA,2.05.08.07,,42,508,118.5883975316734,0.91,False,False
-reference,all,EBURA,2.05.08.08,,57,508,138.31017782631096,0.93,False,False
-reference,all,NORBA CAESARINA,2.05.08.09,,10,508,53.08257259406543,0.54,True,True
-reference,all,EMERITA,2.05.08.11,,19,508,58.81057777971664,0.63,True,True
-reference,all,METELLINUM gemellina,2.05.08.14,,10,508,60.89147612170035,0.46,True,True
-reference,all,SALMANTICA,2.05.09.04,,2,508,19.011503542800728,0.06,True,True
-reference,all,AUGUSTOBRIGA,2.05.09.05,,15,508,84.35426205069106,0.75,True,True
-reference,all,CAPARA,2.05.09.07,,2,508,30.20028456407989,0.17,True,True
-reference,all,LUCENTUM,2.06.14.02,,19,508,109.93263726534579,0.83,False,True
-reference,all,CARTAGO NOVA,2.06.14.03,,7,508,61.14566288099899,0.43,True,True
-reference,all,DIANIUM,2.06.15.04,,8,508,108.0273195019823,0.77,True,True
-reference,all,TARRACO,2.06.17.02,,20,508,68.60766192381212,0.67,True,True
-reference,all,BARCINO,2.06.18.02,,13,508,73.46705603493055,0.74,True,True
-reference,all,EMPORIAE,2.06.20.03,,4,507,55.45418905258332,0.45,True,True
-reference,all,IRIA FLAVIA,2.06.24.02,,1,508,6.45263195213561,0.01,True,True
-reference,all,LUCUS AUGUSTA,2.06.24.03,,6,508,42.45533968527457,0.24,True,True
-reference,all,LUCUS ASTURUM,2.06.28.02,,4,508,40.44527277695479,0.2,True,True
-reference,all,LANCIATI,2.06.29.01,,16,508,60.29639720895087,0.76,True,True
-reference,all,BERGIDUM FLAVIUM,2.06.29.04,,1,508,26.90332065311855,0.1,True,True
-reference,all,INTERAMNIO FLAVIO,2.06.29.05,,1,508,22.225756253856538,0.19,True,True
-reference,all,LEGIO,2.06.29.06,,33,508,77.18208313752166,0.85,False,True
-reference,all,BEDUNIA,2.06.31.02,,16,508,72.92480507181878,0.7,True,True
-reference,all,ASTURICA AUGUSTA,2.06.36.02,,1,508,11.301328153458561,0.05,True,True
-reference,all,BRACARA AUGUSTA,2.06.39.04,,9,508,46.601854145507204,0.39,True,True
-reference,all,AQUA FLAVIAE,2.06.40.02,,15,508,70.64083677611121,0.64,True,True
-reference,all,TUDAE,2.06.45.02,,46,508,191.30687297512708,0.96,False,False
-reference,all,LACOBRIGA,2.06.50.07,,7,508,45.40142047551839,0.55,True,True
-reference,all,RAUDA,2.06.50.12,,45,508,148.09350311835783,0.91,False,False
-reference,all,CAUCA,2.06.50.17,,5,508,43.235576314722934,0.32,True,True
-reference,all,JULIOBRIGA,2.06.51.09,,13,508,33.42966705583877,0.42,True,True
-reference,all,PISORACA,2.06.52.03,,6,508,29.36644586575376,0.32,True,True
-reference,all,DEOBRIGULA,2.06.52.04,,1,508,8.224261052977738,0.04,True,True
-reference,all,SEGISAMON,2.06.52.06,,8,508,38.513004262157295,0.57,True,True
-reference,all,SEGISAMUNCULUM,2.06.53.04,,8,508,41.13273656363817,0.44,True,True
-reference,all,BIROVESCA,2.06.53.05,,1,508,5.782734136724843,0.01,True,True
-reference,all,CLUNIA,2.06.56.05,,17,508,91.80245113720268,0.77,True,True
-reference,all,TERMES,2.06.56.06,,10,508,63.67974630027121,0.51,True,True
-reference,all,UXAMA ARGAILA,2.06.56.07,,10,508,63.01580650812461,0.5,True,True
-reference,all,NUMANTIA,2.06.56.11,,8,508,75.73981915623004,0.44,True,True
-reference,all,SEGOVIA,2.06.56.12,,71,508,193.64421371786713,0.96,False,False
-reference,all,TOLETUM,2.06.57.11,,10,508,49.59013720192098,0.36,True,True
-reference,all,COMPLUTUM,2.06.57.12,,5,508,43.85949530658228,0.24,True,True
-reference,all,TURIASSO,2.06.58.03,,16,508,69.35206443980522,0.51,True,True
-reference,all,BILBILIS,2.06.58.05,,6,508,33.516933695180036,0.26,True,True
-reference,all,ERCAVICA,2.06.58.10,,2,508,22.12372519309395,0.08,True,True
-reference,all,SEGOBRIGA,2.06.58.11,,21,508,122.22131459913902,0.75,True,True
-reference,all,VALERIA,2.06.58.15,,3,508,23.00360684504917,0.08,True,True
-reference,all,SISAPONE,2.06.59.04,,13,508,87.2310421311297,0.51,True,True
-reference,all,LIBISOSA,2.06.59.09,,6,508,47.34700186748016,0.25,True,True
-reference,all,CASTULO,2.06.59.10,,32,508,79.94384573238784,0.74,True,True
-reference,all,MENTESA ORETANA,2.06.59.12,,12,508,67.6268844711242,0.61,True,True
-reference,all,SALTIGA,2.06.61.06,,16,508,61.99574081969745,0.64,True,True
-reference,all,ACCI,2.06.61.17,,25,508,127.17639312854004,0.77,True,True
-reference,all,VALENTIA,2.06.62.03,,11,508,44.932985546296905,0.47,True,True
-reference,all,SAITABIS,2.06.62.04,,11,508,56.64428923326239,0.56,True,True
-reference,all,ILLICIS,2.06.62.06,,9,508,82.46413981086785,0.66,True,True
-reference,all,CAESARAUGUSTA,2.06.63.04,,17,508,53.80767795582478,0.53,True,True
-reference,all,SAGUNTUM,2.06.63.15,,6,508,39.02634566383272,0.29,True,True
-reference,all,DERTOSA,2.06.64.08,,34,508,96.03561122394092,0.83,False,True
-reference,all,POMPAELO,2.06.67.03,,3,508,30.296245523720263,0.22,True,True
-reference,all,IACCA,2.06.67.08,,3,508,32.424988108586106,0.22,True,True
-reference,all,GRACURRIS,2.06.67.09,,5,508,48.30283222820159,0.22,True,True
-reference,all,CALAGORINA,2.06.67.10,,14,508,52.019859842332515,0.5,True,True
-reference,all,CASCANTUM,2.06.67.11,,20,508,54.94206683397849,0.62,True,True
-reference,all,CELSA,2.06.68.03,,24,508,80.13635482797989,0.72,True,True
-reference,all,OSCA,2.06.68.07,,5,508,33.52620322804166,0.15,True,True
-reference,all,ILERDA,2.06.68.11,,22,508,72.39445024304952,0.64,True,True
-reference,all,GERUNDA,2.06.70.05,,10,508,104.60762320745057,0.68,True,True
-reference,all,IUNCARIA,2.06.73.03,,6,507,77.13858289203647,0.58,True,True
+reference,all,Onoba Aestuaria,2.04.05.04,,16,508,71.43550138757135,0.51,True,True
+reference,all,Baelo,2.04.05.13,,1,507,18.49335139232069,0.1,True,True
+reference,all,Carteia,2.04.06.05,,2,507,19.358132957283797,0.12,True,True
+reference,all,Malaca,2.04.07.05,,8,508,71.06009140927905,0.58,True,True
+reference,all,Sexi,2.04.07.07,,1,508,65.46501732789217,0.37,True,True
+reference,all,Abdara,2.04.07.10,,8,508,78.12019453193903,0.55,True,True
+reference,all,Baria,2.04.08.03,,3,508,26.162040215062536,0.13,True,True
+reference,all,Corduba,2.04.11.01,,13,508,60.72932181424221,0.41,True,True
+reference,all,Obulco,2.04.11.03,,23,508,71.23195659995746,0.66,True,True
+reference,all,Tucci,2.04.11.08,,45,508,108.23665760060274,0.87,False,True
+reference,all,Iliberri,2.04.11.22,,24,508,114.1394019280116,0.74,True,True
+reference,all,Asta,2.04.12.14,,1,508,5.24118557556044,0.01,True,True
+reference,all,Italica,2.04.13.01,,1,508,8.046179439095365,0.02,True,True
+reference,all,Regina,2.04.13.11,,1,508,18.902998673536114,0.06,True,True
+reference,all,Ilipa Magna,2.04.13.15,,12,508,48.61863362682197,0.41,True,True
+reference,all,Hispalis,2.04.14.01,,6,508,23.88866875500571,0.22,True,True
+reference,all,Urso,2.04.14.05,,5,508,39.42850394288182,0.26,True,True
+reference,all,Astigi,2.04.14.10,,11,508,38.492694342792845,0.38,True,True
+reference,all,Carmo,2.04.14.11,,29,508,58.516161377321694,0.7,True,True
+reference,all,Arunda,2.04.15.03,,73,508,207.1687833012634,0.95,False,False
+reference,all,Acinippo,2.04.15.05,,46,508,153.172957739617,0.88,False,True
+reference,all,Gades,2.04.16.03,,25,508,89.612296722529,0.77,True,True
+reference,all,Ossonoba,2.05.03.05,,12,508,74.85213283938577,0.63,True,True
+reference,all,Olisipo,2.05.04.03,,3,508,85.38716074168278,0.72,True,True
+reference,all,Pax Iulia,2.05.05.04,,3,508,19.149749689104915,0.12,True,True
+reference,all,Iulia Myrtilis,2.05.05.05,,7,508,34.365611224671476,0.29,True,True
+reference,all,Aeminium,2.05.07.09,,30,508,147.52046467175688,0.91,False,False
+reference,all,Scalabis,2.05.07.12,,12,508,90.40552029616994,0.73,True,True
+reference,all,Caurium,2.05.08.02,,31,508,107.4577928960465,0.85,False,True
+reference,all,Ammaia,2.05.08.07,,42,508,118.5883975316734,0.91,False,False
+reference,all,Ebora [2.05.08.08],2.05.08.08,,57,508,138.31017782631096,0.93,False,False
+reference,all,Norba Caesarina,2.05.08.09,,10,508,53.08257259406543,0.54,True,True
+reference,all,Augusta Emerita,2.05.08.11,,19,508,58.81057777971664,0.63,True,True
+reference,all,Metellinum,2.05.08.14,,10,508,60.89147612170035,0.46,True,True
+reference,all,Salmantica,2.05.09.04,,2,508,19.011503542800728,0.06,True,True
+reference,all,Augustobriga [2.05.09.05],2.05.09.05,,15,508,84.35426205069106,0.75,True,True
+reference,all,Capara,2.05.09.07,,2,508,30.20028456407989,0.17,True,True
+reference,all,Lucentum,2.06.14.02,,19,508,109.93263726534579,0.83,False,True
+reference,all,Carthago Nova,2.06.14.03,,7,508,61.14566288099899,0.43,True,True
+reference,all,Dianium,2.06.15.04,,8,508,108.0273195019823,0.77,True,True
+reference,all,Tarraco,2.06.17.02,,20,508,68.60766192381212,0.67,True,True
+reference,all,Barcino,2.06.18.02,,13,508,73.46705603493055,0.74,True,True
+reference,all,Emporiae,2.06.20.03,,4,507,55.45418905258332,0.45,True,True
+reference,all,Iria Flavia,2.06.24.02,,1,508,6.45263195213561,0.01,True,True
+reference,all,Lucus Augusti,2.06.24.03,,6,508,42.45533968527457,0.24,True,True
+reference,all,Lucus Asturum,2.06.28.02,,4,508,40.44527277695479,0.2,True,True
+reference,all,Lancia,2.06.29.01,,16,508,60.29639720895087,0.76,True,True
+reference,all,Bergidum Flavium,2.06.29.04,,1,508,26.90332065311855,0.1,True,True
+reference,all,Interamnium Flavium,2.06.29.05,,1,508,22.225756253856538,0.19,True,True
+reference,all,Legio VII Gemina,2.06.29.06,,33,508,77.18208313752166,0.85,False,True
+reference,all,Baedunia,2.06.31.02,,16,508,72.92480507181878,0.7,True,True
+reference,all,Asturica Augusta,2.06.36.02,,1,508,11.301328153458561,0.05,True,True
+reference,all,Bracara Augusta,2.06.39.04,,9,508,46.601854145507204,0.39,True,True
+reference,all,Aquae Flaviae,2.06.40.02,,15,508,70.64083677611121,0.64,True,True
+reference,all,Tude,2.06.45.02,,46,508,191.30687297512708,0.96,False,False
+reference,all,Lacobriga,2.06.50.07,,7,508,45.40142047551839,0.55,True,True
+reference,all,Rauda,2.06.50.12,,45,508,148.09350311835783,0.91,False,False
+reference,all,Cauca,2.06.50.17,,5,508,43.235576314722934,0.32,True,True
+reference,all,Iuliobriga,2.06.51.09,,13,508,33.42966705583877,0.42,True,True
+reference,all,Pisoraca,2.06.52.03,,6,508,29.36644586575376,0.32,True,True
+reference,all,Deobrigula,2.06.52.04,,1,508,8.224261052977738,0.04,True,True
+reference,all,Segisamo,2.06.52.06,,8,508,38.513004262157295,0.57,True,True
+reference,all,Segisamunculum,2.06.53.04,,8,508,41.13273656363817,0.44,True,True
+reference,all,Virovesca,2.06.53.05,,1,508,5.782734136724843,0.01,True,True
+reference,all,Clunia,2.06.56.05,,17,508,91.80245113720268,0.77,True,True
+reference,all,Termes,2.06.56.06,,10,508,63.67974630027121,0.51,True,True
+reference,all,Uxama Argaela,2.06.56.07,,10,508,63.01580650812461,0.5,True,True
+reference,all,Numantia,2.06.56.11,,8,508,75.73981915623004,0.44,True,True
+reference,all,Segovia,2.06.56.12,,71,508,193.64421371786713,0.96,False,False
+reference,all,Toletum,2.06.57.11,,10,508,49.59013720192098,0.36,True,True
+reference,all,Complutum,2.06.57.12,,5,508,43.85949530658228,0.24,True,True
+reference,all,Turiasso,2.06.58.03,,16,508,69.35206443980522,0.51,True,True
+reference,all,Bilbilis,2.06.58.05,,6,508,33.516933695180036,0.26,True,True
+reference,all,Ercavica,2.06.58.10,,2,508,22.12372519309395,0.08,True,True
+reference,all,Segobriga,2.06.58.11,,21,508,122.22131459913902,0.75,True,True
+reference,all,Valeria,2.06.58.15,,3,508,23.00360684504917,0.08,True,True
+reference,all,Sisapo,2.06.59.04,,13,508,87.2310421311297,0.51,True,True
+reference,all,Libisosa,2.06.59.09,,6,508,47.34700186748016,0.25,True,True
+reference,all,Castulo,2.06.59.10,,32,508,79.94384573238784,0.74,True,True
+reference,all,Mentesa Oretana,2.06.59.12,,12,508,67.6268844711242,0.61,True,True
+reference,all,Saltigi,2.06.61.06,,16,508,61.99574081969745,0.64,True,True
+reference,all,Acci,2.06.61.17,,25,508,127.17639312854004,0.77,True,True
+reference,all,Valentia,2.06.62.03,,11,508,44.932985546296905,0.47,True,True
+reference,all,Saetabis,2.06.62.04,,11,508,56.64428923326239,0.56,True,True
+reference,all,Ilici,2.06.62.06,,9,508,82.46413981086785,0.66,True,True
+reference,all,Caesaraugusta,2.06.63.04,,17,508,53.80767795582478,0.53,True,True
+reference,all,Saguntum,2.06.63.15,,6,508,39.02634566383272,0.29,True,True
+reference,all,Dertosa,2.06.64.08,,34,508,96.03561122394092,0.83,False,True
+reference,all,Pompaelo,2.06.67.03,,3,508,30.296245523720263,0.22,True,True
+reference,all,Iacca,2.06.67.08,,3,508,32.424988108586106,0.22,True,True
+reference,all,Gracurris,2.06.67.09,,5,508,48.30283222820159,0.22,True,True
+reference,all,Calagurris,2.06.67.10,,14,508,52.019859842332515,0.5,True,True
+reference,all,Cascantum,2.06.67.11,,20,508,54.94206683397849,0.62,True,True
+reference,all,Celsa,2.06.68.03,,24,508,80.13635482797989,0.72,True,True
+reference,all,Osca,2.06.68.07,,5,508,33.52620322804166,0.15,True,True
+reference,all,Ilerda,2.06.68.11,,22,508,72.39445024304952,0.64,True,True
+reference,all,Gerunda,2.06.70.05,,10,508,104.60762320745057,0.68,True,True
+reference,all,Iuncaria,2.06.73.03,,6,507,77.13858289203647,0.58,True,True
 reference,all,"Anas (river mouth, western)",2.04.03.01,,14,507,76.19030996025963,0.55,True,True
 reference,all,"Anas (river mouth, eastern)",2.04.03.02,,9,507,55.12501607601524,0.34,True,True
 reference,all,"Baetis (river mouth, western)",2.04.05.05,,21,506,95.06966429080192,0.74,True,True
@@ -758,14 +758,14 @@ reference,all,Salduba (river mouth),2.04.07.04,,1,508,39.03375020689914,0.2,True
 reference,all,Maenoba,2.04.07.06,,3,508,50.124064345571384,0.38,True,True
 reference,all,Selambina,2.04.07.08,,5,508,86.0264684064796,0.63,True,True
 reference,all,Portus Magnus,2.04.07.11,,9,508,66.4569060511194,0.59,True,True
-reference,all,des Charidemus (cape),2.04.07.12,,3,508,60.21929432166115,0.42,True,True
+reference,all,Charidemus (cape),2.04.07.12,,3,508,60.21929432166115,0.42,True,True
 reference,all,Segida Augurina,2.04.10.03,,46,508,106.72187204132814,0.82,False,True
 reference,all,Iliturgi,2.04.10.04,,12,508,45.72192577556106,0.32,True,True
 reference,all,Ulia,2.04.11.02,,2,508,13.777455824579278,0.02,True,True
 reference,all,Detumo,2.04.11.05,,9,508,67.33987800411502,0.37,True,True
 reference,all,Murgi,2.04.11.06,,37,508,178.8123341411785,0.94,False,False
 reference,all,Singili Barba,2.04.11.10,,37,508,105.99715867391564,0.87,False,True
-reference,all,Ebora,2.04.11.11,,14,506,72.78405473896319,0.62,True,True
+reference,all,Ebora [2.04.11.11],2.04.11.11,,14,506,72.78405473896319,0.62,True,True
 reference,all,Onoba,2.04.11.12,,9,508,36.14247263063936,0.3,True,True
 reference,all,Osqua,2.04.11.16,,19,508,117.91385080417409,0.73,True,True
 reference,all,Calecula,2.04.11.18,,13,508,65.71845129524843,0.39,True,True
@@ -790,8 +790,8 @@ reference,all,Curiga,2.04.15.04,,14,508,72.55033339644517,0.48,True,True
 reference,all,Vama,2.04.15.06,,18,508,86.79311277631406,0.64,True,True
 reference,all,Durius (river mouth) [2.05.01.04],2.05.01.04,,12,507,88.82323396874686,0.72,True,True
 reference,all,Balsa,2.05.03.04,,11,508,73.62646536645248,0.51,True,True
-reference,all,Heiliges Kap,2.05.03.06,,4,508,75.9919104447211,0.62,True,True
-reference,all,Callipus (river mouth) (Calopus (river mouth)),2.05.03.07,,13,508,90.58525844574966,0.85,False,True
+reference,all,Sacrum Promontorium (cape),2.05.03.06,,4,508,75.9919104447211,0.62,True,True
+reference,all,Callipus / Calopus (river mouth),2.05.03.07,,13,508,90.58525844574966,0.85,False,True
 reference,all,Salacia,2.05.03.08,,2,508,39.90123299021816,0.22,True,True
 reference,all,Caetobriga,2.05.03.09,,2,508,54.837391929616146,0.34,True,True
 reference,all,Barbarium (cape),2.05.04.02,,1,508,81.02080772556921,0.62,True,True
@@ -816,7 +816,7 @@ reference,all,Ulla (river mouth),2.06.02.03,,1,508,6.055761658537902,0.01,True,T
 reference,all,Tamaris (river mouth),2.06.02.05,,1,508,7.587953217127826,0.01,True,True
 reference,all,Nerium (cape),2.06.02.07,,1,508,9.810861849259359,0.03,True,True
 reference,all,Flavium Brigantium,2.06.04.03,,3,508,41.1108512161657,0.34,True,True
-reference,all,Lapatia Coru bzw. Trileucum (cape),2.06.04.04,,1,508,30.045204089065134,0.2,True,True
+reference,all,Lapatia Coru / Trileucum (cape),2.06.04.04,,1,508,30.045204089065134,0.2,True,True
 reference,all,Nabius (river mouth),2.06.04.06,,14,508,92.70695386012275,0.66,True,True
 reference,all,Navia (river mouth),2.06.04.07,,24,508,172.00855526621876,0.91,False,False
 reference,all,Flavionavia,2.06.05.02,,10,508,99.25418246236826,0.7,True,True
@@ -839,7 +839,7 @@ reference,all,Lunarium (cape),2.06.19.02,,8,508,93.77046767605879,0.77,True,True
 reference,all,Iluro,2.06.19.03,,5,508,57.836050673433185,0.43,True,True
 reference,all,Blanda,2.06.19.04,,5,508,70.85452419526735,0.61,True,True
 reference,all,Rhode,2.06.20.05,,3,508,32.72379370658546,0.19,True,True
-reference,all,Heiligtum der Venus,2.06.20.06,,2,508,24.269746455055678,0.12,True,True
+reference,all,Templum Veneris (Aphrodisium),2.06.20.06,,2,508,24.269746455055678,0.12,True,True
 reference,all,Caronium,2.06.23.07,,10,508,45.020095340966094,0.46,True,True
 reference,all,Aquae Quintinae,2.06.27.03,,9,508,48.917143184117414,0.55,True,True
 reference,all,Brigaecium,2.06.30.02,,43,508,126.37538252561409,0.91,False,False
@@ -854,7 +854,7 @@ reference,all,Palantia,2.06.50.14,,5,508,59.10457317225951,0.41,True,True
 reference,all,Uxama Barca,2.06.53.03,,4,508,20.775257486093537,0.15,True,True
 reference,all,Vindeleia,2.06.53.08,,5,508,31.283085918910636,0.22,True,True
 reference,all,Salionca,2.06.53.09,,23,508,75.861139976256,0.74,True,True
-reference,all,Augustobriga,2.06.54.04,,71,508,161.1835590354693,0.93,False,False
+reference,all,Augustobriga [2.06.54.04],2.06.54.04,,71,508,161.1835590354693,0.93,False,False
 reference,all,Tritium Magallum,2.06.55.03,,3,508,44.44452333459372,0.19,True,True
 reference,all,Vareia,2.06.55.05,,7,508,54.817494208993885,0.29,True,True
 reference,all,Titulcia,2.06.57.09,,52,508,142.91947957179542,0.92,False,False
@@ -872,7 +872,7 @@ reference,all,Asso,2.06.61.09,,35,508,110.87798086085859,0.82,False,True
 reference,all,Vergilia,2.06.61.16,,39,508,137.47507111630583,0.81,False,True
 reference,all,Iaspis,2.06.62.07,,3,508,65.99324601294059,0.37,True,True
 reference,all,Etobesa,2.06.63.12,,20,508,78.44716440995879,0.77,True,True
-reference,all,Edeta bzw. Liria,2.06.63.14,,6,508,25.398795663308245,0.15,True,True
+reference,all,Edeta / Liria,2.06.63.14,,6,508,25.398795663308245,0.15,True,True
 reference,all,Adeba,2.06.64.05,,2,508,23.354784514540682,0.1,True,True
 reference,all,Suestatium,2.06.65.05,,1,508,8.262727291352514,0.02,True,True
 reference,all,Veleia,2.06.65.07,,24,508,71.4883134813122,0.77,True,True
@@ -887,103 +887,103 @@ reference,all,Aeso,2.06.72.02,,10,508,78.140911518907,0.6,True,True
 reference,all,Setelsis,2.06.72.05,,21,508,90.61412223202285,0.77,True,True
 reference,all,Iessus,2.06.72.09,,42,508,143.8671198572301,0.93,False,False
 reference,all,Deciana,2.06.73.02,,8,507,130.77652596126265,0.8,True,True
-best,sites,BAELO,2.04.05.13,,1,442,13.776797360881412,0.07,True,True
-best,sites,CARTAIA,2.04.06.05,,4,441,30.294584186841046,0.29,True,True
-best,sites,MALACA,2.04.07.05,,8,442,60.08759059805338,0.53,True,True
-best,sites,SEX,2.04.07.07,,6,442,54.9534308344865,0.46,True,True
-best,sites,ABDARA,2.04.07.10,,5,442,53.550007270985276,0.47,True,True
-best,sites,BARIA,2.04.08.03,,8,442,81.98764633006466,0.69,True,True
-best,sites,CORDUBA,2.04.11.01,,8,442,38.843633386841624,0.28,True,True
-best,sites,OBULCUM,2.04.11.03,,8,442,37.2347338480807,0.39,True,True
-best,sites,TUCCI,2.04.11.08,,49,442,122.3553155114103,0.91,False,False
-best,sites,ILIBERRIS,2.04.11.22,,6,442,25.988564901436966,0.1,True,True
-best,sites,ASTA,2.04.12.14,,2,442,18.605364181333897,0.19,True,True
-best,sites,ITALICA,2.04.13.01,,3,442,19.077511063550812,0.14,True,True
-best,sites,REGINA,2.04.13.11,,1,442,7.66800367865764,0.02,True,True
-best,sites,ILIPA MAGNA,2.04.13.15,,14,442,43.90956248407911,0.46,True,True
-best,sites,HISPALIS,2.04.14.01,,14,442,29.58071296313964,0.36,True,True
-best,sites,URSONE,2.04.14.05,,14,442,39.79113704529645,0.29,True,True
-best,sites,ASTIGIS,2.04.14.10,,9,442,21.799810357263155,0.24,True,True
-best,sites,CARMONIA,2.04.14.11,,27,442,42.42364554280621,0.6,True,True
-best,sites,ARUNDA,2.04.15.03,,80,442,194.63220967396427,0.95,False,False
-best,sites,ACINIPPO,2.04.15.05,,49,442,137.6004088114279,0.84,False,True
-best,sites,GADIRA,2.04.16.03,,1,442,36.97820620711715,0.38,True,True
-best,sites,OSSONOBA,2.05.03.05,,3,442,80.73249318870322,0.73,True,True
-best,sites,OLIOSIPUM,2.05.04.03,,4,442,75.64075550754023,0.7,True,True
-best,sites,PAX JULIA,2.05.05.04,,2,442,27.98703418328132,0.27,True,True
-best,sites,MYRTILIS IULIA,2.05.05.05,,4,442,56.064386816157445,0.64,True,True
-best,sites,AEMINIUM,2.05.07.09,,18,442,132.94356649378776,0.85,False,True
-best,sites,SCALABIS,2.05.07.12,,8,442,69.28553639384474,0.6,True,True
-best,sites,CAURIUM,2.05.08.02,,45,442,124.7435966851263,0.92,False,False
-best,sites,AMMAIA,2.05.08.07,,42,442,96.38427500107753,0.86,False,True
-best,sites,EBURA,2.05.08.08,,35,442,106.61558467322213,0.91,False,False
-best,sites,NORBA CAESARINA,2.05.08.09,,15,442,41.14859113581809,0.51,True,True
-best,sites,EMERITA,2.05.08.11,,3,442,17.597433946156478,0.15,True,True
-best,sites,METELLINUM gemellina,2.05.08.14,,1,442,14.817493229701618,0.06,True,True
-best,sites,SALMANTICA,2.05.09.04,,13,442,78.4830080142381,0.66,True,True
-best,sites,AUGUSTOBRIGA,2.05.09.05,,26,442,111.42278761131323,0.86,False,True
-best,sites,CAPARA,2.05.09.07,,4,442,36.792117642558054,0.24,True,True
-best,sites,LUCENTUM,2.06.14.02,,10,442,92.26007778451286,0.73,True,True
-best,sites,CARTAGO NOVA,2.06.14.03,,6,442,56.54590684732663,0.5,True,True
-best,sites,DIANIUM,2.06.15.04,,5,442,110.7341279046528,0.76,True,True
-best,sites,TARRACO,2.06.17.02,,14,442,57.273726908729316,0.63,True,True
-best,sites,BARCINO,2.06.18.02,,10,442,58.806077910636986,0.65,True,True
-best,sites,EMPORIAE,2.06.20.03,,3,442,49.08728062315242,0.46,True,True
-best,sites,IRIA FLAVIA,2.06.24.02,,1,442,4.122418069005063,0.01,True,True
-best,sites,LUCUS AUGUSTA,2.06.24.03,,5,442,43.026196295439824,0.32,True,True
-best,sites,LUCUS ASTURUM,2.06.28.02,,4,442,35.63401210719068,0.24,True,True
-best,sites,LANCIATI,2.06.29.01,,12,442,57.84401022163815,0.71,True,True
-best,sites,BERGIDUM FLAVIUM,2.06.29.04,,1,442,31.16814237193701,0.18,True,True
-best,sites,INTERAMNIO FLAVIO,2.06.29.05,,1,442,18.193248077413916,0.18,True,True
-best,sites,LEGIO,2.06.29.06,,27,442,74.68943444427832,0.82,False,True
-best,sites,BEDUNIA,2.06.31.02,,17,442,77.66485404290592,0.71,True,True
-best,sites,ASTURICA AUGUSTA,2.06.36.02,,1,442,10.649628553283614,0.06,True,True
-best,sites,BRACARA AUGUSTA,2.06.39.04,,7,442,50.22721084016786,0.5,True,True
-best,sites,AQUA FLAVIAE,2.06.40.02,,13,442,70.9364814133139,0.64,True,True
-best,sites,TUDAE,2.06.45.02,,36,442,194.8219518715942,0.97,False,False
-best,sites,LACOBRIGA,2.06.50.07,,7,442,42.90265249074276,0.53,True,True
-best,sites,RAUDA,2.06.50.12,,43,442,144.20907560282737,0.91,False,False
-best,sites,CAUCA,2.06.50.17,,4,442,39.09964684139436,0.31,True,True
-best,sites,JULIOBRIGA,2.06.51.09,,9,442,30.970850261953064,0.41,True,True
-best,sites,PISORACA,2.06.52.03,,3,442,27.193417095835333,0.31,True,True
-best,sites,DEOBRIGULA,2.06.52.04,,1,442,6.337769086039838,0.03,True,True
-best,sites,SEGISAMON,2.06.52.06,,8,442,37.531900558199254,0.58,True,True
-best,sites,SEGISAMUNCULUM,2.06.53.04,,8,442,43.81093525220081,0.51,True,True
-best,sites,BIROVESCA,2.06.53.05,,1,442,3.769008226454287,0.01,True,True
-best,sites,CLUNIA,2.06.56.05,,16,442,85.18691779091165,0.74,True,True
-best,sites,TERMES,2.06.56.06,,9,442,60.675358953765496,0.58,True,True
-best,sites,UXAMA ARGAILA,2.06.56.07,,8,442,55.25454791868727,0.5,True,True
-best,sites,NUMANTIA,2.06.56.11,,8,442,69.72312342105643,0.43,True,True
-best,sites,SEGOVIA,2.06.56.12,,68,442,200.5304980681882,0.98,False,False
-best,sites,TOLETUM,2.06.57.11,,8,442,45.49180317773673,0.39,True,True
-best,sites,COMPLUTUM,2.06.57.12,,3,442,33.731323990793506,0.22,True,True
-best,sites,TURIASSO,2.06.58.03,,12,442,64.48623827026866,0.51,True,True
-best,sites,BILBILIS,2.06.58.05,,8,442,32.63443981168212,0.32,True,True
-best,sites,ERCAVICA,2.06.58.10,,2,442,24.41947528938215,0.11,True,True
-best,sites,SEGOBRIGA,2.06.58.11,,26,442,135.98418432478556,0.81,False,True
-best,sites,VALERIA,2.06.58.15,,2,442,19.54725292796295,0.07,True,True
-best,sites,SISAPONE,2.06.59.04,,9,442,98.32884111391164,0.63,True,True
-best,sites,LIBISOSA,2.06.59.09,,5,442,38.587542584800524,0.26,True,True
-best,sites,CASTULO,2.06.59.10,,10,442,73.29636104830901,0.7,True,True
-best,sites,MENTESA ORETANA,2.06.59.12,,10,442,50.79341571692986,0.47,True,True
-best,sites,SALTIGA,2.06.61.06,,10,442,52.359818955042506,0.6,True,True
-best,sites,ACCI,2.06.61.17,,17,442,156.170869972678,0.82,False,True
-best,sites,VALENTIA,2.06.62.03,,5,442,37.978230250366316,0.39,True,True
-best,sites,SAITABIS,2.06.62.04,,4,442,38.18694263321369,0.39,True,True
-best,sites,ILLICIS,2.06.62.06,,8,442,67.5450551137317,0.6,True,True
-best,sites,CAESARAUGUSTA,2.06.63.04,,14,442,50.092941965625656,0.55,True,True
-best,sites,SAGUNTUM,2.06.63.15,,5,442,33.27585080118499,0.25,True,True
-best,sites,DERTOSA,2.06.64.08,,27,442,82.0754780221608,0.79,True,True
-best,sites,POMPAELO,2.06.67.03,,4,442,35.424711764492606,0.34,True,True
-best,sites,IACCA,2.06.67.08,,1,442,29.41250347147204,0.24,True,True
-best,sites,GRACURRIS,2.06.67.09,,5,442,50.89981687089766,0.28,True,True
-best,sites,CALAGORINA,2.06.67.10,,14,442,53.24382365160703,0.57,True,True
-best,sites,CASCANTUM,2.06.67.11,,20,442,58.28402984982936,0.65,True,True
-best,sites,CELSA,2.06.68.03,,30,442,83.78795674596627,0.74,True,True
-best,sites,OSCA,2.06.68.07,,4,442,35.03977138693802,0.22,True,True
-best,sites,ILERDA,2.06.68.11,,20,442,64.7296017129436,0.62,True,True
-best,sites,GERUNDA,2.06.70.05,,6,442,98.79011184962656,0.65,True,True
-best,sites,IUNCARIA,2.06.73.03,,4,441,65.7859337633544,0.53,True,True
+best,sites,Baelo,2.04.05.13,,1,442,13.776797360881412,0.07,True,True
+best,sites,Carteia,2.04.06.05,,4,441,30.294584186841046,0.29,True,True
+best,sites,Malaca,2.04.07.05,,8,442,60.08759059805338,0.53,True,True
+best,sites,Sexi,2.04.07.07,,6,442,54.9534308344865,0.46,True,True
+best,sites,Abdara,2.04.07.10,,5,442,53.550007270985276,0.47,True,True
+best,sites,Baria,2.04.08.03,,8,442,81.98764633006466,0.69,True,True
+best,sites,Corduba,2.04.11.01,,8,442,38.843633386841624,0.28,True,True
+best,sites,Obulco,2.04.11.03,,8,442,37.2347338480807,0.39,True,True
+best,sites,Tucci,2.04.11.08,,49,442,122.3553155114103,0.91,False,False
+best,sites,Iliberri,2.04.11.22,,6,442,25.988564901436966,0.1,True,True
+best,sites,Asta,2.04.12.14,,2,442,18.605364181333897,0.19,True,True
+best,sites,Italica,2.04.13.01,,3,442,19.077511063550812,0.14,True,True
+best,sites,Regina,2.04.13.11,,1,442,7.66800367865764,0.02,True,True
+best,sites,Ilipa Magna,2.04.13.15,,14,442,43.90956248407911,0.46,True,True
+best,sites,Hispalis,2.04.14.01,,14,442,29.58071296313964,0.36,True,True
+best,sites,Urso,2.04.14.05,,14,442,39.79113704529645,0.29,True,True
+best,sites,Astigi,2.04.14.10,,9,442,21.799810357263155,0.24,True,True
+best,sites,Carmo,2.04.14.11,,27,442,42.42364554280621,0.6,True,True
+best,sites,Arunda,2.04.15.03,,80,442,194.63220967396427,0.95,False,False
+best,sites,Acinippo,2.04.15.05,,49,442,137.6004088114279,0.84,False,True
+best,sites,Gades,2.04.16.03,,1,442,36.97820620711715,0.38,True,True
+best,sites,Ossonoba,2.05.03.05,,3,442,80.73249318870322,0.73,True,True
+best,sites,Olisipo,2.05.04.03,,4,442,75.64075550754023,0.7,True,True
+best,sites,Pax Iulia,2.05.05.04,,2,442,27.98703418328132,0.27,True,True
+best,sites,Iulia Myrtilis,2.05.05.05,,4,442,56.064386816157445,0.64,True,True
+best,sites,Aeminium,2.05.07.09,,18,442,132.94356649378776,0.85,False,True
+best,sites,Scalabis,2.05.07.12,,8,442,69.28553639384474,0.6,True,True
+best,sites,Caurium,2.05.08.02,,45,442,124.7435966851263,0.92,False,False
+best,sites,Ammaia,2.05.08.07,,42,442,96.38427500107753,0.86,False,True
+best,sites,Ebora [2.05.08.08],2.05.08.08,,35,442,106.61558467322213,0.91,False,False
+best,sites,Norba Caesarina,2.05.08.09,,15,442,41.14859113581809,0.51,True,True
+best,sites,Augusta Emerita,2.05.08.11,,3,442,17.597433946156478,0.15,True,True
+best,sites,Metellinum,2.05.08.14,,1,442,14.817493229701618,0.06,True,True
+best,sites,Salmantica,2.05.09.04,,13,442,78.4830080142381,0.66,True,True
+best,sites,Augustobriga [2.05.09.05],2.05.09.05,,26,442,111.42278761131323,0.86,False,True
+best,sites,Capara,2.05.09.07,,4,442,36.792117642558054,0.24,True,True
+best,sites,Lucentum,2.06.14.02,,10,442,92.26007778451286,0.73,True,True
+best,sites,Carthago Nova,2.06.14.03,,6,442,56.54590684732663,0.5,True,True
+best,sites,Dianium,2.06.15.04,,5,442,110.7341279046528,0.76,True,True
+best,sites,Tarraco,2.06.17.02,,14,442,57.273726908729316,0.63,True,True
+best,sites,Barcino,2.06.18.02,,10,442,58.806077910636986,0.65,True,True
+best,sites,Emporiae,2.06.20.03,,3,442,49.08728062315242,0.46,True,True
+best,sites,Iria Flavia,2.06.24.02,,1,442,4.122418069005063,0.01,True,True
+best,sites,Lucus Augusti,2.06.24.03,,5,442,43.026196295439824,0.32,True,True
+best,sites,Lucus Asturum,2.06.28.02,,4,442,35.63401210719068,0.24,True,True
+best,sites,Lancia,2.06.29.01,,12,442,57.84401022163815,0.71,True,True
+best,sites,Bergidum Flavium,2.06.29.04,,1,442,31.16814237193701,0.18,True,True
+best,sites,Interamnium Flavium,2.06.29.05,,1,442,18.193248077413916,0.18,True,True
+best,sites,Legio VII Gemina,2.06.29.06,,27,442,74.68943444427832,0.82,False,True
+best,sites,Baedunia,2.06.31.02,,17,442,77.66485404290592,0.71,True,True
+best,sites,Asturica Augusta,2.06.36.02,,1,442,10.649628553283614,0.06,True,True
+best,sites,Bracara Augusta,2.06.39.04,,7,442,50.22721084016786,0.5,True,True
+best,sites,Aquae Flaviae,2.06.40.02,,13,442,70.9364814133139,0.64,True,True
+best,sites,Tude,2.06.45.02,,36,442,194.8219518715942,0.97,False,False
+best,sites,Lacobriga,2.06.50.07,,7,442,42.90265249074276,0.53,True,True
+best,sites,Rauda,2.06.50.12,,43,442,144.20907560282737,0.91,False,False
+best,sites,Cauca,2.06.50.17,,4,442,39.09964684139436,0.31,True,True
+best,sites,Iuliobriga,2.06.51.09,,9,442,30.970850261953064,0.41,True,True
+best,sites,Pisoraca,2.06.52.03,,3,442,27.193417095835333,0.31,True,True
+best,sites,Deobrigula,2.06.52.04,,1,442,6.337769086039838,0.03,True,True
+best,sites,Segisamo,2.06.52.06,,8,442,37.531900558199254,0.58,True,True
+best,sites,Segisamunculum,2.06.53.04,,8,442,43.81093525220081,0.51,True,True
+best,sites,Virovesca,2.06.53.05,,1,442,3.769008226454287,0.01,True,True
+best,sites,Clunia,2.06.56.05,,16,442,85.18691779091165,0.74,True,True
+best,sites,Termes,2.06.56.06,,9,442,60.675358953765496,0.58,True,True
+best,sites,Uxama Argaela,2.06.56.07,,8,442,55.25454791868727,0.5,True,True
+best,sites,Numantia,2.06.56.11,,8,442,69.72312342105643,0.43,True,True
+best,sites,Segovia,2.06.56.12,,68,442,200.5304980681882,0.98,False,False
+best,sites,Toletum,2.06.57.11,,8,442,45.49180317773673,0.39,True,True
+best,sites,Complutum,2.06.57.12,,3,442,33.731323990793506,0.22,True,True
+best,sites,Turiasso,2.06.58.03,,12,442,64.48623827026866,0.51,True,True
+best,sites,Bilbilis,2.06.58.05,,8,442,32.63443981168212,0.32,True,True
+best,sites,Ercavica,2.06.58.10,,2,442,24.41947528938215,0.11,True,True
+best,sites,Segobriga,2.06.58.11,,26,442,135.98418432478556,0.81,False,True
+best,sites,Valeria,2.06.58.15,,2,442,19.54725292796295,0.07,True,True
+best,sites,Sisapo,2.06.59.04,,9,442,98.32884111391164,0.63,True,True
+best,sites,Libisosa,2.06.59.09,,5,442,38.587542584800524,0.26,True,True
+best,sites,Castulo,2.06.59.10,,10,442,73.29636104830901,0.7,True,True
+best,sites,Mentesa Oretana,2.06.59.12,,10,442,50.79341571692986,0.47,True,True
+best,sites,Saltigi,2.06.61.06,,10,442,52.359818955042506,0.6,True,True
+best,sites,Acci,2.06.61.17,,17,442,156.170869972678,0.82,False,True
+best,sites,Valentia,2.06.62.03,,5,442,37.978230250366316,0.39,True,True
+best,sites,Saetabis,2.06.62.04,,4,442,38.18694263321369,0.39,True,True
+best,sites,Ilici,2.06.62.06,,8,442,67.5450551137317,0.6,True,True
+best,sites,Caesaraugusta,2.06.63.04,,14,442,50.092941965625656,0.55,True,True
+best,sites,Saguntum,2.06.63.15,,5,442,33.27585080118499,0.25,True,True
+best,sites,Dertosa,2.06.64.08,,27,442,82.0754780221608,0.79,True,True
+best,sites,Pompaelo,2.06.67.03,,4,442,35.424711764492606,0.34,True,True
+best,sites,Iacca,2.06.67.08,,1,442,29.41250347147204,0.24,True,True
+best,sites,Gracurris,2.06.67.09,,5,442,50.89981687089766,0.28,True,True
+best,sites,Calagurris,2.06.67.10,,14,442,53.24382365160703,0.57,True,True
+best,sites,Cascantum,2.06.67.11,,20,442,58.28402984982936,0.65,True,True
+best,sites,Celsa,2.06.68.03,,30,442,83.78795674596627,0.74,True,True
+best,sites,Osca,2.06.68.07,,4,442,35.03977138693802,0.22,True,True
+best,sites,Ilerda,2.06.68.11,,20,442,64.7296017129436,0.62,True,True
+best,sites,Gerunda,2.06.70.05,,6,442,98.79011184962656,0.65,True,True
+best,sites,Iuncaria,2.06.73.03,,4,441,65.7859337633544,0.53,True,True
 best,sites,Menestheus (port),2.04.05.10,,7,442,44.028554859327286,0.46,True,True
 best,sites,Mellaria,2.04.06.02,,1,442,21.387186733035477,0.15,True,True
 best,sites,Iulia Traducta,2.04.06.03,,1,442,8.841785289893464,0.03,True,True
@@ -998,7 +998,7 @@ best,sites,Ulia,2.04.11.02,,4,442,20.812147280050198,0.07,True,True
 best,sites,Detumo,2.04.11.05,,15,442,61.17007986385689,0.4,True,True
 best,sites,Murgi,2.04.11.06,,28,442,194.75066906040377,0.95,False,False
 best,sites,Singili Barba,2.04.11.10,,37,442,96.21282402797956,0.81,False,True
-best,sites,Ebora,2.04.11.11,,15,442,72.97126059091538,0.62,True,True
+best,sites,Ebora [2.04.11.11],2.04.11.11,,15,442,72.97126059091538,0.62,True,True
 best,sites,Onoba,2.04.11.12,,6,442,21.574404333540375,0.15,True,True
 best,sites,Osqua,2.04.11.16,,11,442,55.162503836808455,0.39,True,True
 best,sites,Calecula,2.04.11.18,,6,442,25.53116391558686,0.18,True,True
@@ -1042,7 +1042,7 @@ best,sites,Baetulo,2.06.19.01,,1,442,36.38291898894817,0.31,True,True
 best,sites,Iluro,2.06.19.03,,2,442,50.66080678837273,0.43,True,True
 best,sites,Blanda,2.06.19.04,,3,442,63.91391360424505,0.59,True,True
 best,sites,Rhode,2.06.20.05,,2,442,34.980387327074446,0.28,True,True
-best,sites,Heiligtum der Venus,2.06.20.06,,1,442,21.15155955312986,0.11,True,True
+best,sites,Templum Veneris (Aphrodisium),2.06.20.06,,1,442,21.15155955312986,0.11,True,True
 best,sites,Caronium,2.06.23.07,,9,442,46.86882724563302,0.53,True,True
 best,sites,Aquae Quintinae,2.06.27.03,,9,442,48.04750639824687,0.56,True,True
 best,sites,Brigaecium,2.06.30.02,,41,442,132.01312626529824,0.91,False,False
@@ -1057,7 +1057,7 @@ best,sites,Palantia,2.06.50.14,,5,442,55.27219897852573,0.46,True,True
 best,sites,Uxama Barca,2.06.53.03,,4,442,24.665933012945132,0.23,True,True
 best,sites,Vindeleia,2.06.53.08,,4,442,27.13880950076114,0.25,True,True
 best,sites,Salionca,2.06.53.09,,20,442,75.53584809150483,0.72,True,True
-best,sites,Augustobriga,2.06.54.04,,68,442,157.76759437396782,0.94,False,False
+best,sites,Augustobriga [2.06.54.04],2.06.54.04,,68,442,157.76759437396782,0.94,False,False
 best,sites,Tritium Magallum,2.06.55.03,,2,442,40.11758927163543,0.22,True,True
 best,sites,Vareia,2.06.55.05,,8,442,52.30978524307251,0.3,True,True
 best,sites,Titulcia,2.06.57.09,,54,442,154.98338757601016,0.94,False,False
@@ -1075,7 +1075,7 @@ best,sites,Asso,2.06.61.09,,21,442,112.9475754214477,0.86,False,True
 best,sites,Vergilia,2.06.61.16,,40,442,165.88417284699594,0.87,False,True
 best,sites,Iaspis,2.06.62.07,,2,442,48.21248441985687,0.29,True,True
 best,sites,Etobesa,2.06.63.12,,12,442,67.46336153790429,0.67,True,True
-best,sites,Edeta bzw. Liria,2.06.63.14,,2,442,24.497276410018973,0.19,True,True
+best,sites,Edeta / Liria,2.06.63.14,,2,442,24.497276410018973,0.19,True,True
 best,sites,Adeba,2.06.64.05,,2,442,20.755708325587996,0.1,True,True
 best,sites,Suestatium,2.06.65.05,,2,442,11.309397707117807,0.05,True,True
 best,sites,Veleia,2.06.65.07,,19,442,70.39801435877001,0.72,True,True
@@ -1090,104 +1090,104 @@ best,sites,Aeso,2.06.72.02,,9,442,71.46721353270716,0.6,True,True
 best,sites,Setelsis,2.06.72.05,,16,442,81.43280795904604,0.73,True,True
 best,sites,Iessus,2.06.72.09,,37,442,136.28655175758627,0.94,False,False
 best,sites,Deciana,2.06.73.02,,5,441,123.91390464007168,0.77,True,True
-best,all,ONUBA LISTURIA,2.04.05.04,,1,508,16.46531975713848,0.08,True,True
-best,all,BAELO,2.04.05.13,,1,507,13.776797360881412,0.07,True,True
-best,all,CARTAIA,2.04.06.05,,4,507,30.294584186841046,0.29,True,True
-best,all,MALACA,2.04.07.05,,9,508,60.08759059805338,0.53,True,True
-best,all,SEX,2.04.07.07,,6,508,54.9534308344865,0.46,True,True
-best,all,ABDARA,2.04.07.10,,6,508,53.550007270985276,0.47,True,True
-best,all,BARIA,2.04.08.03,,10,508,81.98764633006466,0.69,True,True
-best,all,CORDUBA,2.04.11.01,,8,508,38.843633386841624,0.28,True,True
-best,all,OBULCUM,2.04.11.03,,8,508,37.2347338480807,0.39,True,True
-best,all,TUCCI,2.04.11.08,,52,508,122.3553155114103,0.91,False,False
-best,all,ILIBERRIS,2.04.11.22,,6,508,25.988564901436966,0.1,True,True
-best,all,ASTA,2.04.12.14,,3,508,18.605364181333897,0.19,True,True
-best,all,ITALICA,2.04.13.01,,4,508,19.077511063550812,0.14,True,True
-best,all,REGINA,2.04.13.11,,1,508,7.66800367865764,0.02,True,True
-best,all,ILIPA MAGNA,2.04.13.15,,16,508,43.90956248407911,0.46,True,True
-best,all,HISPALIS,2.04.14.01,,16,508,29.58071296313964,0.36,True,True
-best,all,URSONE,2.04.14.05,,15,508,39.79113704529645,0.29,True,True
-best,all,ASTIGIS,2.04.14.10,,9,508,21.799810357263155,0.24,True,True
-best,all,CARMONIA,2.04.14.11,,29,508,42.42364554280621,0.6,True,True
-best,all,ARUNDA,2.04.15.03,,87,508,194.63220967396427,0.95,False,False
-best,all,ACINIPPO,2.04.15.05,,54,508,137.6004088114279,0.84,False,True
-best,all,GADIRA,2.04.16.03,,1,508,36.97820620711715,0.38,True,True
-best,all,OSSONOBA,2.05.03.05,,5,508,80.73249318870322,0.73,True,True
-best,all,OLIOSIPUM,2.05.04.03,,5,508,75.64075550754023,0.7,True,True
-best,all,PAX JULIA,2.05.05.04,,2,508,27.98703418328132,0.27,True,True
-best,all,MYRTILIS IULIA,2.05.05.05,,6,508,56.064386816157445,0.64,True,True
-best,all,AEMINIUM,2.05.07.09,,26,508,132.94356649378776,0.85,False,True
-best,all,SCALABIS,2.05.07.12,,12,508,69.28553639384474,0.6,True,True
-best,all,CAURIUM,2.05.08.02,,48,508,124.7435966851263,0.92,False,False
-best,all,AMMAIA,2.05.08.07,,47,508,96.38427500107753,0.86,False,True
-best,all,EBURA,2.05.08.08,,41,508,106.61558467322213,0.91,False,False
-best,all,NORBA CAESARINA,2.05.08.09,,15,508,41.14859113581809,0.51,True,True
-best,all,EMERITA,2.05.08.11,,3,508,17.597433946156478,0.15,True,True
-best,all,METELLINUM gemellina,2.05.08.14,,1,508,14.817493229701618,0.06,True,True
-best,all,SALMANTICA,2.05.09.04,,13,508,78.4830080142381,0.66,True,True
-best,all,AUGUSTOBRIGA,2.05.09.05,,26,508,111.42278761131323,0.86,False,True
-best,all,CAPARA,2.05.09.07,,4,508,36.792117642558054,0.24,True,True
-best,all,LUCENTUM,2.06.14.02,,17,508,92.26007778451286,0.73,True,True
-best,all,CARTAGO NOVA,2.06.14.03,,7,508,56.54590684732663,0.5,True,True
-best,all,DIANIUM,2.06.15.04,,9,508,110.7341279046528,0.76,True,True
-best,all,TARRACO,2.06.17.02,,15,508,57.273726908729316,0.63,True,True
-best,all,BARCINO,2.06.18.02,,13,508,58.806077910636986,0.65,True,True
-best,all,EMPORIAE,2.06.20.03,,4,507,49.08728062315242,0.46,True,True
-best,all,IRIA FLAVIA,2.06.24.02,,1,508,4.122418069005063,0.01,True,True
-best,all,LUCUS AUGUSTA,2.06.24.03,,5,508,43.026196295439824,0.32,True,True
-best,all,LUCUS ASTURUM,2.06.28.02,,5,508,35.63401210719068,0.24,True,True
-best,all,LANCIATI,2.06.29.01,,12,508,57.84401022163815,0.71,True,True
-best,all,BERGIDUM FLAVIUM,2.06.29.04,,1,508,31.16814237193701,0.18,True,True
-best,all,INTERAMNIO FLAVIO,2.06.29.05,,1,508,18.193248077413916,0.18,True,True
-best,all,LEGIO,2.06.29.06,,29,508,74.68943444427832,0.82,False,True
-best,all,BEDUNIA,2.06.31.02,,17,508,77.66485404290592,0.71,True,True
-best,all,ASTURICA AUGUSTA,2.06.36.02,,1,508,10.649628553283614,0.06,True,True
-best,all,BRACARA AUGUSTA,2.06.39.04,,10,508,50.22721084016786,0.5,True,True
-best,all,AQUA FLAVIAE,2.06.40.02,,13,508,70.9364814133139,0.64,True,True
-best,all,TUDAE,2.06.45.02,,47,508,194.8219518715942,0.97,False,False
-best,all,LACOBRIGA,2.06.50.07,,7,508,42.90265249074276,0.53,True,True
-best,all,RAUDA,2.06.50.12,,44,508,144.20907560282737,0.91,False,False
-best,all,CAUCA,2.06.50.17,,4,508,39.09964684139436,0.31,True,True
-best,all,JULIOBRIGA,2.06.51.09,,11,508,30.970850261953064,0.41,True,True
-best,all,PISORACA,2.06.52.03,,3,508,27.193417095835333,0.31,True,True
-best,all,DEOBRIGULA,2.06.52.04,,1,508,6.337769086039838,0.03,True,True
-best,all,SEGISAMON,2.06.52.06,,8,508,37.531900558199254,0.58,True,True
-best,all,SEGISAMUNCULUM,2.06.53.04,,8,508,43.81093525220081,0.51,True,True
-best,all,BIROVESCA,2.06.53.05,,1,508,3.769008226454287,0.01,True,True
-best,all,CLUNIA,2.06.56.05,,16,508,85.18691779091165,0.74,True,True
-best,all,TERMES,2.06.56.06,,10,508,60.675358953765496,0.58,True,True
-best,all,UXAMA ARGAILA,2.06.56.07,,8,508,55.25454791868727,0.5,True,True
-best,all,NUMANTIA,2.06.56.11,,8,508,69.72312342105643,0.43,True,True
-best,all,SEGOVIA,2.06.56.12,,70,508,200.5304980681882,0.98,False,False
-best,all,TOLETUM,2.06.57.11,,9,508,45.49180317773673,0.39,True,True
-best,all,COMPLUTUM,2.06.57.12,,3,508,33.731323990793506,0.22,True,True
-best,all,TURIASSO,2.06.58.03,,13,508,64.48623827026866,0.51,True,True
-best,all,BILBILIS,2.06.58.05,,8,508,32.63443981168212,0.32,True,True
-best,all,ERCAVICA,2.06.58.10,,2,508,24.41947528938215,0.11,True,True
-best,all,SEGOBRIGA,2.06.58.11,,28,508,135.98418432478556,0.81,False,True
-best,all,VALERIA,2.06.58.15,,2,508,19.54725292796295,0.07,True,True
-best,all,SISAPONE,2.06.59.04,,9,508,98.32884111391164,0.63,True,True
-best,all,LIBISOSA,2.06.59.09,,6,508,38.587542584800524,0.26,True,True
-best,all,CASTULO,2.06.59.10,,11,508,73.29636104830901,0.7,True,True
-best,all,MENTESA ORETANA,2.06.59.12,,11,508,50.79341571692986,0.47,True,True
-best,all,SALTIGA,2.06.61.06,,12,508,52.359818955042506,0.6,True,True
-best,all,ACCI,2.06.61.17,,19,508,156.170869972678,0.82,False,True
-best,all,VALENTIA,2.06.62.03,,6,508,37.978230250366316,0.39,True,True
-best,all,SAITABIS,2.06.62.04,,7,508,38.18694263321369,0.39,True,True
-best,all,ILLICIS,2.06.62.06,,12,508,67.5450551137317,0.6,True,True
-best,all,CAESARAUGUSTA,2.06.63.04,,15,508,50.092941965625656,0.55,True,True
-best,all,SAGUNTUM,2.06.63.15,,5,508,33.27585080118499,0.25,True,True
-best,all,DERTOSA,2.06.64.08,,28,508,82.0754780221608,0.79,True,True
-best,all,POMPAELO,2.06.67.03,,4,508,35.424711764492606,0.34,True,True
-best,all,IACCA,2.06.67.08,,1,508,29.41250347147204,0.24,True,True
-best,all,GRACURRIS,2.06.67.09,,5,508,50.89981687089766,0.28,True,True
-best,all,CALAGORINA,2.06.67.10,,14,508,53.24382365160703,0.57,True,True
-best,all,CASCANTUM,2.06.67.11,,21,508,58.28402984982936,0.65,True,True
-best,all,CELSA,2.06.68.03,,32,508,83.78795674596627,0.74,True,True
-best,all,OSCA,2.06.68.07,,5,508,35.03977138693802,0.22,True,True
-best,all,ILERDA,2.06.68.11,,20,508,64.7296017129436,0.62,True,True
-best,all,GERUNDA,2.06.70.05,,10,508,98.79011184962656,0.65,True,True
-best,all,IUNCARIA,2.06.73.03,,6,507,65.7859337633544,0.53,True,True
+best,all,Onoba Aestuaria,2.04.05.04,,1,508,16.46531975713848,0.08,True,True
+best,all,Baelo,2.04.05.13,,1,507,13.776797360881412,0.07,True,True
+best,all,Carteia,2.04.06.05,,4,507,30.294584186841046,0.29,True,True
+best,all,Malaca,2.04.07.05,,9,508,60.08759059805338,0.53,True,True
+best,all,Sexi,2.04.07.07,,6,508,54.9534308344865,0.46,True,True
+best,all,Abdara,2.04.07.10,,6,508,53.550007270985276,0.47,True,True
+best,all,Baria,2.04.08.03,,10,508,81.98764633006466,0.69,True,True
+best,all,Corduba,2.04.11.01,,8,508,38.843633386841624,0.28,True,True
+best,all,Obulco,2.04.11.03,,8,508,37.2347338480807,0.39,True,True
+best,all,Tucci,2.04.11.08,,52,508,122.3553155114103,0.91,False,False
+best,all,Iliberri,2.04.11.22,,6,508,25.988564901436966,0.1,True,True
+best,all,Asta,2.04.12.14,,3,508,18.605364181333897,0.19,True,True
+best,all,Italica,2.04.13.01,,4,508,19.077511063550812,0.14,True,True
+best,all,Regina,2.04.13.11,,1,508,7.66800367865764,0.02,True,True
+best,all,Ilipa Magna,2.04.13.15,,16,508,43.90956248407911,0.46,True,True
+best,all,Hispalis,2.04.14.01,,16,508,29.58071296313964,0.36,True,True
+best,all,Urso,2.04.14.05,,15,508,39.79113704529645,0.29,True,True
+best,all,Astigi,2.04.14.10,,9,508,21.799810357263155,0.24,True,True
+best,all,Carmo,2.04.14.11,,29,508,42.42364554280621,0.6,True,True
+best,all,Arunda,2.04.15.03,,87,508,194.63220967396427,0.95,False,False
+best,all,Acinippo,2.04.15.05,,54,508,137.6004088114279,0.84,False,True
+best,all,Gades,2.04.16.03,,1,508,36.97820620711715,0.38,True,True
+best,all,Ossonoba,2.05.03.05,,5,508,80.73249318870322,0.73,True,True
+best,all,Olisipo,2.05.04.03,,5,508,75.64075550754023,0.7,True,True
+best,all,Pax Iulia,2.05.05.04,,2,508,27.98703418328132,0.27,True,True
+best,all,Iulia Myrtilis,2.05.05.05,,6,508,56.064386816157445,0.64,True,True
+best,all,Aeminium,2.05.07.09,,26,508,132.94356649378776,0.85,False,True
+best,all,Scalabis,2.05.07.12,,12,508,69.28553639384474,0.6,True,True
+best,all,Caurium,2.05.08.02,,48,508,124.7435966851263,0.92,False,False
+best,all,Ammaia,2.05.08.07,,47,508,96.38427500107753,0.86,False,True
+best,all,Ebora [2.05.08.08],2.05.08.08,,41,508,106.61558467322213,0.91,False,False
+best,all,Norba Caesarina,2.05.08.09,,15,508,41.14859113581809,0.51,True,True
+best,all,Augusta Emerita,2.05.08.11,,3,508,17.597433946156478,0.15,True,True
+best,all,Metellinum,2.05.08.14,,1,508,14.817493229701618,0.06,True,True
+best,all,Salmantica,2.05.09.04,,13,508,78.4830080142381,0.66,True,True
+best,all,Augustobriga [2.05.09.05],2.05.09.05,,26,508,111.42278761131323,0.86,False,True
+best,all,Capara,2.05.09.07,,4,508,36.792117642558054,0.24,True,True
+best,all,Lucentum,2.06.14.02,,17,508,92.26007778451286,0.73,True,True
+best,all,Carthago Nova,2.06.14.03,,7,508,56.54590684732663,0.5,True,True
+best,all,Dianium,2.06.15.04,,9,508,110.7341279046528,0.76,True,True
+best,all,Tarraco,2.06.17.02,,15,508,57.273726908729316,0.63,True,True
+best,all,Barcino,2.06.18.02,,13,508,58.806077910636986,0.65,True,True
+best,all,Emporiae,2.06.20.03,,4,507,49.08728062315242,0.46,True,True
+best,all,Iria Flavia,2.06.24.02,,1,508,4.122418069005063,0.01,True,True
+best,all,Lucus Augusti,2.06.24.03,,5,508,43.026196295439824,0.32,True,True
+best,all,Lucus Asturum,2.06.28.02,,5,508,35.63401210719068,0.24,True,True
+best,all,Lancia,2.06.29.01,,12,508,57.84401022163815,0.71,True,True
+best,all,Bergidum Flavium,2.06.29.04,,1,508,31.16814237193701,0.18,True,True
+best,all,Interamnium Flavium,2.06.29.05,,1,508,18.193248077413916,0.18,True,True
+best,all,Legio VII Gemina,2.06.29.06,,29,508,74.68943444427832,0.82,False,True
+best,all,Baedunia,2.06.31.02,,17,508,77.66485404290592,0.71,True,True
+best,all,Asturica Augusta,2.06.36.02,,1,508,10.649628553283614,0.06,True,True
+best,all,Bracara Augusta,2.06.39.04,,10,508,50.22721084016786,0.5,True,True
+best,all,Aquae Flaviae,2.06.40.02,,13,508,70.9364814133139,0.64,True,True
+best,all,Tude,2.06.45.02,,47,508,194.8219518715942,0.97,False,False
+best,all,Lacobriga,2.06.50.07,,7,508,42.90265249074276,0.53,True,True
+best,all,Rauda,2.06.50.12,,44,508,144.20907560282737,0.91,False,False
+best,all,Cauca,2.06.50.17,,4,508,39.09964684139436,0.31,True,True
+best,all,Iuliobriga,2.06.51.09,,11,508,30.970850261953064,0.41,True,True
+best,all,Pisoraca,2.06.52.03,,3,508,27.193417095835333,0.31,True,True
+best,all,Deobrigula,2.06.52.04,,1,508,6.337769086039838,0.03,True,True
+best,all,Segisamo,2.06.52.06,,8,508,37.531900558199254,0.58,True,True
+best,all,Segisamunculum,2.06.53.04,,8,508,43.81093525220081,0.51,True,True
+best,all,Virovesca,2.06.53.05,,1,508,3.769008226454287,0.01,True,True
+best,all,Clunia,2.06.56.05,,16,508,85.18691779091165,0.74,True,True
+best,all,Termes,2.06.56.06,,10,508,60.675358953765496,0.58,True,True
+best,all,Uxama Argaela,2.06.56.07,,8,508,55.25454791868727,0.5,True,True
+best,all,Numantia,2.06.56.11,,8,508,69.72312342105643,0.43,True,True
+best,all,Segovia,2.06.56.12,,70,508,200.5304980681882,0.98,False,False
+best,all,Toletum,2.06.57.11,,9,508,45.49180317773673,0.39,True,True
+best,all,Complutum,2.06.57.12,,3,508,33.731323990793506,0.22,True,True
+best,all,Turiasso,2.06.58.03,,13,508,64.48623827026866,0.51,True,True
+best,all,Bilbilis,2.06.58.05,,8,508,32.63443981168212,0.32,True,True
+best,all,Ercavica,2.06.58.10,,2,508,24.41947528938215,0.11,True,True
+best,all,Segobriga,2.06.58.11,,28,508,135.98418432478556,0.81,False,True
+best,all,Valeria,2.06.58.15,,2,508,19.54725292796295,0.07,True,True
+best,all,Sisapo,2.06.59.04,,9,508,98.32884111391164,0.63,True,True
+best,all,Libisosa,2.06.59.09,,6,508,38.587542584800524,0.26,True,True
+best,all,Castulo,2.06.59.10,,11,508,73.29636104830901,0.7,True,True
+best,all,Mentesa Oretana,2.06.59.12,,11,508,50.79341571692986,0.47,True,True
+best,all,Saltigi,2.06.61.06,,12,508,52.359818955042506,0.6,True,True
+best,all,Acci,2.06.61.17,,19,508,156.170869972678,0.82,False,True
+best,all,Valentia,2.06.62.03,,6,508,37.978230250366316,0.39,True,True
+best,all,Saetabis,2.06.62.04,,7,508,38.18694263321369,0.39,True,True
+best,all,Ilici,2.06.62.06,,12,508,67.5450551137317,0.6,True,True
+best,all,Caesaraugusta,2.06.63.04,,15,508,50.092941965625656,0.55,True,True
+best,all,Saguntum,2.06.63.15,,5,508,33.27585080118499,0.25,True,True
+best,all,Dertosa,2.06.64.08,,28,508,82.0754780221608,0.79,True,True
+best,all,Pompaelo,2.06.67.03,,4,508,35.424711764492606,0.34,True,True
+best,all,Iacca,2.06.67.08,,1,508,29.41250347147204,0.24,True,True
+best,all,Gracurris,2.06.67.09,,5,508,50.89981687089766,0.28,True,True
+best,all,Calagurris,2.06.67.10,,14,508,53.24382365160703,0.57,True,True
+best,all,Cascantum,2.06.67.11,,21,508,58.28402984982936,0.65,True,True
+best,all,Celsa,2.06.68.03,,32,508,83.78795674596627,0.74,True,True
+best,all,Osca,2.06.68.07,,5,508,35.03977138693802,0.22,True,True
+best,all,Ilerda,2.06.68.11,,20,508,64.7296017129436,0.62,True,True
+best,all,Gerunda,2.06.70.05,,10,508,98.79011184962656,0.65,True,True
+best,all,Iuncaria,2.06.73.03,,6,507,65.7859337633544,0.53,True,True
 best,all,"Anas (river mouth, western)",2.04.03.01,,1,507,28.205130334277253,0.22,True,True
 best,all,"Anas (river mouth, eastern)",2.04.03.02,,1,507,31.557262721647646,0.25,True,True
 best,all,"Baetis (river mouth, western)",2.04.05.05,,2,506,31.435819739911228,0.28,True,True
@@ -1202,14 +1202,14 @@ best,all,Salduba (river mouth),2.04.07.04,,1,508,38.018010671705596,0.27,True,Tr
 best,all,Maenoba,2.04.07.06,,4,508,36.48096458400398,0.34,True,True
 best,all,Selambina,2.04.07.08,,5,508,45.519003638659555,0.39,True,True
 best,all,Portus Magnus,2.04.07.11,,4,508,51.8137590313647,0.39,True,True
-best,all,des Charidemus (cape),2.04.07.12,,2,508,53.312259618714734,0.33,True,True
+best,all,Charidemus (cape),2.04.07.12,,2,508,53.312259618714734,0.33,True,True
 best,all,Segida Augurina,2.04.10.03,,22,508,59.975363080190974,0.55,True,True
 best,all,Iliturgi,2.04.10.04,,12,508,73.6901975964102,0.66,True,True
 best,all,Ulia,2.04.11.02,,4,508,20.812147280050198,0.07,True,True
 best,all,Detumo,2.04.11.05,,15,508,61.17007986385689,0.4,True,True
 best,all,Murgi,2.04.11.06,,32,508,194.75066906040377,0.95,False,False
 best,all,Singili Barba,2.04.11.10,,40,508,96.21282402797956,0.81,False,True
-best,all,Ebora,2.04.11.11,,16,506,72.97126059091538,0.62,True,True
+best,all,Ebora [2.04.11.11],2.04.11.11,,16,506,72.97126059091538,0.62,True,True
 best,all,Onoba,2.04.11.12,,6,508,21.574404333540375,0.15,True,True
 best,all,Osqua,2.04.11.16,,12,508,55.162503836808455,0.39,True,True
 best,all,Calecula,2.04.11.18,,6,508,25.53116391558686,0.18,True,True
@@ -1234,8 +1234,8 @@ best,all,Curiga,2.04.15.04,,6,508,36.83676078842997,0.23,True,True
 best,all,Vama,2.04.15.06,,21,508,94.15216850487631,0.73,True,True
 best,all,Durius (river mouth) [2.05.01.04],2.05.01.04,,20,507,125.70614876805662,0.87,False,True
 best,all,Balsa,2.05.03.04,,7,508,85.37027537415679,0.73,True,True
-best,all,Heiliges Kap,2.05.03.06,,3,508,91.83382559879044,0.79,True,True
-best,all,Callipus (river mouth) (Calopus (river mouth)),2.05.03.07,,10,508,76.76319346627953,0.79,True,True
+best,all,Sacrum Promontorium (cape),2.05.03.06,,3,508,91.83382559879044,0.79,True,True
+best,all,Callipus / Calopus (river mouth),2.05.03.07,,10,508,76.76319346627953,0.79,True,True
 best,all,Salacia,2.05.03.08,,1,508,30.355303389759897,0.23,True,True
 best,all,Caetobriga,2.05.03.09,,2,508,48.5267651048686,0.32,True,True
 best,all,Barbarium (cape),2.05.04.02,,1,508,76.02563849427241,0.61,True,True
@@ -1260,7 +1260,7 @@ best,all,Ulla (river mouth),2.06.02.03,,1,508,4.754325733903707,0.01,True,True
 best,all,Tamaris (river mouth),2.06.02.05,,1,508,8.05070649037154,0.03,True,True
 best,all,Nerium (cape),2.06.02.07,,1,508,6.764748194122491,0.02,True,True
 best,all,Flavium Brigantium,2.06.04.03,,1,508,41.03947200258362,0.33,True,True
-best,all,Lapatia Coru bzw. Trileucum (cape),2.06.04.04,,1,508,26.49625879053619,0.22,True,True
+best,all,Lapatia Coru / Trileucum (cape),2.06.04.04,,1,508,26.49625879053619,0.22,True,True
 best,all,Nabius (river mouth),2.06.04.06,,14,508,88.66631663282375,0.69,True,True
 best,all,Navia (river mouth),2.06.04.07,,24,508,168.15190626049758,0.91,False,False
 best,all,Flavionavia,2.06.05.02,,10,508,85.9267639282808,0.65,True,True
@@ -1283,7 +1283,7 @@ best,all,Lunarium (cape),2.06.19.02,,8,508,84.1551709643457,0.73,True,True
 best,all,Iluro,2.06.19.03,,4,508,50.66080678837273,0.43,True,True
 best,all,Blanda,2.06.19.04,,5,508,63.91391360424505,0.59,True,True
 best,all,Rhode,2.06.20.05,,3,508,34.980387327074446,0.28,True,True
-best,all,Heiligtum der Venus,2.06.20.06,,2,508,21.15155955312986,0.11,True,True
+best,all,Templum Veneris (Aphrodisium),2.06.20.06,,2,508,21.15155955312986,0.11,True,True
 best,all,Caronium,2.06.23.07,,10,508,46.86882724563302,0.53,True,True
 best,all,Aquae Quintinae,2.06.27.03,,9,508,48.04750639824687,0.56,True,True
 best,all,Brigaecium,2.06.30.02,,41,508,132.01312626529824,0.91,False,False
@@ -1298,7 +1298,7 @@ best,all,Palantia,2.06.50.14,,5,508,55.27219897852573,0.46,True,True
 best,all,Uxama Barca,2.06.53.03,,4,508,24.665933012945132,0.23,True,True
 best,all,Vindeleia,2.06.53.08,,4,508,27.13880950076114,0.25,True,True
 best,all,Salionca,2.06.53.09,,21,508,75.53584809150483,0.72,True,True
-best,all,Augustobriga,2.06.54.04,,71,508,157.76759437396782,0.94,False,False
+best,all,Augustobriga [2.06.54.04],2.06.54.04,,71,508,157.76759437396782,0.94,False,False
 best,all,Tritium Magallum,2.06.55.03,,2,508,40.11758927163543,0.22,True,True
 best,all,Vareia,2.06.55.05,,8,508,52.30978524307251,0.3,True,True
 best,all,Titulcia,2.06.57.09,,57,508,154.98338757601016,0.94,False,False
@@ -1316,7 +1316,7 @@ best,all,Asso,2.06.61.09,,26,508,112.9475754214477,0.86,False,True
 best,all,Vergilia,2.06.61.16,,42,508,165.88417284699594,0.87,False,True
 best,all,Iaspis,2.06.62.07,,3,508,48.21248441985687,0.29,True,True
 best,all,Etobesa,2.06.63.12,,12,508,67.46336153790429,0.67,True,True
-best,all,Edeta bzw. Liria,2.06.63.14,,3,508,24.497276410018973,0.19,True,True
+best,all,Edeta / Liria,2.06.63.14,,3,508,24.497276410018973,0.19,True,True
 best,all,Adeba,2.06.64.05,,2,508,20.755708325587996,0.1,True,True
 best,all,Suestatium,2.06.65.05,,2,508,11.309397707117807,0.05,True,True
 best,all,Veleia,2.06.65.07,,22,508,70.39801435877001,0.72,True,True

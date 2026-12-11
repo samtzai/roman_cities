@@ -39,12 +39,12 @@ no share-alike data enters the new rows.
   confidence (capes and river mouths, ~5 km);
   `uncertain` = hand-placed with medium confidence, or the gazetteer title itself carries `?`.
 * `is_island` (Baliares / Pityusae, 6 rows) and `duplicate_of` (3 new rows at the same site
-  and Ptolemaic position as an original city: Baelo river mouth -> BAELO, Calpe -> CARTAIA,
-  Clodianus mouth -> EMPORIAE). Both are excluded from the registered datasets.
+  and Ptolemaic position as an original city: Baelo river mouth -> Baelo, Calpe -> Carteia,
+  Clodianus mouth -> Emporiae). Both are excluded from the registered datasets.
 
 `roman_cities_98_catalogue_ids.csv` maps each original city to its catalogue ID (name similarity
 + modern distance to the gazetteer match + Ptolemaic distance to either recension; unique for
-all 98, with diagnostics). Note: `PISORACA` maps to *Sisaraca* (2.06.52.03): the curated file uses
+all 98, with diagnostics). Note: `Pisoraca` maps to *Sisaraca* (2.06.52.03): the curated file uses
 the Ptolemaic coordinates of Sisaraca for Pisoraca.
 
 ## Registered datasets (`src/config.py`, views built by `src/places.py`)
@@ -62,7 +62,7 @@ the Ptolemaic coordinates of Sisaraca for Pisoraca.
   The original editions are therefore not one recension each: `greacus98` is Omega-like,
   `madrid98` and `muller98` are closer to Xi. This is why the new rows use Xi.
 * Modern coordinates of the originals vs Pleiades / Hotham: median 0.9 km, mean 1.5 km,
-  max 17.2 km (IUNCARIA 17.2, BEDUNIA 13.4, INTERAMNIO FLAVIO 8.5, BARIA 8.1 km).
+  max 17.2 km (Iuncaria 17.2, Baedunia 13.4, Interamnium Flavium 8.5, Baria 8.1 km).
 
 ## Caveats
 
