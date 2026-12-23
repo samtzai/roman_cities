@@ -131,3 +131,9 @@ th .nc { text-transform: none; }
 .insample { margin: .6rem 0 0; padding: .4rem .65rem; border-left: 4px solid #b8860b; background: #fff7e0; color: #4a3b00;
   font-size: .88rem; border-radius: 3px; }
 .insample ul { margin: .2rem 0 0 1.1rem; padding: 0; }
+
+/* ---- Ptolemy-site search and the known-sites layer (forward tab) */
+.sites-toggle { margin-top: .6rem; }
+.plist li .st { display: inline-block; margin-left: .3rem; padding: 0 .4em; border-radius: 999px; font-size: .7rem; border: 1px solid var(--line); color: var(--muted); }
+.plist li .st.known { background: #e3f4e6; color: #1e6b2f; border-color: #8cc79a; }
+.known-site { cursor: pointer; }

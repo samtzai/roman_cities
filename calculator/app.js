@@ -10,7 +10,7 @@
   const fmtLon = (x) => `${Math.abs(x).toFixed(3)}° ${x < 0 ? "W" : "E"}`;
 
   let calc = null, map = null, layers = {}, layerControl = null;
-  const state = { known: null, tab: "forward", last: null, modern: null };
+  const state = { known: null, entry: null, tab: "forward", last: null, modern: null };
   const gridCache = new Map();
   const TABS = ["forward", "finder", "inverse"];
   // Three data modes: the 98 curated cities of the JCH paper (validated), the 241 places of Hispania and
@@ -121,7 +121,13 @@
     buildMap();
     $("form").addEventListener("submit", (e) => { e.preventDefault(); run(); });
     $("clear").addEventListener("click", () => clearAll());
-    $("known").addEventListener("change", onKnown);
+    setupSiteSearch();
+    $("showKnown").addEventListener("change", () => {
+      if ($("showKnown").checked) map.addLayer(layers.known); else map.removeLayer(layers.known);
+    });
+    $("showCorrected").addEventListener("change", () => {
+      if ($("showCorrected").checked) map.addLayer(layers.corrected); else map.removeLayer(layers.corrected);
+    });
     document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", copyBib));
     document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => switchMode(b.dataset.mode)));
     document.querySelectorAll("[data-tab]").forEach((b) => {
@@ -133,7 +139,7 @@
         setTab(t); $("tab-" + t).focus();
       });
     });
-    ["lon", "lat"].forEach((id) => $(id).addEventListener("input", () => { state.known = null; $("known").value = ""; detect(); }));
+    ["lon", "lat"].forEach((id) => $(id).addEventListener("input", () => { state.known = null; state.entry = null; $("siteSearch").value = ""; detect(); }));
     $("usePrior").addEventListener("change", () => $("lon").value && run());
     $("useKriging").addEventListener("change", () => { $("lon").value && run(); state.modern && runModern(true); writeHash(); });
     $("region").addEventListener("change", () => { fillProvinces(); detect(); $("lon").value && run(); });
@@ -161,6 +167,9 @@
     map.on("zoomend", labelsAt);
     map.on("overlayadd overlayremove", (e) => {
       if (e.layer === layers.known && e.type === "overlayadd") drawKnownSites();
+      if (e.layer === layers.known) $("showKnown").checked = map.hasLayer(layers.known);
+      if (e.layer === layers.corrected && e.type === "overlayadd") drawCorrectedSites();
+      if (e.layer === layers.corrected) $("showCorrected").checked = map.hasLayer(layers.corrected);
       if (e.layer === layers.regions && e.type === "overlayadd") drawRegions();
       if (e.layer === layers.grid) drawGrid();
       if (e.layer === layers.zones) drawZones();
@@ -170,7 +179,10 @@
     [["hispania", "modern_places.json"], ["empire", "empire/modern_places.json"]].forEach(([kind, f]) =>
       fetch(f).then((r) => (r.ok ? r.json() : null)).then((d) => {
         modernPlaces[kind] = d;
+        siteCache = null;
         if (state.modern) renderAnswer();
+        if (state.last && state.last.known) renderTable();
+        if (map.hasLayer(layers.known)) drawKnownSites();
         if (!$("placeList").hidden && document.activeElement === $("placeSearch"))
           showSuggestions($("placeSearch").value.trim(), localMatches($("placeSearch").value.trim()), null);
       }, () => {}));
@@ -197,10 +209,12 @@
     document.querySelectorAll(".only-empire").forEach((el) => (el.hidden = kind !== "empire"));
     $("sub").textContent = MODES[key].title;
     document.title = "Ptolemy calculator - " + MODES[key].title;
-    $("known").options[0].textContent = `Load one of the ${thousands(MODES[key].n)} known places…`;
+    $("showKnownN").textContent = `(${thousands(MODES[key].n)})`;
+    $("showKnown").checked = map.hasLayer(layers.known);
+    $("showCorrected").checked = map.hasLayer(layers.corrected);
+    siteCache = null;
+    $("siteSearch").value = "";
     $("methods").innerHTML = ""; buildMethods(data.models);
-    while ($("known").options.length > 1) $("known").remove(1);
-    buildKnown(data.models);
     $("examples").innerHTML = key === "empire"
       ? 'Examples: <a href="#" data-ex="Roma">Roma</a> · <a href="#" data-ex="Alexandreia [4.05.09.03]">Alexandria</a> · <a href="#" data-ex="Lugdunum Metropolis">Lugdunum (Lyon)</a> · <a href="#" data-ex="Athenai">Athens</a> · <a href="#" data-ex="Carthago Nova">Carthago Nova</a>'
       : 'Examples: <a href="#" data-ex="Toletum">Toletum</a> · <a href="#" data-ex="Corduba">Corduba</a> · <a href="#" data-ex="Augusta Emerita">Augusta Emerita</a> · <a href="#" data-ex="Tarraco">Tarraco</a>';
@@ -209,9 +223,13 @@
     if (kind === "empire") { buildRegionSelect(data.models); fillAbout(data.models); }
     buildFinderControls(data); fillFinderAbout(data); fillPaperAbout(); fillKriging();
     layers.zones.clearLayers();
-    layers.known.clearLayers(); layers.regions.clearLayers();
-    map.removeLayer(layers.known); map.removeLayer(layers.regions);
+    layers.known.clearLayers(); layers.regions.clearLayers(); layers.corrected.clearLayers();
+    // keep the known-sites layers on when the mode changes, redrawn with the places of the new mode
+    const keepKnown = map.hasLayer(layers.known), keepCorrected = map.hasLayer(layers.corrected);
+    map.removeLayer(layers.known); map.removeLayer(layers.regions); map.removeLayer(layers.corrected);
     buildLayerControl();
+    if (keepKnown) map.addLayer(layers.known);
+    if (keepCorrected) map.addLayer(layers.corrected);
     const h = MODES[key].home;
     if (!first) clearAll(true);
     map.setView([h[0], h[1]], h[2], { animate: false });
@@ -312,24 +330,6 @@
     } else el.innerHTML = `order-1 map only · ${base}${isEmpire() ? " (13 regions, weighted)" : ""}, kriging at the predicted position.`;
   }
 
-  function buildKnown(models) {
-    const sel = $("known");
-    const byGroup = {};
-    const key = (p) => (isEmpire() ? `${(models.regions.find((r) => r.id === p.region) || {}).name || p.region} · ${p.province}` : p.province);
-    knownIndices().forEach((i) => { const p = models.places[i]; (byGroup[key(p)] = byGroup[key(p)] || []).push([p.name, i, p]); });
-    Object.keys(byGroup).sort().forEach((grp) => {
-      const g = document.createElement("optgroup");
-      g.label = grp;
-      byGroup[grp].sort((a, b) => a[0].localeCompare(b[0])).forEach(([name, i, p]) => {
-        const o = document.createElement("option");
-        o.value = String(i);
-        o.textContent = isEmpire() ? name : name + (p.type !== "city" ? ` (${p.type.replace("_", " ")})` : "");
-        g.appendChild(o);
-      });
-      sel.appendChild(g);
-    });
-  }
-
   function buildRegionSelect(models) {
     const sel = $("region");
     sel.innerHTML = '<option value="">Automatic (nearest known places)</option>' +
@@ -401,6 +401,7 @@
     layers.grid = L.layerGroup();
     layers.zones = L.layerGroup();
     layers.known = L.layerGroup();
+    layers.corrected = L.layerGroup();
     layers.regions = L.layerGroup();
     // the map column follows the height of the input panel (mode switch, advanced options)
     if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize({ animate: false })).observe($("map"));
@@ -410,15 +411,44 @@
   function buildLayerControl() {
     if (layerControl) layerControl.remove();
     const overlays = { "Regions (68 % and 95 %)": layers.circles, "Ptolemy's grid": layers.grid, "Zone regions (paper, 68 %)": layers.zones };
-    overlays[`Known sites (${thousands(MODES[mode].n)})`] = layers.known;
+    overlays[`All known sites (${thousands(MODES[mode].n)})`] = layers.known;
+    overlays["Ptolemy's positions, corrected (known sites)"] = layers.corrected;
     if (isEmpire()) overlays["Empire regions"] = layers.regions;
     layerControl = L.control.layers(layers.base, overlays, { position: "topright", collapsed: window.innerWidth < 900 }).addTo(map);
   }
 
+  /** Tooltip / popup of a known site: ancient name, modern name, catalogue id. */
+  function knownSiteText(i) {
+    const p = calc.places[i], site = siteList().find((x) => x.known === i);
+    const modern = modernNameOf(i);
+    return `<b>${esc(nice(p.name))}</b>${modern ? ` — ${esc(modern)}` : ""}${site ? `<br>catalogue ${esc(site.id)}` : ""}` +
+      `<br>${fmtLat(p.lat)}, ${fmtLon(p.lon)}<br><i>click to load this site</i>`;
+  }
+  /** All known sites of the active mode at their modern positions (canvas circleMarkers: fast for the Empire). */
   function drawKnownSites() {
     layers.known.clearLayers();
-    knownIndices().map((i) => calc.places[i]).forEach((p) => L.circleMarker([p.lat, p.lon], { radius: 3, weight: 0, fillColor: "#555", fillOpacity: 0.55 })
-      .bindTooltip(p.name, { className: "tip" }).addTo(layers.known));
+    knownIndices().forEach((i) => {
+      const p = calc.places[i];
+      L.circleMarker([p.lat, p.lon], { radius: isEmpire() ? 3 : 4, weight: 1, color: "#fff", fillColor: "#1f5d8b", fillOpacity: 0.8, className: "known-site" })
+        .bindTooltip(knownSiteText(i), { className: "tip" })
+        .on("click", () => { if (state.tab !== "forward") setTab("forward"); loadKnown(i); })
+        .addTo(layers.known);
+    });
+  }
+
+  /** Ptolemy's positions of the known sites, corrected with the paper method (order 1), linked to their real sites. */
+  function drawCorrectedSites() {
+    layers.corrected.clearLayers();
+    knownIndices().forEach((i) => {
+      const p = calc.places[i];
+      const r = calc.paperPredict("paper1", p.ptol_lat, p.ptol_lon, { province: p.province, region: p.region });
+      if (!r.modelled || !Number.isFinite(r.lat)) return;
+      L.polyline([[r.lat, r.lon], [p.lat, p.lon]], { color: "#b03a2e", weight: 1, opacity: 0.35, interactive: false }).addTo(layers.corrected);
+      L.circleMarker([r.lat, r.lon], { radius: isEmpire() ? 2.5 : 3.5, weight: 1, color: "#b03a2e", fillColor: "#fff", fillOpacity: 0.9, className: "known-site" })
+        .bindTooltip(`${knownSiteText(i).replace("<br><i>click to load this site</i>", "")}<br>corrected position ${fmt(PtolemyCalc.haversineKm(r.lat, r.lon, p.lat, p.lon), 0)} km from the real site<br><i>click to load this site</i>`, { className: "tip" })
+        .on("click", () => { if (state.tab !== "forward") setTab("forward"); loadKnown(i); })
+        .addTo(layers.corrected);
+    });
   }
 
   // ---------------------------------------------------------------- Ptolemy's grid on the map
@@ -501,10 +531,6 @@
   }
 
   // ---------------------------------------------------------------- known places
-  function onKnown() {
-    const v = $("known").value;
-    if (v !== "") { setTab("forward"); loadKnown(Number(v)); }
-  }
   // exact name first, then case-insensitive, then ignoring the " [catalogue id]" of homonyms
   function findPlace(name) {
     const places = calc.places, key = (n) => n.replace(/ \[[^\]]*\]$/, "").trim().toLowerCase();
@@ -514,16 +540,41 @@
     return i;
   }
 
+  /** Loads a known place (index of models.json, or its name): its Ptolemy coordinates, and the comparison with its real site. */
   function loadKnown(ref) {
     const idx = typeof ref === "number" ? ref : findPlace(ref);
     if (idx < 0) return;
     const p = calc.places[idx];
-    $("known").value = String(idx);
+    const site = siteList().find((x) => x.known === idx);
+    $("siteSearch").value = site ? PtolemySearch.siteLabel(site) : nice(p.name);
     $("lon").value = String(p.ptol_lon);
     $("lat").value = String(p.ptol_lat);
     $("name").value = p.name;
     $("province").value = ""; $("region").value = ""; fillProvinces(); $("eprovince").value = "";
     state.known = idx;
+    state.entry = null;
+    run();
+  }
+
+  /**
+   * Loads a catalogue entry that is not a known place (identified elsewhere or unidentified): its Ptolemy
+   * coordinates, name and province (region in the Empire), so the form uses the entry's own province.
+   */
+  function loadEntry(site) {
+    $("siteSearch").value = PtolemySearch.siteLabel(site);
+    $("lon").value = String(site.plon);
+    $("lat").value = String(site.plat);
+    $("name").value = site.ancient;
+    state.known = null;
+    state.entry = site.entry;
+    if (isEmpire()) {
+      const modelled = site.region && calc.regions && calc.regions[site.region];
+      $("region").value = modelled ? site.region : "";
+      fillProvinces();
+      $("eprovince").value = modelled && [...$("eprovince").options].some((o) => o.value === site.province) ? site.province : "";
+    } else {
+      $("province").value = [...$("province").options].some((o) => o.value === site.province) ? site.province : "";
+    }
     run();
   }
 
@@ -609,7 +660,11 @@
       note = `Method: ${esc(shortLabel(calc.methods[r.id]))}${r.id === "best" ? " (lowest leave-one-out error of the other models)" : ""} · global ellipse of its leave-one-out errors.`;
     }
     if (L0.res.length > 1) note += ` ${L0.res.length - 1} other method${L0.res.length > 2 ? "s are" : " is"} in the detailed results.`;
-    if (L0.known) note += ` ${esc(nice(L0.known.name))} is a known place: the real site is ${fmt(r.err, 0)} km from this position (optimistic, it was used to fit the map; leave-one-out error ${r.loo === null ? "–" : fmt(r.loo, 0) + " km"}).`;
+    if (L0.known) {
+      const fit = forwardTraining().find((t) => t.id === r.id);
+      const how = fit && !fit.inTraining ? "not optimistic for this method, which was not fitted with it" : "optimistic, it was used to fit the map";
+      note += ` ${esc(nice(L0.known.name))} is a known place: the real site is ${fmt(r.err, 0)} km from this position (${how}; leave-one-out error ${r.loo === null ? "–" : fmt(r.loo, 0) + " km"}).`;
+    }
     return [text, note];
   }
   function finderAnswer() {
@@ -668,7 +723,16 @@
     }).join("");
     const note = $("knownNote");
     note.hidden = !known;
-    if (known) note.textContent = `${known.name} is one of the ${thousands(MODES[mode].n)} known places, so these maps were fitted with it: "Error vs real site" is optimistic. "Leave-one-out error" is the honest test (the place left out of the fit).`;
+    if (known) {
+      const tr = forwardTraining();
+      const per = tr.map((t) => `${methodName(t.id)}: ${t.inTraining ? "in the training set" : "not in the training set"} (${thousands(t.n)} ${t.scope === "region" ? "places of " + regionName(t.region) : "places"})`);
+      const all = tr.every((t) => t.inTraining), none = tr.every((t) => !t.inTraining);
+      note.textContent = `${known.name} is a known place of the data. ` +
+        (all ? "Every method shown was fitted with it, so “Error vs real site” is optimistic."
+          : none ? "No method shown was fitted with it, so “Error vs real site” is not optimistic."
+            : "The methods shown were not all fitted on the same places, so “Error vs real site” is optimistic only for those fitted with it.") +
+        ` ${per.join("; ")}. "Leave-one-out error" is the honest test (the place left out of the fit).`;
+    }
   }
 
   function copyBib(e) {
@@ -681,8 +745,8 @@
 
   function clearAll(keepView) {
     ["lon", "lat", "name"].forEach((id) => ($(id).value = ""));
-    $("known").value = ""; $("province").value = ""; $("region").value = ""; if (isEmpire()) fillProvinces(); $("eprovince").value = "";
-    $("detected").textContent = ""; state.known = null; state.last = null;
+    $("siteSearch").value = ""; $("province").value = ""; $("region").value = ""; if (isEmpire()) fillProvinces(); $("eprovince").value = "";
+    $("detected").textContent = ""; state.known = null; state.entry = null; state.last = null;
     showMsg("");
     $("table").tHead.innerHTML = ""; $("table").tBodies[0].innerHTML = ""; $("resTitle").textContent = "";
     $("knownNote").hidden = true;
@@ -778,6 +842,88 @@
       renderCandidates(); renderInverse();
     }
     renderAnswer(); refreshMap(noFit !== true); renderLegend(); writeHash(); updatePrompt();
+  }
+
+  // ---------------------------------------------------------------- Ptolemy-site search (forward tab)
+  let siteCache = null;
+  const siteBox = { items: [], active: -1 };
+  /** Catalogue entries of the active kind with their known-place status in the active mode (search.js sitesOf). */
+  function siteList() {
+    if (!calc || !calc.catalogue) return [];
+    if (!siteCache || siteCache.mode !== mode)
+      siteCache = { mode, list: PtolemySearch.sitesOf(mode, modernPlaces[MODES[mode].kind], MODES[mode].data.models, calc.catalogue.data) };
+    return siteCache.list;
+  }
+
+  function setupSiteSearch() {
+    const inp = $("siteSearch"), list = $("siteList");
+    inp.addEventListener("input", () => showSites(inp.value.trim()));
+    inp.addEventListener("keydown", (e) => {
+      const open = !list.hidden && siteBox.items.length;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!open) { if (inp.value.trim()) showSites(inp.value.trim()); return; }
+        const d = e.key === "ArrowDown" ? 1 : -1;
+        setSiteActive((siteBox.active + d + siteBox.items.length) % siteBox.items.length);
+      } else if (e.key === "Enter") {
+        if (open) { e.preventDefault(); chooseSite(siteBox.items[siteBox.active >= 0 ? siteBox.active : 0]); }
+        else closeSites();
+      } else if (e.key === "Escape") {
+        if (!list.hidden) { e.preventDefault(); closeSites(); }
+      } else if (e.key === "Tab") closeSites();
+    });
+    inp.addEventListener("blur", () => setTimeout(closeSites, 150));
+    list.addEventListener("mousedown", (e) => e.preventDefault());
+    list.addEventListener("click", (e) => {
+      const li = e.target.closest("li[data-i]");
+      if (li) chooseSite(siteBox.items[Number(li.dataset.i)]);
+    });
+  }
+
+  function showSites(q) {
+    const list = $("siteList");
+    if (!q) { closeSites(); return; }
+    const items = PtolemySearch.siteSearch(siteList(), q, 12);
+    siteBox.items = items; siteBox.active = -1;
+    const parts = [];
+    items.forEach((s, i) => {
+      const known = s.known >= 0;
+      if (known && i === 0) parts.push('<li class="group" role="presentation">Known places</li>');
+      if (!known && (i === 0 || items[i - 1].known >= 0)) parts.push('<li class="group" role="presentation">Other catalogue entries</li>');
+      const lab = PtolemySearch.siteLabel(s), cut = lab.lastIndexOf(" (");
+      const [head, tail] = lab.slice(0, cut).split(" — ");
+      const where = isEmpire() ? `${regionName(s.region)} · ${s.province}` : s.province;
+      parts.push(`<li id="siteOpt${i}" role="option" data-i="${i}" aria-selected="false">${esc(head)}` +
+        (tail ? ` <span class="anc">— ${esc(tail)}</span>` : "") + ` <span class="opt">${esc(lab.slice(cut + 1))}</span>` +
+        `<span class="st${s.inMode ? " known" : ""}">${esc(PtolemySearch.siteStatus(s, mode))}</span>` +
+        `<small>${esc(where)}${s.type && s.type !== "city" ? ` · ${esc(s.type.replace(/_/g, " "))}` : ""} · Ptolemy ${esc(PtolemyCalc.ptolemyText(s.plon))}°, ${esc(PtolemyCalc.ptolemyText(s.plat))}°</small></li>`);
+    });
+    if (!items.length) parts.push('<li class="none" role="presentation">No Ptolemy site matches. Type the coordinates instead.</li>');
+    list.innerHTML = parts.join("");
+    list.hidden = false;
+    $("siteSearch").setAttribute("aria-expanded", "true");
+    $("siteSearch").removeAttribute("aria-activedescendant");
+  }
+
+  function setSiteActive(i) {
+    siteBox.active = i;
+    $("siteList").querySelectorAll("li[data-i]").forEach((li) => li.setAttribute("aria-selected", String(Number(li.dataset.i) === i)));
+    const el = $("siteOpt" + i);
+    if (el) { $("siteSearch").setAttribute("aria-activedescendant", el.id); el.scrollIntoView({ block: "nearest" }); }
+  }
+
+  function closeSites() {
+    $("siteList").hidden = true;
+    $("siteSearch").setAttribute("aria-expanded", "false");
+    $("siteSearch").removeAttribute("aria-activedescendant");
+    siteBox.active = -1;
+  }
+
+  function chooseSite(site) {
+    if (!site) return;
+    closeSites();
+    if (site.known >= 0) loadKnown(site.known);
+    else loadEntry(site);
   }
 
   // ---------------------------------------------------------------- modern-place search
@@ -969,8 +1115,41 @@
     return lines;
   }
 
+  /** Per method shown: was the loaded known place in that method's training set? (same sets as the finder warning) */
+  function forwardTraining() {
+    const L0 = state.last;
+    if (!L0 || !L0.known || state.known === null || !calc) return [];
+    const data = MODES[mode].data;
+    return L0.res.filter((r) => r.modelled !== false).map((r) => {
+      const spec = { mode, models: data.models, paper: data.paper, region: isEmpire() ? L0.known.region : null };
+      return { id: r.id, label: methodName(r.id), ...PtolemySearch.placeInTraining(state.known, r.id, spec) };
+    });
+  }
+  function forwardInSampleLines() {
+    const tr = forwardTraining();
+    if (!tr.length) return [];
+    const k = state.last.known, modern = modernNameOf(state.known), ancient = nice(k.name);
+    const name = modern ? `${modern} (${ancient})` : ancient;
+    if (tr.length === 1) {
+      const t = tr[0];
+      return [t.inTraining
+        ? `${name} is one of the ${thousands(t.n)} ${t.scope === "region" ? "places of " + regionName(t.region) : "places"} used to fit ${t.label}, so its error here is in-sample and optimistic; the leave-one-out error is the honest test.`
+        : `${name} is a known place of the data, but not one used to fit ${t.label}, so its error here is not in-sample.`];
+    }
+    return [`${name} is a known place of the data. The methods shown were not all fitted on the same places:`].concat(
+      tr.map((t) => `${t.label}: ${t.inTraining ? "in-sample" : "not in-sample"} (fitted on ${thousands(t.n)} ${t.scope === "region" ? "places of " + regionName(t.region) : "places"})`));
+  }
+
   function renderInSample() {
-    const el = $("inSample"), info = inSampleInfo();
+    const el = $("inSample");
+    if (state.tab === "forward") {
+      const fl = state.last && !(isEmpire() && !state.last.res[0].modelled) ? forwardInSampleLines() : [];
+      el.hidden = !fl.length;
+      el.innerHTML = !fl.length ? "" : fl.length === 1 ? esc(fl[0])
+        : `${esc(fl[0])}<ul>${fl.slice(1).map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`;
+      return;
+    }
+    const info = inSampleInfo();
     el.hidden = !info;
     if (el.hidden) { el.innerHTML = ""; return; }
     const lines = inSampleLines(info);
@@ -1168,7 +1347,14 @@
   }
   /** Adds the in-sample warning to the prompt of a modern position (before its Sources section). */
   function withInSampleNote(text) {
-    const info = state.tab === "forward" ? null : inSampleInfo();
+    if (state.tab === "forward") {
+      const fl = text && state.last && !(isEmpire() && !state.last.res[0].modelled) ? forwardInSampleLines() : [];
+      if (!fl.length) return text;
+      const note = ["## In-sample note", fl[0]].concat(fl.slice(1).map((l) => "- " + l), ["", ""]);
+      const at = text.indexOf("## Sources");
+      return at < 0 ? text + "\n\n" + note.slice(0, -2).join("\n") : text.slice(0, at) + note.join("\n") + text.slice(at);
+    }
+    const info = inSampleInfo();
     if (!info || !text) return text;
     const lines = inSampleLines(info);
     const note = ["## In-sample warning", lines[0]].concat(lines.slice(1).map((l) => "- " + l));

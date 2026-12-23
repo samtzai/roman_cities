@@ -40,7 +40,18 @@
 <main class="layout">
   <section class="panel" id="panel" role="tabpanel" aria-label="Question">
     <form id="form" data-tabs="forward" autocomplete="off" novalidate>
-      <p class="hint first">Enter the coordinates Ptolemy gives for a place (degrees east of the Fortunate Isles meridian and north of the equator).</p>
+      <p class="hint first">Enter the coordinates Ptolemy gives for a place (degrees east of the Fortunate Isles meridian and north of the equator), or search a Ptolemy site.</p>
+      <div class="psearch">
+        <label for="siteSearch">Search a Ptolemy site <span class="opt">(ancient name, modern name or catalogue number)</span>
+          <input id="siteSearch" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+            aria-controls="siteList" aria-describedby="siteHint" autocomplete="off" spellcheck="false"
+            placeholder="e.g. Lucus Augusti, Lugo or 2.06.24.03">
+        </label>
+        <ul id="siteList" class="plist" role="listbox" aria-label="Matching Ptolemy sites" hidden></ul>
+        <p id="siteHint" class="hint credit">Known places of this mode and the other entries of Ptolemy's catalogue (also unidentified ones). Loading a known place compares the result with its real site.</p>
+      </div>
+      <label class="check sites-toggle"><input id="showKnown" type="checkbox"> <span>Show all known sites on the map <small class="opt" id="showKnownN"></small></span></label>
+      <label class="check sites-toggle"><input id="showCorrected" type="checkbox"> <span>Show Ptolemy's positions, corrected <small class="opt">(known sites, paper method)</small></span></label>
       <div class="row2">
         <label>Longitude
           <input id="lon" type="text" inputmode="text" placeholder="e.g. 7½ or 7 30'" aria-describedby="fmt">
@@ -113,9 +124,6 @@
           </label>
           <p id="detected" class="hint" role="status"></p>
         </div>
-        <label>Compare with a known place
-          <select id="known" aria-label="Known place"><option value="">Load one of the 241 known places…</option></select>
-        </label>
       </div>
       <div data-tabs="forward inverse">
         <h3>Methods <span class="opt">(the paper's method by default; tick several to compare)</span></h3>
