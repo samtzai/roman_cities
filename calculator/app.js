@@ -26,6 +26,7 @@
     empire: { kind: "empire", area: null, home: [38.0, 15.0, 4], n: 2187, title: "Roman Empire", data: null },
   };
   const kindData = {};
+  const modernPlaces = {}; // kind -> modern_places.json: modern names of the identified catalogue entries
   let mode = "h98";
   const EMP_NAME = { global: "One map for the empire", region: "One map per region", province_pooled: "Per province, pooled" };
   const isEmpire = () => MODES[mode].kind === "empire";
@@ -153,6 +154,7 @@
     map.on("click", (e) => {
       if (state.tab === "forward") return;
       $("mlat").value = e.latlng.lat.toFixed(4); $("mlon").value = L.Util.wrapNum(e.latlng.lng, [-180, 180], true).toFixed(4);
+      $("placeSearch").value = "";
       runModern();
     });
     const labelsAt = () => $("map").classList.toggle("nolabels", isEmpire() && map.getZoom() < 5);
@@ -164,6 +166,14 @@
       if (e.layer === layers.zones) drawZones();
       renderLegend(); writeHash();
     });
+    setupPlaceSearch();
+    [["hispania", "modern_places.json"], ["empire", "empire/modern_places.json"]].forEach(([kind, f]) =>
+      fetch(f).then((r) => (r.ok ? r.json() : null)).then((d) => {
+        modernPlaces[kind] = d;
+        if (state.modern) renderAnswer();
+        if (!$("placeList").hidden && document.activeElement === $("placeSearch"))
+          showSuggestions($("placeSearch").value.trim(), localMatches($("placeSearch").value.trim()), null);
+      }, () => {}));
     const p = new URLSearchParams(location.hash.slice(1));
     // old links: mode=hispania (the 241 places) opens the 241 mode; no mode opens the validated 98
     const want = p.get("mode") === "hispania" ? "h241" : p.get("mode");
@@ -627,6 +637,7 @@
     return [text, `Map: ${esc(calc.methodLabel(r.method).replace(/ \+ terrain prior$/, ""))}, undone exactly (the terrain prior cannot be undone). The spread is the method's 95 % region (as a circle of the same area) carried back.`];
   }
   function renderAnswer() {
+    renderInSample();
     const kind = usable();
     $("answer").hidden = !kind;
     ["resForward", "resFinder", "resInverse"].forEach((id) => ($(id).hidden = true));
@@ -769,6 +780,205 @@
     renderAnswer(); refreshMap(noFit !== true); renderLegend(); writeHash(); updatePrompt();
   }
 
+  // ---------------------------------------------------------------- modern-place search
+  const OSM_URL = "https://nominatim.openstreetmap.org/search";
+  const OSM_MIN_CHARS = 3, OSM_PAUSE_MS = 600, OSM_GAP_MS = 1100;
+  const osmCache = new Map();
+  const search = { items: [], active: -1, timer: null, lastOsm: 0, seq: 0, pending: null };
+
+  function setupPlaceSearch() {
+    const inp = $("placeSearch"), list = $("placeList");
+    inp.addEventListener("input", () => {
+      clearTimeout(search.timer);
+      const q = inp.value.trim();
+      if (!q) { closeList(); $("placeStatus").textContent = ""; return; }
+      showSuggestions(q, localMatches(q), null);
+      if (q.length >= OSM_MIN_CHARS) search.timer = setTimeout(() => osmSearch(q), OSM_PAUSE_MS);
+    });
+    inp.addEventListener("keydown", (e) => {
+      const open = !list.hidden && search.items.length;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!open) { const q = inp.value.trim(); if (q) showSuggestions(q, localMatches(q), null); return; }
+        const d = e.key === "ArrowDown" ? 1 : -1;
+        setActive((search.active + d + search.items.length) % search.items.length);
+      } else if (e.key === "Enter") {
+        if (open && search.active >= 0) { e.preventDefault(); choosePlace(search.items[search.active]); }
+        else if (open) { e.preventDefault(); choosePlace(search.items[0]); } // Enter takes the best suggestion
+        else closeList();
+      } else if (e.key === "Escape") {
+        if (!list.hidden) { e.preventDefault(); closeList(); }
+      } else if (e.key === "Tab") closeList();
+    });
+    inp.addEventListener("blur", () => setTimeout(closeList, 150));
+    list.addEventListener("mousedown", (e) => e.preventDefault()); // keep the focus in the input
+    list.addEventListener("click", (e) => {
+      const li = e.target.closest("li[data-i]");
+      if (li) choosePlace(search.items[Number(li.dataset.i)]);
+    });
+  }
+
+  function modernPlaceList() {
+    const kind = MODES[mode].kind, data = kindData[kind];
+    return data ? PtolemySearch.placesOf(modernPlaces[kind], data.models, data.cands) : [];
+  }
+
+  function localMatches(q) {
+    if (!modernPlaces[MODES[mode].kind]) return [];
+    return PtolemySearch.localSearch(modernPlaceList(), q, 8)
+      .map((p) => ({ lat: p.lat, lon: p.lon, label: PtolemySearch.label(p), source: "data",
+        detail: p.known < 0 ? "identified in the catalogue"
+        : mode === "h98" && !calc.places[p.known].original ? "known place of the 241 (not of the 98)" : "known place of the data" }));
+  }
+
+  function showSuggestions(q, local, osm) {
+    const list = $("placeList");
+    const items = local.slice();
+    (osm || []).forEach((o) => {
+      // skip OpenStreetMap results that repeat a local suggestion (same spot)
+      const head = PtolemySearch.fold(o.label.split(",")[0]);
+      if (local.some((l) => PtolemySearch.haversineKm(l.lat, l.lon, o.lat, o.lon) < 8 &&
+        [l.label.split(" — ")[0], l.label.split(" — ")[1] || ""].some((n) => PtolemySearch.fold(n.replace(/^near /, "")) === head))) return;
+      if (items.some((x) => x.source === "osm" && x.label === o.label)) return; // same name twice (e.g. town and province)
+      items.push(o);
+    });
+    search.items = items; search.active = -1;
+    const parts = [];
+    items.forEach((it, i) => {
+      if (it.source === "osm" && (i === 0 || items[i - 1].source !== "osm"))
+        parts.push('<li class="group" role="presentation">OpenStreetMap</li>');
+      if (it.source === "data" && i === 0) parts.push('<li class="group" role="presentation">Places of this dataset</li>');
+      const [head, tail] = it.label.split(" — ");
+      parts.push(`<li id="placeOpt${i}" role="option" data-i="${i}" aria-selected="false">${esc(head)}` +
+        (tail ? ` <span class="anc">— ${esc(tail)}</span>` : "") +
+        (it.detail ? `<small>${esc(it.detail)}</small>` : "") + "</li>");
+    });
+    if (!items.length) parts.push(`<li class="none" role="presentation">${osm === null && q.length >= OSM_MIN_CHARS ? "Searching…" : "No match. Type coordinates or click on the map."}</li>`);
+    list.innerHTML = parts.join("");
+    list.hidden = false;
+    $("placeSearch").setAttribute("aria-expanded", "true");
+    $("placeSearch").removeAttribute("aria-activedescendant");
+  }
+
+  function setActive(i) {
+    search.active = i;
+    const list = $("placeList");
+    list.querySelectorAll("li[data-i]").forEach((li) => li.setAttribute("aria-selected", String(Number(li.dataset.i) === i)));
+    const el = $("placeOpt" + i);
+    if (el) { $("placeSearch").setAttribute("aria-activedescendant", el.id); el.scrollIntoView({ block: "nearest" }); }
+  }
+
+  function closeList() {
+    $("placeList").hidden = true;
+    $("placeSearch").setAttribute("aria-expanded", "false");
+    $("placeSearch").removeAttribute("aria-activedescendant");
+    search.active = -1;
+  }
+
+  /** OpenStreetMap Nominatim: at most one request per second, cached, after a pause in typing. */
+  function osmSearch(q) {
+    const key = PtolemySearch.fold(q);
+    if ($("placeSearch").value.trim() !== q) return;
+    if (osmCache.has(key)) { showSuggestions(q, localMatches(q), osmCache.get(key)); $("placeStatus").textContent = ""; return; }
+    const wait = Math.max(0, search.lastOsm + OSM_GAP_MS - Date.now());
+    if (wait > 0) { search.timer = setTimeout(() => osmSearch(q), wait); return; }
+    search.lastOsm = Date.now();
+    const seq = ++search.seq;
+    const lang = (navigator.language || "en").slice(0, 10);
+    const url = `${OSM_URL}?format=jsonv2&limit=5&accept-language=${encodeURIComponent(lang)}&q=${encodeURIComponent(q)}`;
+    $("placeStatus").textContent = "Searching OpenStreetMap…";
+    fetch(url, { headers: { Accept: "application/json" } })
+      .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then((rows) => {
+        const res = rows.map((r) => ({ lat: Number(r.lat), lon: Number(r.lon), source: "osm",
+          label: r.display_name, detail: [r.category, r.type].filter(Boolean).join(" · ").replace("_pda", "") })).filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lon));
+        osmCache.set(key, res);
+        if (seq !== search.seq || $("placeSearch").value.trim() !== q) return;
+        $("placeStatus").textContent = "";
+        if (!$("placeList").hidden || document.activeElement === $("placeSearch")) showSuggestions(q, localMatches(q), res);
+      })
+      .catch(() => {
+        if (seq !== search.seq) return;
+        $("placeStatus").textContent = "OpenStreetMap search unavailable (offline?); the places of this dataset still work.";
+        if (document.activeElement === $("placeSearch")) showSuggestions(q, localMatches(q), []);
+      });
+  }
+
+  function choosePlace(it) {
+    if (!it) return;
+    clearTimeout(search.timer); search.seq++;
+    $("placeSearch").value = it.label;
+    closeList();
+    $("placeStatus").textContent = "";
+    $("mlat").value = it.lat.toFixed(5); $("mlon").value = it.lon.toFixed(5);
+    runModern(true);
+    if (map) map.setView([it.lat, it.lon], Math.max(map.getZoom(), 8), { animate: false });
+  }
+
+  // ---------------------------------------------------------------- in-sample warning
+  /** Modern name of a known place (models.json index), from modern_places.json. */
+  function modernNameOf(idx) {
+    const d = modernPlaces[MODES[mode].kind];
+    if (!d || !d.known[idx]) return "";
+    const m = d.known[idx], p = modernPlaceList().find((x) => x.known === idx);
+    return p && PtolemySearch.fold(m) === PtolemySearch.fold(p.ancient) ? "" : m;
+  }
+
+  /** Methods shown for the modern position on the current tab: the finder's method, or the ticked ones (inverse). */
+  function modernMethods() {
+    if (state.tab === "finder") return [$("finderMethod").value || "paper1"];
+    return selectedMethods().length ? selectedMethods() : ["paper1"];
+  }
+
+  /**
+   * In-sample status of the current modern position, per method: a method is in-sample when the
+   * position is within 5 km of a known place used to fit it (search.js trainingSet).
+   */
+  function inSampleInfo() {
+    const M = state.modern;
+    if (!M || !M.modelled || !calc || state.tab === "forward") return null;
+    const data = MODES[mode].data;
+    const a = calc.assignModern(M.lat, M.lon);
+    const spec = { mode, models: data.models, paper: data.paper, region: a.region };
+    const ids = modernMethods();
+    const info = PtolemySearch.inSample(M.lat, M.lon, ids.map((id) => ({ id, label: methodName(id) })), spec);
+    if (!info.hit) return null;
+    return info;
+  }
+
+  function placeText(hit) {
+    const modern = modernNameOf(hit.index), ancient = nice(hit.name);
+    const name = modern ? `${modern} (${ancient})` : ancient;
+    return hit.km < 0.5 ? `This location is ${name}` : `This location is ${fmt(hit.km, 1)} km from ${name}`;
+  }
+  const setText = (r) => `${thousands(r.n)} ${r.scope === "region" ? "places of " + regionName(r.region) : "places"}`;
+
+  /** Plain sentences of the warning (also used in the LLM prompt). */
+  function inSampleLines(info) {
+    const lines = [];
+    const what = state.tab === "finder" ? "its ranking" : "its inverse";
+    if (info.methods.length === 1) {
+      const r = info.methods[0];
+      lines.push(r.inSample
+        ? `${placeText(info.hit)}, one of the ${setText(r)} used to fit ${r.label}, so ${what} is in-sample and not a blind test.`
+        : `${placeText(info.hit)}, a known place of the data, but not one used to fit ${r.label}, so ${what} is not in-sample for this method.`);
+      return lines;
+    }
+    lines.push(`${placeText(info.hit)}, a known place of the data. The methods were not all fitted on the same places:`);
+    info.methods.forEach((r) => lines.push(`${r.label}: ${r.inSample ? "in-sample" : "not in-sample"} (fitted on ${setText(r)})`));
+    return lines;
+  }
+
+  function renderInSample() {
+    const el = $("inSample"), info = inSampleInfo();
+    el.hidden = !info;
+    if (el.hidden) { el.innerHTML = ""; return; }
+    const lines = inSampleLines(info);
+    el.innerHTML = info.methods.length === 1 ? esc(lines[0])
+      : `${esc(lines[0])}<ul>${lines.slice(1).map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` +
+        (info.methods.some((r) => r.inSample) ? "<span>Where a method is in-sample, the result is not a blind test.</span>" : "");
+  }
+
   function renderCandidates() {
     const rows = state.modern.rows, P = state.modern.paper;
     const yn = (x) => `<td class="${x ? "yes" : "no"}">${x ? "yes" : "no"}</td>`;
@@ -882,6 +1092,7 @@
 
   function clearFinder(silent) {
     state.modern = null;
+    if ($("placeSearch")) $("placeSearch").value = "";
     ["mlat", "mlon"].forEach((id) => { $(id).value = ""; $(id).classList.remove("bad"); });
     $("candTable").tHead.innerHTML = ""; $("candTable").tBodies[0].innerHTML = "";
     $("invTable").tHead.innerHTML = ""; $("invTable").tBodies[0].innerHTML = ""; $("invNote").textContent = "";
@@ -944,13 +1155,28 @@
     if (!q.ptolemy && !q.modern) return "";
     const ids = q.methods || [];
     const paper = state.tab === "forward" ? ids.some(isPaper) : isPaper(q.candidateMethod);
+    let text;
     if (paper) {
       const pq = Object.assign({}, q, { methods: ids.filter(isPaper) });
       if (!pq.methods.length) pq.methods = ["paper1"];
-      return PtolemyCalc.buildPrompt(calc.paperPromptContext(pq));
+      text = PtolemyCalc.buildPrompt(calc.paperPromptContext(pq));
+    } else {
+      const other = ids.filter((id) => !isPaper(id));
+      text = calc.llmPrompt(Object.assign({}, q, { methods: other.length ? other : undefined }));
     }
-    const other = ids.filter((id) => !isPaper(id));
-    return calc.llmPrompt(Object.assign({}, q, { methods: other.length ? other : undefined }));
+    return withInSampleNote(text);
+  }
+  /** Adds the in-sample warning to the prompt of a modern position (before its Sources section). */
+  function withInSampleNote(text) {
+    const info = state.tab === "forward" ? null : inSampleInfo();
+    if (!info || !text) return text;
+    const lines = inSampleLines(info);
+    const note = ["## In-sample warning", lines[0]].concat(lines.slice(1).map((l) => "- " + l));
+    if (info.methods.length > 1 && info.methods.some((r) => r.inSample))
+      note.push("Where a method is in-sample, the site was used to fit it, so its result is optimistic and not a blind test.");
+    note.push("", "");
+    const at = text.indexOf("## Sources");
+    return at < 0 ? text + "\n\n" + note.slice(0, -2).join("\n") : text.slice(0, at) + note.join("\n") + text.slice(at);
   }
   function updatePrompt() {
     if (!calc || !calc.catalogue) return;
