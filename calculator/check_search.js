@@ -76,4 +76,45 @@ const out = {
   const t = S.trainingSet(id, { mode: "empire", models: emp.models, paper: emp.paper, region: "EU03" });
   out.training[`empire_${id}_EU03`] = t.n;
 });
+
+
+// ---- Ptolemy-site search (forward tab) and training-set membership of a known place
+const sites = {};
+["h98", "h241"].forEach((m) => (sites[m] = S.sitesOf(m, modern.hispania, hisp.models, hisp.cands)));
+sites.empire = S.sitesOf("empire", modern.empire, emp.models, emp.cands);
+const slabels = (m, q, n) => S.siteSearch(sites[m], q, n || 12).map((s) => `${S.siteLabel(s)} [${S.siteStatus(s, m)}]`);
+const knownIdx = (m, name) => (m === "empire" ? emp : hisp).models.places.findIndex((p) => p.name === name);
+const membership = (m, name, ids) => {
+  const d = m === "empire" ? emp : hisp, i = knownIdx(m, name);
+  const out = {};
+  ids.forEach((id) => {
+    const t = S.placeInTraining(i, id, { mode: m, models: d.models, paper: d.paper, region: d.models.places[i].region || null });
+    out[id] = t.inTraining;
+  });
+  return out;
+};
+const ptol = {
+  counts: Object.fromEntries(Object.entries(sites).map(([m, l]) => [m, { entries: l.length, inMode: l.filter((s) => s.inMode).length, known: l.filter((s) => s.known >= 0).length }])),
+  search: {
+    lucus_h98: slabels("h98", "lucus"),
+    lugo_modern: slabels("h98", "lugo"),
+    id_prefix: slabels("h98", "2.06.24"),
+    merida_accent: slabels("h241", "MÉRIDA"),
+    suel_h98: slabels("h98", "suel"),
+    nova_augusta: slabels("h98", "nova augusta"),
+    lucus_empire: slabels("empire", "lucus"),
+    empty: slabels("h98", ""),
+  },
+  coords_match_known: ["h98", "empire"].every((m) => {
+    const P = (m === "empire" ? emp : hisp).models.places;
+    return sites[m].filter((s) => s.known >= 0).every((s) => s.plon === P[s.known].ptol_lon && s.plat === P[s.known].ptol_lat);
+  }),
+  membership: {
+    h98_lucus: membership("h98", "Lucus Augusti", ["paper1", "baseline", "reference", "best"]),
+    h98_suel: membership("h98", "Suel", ["paper1", "baseline", "reference", "best"]),
+    h241_suel: membership("h241", "Suel", ["paper1", "baseline", "reference", "best"]),
+    empire_roma: membership("empire", "Roma", ["paper1", "baseline", "best"]),
+  },
+};
+out.ptolemy = ptol;
 process.stdout.write(JSON.stringify(out, null, 1));
