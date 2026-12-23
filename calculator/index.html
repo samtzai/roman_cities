@@ -59,6 +59,16 @@
 
     <form id="modernForm" data-tabs="finder inverse" autocomplete="off" novalidate hidden>
       <p class="hint first" id="modernHint">Type a modern position or <b>click on the map</b>.</p>
+      <div class="psearch">
+        <label for="placeSearch">Search a modern place <span class="opt">(e.g. Lugo, Mérida)</span>
+          <input id="placeSearch" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false"
+            aria-controls="placeList" aria-describedby="placeCredit" autocomplete="off" spellcheck="false"
+            placeholder="modern town or site">
+        </label>
+        <ul id="placeList" class="plist" role="listbox" aria-label="Matching modern places" hidden></ul>
+        <p id="placeCredit" class="hint credit">Suggestions from this dataset, then <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Search © OpenStreetMap contributors</a>.
+          <span id="placeStatus" role="status"></span></p>
+      </div>
       <div class="row2">
         <label>Latitude <input id="mlat" type="text" inputmode="decimal" placeholder="e.g. 37.716"></label>
         <label>Longitude <input id="mlon" type="text" inputmode="decimal" placeholder="e.g. -5.743"></label>
@@ -73,6 +83,7 @@
     <div id="answer" class="answer" hidden aria-live="polite">
       <p id="answerText" class="answer-text"></p>
       <p id="answerNote" class="hint"></p>
+      <p id="inSample" class="insample" role="note" hidden></p>
       <div class="small-actions">
         <button type="button" id="shareBtn" title="Copy a link to this result">Share</button>
         <button type="button" id="llmBtn" aria-expanded="false" title="Build a prompt for a chat assistant (nothing is sent)">Ask an LLM</button>
@@ -380,6 +391,7 @@
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="calc.js"></script>
+<script src="search.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
